@@ -73,7 +73,9 @@ cycle l in matriz:
   {"p": "`halt` e `skip` afetam apenas o laço **mais interno** em que aparecem."},
   {"h2": "Quando não usar laço"},
   {"p": "Para transformar ou filtrar uma coleção, [compreensões](/docs/fundamentos/compreensoes) e [pipelines](/docs/pipelines) dizem melhor o que você quer:"},
-  { code: `# com laço — descreve COMO
+  { code: `nums := [3, -1, 4]
+
+# com laço — descreve COMO
 quadrados := []
 cycle n in nums:
     quadrados.append(n * n)
@@ -82,7 +84,8 @@ cycle n in nums:
 quadrados := [n * n cycle n in nums]
 
 # com pipeline — quando há vários estágios
-total := nums >> sift n: n bigger 0 >> morph n: n * n >> distill a, v: a + v 0` },
+total := nums >> sift n: n bigger 0 >> morph n: n * n >> distill a, v: a + v 0
+out total      # 25` },
   {"p": "O laço continua sendo a escolha certa quando há lógica com vários passos, efeitos colaterais ou saída antecipada."},
 ];
 

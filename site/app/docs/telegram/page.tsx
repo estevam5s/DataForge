@@ -13,6 +13,30 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "**`Arcane.Telegram`** é o módulo de bots. A Bot API do Telegram é HTTP com JSON: falar com ela do zero é possível e chato — noventa métodos, um formato de erro próprio, um limite de taxa que responde no **corpo** e não no status, upload multipart, e uma sintaxe de formatação que quebra a mensagem inteira se um caractere escapar."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`."},
+  { code: `// O contexto dos exemplos desta página: o app do bot e o que os
+// tratadores chamam. O token é o de exemplo — nada sai para a rede antes
+// de 'app.rodar()', e 'Tg.testar(app)' conversa com ele sem token nenhum.
+adopt Arcane.Telegram as Tg
+adopt Arcane.Logging as Log
+
+token := "123456:AAHexemplo"
+app := Tg.app(token)
+
+action salvar(nome, email):
+    out $"salvo: {nome} <{email}>"
+
+action assinante(_id):
+    yield yes
+
+action resultados_de(_texto):
+    yield []
+
+action consulta_demorada():
+    yield [12, 7, 30]
+
+action resumo(dados):
+    yield $"{len(dados)} itens, total {sum(dados)}"`, lang: 'df', title: `contexto desta página` },
   { code: `adopt Arcane.Telegram as Tg
 
 app := Tg.app(Tg.segredo_do_ambiente())

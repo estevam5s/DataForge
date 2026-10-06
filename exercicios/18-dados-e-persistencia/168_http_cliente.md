@@ -30,11 +30,17 @@ Concatenar valores crus é a origem de metade dos bugs de integração.
 ## Classificar respostas com `match`
 
 ```dataforge
-match codigo:
-    point c when c bigger_eq 200 and c smaller 300:
-        yield "sucesso"
-    point c when c bigger_eq 400 and c smaller 500:
-        yield "erro do cliente"
+action categoria(codigo):
+    match codigo:
+        point c when c bigger_eq 200 and c smaller 300:
+            yield "sucesso"
+        point c when c bigger_eq 400 and c smaller 500:
+            yield "erro do cliente"
+        default:
+            yield "outro"
+
+out categoria(201)    // sucesso
+out categoria(404)    // erro do cliente
 ```
 
 As guardas expressam faixas diretamente. A distinção 4xx/5xx importa na prática:

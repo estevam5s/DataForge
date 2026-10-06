@@ -13,6 +13,111 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Cada time tem o seu serviço, e cada serviço tem o seu esquema. Quem consulta não quer saber disso: quer `usuario.pedidos.itens` numa consulta, sem descobrir que usuário mora num lugar e pedido em outro."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está."},
+  { code: `// O contexto dos exemplos desta página: a loja, os dados e o banco de
+// exemplo que os resolvedores consultam. Num projeto, cada parte mora no
+// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.
+adopt Kiln
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+    email: String
+
+record Cliente:
+    id: Integer
+    nome: String
+
+record Pedido:
+    id: Integer
+    numero: Integer
+    total: Float
+    cliente_id: Integer
+
+record Produto:
+    id: Integer
+    nome: String
+    preco: Float
+
+record Relatorio:
+    linhas: Integer
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+usuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]
+pedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]
+produtos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]
+
+// O banco de exemplo: as mesmas perguntas que um banco de verdade
+// responderia, sobre as listas acima.
+blueprint BancoDeExemplo:
+    action pedidos(usuario_id, limite := 10):
+        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]
+    action pedidos_do_usuario(usuario_id):
+        yield self.pedidos(usuario_id)
+    action varios(_conexao, _tabela, ids):
+        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+    action achar(_conexao, _tabela, id):
+        achados := [p cycle p in produtos given p.id is id]
+        yield achados[0] given len(achados) bigger 0 otherwise void
+    action inserir(_conexao, _tabela, dados):
+        yield dados
+
+Banco := spawn BancoDeExemplo()
+conexao := "banco-de-exemplo"
+token := "token-de-exemplo"
+
+action autenticar(_token):
+    yield {"id": 1, "papel": "admin"}
+
+action achar_usuario(raiz, args, ctx):
+    achados := [u cycle u in usuarios given u.id is args["id"]]
+    yield achados[0] given len(achados) bigger 0 otherwise void
+
+action criar(raiz, args, ctx):
+    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])
+
+action classificar(valor, ctx):
+    yield typeof(valor)
+
+action gerar_relatorio(usuario, args, ctx):
+    yield Relatorio(len(pedidos))
+
+action preco_de(produto, args, ctx):
+    yield produto.preco
+
+action buscar_clientes(ids):
+    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+
+esq := Lavra.esquema("loja")
+Lavra.tipo(esq, Usuario)
+Lavra.tipo(esq, Cliente)
+Lavra.tipo(esq, Pedido)
+Lavra.tipo(esq, Produto)
+Lavra.tipo(esq, Relatorio)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)
+
+consulta := """
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+"""
+
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}
+// A federação junta esquemas de serviços diferentes num portão só.
+portao := Lavra.portao()
+Lavra.juntar(portao, "contas", esq)`, lang: 'df', title: `contexto desta página` },
   {"h2": "O portão"},
   { code: `portao := Lavra.portao()
 
@@ -25,7 +130,9 @@ Lavra.montar(api, portao.esquema, "/lavra")`, lang: 'df' },
   {"p": "Os tipos de cada serviço entram num esquema só. As buscas de cada um viram buscas do portão. Quem consulta vê **um** esquema."},
   {"h2": "O campo que atravessa"},
   {"p": "`Usuario` é de contas; `Pedido` é de vendas. O campo `usuario.pedidos` não pertence a nenhum dos dois sozinho — ele é a fronteira, e é declarado como **extensão**:"},
-  { code: `action pedidos_do_usuario(usuario, args, ctx):
+  { code: `adopt Arcane.Lavra as Lavra
+
+action pedidos_do_usuario(usuario, args, ctx):
     yield Lavra.pedir(ctx, "pedidos_por_usuario", usuario["id"])
 
 Lavra.estender(portao, "Usuario", "pedidos", "[Pedido!]!",
@@ -49,7 +156,9 @@ busca Por($ids: [Integer!]!):
   do outro com Lavra.estender.`, lang: 'text' },
   {"p": "Fundir os dois em silêncio faria a resposta depender da **ordem do `juntar`** — que é o pior jeito de falhar: funciona na máquina de quem escreveu e muda quando alguém reordena duas linhas."},
   {"h2": "De onde vem cada campo"},
-  { code: `out Lavra.mapa(portao)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+out Lavra.mapa(portao)`, lang: 'df' },
   { code: `{servicos: [catalogo, contas, vendas],
  tipos: {Usuario: contas, Pedido: vendas, Produto: catalogo},
  extensoes: [{tipo: Usuario, campo: pedidos}]}`, lang: 'text' },

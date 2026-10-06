@@ -48,14 +48,33 @@ falar("oi")     // imprime três vezes` },
   {"p": "Sem argumentos, o decorador recebe o alvo direto. Com argumentos, ele recebe **primeiro a configuração** e devolve a ação que recebe o alvo. É a mesma regra do Python e do TypeScript."},
   {"p": "Argumentos nomeados também valem: `@Rota(\"/itens\", metodo: \"POST\")`."},
   {"h2": "Pilha"},
-  { code: `@Injetavel
+  { code: `action Injetavel(alvo):
+    yield void          // só anota
+
+action Cache(segundos):
+    yield lambda alvo: void
+
+action logar(alvo):
+    yield lambda id: alvo(id)
+
+blueprint Banco:
+    action achar(id):
+        yield {"id": id}
+
+banco := spawn Banco()
+
+@Injetavel
 @Cache(60)
 @logar
 action buscar(id):
-    yield banco.achar(id)` },
+    yield banco.achar(id)
+
+out buscar(7)` },
   {"p": "Aplicam-se **de baixo para cima**: `logar` embrulha primeiro, `Cache` embrulha o resultado, `Injetavel` embrulha o de cima. É a ordem de toda linguagem que tem decoradores."},
   {"h2": "Decorador que só anota"},
-  { code: `action Rota(metodo, caminho):
+  { code: `itens := ["a", "b"]
+
+action Rota(metodo, caminho):
     action aplicar(alvo):
         // não embrulha nada: devolve void
         yield void
@@ -71,6 +90,9 @@ out listar()    // funciona normalmente` },
   {"h2": "Ler os metadados"},
   {"p": "O módulo [`Arcane.Meta`](/docs/biblioteca/meta) é a outra metade: o decorador grava, `Meta` lê."},
   { code: `adopt Arcane.Meta as Meta
+
+action Rota(metodo, caminho, cache := void):
+    yield lambda alvo: void
 
 @Rota("GET", "/itens")
 action listar():

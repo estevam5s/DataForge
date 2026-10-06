@@ -93,11 +93,14 @@ point void:`, lang: 'df' },
   {"table": {"head": ["Escrita", "Significa"], "rows": [["`point n`", "**captura** — casa com tudo, liga a `n`"], ["`point Integer`", "**tipo** — casa se for um Integer"], ["`point Status.Ativo`", "**valor** — casa por igualdade"], ["`point _`", "**curinga**"]]}},
   {"p": "Minúscula captura, maiúscula testa o tipo. Sem essa convenção, `point Integer` seria ambíguo: comparar com uma variável chamada `Integer` ou testar o tipo?"},
   {"h3": "A ordem é tudo"},
-  { code: `match n:
-    point x:              // captura tudo
-        yield "pegou tudo"
-    point 5:              // inalcançável
-        yield "nunca chega aqui"`, lang: 'df' },
+  { code: `action classificar(n):
+    match n:
+        point x:              // captura tudo
+            yield "pegou tudo"
+        point 5:              // inalcançável  // df: permitir point-inalcancavel
+            yield "nunca chega aqui"
+
+out classificar(5)    // pegou tudo — o 'point 5' nunca é alcançado`, lang: 'df' },
   {"p": "Uma captura no topo engole todos os casos abaixo. Coloque sempre **do mais específico para o mais geral** — literais primeiro, tipos depois, captura ou `default` por último."},
   {"h3": "Saída esperada"},
   { code: `zero

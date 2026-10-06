@@ -60,6 +60,8 @@ O segundo argumento de `get_env` é o que torna configuração por ambiente
 utilizável:
 
 ```dataforge
+adopt Arcane.OS as OS
+
 porta := cast OS.get_env("PORTA", "8080") as Integer
 ```
 
@@ -71,6 +73,8 @@ chaves. `OS.env()` traz tudo — nunca despeje isso em log.
 ## Disco
 
 ```dataforge
+adopt Arcane.OS as OS
+
 uso := OS.disk_usage(".")
 out uso.total_gb, uso.free_gb, uso.percent_used
 ```
@@ -81,12 +85,16 @@ Os campos em GB vêm arredondados, prontos para exibir; os campos em bytes
 ## `which`
 
 ```dataforge
+adopt Arcane.OS as OS
+
 OS.which("python3")     // caminho, ou void
 ```
 
 Devolve `void` quando não encontra — combine com `??` para um padrão:
 
 ```dataforge
+adopt Arcane.OS as OS
+
 editor := OS.which("nvim") ?? OS.which("vim") ?? "nano"
 ```
 

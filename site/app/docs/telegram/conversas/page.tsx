@@ -13,6 +13,30 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Guardar \"em que passo este chat está\" num vault solto é o que todo bot faz errado: funciona até o segundo usuário, os dois se misturam, e um bot reiniciado esquece todo mundo."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`."},
+  { code: `// O contexto dos exemplos desta página: o app do bot e o que os
+// tratadores chamam. O token é o de exemplo — nada sai para a rede antes
+// de 'app.rodar()', e 'Tg.testar(app)' conversa com ele sem token nenhum.
+adopt Arcane.Telegram as Tg
+adopt Arcane.Logging as Log
+
+token := "123456:AAHexemplo"
+app := Tg.app(token)
+
+action salvar(nome, email):
+    out $"salvo: {nome} <{email}>"
+
+action assinante(_id):
+    yield yes
+
+action resultados_de(_texto):
+    yield []
+
+action consulta_demorada():
+    yield [12, 7, 30]
+
+action resumo(dados):
+    yield $"{len(dados)} itens, total {sum(dados)}"`, lang: 'df', title: `contexto desta página` },
   {"h2": "Uma conversa"},
   { code: `action e_email(texto):
     yield "@" in texto and "." in texto
@@ -40,7 +64,9 @@ action lembrar(ctx):
     ctx.responder($"Anotei: {ctx.lembrar('ultima_busca', 'nada')}")`, lang: 'df' },
   {"table": {"head": ["Onde", "Sobrevive a", "Quando usar"], "rows": [["`Tg.estado_em_memoria()`", "nada — some ao reiniciar", "desenvolvimento, e bots sem memória"], ["`Tg.estado_em_arquivo(pasta)`", "o reinício do processo", "um bot só, num servidor só"]]}},
   {"p": "O nome do arquivo sai do id do chat, e ele é **conferido**: um id que chegasse com `../` escreveria fora da pasta. O id vem do Telegram e é sempre numérico — mas \"sempre\" é uma suposição sobre um sistema de terceiros, e é barato não depender dela."},
-  { code: `app := Tg.app(Tg.segredo_do_ambiente(),
+  { code: `adopt Arcane.Telegram as Tg
+
+app := Tg.app(Tg.segredo_do_ambiente(),
               estado := Tg.estado_em_arquivo(".telegram/estado"))`, lang: 'df' },
 ];
 

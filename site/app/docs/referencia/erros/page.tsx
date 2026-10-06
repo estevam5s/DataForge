@@ -47,7 +47,12 @@ given x bigger 0:       // certo
   {"callout": {"tipo": "dica", "titulo": "Como resolver", "texto": "Confira o ':' e o pareamento de parenteses e colchetes."}},
   {"h2": "DF0201 — Erro em tempo de execucao"},
   {"p": "O programa foi analisado sem problema, mas falhou ao rodar. Divisao por\nzero, conversao impossivel e reatribuicao de 'steady' caem aqui."},
-  { code: `out 10 / divisor          // se divisor for 0, estoura aqui
+  { code: `divisor := 0
+
+monitor:
+    out 10 / divisor      // se divisor for 0, estoura aqui
+handle Error as e:
+    out e.type, e.message
 
 given divisor isnt 0:     // a guarda evita
     out 10 / divisor`, lang: 'df' },
@@ -57,12 +62,18 @@ given divisor isnt 0:     // a guarda evita
   { code: `action dobro(n: Integer) -> Integer:
     yield n * 2
 
-out dobro("texto")        // String onde se esperava Integer`, lang: 'df' },
+monitor:
+    out dobro("texto")        // String onde se esperava Integer
+handle Error as e:
+    out e.message`, lang: 'df' },
   {"callout": {"tipo": "dica", "titulo": "Como resolver", "texto": "Converta antes (int, float, str), ou ajuste a anotacao.\n'dataforge check .' aponta a maioria destes antes de rodar."}},
   {"h2": "DF0401 — Nome nao definido"},
   {"p": "O nome nao existe em nenhum escopo visivel deste ponto.\n\nQuando ha algo parecido, a mensagem sugere — o caso mais comum e erro de\ndigitacao. Quando nao ha, geralmente o nome foi usado antes de receber\nvalor, ou esta em outro escopo."},
   { code: `contador := 0
-out contadr        // DF0401: voce quis dizer 'contador'?`, lang: 'df' },
+monitor:
+    out contadr        // DF0401: voce quis dizer 'contador'?
+handle Error as e:
+    out e.message`, lang: 'df' },
   {"callout": {"tipo": "dica", "titulo": "Como resolver", "texto": "Confira a grafia, e lembre que a atribuicao e ':=' — 'x = 1' nao cria x.\nVariavel criada dentro de um bloco nao existe fora dele."}},
   {"h2": "DF0501 — Modulo nao encontrado"},
   {"p": "O 'adopt' procurou em tres lugares e nao achou:\n\n  1. biblioteca padrao (Arcane.*)\n  2. arquivos ao lado do que faz o import\n  3. forge_modules/, subindo ate achar um forge.toml"},
@@ -71,11 +82,17 @@ out contadr        // DF0401: voce quis dizer 'contador'?`, lang: 'df' },
   {"h2": "DF0601 — Indice ou chave invalida"},
   {"p": "Leitura fora da faixa de um cluster, ou de uma chave que o vault nao tem.\n\nEm cluster de n itens, os indices validos vao de 0 a n-1 — ou de -1 a -n\ncontando do fim. O erro classico e usar len(x) como indice, quando o\nultimo e len(x) - 1."},
   { code: `itens := [10, 20, 30]
-out itens[3]        // DF0601: so ha 0, 1 e 2
+monitor:
+    out itens[3]        // DF0601: so ha 0, 1 e 2
+handle Error as e:
+    out e.message
 out itens[-1]       // 30, o ultimo
 
 v := {"nome": "ana"}
-out v["idade"]      // DF0601: a chave nao existe`, lang: 'df' },
+monitor:
+    out v["idade"]      // DF0602: a chave nao existe
+handle Error as e:
+    out e.message`, lang: 'df' },
   {"callout": {"tipo": "dica", "titulo": "Como resolver", "texto": "Confira o tamanho antes:   given len(itens) bigger i:\nUse valor de reserva:      v[\"idade\"] ?? 0\nOu confirme a chave:       given v.has(\"idade\"):"}},
   {"h2": "DF0701 — Erro lancado pelo programa"},
   {"p": "Alguem chamou 'trigger'. Nao e uma falha da linguagem: e o programa\nsinalizando uma condicao que ele mesmo considera invalida."},

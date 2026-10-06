@@ -8,10 +8,14 @@ consome a API de fato usa: OpenAPI, Insomnia, Postman e `curl`.
 ## Conceitos
 
 ```dataforge
+adopt Kiln
 adopt Arcane.API as API
 
+server servidor on 8080:
+    route GET "/itens":
+        respond {"itens": []}
+
 out API.openapi(servidor, {"titulo": "Minha API"})
-out API.insomnia(servidor)
 out API.curl(servidor)
 ```
 

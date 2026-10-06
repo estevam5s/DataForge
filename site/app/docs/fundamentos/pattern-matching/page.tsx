@@ -85,11 +85,14 @@ point Usuario(nome := n, idade := i) when i smaller 18:
   {"p": "`given` já é o ternário (`a given c otherwise b`). Usar a mesma palavra numa guarda criaria ambiguidade real no parser: em `point n given x`, ele não saberia se `given` abre uma guarda ou um ternário. `when` resolve isso."},
   {"h2": "Três regras que evitam surpresa"},
   {"list": ["Os `point` são testados **de cima para baixo**; o primeiro que casa vence.", "Ordene do **específico ao geral** — uma captura no topo torna tudo abaixo inalcançável, e o `check` acusa isso (`point-inalcancavel`).", "A exaustividade **é** verificada em cinco formas — e um `default` continua sendo a saída quando você não quer tratar o resto."]},
-  { code: `match n:
-    point x:              # captura tudo
-        yield "pegou tudo"
-    point 5:              # INALCANÇÁVEL
-        yield "nunca chega aqui"` },
+  { code: `action classificar(n):
+    match n:
+        point x:              # captura tudo
+            yield "pegou tudo"
+        point 5:              # INALCANÇÁVEL  # df: permitir point-inalcancavel
+            yield "nunca chega aqui"
+
+out classificar(5)        # pegou tudo` },
 
   {"h2": "O que fica de fora, dito antes de rodar"},
   {"p": "Um caso esquecido devolve `void` em silêncio — e `void` costuma atravessar meia dúzia de chamadas antes de virar erro em outro lugar, longe da causa. O `check` avisa (`match-incompleto`) em cinco formas:"},

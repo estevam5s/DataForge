@@ -50,10 +50,15 @@ formulário quer ver os cinco erros de uma vez, não um por vez.
 Repare:
 
 ```dataforge
+dados := {"nome": 42}
+problemas := []
+
 given "nome" not in dados:
     problemas.append("falta o nome")
 orif typeof(dados["nome"]) isnt "String":
     problemas.append("nome deve ser String")
+
+out problemas      // ["nome deve ser String"]
 ```
 
 O `orif` é essencial: sem ele, o segundo teste rodaria mesmo quando a chave não

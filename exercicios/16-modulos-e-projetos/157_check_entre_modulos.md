@@ -51,8 +51,25 @@ sempre: comparar contra uma fonte de verdade, não reler o código.
 ## O que o faz calar, e por que isso importa igual
 
 ```dataforge
-x := L.sem_tipo("qualquer coisa")   // 'action sem_tipo(x)' — sem tipo
-out x.campo_que_nao_existe          // passa, e está certo passar
+adopt Arcane.IO as IO
+adopt Arcane.Process as Proc
+
+// loja.df: uma ação SEM tipo de retorno
+IO.write("loja.df", """action sem_tipo(x):
+    yield x
+
+relay sem_tipo
+""")
+
+IO.write("main.df", """adopt ./loja as L
+
+x := L.sem_tipo("qualquer coisa")
+out x.campo_que_nao_existe
+""")
+
+// o check não tem o que provar, e cala — está certo calar
+r := Proc.run(["dataforge", "check", "main.df"])
+assert r["exit_code"] is 0
 ```
 
 Um falso alarme ensina a ignorar mensagens — e aí os verdadeiros também
@@ -89,6 +106,9 @@ máquina. Escrever direto nela deixa lixo; apagá-la no fim destrói o
 temporário dos outros programas. O certo é uma subpasta com nome único:
 
 ```dataforge
+adopt Arcane.OS as OS
+adopt Arcane.IO as IO
+
 pasta := $"{OS.temp_dir()}/df-157-{randint(100000, 999999)}"
 IO.mkdir(pasta)
 ```
@@ -97,9 +117,14 @@ IO.mkdir(pasta)
 
 ```dataforge
 adopt Arcane.Process as Proc
+adopt Arcane.IO as IO
+
+caminho := "exemplo.df"
+IO.write(caminho, "x := 1\nout x\n")
 
 r := Proc.run(["dataforge", "check", caminho])
 saida := r["stdout"] + r["stderr"]
+out r["exit_code"]      // 0 — nenhum erro
 ```
 
 `Proc.run` devolve um vault com `stdout`, `stderr` e `code`. Note que

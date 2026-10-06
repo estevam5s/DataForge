@@ -11,9 +11,17 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   {"h2": "O problema"},
   {"p": "Um arquivo de log com um milhão de linhas. Você quer os erros. A forma ansiosa:"},
-  { code: `linhas := IO.read("app.log").lines()        # 1 milhão de strings
-registros := linhas >> morph interpretar     # mais 1 milhão de vaults
-erros := registros >> sift e: e["nivel"] is "ERROR"` },
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "INFO subiu\\nERROR disco cheio\\nINFO fim")
+
+action interpretar(linha):
+    yield {"nivel": linha.split(" ")[0]}
+
+linhas := IO.read("app.log").lines()        # num log real, 1 milhão de strings
+registros := linhas >> morph l: interpretar(l)    # mais 1 milhão de vaults
+erros := registros >> sift e: e["nivel"] is "ERROR"
+out len(erros)` },
   {"p": "Três cópias completas dos dados na memória — e talvez você só queira ver o primeiro erro."},
   {"h2": "A forma incremental"},
   { code: `stream action linhas_do_log():
@@ -34,7 +42,25 @@ stream action apenas(fonte, nivel):
 erros := apenas(interpretar(linhas_do_log()), "ERROR")` },
   {"p": "Montar a cadeia **não lê nada**. Uma linha entra, atravessa os três estágios, sai — e só então a próxima começa. A memória usada é a de uma linha."},
   {"h2": "O ganho em first()"},
-  { code: `primeiro := apenas(interpretar(linhas_do_log()), "ERROR").first()` },
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "INFO subiu\\nERROR disco cheio")
+
+stream action linhas_do_log():
+    cycle l in IO.read("app.log").lines():
+        emit l
+
+stream action interpretar(fonte):
+    cycle linha in fonte:
+        emit {"nivel": linha.split(" ")[0], "texto": linha}
+
+stream action apenas(fonte, nivel):
+    cycle r in fonte:
+        given r["nivel"] is nivel:
+            emit r
+
+primeiro := apenas(interpretar(linhas_do_log()), "ERROR").first()
+out primeiro["texto"]` },
   {"p": "Isso lê até o primeiro erro e **para**. Se ele estiver na linha 3, as outras 999.997 nunca são tocadas."},
   {"h2": "O padrão de três estágios"},
   {"table": {"head": ["Estágio", "Faz", "Não faz"], "rows": [["**Origem**", "produz os itens brutos", "não interpreta"], ["**Transformação**", "dá estrutura a cada item", "não valida"], ["**Filtro**", "descarta o que não interessa", "não decide o destino"]]}},
@@ -56,10 +82,23 @@ erros := apenas(interpretar(linhas_do_log()), "ERROR")` },
         emit {...}             # processa normalmente` },
   {"p": "No fim, o consumidor separa os dois fluxos. Ninguém perde dado e ninguém para o processamento por causa de uma linha torta. Um `monitor` em volta de tudo abortaria o pipeline inteiro na primeira falha."},
   {"h2": "Agregar sem materializar"},
-  { code: `contagem := {}
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "INFO subiu\\nERROR disco cheio\\nINFO fim")
+
+stream action linhas_do_log():
+    cycle l in IO.read("app.log").lines():
+        emit l
+
+stream action interpretar(fonte):
+    cycle linha in fonte:
+        emit {"nivel": linha.split(" ")[0]}
+
+contagem := {}
 cycle registro in interpretar(linhas_do_log()):
     nivel := registro["nivel"]
-    contagem[nivel] := contagem.get(nivel, 0) + 1` },
+    contagem[nivel] := contagem.get(nivel, 0) + 1
+out contagem      # {INFO: 2, ERROR: 1}` },
   {"p": "O acumulador cresce com o número de **níveis distintos** (3), não com o número de linhas. Essa é a diferença entre um agregado e uma cópia."},
   {"h2": "Normalizar na entrada"},
   { code: `"nome": nome.trim().title(),        # "  ANA SILVA " → "Ana Silva"

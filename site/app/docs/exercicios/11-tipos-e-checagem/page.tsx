@@ -186,7 +186,7 @@ out typeof(idade)        // Integer`, lang: 'df' },
   {"p": "`cast valor as Tipo` converte explicitamente."},
   { code: `cast "42" as Integer     // 42
 cast 3.9 as Integer      // 3     — trunca, não arredonda
-cast "abc" as Integer    // erro`, lang: 'df' },
+cast "abc" as Integer    // erro`, lang: 'df', title: `encerra com 1` },
   {"p": "Note que `cast 3.9 as Integer` dá `3`, não `4`. Truncar é a regra; para arredondar use `round(3.9)`."},
   {"h3": "Passo a passo"},
   {"p": "1. O `cycle` percorre um valor de cada tipo e imprime seu nome. 2. Os `assert` fixam o contrato de `typeof` para todos os tipos. 3. A última parte confirma que uma conversão impossível dispara erro em vez de devolver lixo silenciosamente."},
@@ -246,7 +246,7 @@ dataforge check src/ --strict     # avisos também falham`, lang: 'bash' },
   {"p": "O analisador é **deliberadamente otimista**: quando não consegue provar que algo está errado, fica calado. Um falso alarme atrapalha mais do que um alerta perdido, porque ensina a ignorar as mensagens."},
   {"p": "Por isso, isto passa no `check` e falha ao rodar:"},
   { code: `divisor := 0
-out 10 / divisor      // o valor só é conhecido em tempo de execução`, lang: 'df' },
+out 10 / divisor      // o valor só é conhecido em tempo de execução`, lang: 'df', title: `encerra com 1` },
   {"h3": "Erros dentro de `monitor`"},
   {"p": "Código dentro de um `monitor:` existe justamente para conter falhas. Por isso o analisador **rebaixa erros a avisos** ali dentro — provocar uma falha de propósito é legítimo."},
   {"h3": "Experimente"},
@@ -315,10 +315,15 @@ assert round(media(notas), 2) is 8.33, "media"`, lang: 'df', title: `exercicios/
   {"p": "A segunda é quase sempre melhor para entrada de usuário: quem preencheu um formulário quer ver os cinco erros de uma vez, não um por vez."},
   {"h3": "O detalhe do `orif`"},
   {"p": "Repare:"},
-  { code: `given "nome" not in dados:
+  { code: `dados := {"nome": 42}
+problemas := []
+
+given "nome" not in dados:
     problemas.append("falta o nome")
 orif typeof(dados["nome"]) isnt "String":
-    problemas.append("nome deve ser String")`, lang: 'df' },
+    problemas.append("nome deve ser String")
+
+out problemas      // ["nome deve ser String"]`, lang: 'df' },
   {"p": "O `orif` é essencial: sem ele, o segundo teste rodaria mesmo quando a chave não existe, e `dados[\"nome\"]` estouraria. `orif` só é avaliado se o `given` foi falso — ou seja, se a chave existe."},
   {"h3": "Saída esperada"},
   { code: `media das notas: 8.33
@@ -374,11 +379,17 @@ assert envolver(42).tipo is "Integer", "envolver guarda o tipo"`, lang: 'df', ti
   {"p": "A segunda comunica intenção. Numa base de código grande, essa diferença é o que separa \"falta anotar\" de \"está anotado como flexível\"."},
   {"h3": "Estreitando o tipo"},
   {"p": "Aceitar `Any` não significa tratar tudo igual. O padrão é estreitar logo na entrada:"},
-  { code: `match v:
-    point Integer as n:
-        yield $"inteiro {n}"
-    point String as s:
-        yield $"texto de {len(s)} letras"`, lang: 'df' },
+  { code: `action descrever(v):
+    match v:
+        point Integer as n:
+            yield $"inteiro {n}"
+        point String as s:
+            yield $"texto de {len(s)} letras"
+        default:
+            yield "outro"
+
+out descrever(7)        // inteiro 7
+out descrever("olá")    // texto de 3 letras`, lang: 'df' },
   {"p": "Cada `point Tipo as nome` faz duas coisas ao mesmo tempo: **testa** o tipo e **liga** o valor a um nome já com aquele tipo garantido. É o equivalente DataForge do *type narrowing* do TypeScript."},
   {"h3": "A ordem dos `point` importa"},
   {"p": "Padrões são testados de cima para baixo, e o primeiro que casa vence. Coloque os específicos antes dos gerais:"},

@@ -16,6 +16,8 @@ const blocos: Bloco[] = [
   {"h2": "Uso"},
   { code: `adopt documento as D
 
+texto := "# Título\\n\\n## Parte um\\n\\nUm **parágrafo**."
+
 out D.para_html("# Título\\n\\nUm **parágrafo**.")
 out D.sumario(texto)      // os títulos, com nível e âncora`, lang: 'df' },
   {"h2": "API"},

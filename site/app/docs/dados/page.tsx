@@ -69,11 +69,15 @@ out somar_por(vendas, "regiao", "valor")
   {"h2": "4. Descrever"},
   { code: `adopt Arcane.Analytics as An
 
+vendas := [
+    {"produto": "cafe", "valor": 120.0}, {"produto": "cha", "valor": 60.0},
+    {"produto": "acucar", "valor": 30.0}
+]
 valores := [v["valor"] cycle v in vendas]
 
-out An.media(valores)
-out An.mediana(valores)
-out An.desvio_padrao(valores)
+out An.mean(valores)
+out An.median(valores)
+out An.stdev(valores)
 out min(valores), max(valores)
 `, lang: 'df' },
   {"p": "**Média e mediana juntas dizem mais que qualquer uma sozinha.** Quando as duas se afastam, há assimetria — um valor muito alto puxando a média —, e é o sinal de que a média não representa o conjunto."},

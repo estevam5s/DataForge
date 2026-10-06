@@ -16,10 +16,18 @@ const blocos: Bloco[] = [
   {"h2": "Uso"},
   { code: `adopt tentativa as R
 
+tentativas := [0]
+action buscar_api():
+    tentativas[0] += 1
+    given tentativas[0] smaller 2:
+        trigger "a rede oscilou"
+    yield {"ok": yes}
+
 dados := R.repetir(lambda => buscar_api(), 3)
 
 politica := R.politica(5, 0.1, 2.0)
-dados := R.com_politica(lambda => buscar_api(), politica)`, lang: 'df' },
+dados := R.com_politica(lambda => buscar_api(), politica)
+out dados`, lang: 'df' },
   {"h2": "API"},
   {"p": "O que `relay` exporta — 8 símbolos:"},
   { code: `record Politica

@@ -344,10 +344,29 @@ Banco.increment(db, "produtos", "estoque", -1, {"id": 7})`, lang: 'df' },
   {"p": "Dois caixas vendendo o mesmo item ao mesmo tempo leem 10, ambos escrevem 9, e uma unidade desaparece do controle sem nenhum erro aparecer. Foi medido: em quatro threads fazendo 200 incrementos cada, a forma ingênua perde cerca de um terço."},
   {"h3": "`savepoint`: quando a regra é \"vende o que tem\""},
   {"p": "Um item sem estoque não precisa derrubar a venda inteira. O savepoint é uma transação **dentro** da transação: ele desfaz só a parte dele."},
-  { code: `monitor:
-    total += Banco.savepoint(db, "item", tentar_item)
-handle Error as e:
-    recusados.append(item["sku"])`, lang: 'df' },
+  { code: `adopt Arcane.Database as Banco
+
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT, preco REAL, estoque INTEGER)")
+Banco.execute(db, "INSERT INTO produtos VALUES ('CAF', 18.0, 5), ('LEI', 6.5, 0)")
+
+total := 0.0
+recusados := []
+cycle item in [{"sku": "CAF", "quantidade": 1}, {"sku": "LEI", "quantidade": 2}]:
+    action tentar_item():
+        p := Banco.query_one(db, "SELECT * FROM produtos WHERE sku = ?", [item["sku"]])
+        given p["estoque"] smaller item["quantidade"]:
+            trigger "sem estoque"
+        Banco.execute(db, "UPDATE produtos SET estoque = estoque - ? WHERE sku = ?",
+            [item["quantidade"], item["sku"]])
+        yield p["preco"] * item["quantidade"]
+
+    monitor:
+        total += Banco.savepoint(db, "item", tentar_item)
+    handle Error as e:
+        recusados.append(item["sku"])
+
+out total, recusados      // 18.0 ["LEI"]`, lang: 'df' },
   {"p": "O SQLite não aninha `BEGIN`, mas aninha savepoint — `Banco.transacao` dentro de outra vira savepoint sozinho."},
   {"h3": "O que este exercício mostra"},
   {"table": {"head": ["Parte", "Ideia"], "rows": [["1", "a venda como uma unidade, dentro de `transacao`"], ["2", "uma venda que dá certo"], ["3", "uma que falha **no meio**, e não deixa rastro"], ["4", "`savepoint` para recusar um item sem perder a venda"]]}},
@@ -492,14 +511,22 @@ assert Banco.integrity(db)["ok"]
 
 out "221 ok — relatorios e busca"`, lang: 'df', title: `exercicios/29-banco-e-crud/223_relatorios_e_busca.df` },
   {"h3": "Conceitos"},
-  { code: `Banco.aggregate(db, "vendas",
+  { code: `adopt Arcane.Database as Banco
+
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL)")
+Banco.execute(db, "CREATE TABLE produtos (nome TEXT, sku TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 30.0), ('rui', 'cha', 12.0)")
+Banco.execute(db, "INSERT INTO produtos VALUES ('cafe torrado', 'C1')")
+
+Banco.aggregate(db, "vendas",
                 {"receita": ["sum", "valor"], "vendas": ["count", "*"]},
                 group_by := "vendedor", order_by := "receita DESC")
 
 Banco.group_count(db, "vendas", "categoria")
 
 Banco.create_search(db, "produtos", ["nome", "sku"])
-Banco.search(db, "produtos", "cafe")
+out Banco.search(db, "produtos", "cafe")
 
 Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
 Banco.indexes(db, "vendas")
@@ -529,7 +556,9 @@ Banco.search(db, "produtos", "merce")     // acha "mercearia"`, lang: 'df' },
   {"p": "não o índice."},
   {"h3": "O plano da consulta"},
   {"p": "A linha que importa é a que diz `SCAN` em vez de `SEARCH`:"},
-  { code: `Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
+  { code: `adopt Arcane.Database as Banco
+
+Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
 // {"varre_tabela": yes, "aviso": "le a tabela inteira: SCAN vendas"}
 
 Banco.create_index(db, "vendas", ["vendedor"])
@@ -661,7 +690,9 @@ assert "nome" in sql
 
 out "222 ok — migracoes"`, lang: 'df', title: `exercicios/29-banco-e-crud/224_migracoes.df` },
   {"h3": "Conceitos"},
-  { code: `steady MIGRACOES := [
+  { code: `adopt Arcane.Database as Banco
+
+steady MIGRACOES := [
     {"version": 1, "description": "clientes",
      "up":   "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT);",
      "down": "DROP TABLE clientes;"},

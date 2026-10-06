@@ -42,7 +42,7 @@ perdido, porque ensina a ignorar as mensagens.
 
 Por isso, isto passa no `check` e falha ao rodar:
 
-```dataforge
+```dataforge encerra com 1
 divisor := 0
 out 10 / divisor      // o valor só é conhecido em tempo de execução
 ```

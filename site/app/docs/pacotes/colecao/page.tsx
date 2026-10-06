@@ -15,6 +15,10 @@ const blocos: Bloco[] = [
   {"p": "Cluster já tem `map`, `filter` e `unique`. Falta o que aparece sempre que se mexe com dados: agrupar por chave, particionar numa varredura só, janela deslizante, ordenar por campo."},
   {"h2": "Uso"},
   { code: `adopt colecao as C
+
+pessoas := [{"nome": "Ana", "cidade": "Rio"}, {"nome": "Rui", "cidade": "Rio"},
+            {"nome": "Bia", "cidade": "Recife"}]
+
 out C.agrupar(pessoas, lambda p => p["cidade"])
 out C.particionar([1,2,3,4], lambda n => n % 2 is 0)
 out C.zip([1,2], ["a","b"])`, lang: 'df' },

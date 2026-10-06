@@ -42,7 +42,9 @@ const blocos: Bloco[] = [
   {"p": "**Lavra** é a extração de um veio de minério — e `lavrar` também é redigir um documento. As duas coisas que este módulo faz: um esquema é *lavrado*, e a consulta *lavra* dele exatamente o minério que quer. Segue a metáfora da forja, como [Kiln](/docs/kiln), [Crucible](/docs/crucible) e [Vitrine](/docs/vitrine)."},
   {"h2": "O esquema nasce dos seus records"},
   {"p": "Esta é a decisão que define o módulo. **Não há uma segunda linguagem de esquema ao lado da linguagem:**"},
-  { code: `record Usuario:
+  { code: `adopt Arcane.Lavra as Lavra
+
+record Usuario:
     id: Integer
     nome: String
     email: String

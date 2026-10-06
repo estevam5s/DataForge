@@ -167,7 +167,7 @@ relay buscar
  {"p": "Enquanto não há `relay`, **tudo** é público — e cada coisa que alguém descobre e passa a usar vira contrato sem você saber. O `relay` é o momento em que você decide, e quanto mais cedo, menor o estrago."},
  {"code": """// no fim de src/main.df
 relay cpf, cnpj, email, cep, Resultado
-""", "lang": "df"},
+""", "lang": "df", "title": 'trecho de src/main.df'},
  {"p": "A partir daí o analisador ajuda: `V.interna()` passa a ser acusado **antes de rodar**, na máquina de quem usa."},
 
  {"h2": "Assine o que você promete"},

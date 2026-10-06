@@ -21,6 +21,30 @@ mark @app.comando(["ajuda", "help"])
 action ajudar(ctx):
     ctx.responder("Mande /cadastro.")`, lang: 'df' },
   {"p": "Ele casa com `/nome`, com `/nome argumento` e com **`/nome@meubot`** — a última forma é a que o Telegram usa em grupo, e um bot que não a trata parece mudo lá dentro, funcionando em privado."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`."},
+  { code: `// O contexto dos exemplos desta página: o app do bot e o que os
+// tratadores chamam. O token é o de exemplo — nada sai para a rede antes
+// de 'app.rodar()', e 'Tg.testar(app)' conversa com ele sem token nenhum.
+adopt Arcane.Telegram as Tg
+adopt Arcane.Logging as Log
+
+token := "123456:AAHexemplo"
+app := Tg.app(token)
+
+action salvar(nome, email):
+    out $"salvo: {nome} <{email}>"
+
+action assinante(_id):
+    yield yes
+
+action resultados_de(_texto):
+    yield []
+
+action consulta_demorada():
+    yield [12, 7, 30]
+
+action resumo(dados):
+    yield $"{len(dados)} itens, total {sum(dados)}"`, lang: 'df', title: `contexto desta página` },
   {"p": "O `ajuda` alimenta `app.publicar_comandos()`, que manda o menu ao Telegram. Sem o menu, a lista que aparece ao digitar `/` vem vazia, e um bot sem menu parece quebrado."},
   {"h2": "Texto, botão e mídia"},
   { code: `mark @app.texto("^preco de (.+)$")

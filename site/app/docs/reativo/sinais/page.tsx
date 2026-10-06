@@ -14,6 +14,15 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   {"h2": "O derivado é preguiçoso e memorizado"},
   {"p": "Ele só recalcula quando **alguém lê** e alguma dependência mudou. Recalcular na escrita faria uma cadeia de dez derivados rodar dez vezes por mudança — e a maioria deles nunca é lida."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: os sinais que os derivados leem, e a lista onde os efeitos anotam o que viram."},
+  { code: `// O contexto dos exemplos desta página: os sinais que os derivados e
+// efeitos abaixo leem, e a lista onde os efeitos anotam o que viram.
+adopt Arcane.Reativo as R
+
+vistos := []
+itens := R.sinal([1, 2, 3])
+subtotal := R.sinal(120.0)
+cupom := R.sinal(5.0)`, lang: 'df', title: `contexto desta página` },
   { code: `contas := {"n": 0}
 
 action calcular():

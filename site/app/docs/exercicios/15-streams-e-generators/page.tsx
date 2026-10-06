@@ -359,9 +359,18 @@ out $"primeiro erro: {primeiro_erro["mensagem"]}"
 assert primeiro_erro["mensagem"] is "falha ao conectar", "para no primeiro"`, lang: 'df', title: `exercicios/15-streams-e-generators/148_stream_leitura.df` },
   {"h3": "O problema"},
   {"p": "Um arquivo de log com um milhão de linhas. Você quer os erros. A forma ansiosa:"},
-  { code: `linhas := IO.read("app.log").lines()      // 1 milhão de strings na memória
-registros := linhas >> morph interpretar   // mais 1 milhão de vaults
-erros := registros >> sift e: e["nivel"] is "ERROR"`, lang: 'df' },
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "INFO inicio\\nERROR disco cheio\\nINFO fim")
+
+action interpretar(linha):
+    partes := linha.split(" ")
+    yield {"nivel": partes[0], "texto": partes[1:].join(" ")}
+
+linhas := IO.read("app.log").lines()      // num log real, 1 milhão de strings na memória
+registros := linhas >> morph l: interpretar(l)   // mais 1 milhão de vaults
+erros := registros >> sift e: e["nivel"] is "ERROR"
+out len(erros)      // 1`, lang: 'df' },
   {"p": "Três cópias completas dos dados, e você talvez só queira ver o primeiro erro."},
   {"h3": "A forma incremental"},
   {"p": "Cada estágio é um `stream action` que consome o anterior:"},
@@ -617,7 +626,15 @@ assert por_setor["vendas"].length() is 2, "duas pessoas em vendas"`, lang: 'df',
   {"h3": "Erros que atravessam o pipeline"},
   {"p": "O ponto mais delicado de um ETL: **uma linha ruim não pode derrubar as outras**."},
   {"p": "A solução aqui é fazer o erro viajar como um dado:"},
-  { code: `emit {"__erro__": $"campos de menos: '{linha.trim()}'"}`, lang: 'df' },
+  { code: `stream action interpretar(linhas):
+    cycle linha in linhas:
+        partes := linha.split(";")
+        given len(partes) smaller 3:
+            emit {"__erro__": $"campos de menos: '{linha.trim()}'"}
+            skip
+        emit {"nivel": partes[0], "hora": partes[1], "texto": partes[2]}
+
+out interpretar(["ERROR;10:00;falhou", "  so-um-campo "]).take(2)`, lang: 'df' },
   {"p": "Cada estágio seguinte reconhece o marcador e o repassa intacto:"},
   { code: `match item:
     point {"__erro__": e}:

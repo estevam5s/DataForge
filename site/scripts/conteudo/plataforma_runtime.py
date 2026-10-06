@@ -23,7 +23,9 @@ PAGINAS = [
 
  {"h2": "A indentação vira token"},
  {"p": "Blocos por indentação exigem que o lexer conte colunas e emita marcas — não há chave para o parser casar:"},
- {"code": """given x > 5:
+ {"code": """x := 7
+
+given x > 5:
     out "grande"
 out "fim"
 """, "lang": "df"},
@@ -208,7 +210,11 @@ IO.write(IO.join(base, "trabalho.txt"), "…")
 
  {"h2": "Arquivo grande: não carregue inteiro"},
  {"p": "`IO.read` traz tudo para a memória. Para um arquivo maior que a RAM, processe por partes — ver [complexidade de espaço](/docs/big-o/espaco)."},
- {"code": """// O(n) de espaço: o arquivo inteiro na memória
+ {"code": """adopt Arcane.IO as IO
+
+IO.write("grande.csv", "id,valor\\n1,10\\n2,20\\n3,30\\n4,40")   // num caso real, gigabytes
+
+// O(n) de espaço: o arquivo inteiro na memória
 todas := IO.read("grande.csv").split("\\n")
 
 // O(1) de espaço: uma linha por vez

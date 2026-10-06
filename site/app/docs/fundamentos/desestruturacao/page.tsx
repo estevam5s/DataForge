@@ -23,7 +23,7 @@ out p, q` },
   {"p": "O lado direito é avaliado **inteiro antes** de qualquer atribuição acontecer. Por isso não há variável temporária nem risco de sobrescrever `p` antes de ler."},
   {"h3": "Quantidade errada falha"},
   { code: `m, n := [1, 2, 3]
-# Cannot unpack 3 value(s) into 2 name(s)` },
+# Cannot unpack 3 value(s) into 2 name(s)`, title: 'encerra com 1' },
   {"p": "Isso é deliberado. Um `[1, 2, 3]` chegando onde se esperavam dois valores quase sempre significa que a suposição sobre os dados estava errada — e falhar alto é melhor que descartar o `3` em silêncio."},
   {"h2": "Com ...resto"},
   { code: `primeiro, ...outros := [1, 2, 3, 4, 5]

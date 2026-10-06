@@ -13,6 +13,21 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "`Arcane.Database` é o SQLite, que vem com o Python. Um arquivo, transação real, chave estrangeira, índice, busca textual — e nada a instalar."},
+  {"p": "Os exemplos desta página usam o banco e o app abaixo."},
+  { code: `adopt Kiln
+adopt Arcane.Database as Banco
+
+// um banco em memória com as tabelas que os exemplos usam
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL, quando TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 120.0, '2026-09-01'), ('rui', 'cha', 80.0, '2026-09-02'), ('ana', 'cafe', 45.0, '2026-09-03')")
+
+dados := {"sku": "CAF-1", "nome": "Café", "preco": 18.0}
+lote := [{"sku": "CAF-1", "nome": "Café", "preco": 19.0},
+         {"sku": "LEI-1", "nome": "Leite", "preco": 6.5}]
+
+app := Kiln.forge("livraria")`, lang: 'df', title: `contexto desta página` },
   { code: `adopt Arcane.Database as Banco
 
 db := Banco.connect("loja.db")      // ou Banco.memory(), para teste
@@ -56,7 +71,9 @@ Banco.query(db, $"SELECT * FROM produtos WHERE sku = '{sku}'")`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "`void` vira `IS NULL`", "texto": "`coluna = NULL` nunca é verdadeiro em SQL, nem quando a coluna é nula. Quem escreve `void` quer dizer \"está vazio\", e é isso que o módulo gera."}},
   {"h2": "Escrita que não duplica"},
   {"p": "O catálogo que chega por CSV toda noite, o cliente que se cadastra duas vezes, o produto que dois caixas lançam ao mesmo tempo:"},
-  { code: `Banco.upsert(db, "produtos", dados, "sku")      // "inserido" ou "atualizado"
+  { code: `adopt Arcane.Database as Banco
+
+Banco.upsert(db, "produtos", dados, "sku")      // "inserido" ou "atualizado"
 
 r := Banco.upsert_many(db, "produtos", lote, "sku")
 out $"{r["inseridos"]} novos, {r["atualizados"]} atualizados"`, lang: 'df' },
@@ -126,7 +143,9 @@ Banco.vacuum(db)                  // devolve o espaço das linhas apagadas`, lan
   {"p": "A conexão é utilizável de **várias threads** — o acesso é serializado por uma trava, e o modo `WAL` fica ligado. Sem isso, a primeira consulta de qualquer servidor estoura com `SQLite objects created in a thread can only be used in that same thread`."},
   {"p": "O que a trava **não** protege é a lógica de quem lê-e-depois-escreve. Para isso, `increment`, `upsert` e `transacao`."},
   {"h2": "Testar"},
-  { code: `db := Banco.memory()     // em memória, some ao terminar`, lang: 'df' },
+  { code: `adopt Arcane.Database as Banco
+
+db := Banco.memory()     // em memória, some ao terminar`, lang: 'df' },
   {"p": "E, para que um teste que grava não seja visto pelo seguinte, [`Crucible.banco(db)`](/docs/tecnicas/instantaneos) abre uma transação e a desfaz no fim de cada trial."},
 ];
 

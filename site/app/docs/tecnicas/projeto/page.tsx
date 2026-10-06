@@ -30,7 +30,7 @@ tests/
 forge.toml`, lang: 'text' },
   {"p": "E cada módulo declara sua interface:"},
   { code: `// regras.df
-relay LIMITE_CRITICO, situacao_de, precisa_repor` },
+relay LIMITE_CRITICO, situacao_de, precisa_repor`, title: 'trecho de regras.df' },
   {"h2": "Por que separar"},
   {"p": "O critério prático é **o que muda junto**:"},
   {"list": ["Trocar o limite de estoque crítico → mexe só em `regras.df`", "Trocar o terminal por uma página web → mexe só em `apresentacao.df`", "Acrescentar um campo ao produto → mexe em `modelo.df` e em quem usa o campo"]},

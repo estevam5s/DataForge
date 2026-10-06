@@ -15,6 +15,9 @@ const blocos: Bloco[] = [
   {"h2": "Expandir listas"},
   { code: `a := [1, 2]
 b := [3, 4]
+antes := [1, 2]
+novo := 9
+depois := [3, 4]
 
 out [...a, ...b, 5]           # [1, 2, 3, 4, 5]
 out [0, ...a]                 # [0, 1, 2]
@@ -41,15 +44,22 @@ copia.append(4)
 out original, copia           # [1, 2, 3] [1, 2, 3, 4]` },
   {"p": "Cria uma lista **nova**. É \"rasa\" porque objetos *dentro* da lista continuam compartilhados — para uma cópia profunda existe `deep_copy`."},
   {"h2": "Coletar com ...resto"},
-  { code: `primeiro, ...outros := [1, 2, 3, 4]
-{nome, ...campos} := usuario` },
+  { code: `usuario := {"nome": "Ana", "idade": 30, "email": "ana@x.com"}
+
+primeiro, ...outros := [1, 2, 3, 4]
+{nome, ...campos} := usuario
+out primeiro, outros, nome, campos` },
   {"p": "Detalhes em [Desestruturação](/docs/fundamentos/desestruturacao)."},
   {"h2": "Em pattern matching"},
-  { code: `match lista:
-    point [primeiro, ...resto]:
-        yield $"comeca com {primeiro}, mais {len(resto)}"
-    point ["dizer", ...palavras]:
-        yield $"dizendo: {palavras.join(" ")}"` },
+  { code: `action descrever(lista):
+    match lista:
+        point ["dizer", ...palavras]:
+            yield $"dizendo: {palavras.join(" ")}"
+        point [primeiro, ...resto]:
+            yield $"comeca com {primeiro}, mais {len(resto)}"
+
+out descrever(["dizer", "oi", "mundo"])
+out descrever([1, 2, 3])` },
   {"h2": "O que pode ser expandido"},
   {"list": ["`Cluster` — os elementos", "`String` — os caracteres", "`Vault` — as chaves (em lista) ou os pares (em vault)", "`Stream` — materializa e expande", "Um `record` ou instância, dentro de `{…}` — os campos"]},
   {"p": "Espalhar um número ou `void` dispara erro com a mensagem explicando o que se espera."},

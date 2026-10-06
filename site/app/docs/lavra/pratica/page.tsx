@@ -32,6 +32,119 @@ const blocos: Bloco[] = [
         esquema_test.df
         usuario_test.df`, lang: 'text' },
   {"p": "A regra que faz a diferença: **`dominio/` não importa `Arcane.Lavra`**. O cálculo de preço não muda porque a API mudou de forma, e um teste de domínio não precisa montar esquema nenhum."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está."},
+  { code: `// O contexto dos exemplos desta página: a loja, os dados e o banco de
+// exemplo que os resolvedores consultam. Num projeto, cada parte mora no
+// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.
+adopt Kiln
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+    email: String
+
+record Cliente:
+    id: Integer
+    nome: String
+
+record Pedido:
+    id: Integer
+    numero: Integer
+    total: Float
+    cliente_id: Integer
+
+record Produto:
+    id: Integer
+    nome: String
+    preco: Float
+
+record Relatorio:
+    linhas: Integer
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+usuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]
+pedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]
+produtos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]
+
+// O banco de exemplo: as mesmas perguntas que um banco de verdade
+// responderia, sobre as listas acima.
+blueprint BancoDeExemplo:
+    action pedidos(usuario_id, limite := 10):
+        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]
+    action pedidos_do_usuario(usuario_id):
+        yield self.pedidos(usuario_id)
+    action varios(_conexao, _tabela, ids):
+        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+    action achar(_conexao, _tabela, id):
+        achados := [p cycle p in produtos given p.id is id]
+        yield achados[0] given len(achados) bigger 0 otherwise void
+    action inserir(_conexao, _tabela, dados):
+        yield dados
+
+Banco := spawn BancoDeExemplo()
+conexao := "banco-de-exemplo"
+token := "token-de-exemplo"
+
+action autenticar(_token):
+    yield {"id": 1, "papel": "admin"}
+
+action achar_usuario(raiz, args, ctx):
+    achados := [u cycle u in usuarios given u.id is args["id"]]
+    yield achados[0] given len(achados) bigger 0 otherwise void
+
+action criar(raiz, args, ctx):
+    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])
+
+action classificar(valor, ctx):
+    yield typeof(valor)
+
+action gerar_relatorio(usuario, args, ctx):
+    yield Relatorio(len(pedidos))
+
+action preco_de(produto, args, ctx):
+    yield produto.preco
+
+action buscar_clientes(ids):
+    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+
+esq := Lavra.esquema("loja")
+Lavra.tipo(esq, Usuario)
+Lavra.tipo(esq, Cliente)
+Lavra.tipo(esq, Pedido)
+Lavra.tipo(esq, Produto)
+Lavra.tipo(esq, Relatorio)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)
+
+consulta := """
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+"""
+
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}
+action listar_produtos(raiz, args, ctx):
+    yield Lavra.pagina(produtos, primeiros := args["primeiros"], depois := args["depois"])
+
+action criar_produto(raiz, args, ctx):
+    yield Produto(len(produtos) + 1, args["dados"]["nome"], args["dados"]["preco"])
+
+action alterar_produto(raiz, args, ctx):
+    yield produtos[0]
+
+action apagar_produto(raiz, args, ctx):
+    yield yes`, lang: 'df', title: `contexto desta página` },
   { code: `// dominio/preco.df — sem uma linha de Lavra
 action preco_final(produto, cupom):
     base := produto.preco
@@ -49,7 +162,9 @@ action preco_de(produto, args, ctx):
 Lavra.campo(esq, "Produto", "preco_final", "Float!",
     args := {"cupom": "String"}, resolve := preco_de)`, lang: 'df' },
   {"h2": "CRUD completo"},
-  { code: `// ── ler ──
+  { code: `adopt Arcane.Lavra as Lavra
+
+// ── ler ──
 Lavra.busca(esq, "produto", "Produto", args := {"id": "Integer!"},
     resolve := lambda r, a, ctx => Banco.achar(ctx["banco"], "produtos", a["id"]))
 
@@ -117,14 +232,24 @@ crucible "usuario":
         assert "nome" in problemas[0]["dica"]`, lang: 'df' },
   {"p": "Três coisas valem um teste próprio, e são as que mais quebram:"},
   {"list": ["**O esquema fecha.** Um `conferir` no teste é o que impede uma subida quebrada.", "**O N+1 não voltou.** Conte as idas ao banco, e não o resultado: um lote que devolve o valor certo e consulta cinquenta vezes passa em qualquer teste que só olhe os dados.", "**A consulta guardada ainda vale.** Valide cada arquivo de `consultas/` contra o esquema atual; é assim que uma mudança que quebra o cliente aparece na CI."]},
-  { code: `crucible "as consultas guardadas ainda valem":
+  { code: `adopt Arcane.IO as IO
+adopt Arcane.Lavra as Lavra
+
+// cada consulta que o app manda de verdade, guardada em consultas/
+IO.mkdir("consultas")
+IO.write("consultas/usuario.lavra", "busca:\\n    usuario(id: 1):\\n        nome\\n")
+
+// no projeto, o esquema vem de E.montar(); aqui, do contexto acima
+crucible "as consultas guardadas ainda valem":
     cycle arquivo in IO.list_dir("consultas"):
         trial arquivo:
-            problemas := Lavra.validar(E.montar(), IO.read($"consultas/{arquivo}"))
+            problemas := Lavra.validar(esq, IO.read($"consultas/{arquivo}"))
             assert len(problemas) is 0, $"{arquivo}: {problemas}"`, lang: 'df' },
   {"h2": "Documentação"},
   {"p": "A do esquema sai do esquema — `descricao` em cada campo, e `Lavra.descrever` ou `Lavra.texto_do_esquema` para lê-la. Uma página escrita à mão ao lado envelheceria em silêncio, que é o defeito que este projeto persegue em todo lugar."},
-  { code: `Lavra.campo(esq, "Produto", "preco_final", "Float!",
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.campo(esq, "Produto", "preco_final", "Float!",
     args := {"cupom": "String"},
     resolve := preco_de,
     descricao := "O preço com o cupom aplicado. Sem cupom, é o preço de tabela.")

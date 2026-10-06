@@ -137,7 +137,10 @@ def _corpo(caminho):
 
 
 #: Um bloco de código no .md, com a linguagem que a cerca declara.
-_CERCA = re.compile(r"^```(\w*)\s*$")
+#: O que vem depois da linguagem vira o título do bloco: "```df encerra
+#: com 1" marca um trecho que termina em erro DE PROPÓSITO — e quem
+#: executa os blocos do site cobra exatamente esse código de saída.
+_CERCA = re.compile(r"^```(\w*)(?:[ \t]+(.+?))?\s*$")
 _TABELA = re.compile(r"^\|(.+)\|\s*$")
 _SEPARADOR = re.compile(r"^\|[\s:|-]+\|\s*$")
 
@@ -185,8 +188,11 @@ def _markdown_para_blocos(texto, nivel_base=3):
                     # Marcá-la como tal faria o verificador tentar
                     # compilá-la, e reprovar um exemplo correto.
                     "lavra": "lavra"}
-            blocos.append({"code": "\n".join(corpo).rstrip(),
-                           "lang": mapa.get(lang, "text")})
+            bloco = {"code": "\n".join(corpo).rstrip(),
+                     "lang": mapa.get(lang, "text")}
+            if cerca.group(2):
+                bloco["title"] = cerca.group(2).strip()
+            blocos.append(bloco)
             continue
 
         if nua.startswith("#"):

@@ -139,7 +139,9 @@ out "229 ok"`, lang: 'df', title: `exercicios/33-lavra/232_lavra_basico.df` },
             numero`, lang: 'lavra' },
   {"h3": "O esquema nasce dos seus records"},
   {"p": "Esta é a decisão que define o módulo:"},
-  { code: `record Usuario:
+  { code: `adopt Arcane.Lavra as Lavra
+
+record Usuario:
     id: Integer
     nome: String
     email: String
@@ -153,13 +155,17 @@ Lavra.tipo(esq, Usuario)`, lang: 'df' },
   {"p": "É a única forma de a promessa valer alguma coisa: se um `String!` pudesse voltar vazio, quem consome teria de conferir cada campo mesmo assim."},
   {"h3": "Campo calculado"},
   {"p": "`pedidos` não existe no record `Usuario` — ele é uma relação, e quem responde por ele é o resolvedor:"},
-  { code: `action pedidos_de(u):
+  { code: `adopt Arcane.Lavra as Lavra
+
+action pedidos_de(u):
     yield [p cycle p in pedidos given p.usuario_id is u.id]
 
 Lavra.campo(esq, "Usuario", "pedidos", "[Pedido!]!", resolve := pedidos_de)`, lang: 'df' },
   {"p": "Repare que `pedidos_de` recebe **um** argumento. A assinatura completa é `(pai, args, ctx)`, e o Lavra chama com quantos a ação aceitar — exigir os três faria toda linha carregar um `_, _` que não diz nada."},
   {"h3": "`conferir` fecha o esquema"},
-  { code: `Lavra.conferir(esq)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.conferir(esq)`, lang: 'df' },
   {"p": "Confere que todo tipo citado existe, que todo contrato é cumprido e que há ao menos uma busca. Ele falha **aqui** — na montagem —, e não na primeira consulta que por acaso pedir aquele campo, que pode ser meses depois, em produção."},
   {"h3": "Apelidos"},
   { code: `busca:
@@ -318,7 +324,9 @@ out "230 ok"`, lang: 'df', title: `exercicios/33-lavra/233_lavra_n1_e_limites.df
   { code: `action cliente_do_pedido(p, _args, ctx):
     yield Lavra.pedir(ctx, "clientes", p.cliente_id)`, lang: 'df' },
   {"p": "E o lote é declarado no contexto da consulta:"},
-  { code: `ctx := Lavra.contexto({})
+  { code: `adopt Arcane.Lavra as Lavra
+
+ctx := Lavra.contexto({})
 _ := Lavra.lote(ctx, "clientes", buscar_clientes)`, lang: 'df' },
   {"h3": "Por que o teste conta a IDA, e não o resultado"},
   {"p": "Este é o ponto do exercício. Um lote que devolve o valor certo e mesmo assim consulta vinte vezes **passa em qualquer teste que só olhe os dados**:"},
@@ -337,12 +345,16 @@ assert len(idas) is 1, "UMA ida — sem o lote seriam 20"`, lang: 'df' },
   {"p": "**A ordem da resposta é a ordem do pedido.** A função recebe as chaves e devolve os valores na MESMA ordem — ou um vault de chave para valor, que não depende de ordem nenhuma. Uma lista fora de ordem é o bug clássico da técnica: cada pedido recebe o cliente de outro, e **nada falha**."},
   {"h3": "Os limites"},
   {"p": "Um grafo com ciclo deixa pedir `pedido.cliente.pedidos.cliente…` para sempre:"},
-  { code: `Lavra.limites(esq, profundidade := 8, complexidade := 1000, itens := 500)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.limites(esq, profundidade := 8, complexidade := 1000, itens := 500)`, lang: 'df' },
   {"table": {"head": ["Limite", "O que impede"], "rows": [["`profundidade`", "a consulta funda num grafo com ciclo"], ["`complexidade`", "uma consulta curta que pede um milhão de itens"], ["`itens`", "um resolvedor que devolve a tabela inteira num dia de pico"]]}},
   {"p": "Os três são conferidos **antes** de resolver qualquer coisa. A consulta funda é a forma mais barata de derrubar um servidor de consulta: cabe num tuíte, e o servidor gasta tudo o que tem antes de responder."},
   {"h3": "Paginação por cursor"},
   {"p": "Paginar por posição (`pule 3, traga 3`) quebra do jeito mais difícil de ver: se alguém insere uma linha entre a página 1 e a 2, um item **desaparece** — ele desceu para a posição que já foi lida."},
-  { code: `p1 := Lavra.pagina(pedidos, primeiros := 3)
+  { code: `adopt Arcane.Lavra as Lavra
+
+p1 := Lavra.pagina(pedidos, primeiros := 3)
 p2 := Lavra.pagina(pedidos, primeiros := 3, depois := p1["info"]["cursor_fim"])`, lang: 'df' },
   {"p": "Com cursor, a página seguinte começa exatamente onde a anterior parou."},
   {"h3": "O erro parcial"},
@@ -499,7 +511,23 @@ assert mapa["tipos"]["Venda"] is "vendas"
 out "231 ok"`, lang: 'df', title: `exercicios/33-lavra/234_lavra_servidor_e_federacao.df` },
   {"h3": "Contratos"},
   {"p": "Um **contrato** são campos que vários tipos prometem ter:"},
-  { code: `Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
+  { code: `adopt Arcane.Lavra as Lavra
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+esq := Lavra.esquema("cms")
+
+action que_tipo(valor):
+    yield "Video" given "minutos" in valor.fields otherwise "Artigo"
+
+Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
 Lavra.tipo(esq, Video, cumpre := ["Conteudo"])
 
 Lavra.contrato(esq, "Conteudo", {"id": "Integer", "titulo": "String"},
@@ -520,10 +548,14 @@ Lavra.contrato(esq, "Conteudo", {"id": "Integer", "titulo": "String"},
         titulo`, lang: 'lavra' },
   {"p": "Quem lê a consulta sabe, sem abrir o resolvedor, se aquilo muda alguma coisa — e é o que permite a um intermediário guardar uma `busca` em cache e nunca uma `mudanca`."},
   {"p": "**Entrada e saída são tipos diferentes**"},
-  { code: `Lavra.entrada(esq, {"titulo": "String"}, nome := "NovoArtigo")`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.entrada(esq, {"titulo": "String"}, nome := "NovoArtigo")`, lang: 'df' },
   {"p": "O `Artigo` que sai tem `id`; o `NovoArtigo` que entra não tem. Usar o mesmo tipo nos dois lados obrigaria a marcar metade dos campos como opcionais — e aí nenhum deles seria conferido."},
   {"h3": "Servir por HTTP"},
-  { code: `par := Lavra.em_segundo_plano(esq)
+  { code: `adopt Arcane.Lavra as Lavra
+
+par := Lavra.em_segundo_plano(esq)
 app := par[0]
 porta := par[1]`, lang: 'df' },
   {"p": "Uma rota, um método:"},
@@ -543,7 +575,9 @@ Lavra.estender(portao, "Conta", "vendas", "[Venda!]!", resolve := vendas_da_cont
   {"p": "**Conflito de nome é erro**"},
   {"p": "Dois serviços que declaram `Usuario` param a composição. Fundir os dois em silêncio faria a resposta depender da **ordem do `juntar`** — que funciona na máquina de quem escreveu e muda quando alguém reordena duas linhas."},
   {"p": "**O mapa**"},
-  { code: `out Lavra.mapa(portao)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+out Lavra.mapa(portao)`, lang: 'df' },
   {"p": "É a resposta para \"quem declara isto?\" — a pergunta que mais se faz num esquema federado, e a que mais custa responder lendo código de três repositórios."},
   {"h3": "Saída esperada"},
   { code: `{acervo: [{titulo: Sobre a forja}, {titulo: Como fundir, minutos: 12}]}

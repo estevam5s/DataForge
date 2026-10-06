@@ -24,7 +24,11 @@ out [n * 2 cycle n in nums given n % 2 is 1]    # os dois` },
 [2, 4, 6]
 [2, 6, 10]`, lang: 'text', title: `saída` },
   {"h2": "Sobre outras fontes"},
-  { code: `out [c.upper() cycle c in "dataforge" given c isnt "a"]     # sobre texto
+  { code: `stream action contar(ate):
+    cycle i from 1 to ate:
+        emit i
+
+out [c.upper() cycle c in "dataforge" given c isnt "a"]     # sobre texto
 out [k cycle k in {"a": 1, "b": 2}]                        # sobre as chaves
 out [x * 10 cycle x in contar(4)]                          # sobre um stream` },
   {"h2": "Vaults"},

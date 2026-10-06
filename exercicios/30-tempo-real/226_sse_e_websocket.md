@@ -104,7 +104,15 @@ exatamente o que se quer.
 ## `fechar` com aperto de mão
 
 ```dataforge
-ws.fechar(1000, "fim")
+adopt Kiln
+
+app := Kiln.forge("chat")
+
+action despedida(req, ws):
+    ws.enviar("até logo")
+    ws.fechar(1000, "fim")
+
+Kiln.ws(app, "/ws", despedida)
 ```
 
 Cortar o socket faria o `onerror` disparar do outro lado, e quem

@@ -24,6 +24,8 @@ adopt Arcane.Excel as Xls
 
 // 1. os dados
 banco := DB.connect("vendas.db")
+DB.execute(banco, "CREATE TABLE IF NOT EXISTS vendas (produto TEXT, regiao TEXT, qtd INTEGER, preco REAL)")
+DB.execute(banco, "INSERT INTO vendas VALUES ('cafe', 'sul', 4, 18.0), ('cha', 'norte', 2, 9.5), ('pao', 'sul', 12, 0.8)")
 registros := DB.query(banco, "SELECT * FROM vendas ORDER BY qtd DESC")
 
 // 2. a pergunta

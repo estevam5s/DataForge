@@ -43,11 +43,18 @@ comunicando"* — é o lema de Go, e vale igual aqui.
 Como `receive` devolve `void` quando a fila esvazia:
 
 ```dataforge
+channel canal
+cycle n in [1, 2, 3]:
+    canal.send(n)
+
+colhidos := []
 persist yes:
     item := canal.receive()
     given item is void:
         halt
     colhidos.append(item)
+
+out colhidos      // [1, 2, 3]
 ```
 
 ## Fila de trabalho
@@ -55,6 +62,9 @@ persist yes:
 O mesmo canal serve para distribuir tarefas:
 
 ```dataforge
+action executar(t):
+    out $"executando {t}"
+
 channel tarefas
 cycle t in ["compilar", "testar", "empacotar"]:
     tarefas.send(t)

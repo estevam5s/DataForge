@@ -736,7 +736,9 @@ cycle n in [100000, 200000, 400000, 800000]:
  {"p": "O quicksort é `O(n log n)` no caso **médio** e `O(n²)` no pior: uma entrada infeliz custa caro. O `append` é `O(1)` **amortizado**: não existe sequência de appends que fuja disso. Ver [melhor, médio e pior](/docs/big-o/casos)."},
  {"h2": "Onde isso muda a decisão"},
  {"list": ["**Construir uma lista com `append` num laço é linear**, e não quadrático. A alternativa \"esperta\" — `saida := [...saida, x]` — **é** quadrática, porque copia a cada volta.", "**Num sistema de tempo real, o amortizado não basta.** A cópia acontece de verdade, e naquela volta o prazo estoura. Ali se pré-aloca.", "**Um vault tem a mesma história**, com um detalhe a mais: ele também cresce por realocação, e uma colisão ruim de chaves degrada a busca."]},
- {"code": """// linear: cada append é O(1) amortizado
+ {"code": """fonte := range(0, 1000)
+
+// linear: cada append é O(1) amortizado
 saida := []
 cycle x in fonte:
     saida.append(x)
@@ -744,7 +746,9 @@ cycle x in fonte:
 // quadrático: cada volta copia a lista inteira
 saida := []
 cycle x in fonte:
-    saida := [...saida, x]""", "lang": "df"},
+    saida := [...saida, x]
+
+out len(saida)      // 1000 — o mesmo resultado, a outro custo""", "lang": "df"},
  {"p": "O `dataforge big-o` acusa o segundo — é o [padrão 4](/docs/big-o/padroes) da lista de armadilhas."},
  {"h2": "Por onde seguir"},
  {"cards": [{"href": "/docs/big-o/estruturas", "title": "Custo das estruturas", "desc": "o que cada operação de cluster, vault e string custa"}, {"href": "/docs/big-o/casos", "title": "Melhor, médio e pior", "desc": "e por que o médio é o que se observa"}, {"href": "/docs/big-o/constantes", "title": "A constante que decide", "desc": "quando o algoritmo pior no papel ganha na máquina"}]},
@@ -1013,17 +1017,33 @@ igual: yes
 
  {"h2": "O N+1: o O(n) que ninguém vê"},
  {"p": "Buscar uma lista e depois, para cada item, buscar o relacionado. O código parece linear e **é** linear — em consultas, que é a unidade cara:"},
- {"code": """// N+1: uma consulta pela lista, e mais uma por cliente
+ {"code": """adopt Arcane.Database as DB
+
+db := DB.connect(":memory:")
+DB.execute(db, "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT)")
+DB.execute(db, "CREATE TABLE pedidos (cliente_id INTEGER, total REAL)")
+DB.execute(db, "INSERT INTO clientes (nome) VALUES ('Ana'), ('Rui')")
+DB.execute(db, "INSERT INTO pedidos VALUES (1, 80.0), (1, 20.0), (2, 35.5)")
+
+// N+1: uma consulta pela lista, e mais uma por cliente
 soma := 0.0
 cycle c in DB.select(db, "clientes"):
     linhas := DB.query(db, "SELECT total FROM pedidos WHERE cliente_id = ?", [c["id"]])
     cycle l in linhas:
         soma += l["total"]
+out soma      // 135.5
 """, "lang": "df"},
- {"code": """// uma consulta so: o banco agrupa, e volta uma vez
+ {"code": """adopt Arcane.Database as DB
+
+db := DB.connect(":memory:")
+DB.execute(db, "CREATE TABLE pedidos (cliente_id INTEGER, total REAL)")
+DB.execute(db, "INSERT INTO pedidos VALUES (1, 80.0), (1, 20.0), (2, 35.5)")
+
+// uma consulta so: o banco agrupa, e volta uma vez
 soma := 0.0
 cycle l in DB.query(db, "SELECT cliente_id, SUM(total) AS t FROM pedidos GROUP BY cliente_id", []):
     soma += l["t"]
+out soma      // 135.5
 """, "lang": "df"},
  {"code": """N+1 (501 consultas): 6.5 ms
 uma consulta:        1.0 ms
@@ -1083,13 +1103,19 @@ DB.query(db, "SELECT * FROM pedidos WHERE id > ? ORDER BY id LIMIT 20", [ultimo_
 
  {"h2": "Ler arquivo: o custo é o bloco"},
  {"p": "Disco não entrega byte, entrega **bloco**. Ler um arquivo de `n` bytes em blocos de `B` custa `O(n/B)` acessos — e é por isso que ler de mil em mil linhas ganha de ler de uma em uma, com a mesma classe assintótica."},
- {"code": """// carrega o arquivo inteiro na memoria: O(n) de espaco
-linhas := IO.read_lines("grande.csv")
+ {"code": """adopt Arcane.IO as IO
+
+IO.write("grande.csv", "1,cafe\\n2,leite\\n3,pao")
+
+// carrega o arquivo inteiro na memoria: O(n) de espaco
+linhas := IO.read("grande.csv").lines()
 
 // um item por vez: O(1) de espaco, e o mesmo O(n) de tempo
 stream action registros(caminho):
-    cycle linha in IO.read_lines(caminho):
-        emit split(linha, ",")
+    cycle linha in IO.read(caminho).lines():
+        emit linha.split(",")
+
+out registros("grande.csv").take(2)
 """, "lang": "df"},
  {"p": "A segunda forma processa arquivo maior que a memória quando a fonte é preguiçosa. Ver [complexidade de espaço](/docs/big-o/espaco) e [generators](/docs/fundamentos/generators)."},
 

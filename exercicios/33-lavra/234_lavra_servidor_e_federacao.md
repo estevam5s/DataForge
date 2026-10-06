@@ -9,6 +9,22 @@ Sirva o esquema por HTTP e componha dois serviços num só.
 Um **contrato** são campos que vários tipos prometem ter:
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+esq := Lavra.esquema("cms")
+
+action que_tipo(valor):
+    yield "Video" given "minutos" in valor.fields otherwise "Artigo"
+
 Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
 Lavra.tipo(esq, Video, cumpre := ["Conteudo"])
 
@@ -52,6 +68,8 @@ e é o que permite a um intermediário guardar uma `busca` em cache e nunca uma
 ### Entrada e saída são tipos diferentes
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 Lavra.entrada(esq, {"titulo": "String"}, nome := "NovoArtigo")
 ```
 
@@ -62,6 +80,8 @@ deles seria conferido.
 ## Servir por HTTP
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 par := Lavra.em_segundo_plano(esq)
 app := par[0]
 porta := par[1]
@@ -111,6 +131,8 @@ máquina de quem escreveu e muda quando alguém reordena duas linhas.
 ### O mapa
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 out Lavra.mapa(portao)
 ```
 

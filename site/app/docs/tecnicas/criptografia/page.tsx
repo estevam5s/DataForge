@@ -23,7 +23,9 @@ Crypto.hash_file(caminho, "sha256")` },
   {"callout": {"tipo": "atencao", "texto": "`md5` e `sha1` estão disponíveis para compatibilidade (checksums, integridade de arquivo), mas **não use para senhas nem assinaturas** — os dois são quebrados para fins de segurança."}},
   {"h2": "Senhas"},
   {"p": "Este é o uso mais importante do módulo, e o que mais se erra:"},
-  { code: `guardada := Crypto.hash_password("minha-senha")
+  { code: `adopt Arcane.Crypto as Crypto
+
+guardada := Crypto.hash_password("minha-senha")
 # pbkdf2_sha256$200000$<sal>$<derivada>
 
 Crypto.verify_password("minha-senha", guardada)     # yes
@@ -31,11 +33,20 @@ Crypto.verify_password("outra", guardada)           # no` },
   {"p": "`hash_password` deriva a senha com **sal aleatório** e 200 mil iterações de PBKDF2. Guarde a string inteira — ela contém o algoritmo, o número de iterações e o sal."},
   {"callout": {"tipo": "perigo", "titulo": "Nunca guarde senha em hash simples", "texto": "`sha256(senha)` é rápido demais: uma GPU testa bilhões por segundo. O PBKDF2 é lento **de propósito**, e o sal impede tabelas pré-computadas."}},
   {"h2": "HMAC — autenticar mensagens"},
-  { code: `assinatura := Crypto.hmac(chave, mensagem)
-Crypto.hmac_verify(chave, mensagem, assinatura)     # yes/no` },
+  { code: `adopt Arcane.Crypto as Crypto
+
+chave := "segredo-compartilhado"
+mensagem := "pedido 1042 pago"
+
+assinatura := Crypto.hmac(chave, mensagem)
+out Crypto.hmac_verify(chave, mensagem, assinatura)     # yes` },
   {"p": "Use para verificar que uma mensagem veio de quem diz ter vindo — webhooks, tokens, cookies assinados."},
   {"h2": "Comparação em tempo constante"},
-  { code: `Crypto.constant_time_equals(recebido, esperado)` },
+  { code: `adopt Arcane.Crypto as Crypto
+
+esperado := "token-abc"
+recebido := "token-abc"
+out Crypto.constant_time_equals(recebido, esperado)     # yes` },
   {"p": "Comparar segredos com `is` vaza informação pelo **tempo**: uma comparação que falha no primeiro caractere retorna mais rápido que uma que falha no último. `hmac_verify` já faz isso internamente."},
   {"h2": "Cifrar um arquivo"},
   {"p": "Guardar um contrato, um backup ou um `.env` em disco pede uma cifra de verdade — e não o `xor_cipher` que também mora neste módulo, que é brinquedo educativo."},
@@ -59,7 +70,9 @@ Cofre.informacao_do_cofre("contrato.dfv")    # o cabeçalho, sem a senha` },
     "**Vazar pelo tempo** — é o motivo de a escolha ser ChaCha20 e não AES. O AES em software depende de tabelas, e o tempo de ler uma tabela varia com o que está em cache — que depende da chave. ChaCha20 não tem tabela nenhuma: é soma, rotação e XOR, sempre nas mesmas posições."]},
   {"callout": {"tipo": "atencao", "titulo": "O que ele não promete", "texto": "O Poly1305 multiplica inteiros grandes, e a multiplicação do Python não é de tempo constante. Para cifrar um arquivo no seu disco isso não importa. Para um canal em rede contra um adversário ativo, use TLS."}},
   {"h2": "Apagar de verdade"},
-  { code: `Cofre.apagar_seguro("contrato.pdf")      # sobrescreve, depois remove` },
+  { code: `adopt Arcane.Crypto as Cofre
+
+Cofre.apagar_seguro("contrato.pdf")      # sobrescreve, depois remove` },
   {"callout": {"tipo": "atencao", "texto": "Em disco magnético, sobrescrever dificulta a recuperação. Em **SSD não garante nada**: o controlador escreve em outro bloco, e o antigo continua lá, fora do alcance do sistema."}},
   {"h2": "Aleatoriedade segura"},
   { code: `Crypto.random_token(32)       # URL-safe, para links e sessões

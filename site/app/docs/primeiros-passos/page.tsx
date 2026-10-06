@@ -140,7 +140,11 @@ faltam 2 de 3`, lang: 'text', title: `saída` },
   {"h2": "Quando algo dá errado"},
   {"p": "O erro é parte da linguagem, não um acidente. Ele diz o que houve, **onde**, o que existia no lugar e o que fazer:"},
   { code: `precos := {"pao": 5}
-out precos["leite"] + 1`, title: `erro.df` },
+monitor:
+    out precos["leite"] + 1
+handle Error as e:
+    out e.message       // a chave "leite" não está neste vault
+out (precos["leite"] ?? 0) + 1      // 1 — com um padrão`, title: `erro.df` },
   { code: `erro[DF0602]: A chave "leite" não está neste vault.
   ┌─ erro.df:2:5
   │

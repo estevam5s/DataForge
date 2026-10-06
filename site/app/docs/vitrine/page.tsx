@@ -30,7 +30,9 @@ V.rodar(painel, porta := 8501)`, lang: 'df' },
               └──────────  o estado da sessão continua  ─────────────┘`, lang: 'text' },
   {"p": "Parece desperdício e é o contrário. Quem escreve nunca pensa em callback, em diffing, nem em qual pedaço da tela atualizar: a linha de cima sempre aconteceu antes da linha de baixo, como em qualquer programa."},
   {"p": "É por isso que um componente **devolve** o que quem escreve precisa. `V.botao(…)` devolve `yes` ou `no`; `V.entrada(…)` devolve o texto digitado. A linha seguinte já usa o valor:"},
-  { code: `given V.botao("Salvar"):
+  { code: `adopt Arcane.Vitrine as V
+
+given V.botao("Salvar"):
     salvar(V.entrada("Nome"))
     V.sucesso("Pronto.")`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "O preço", "texto": "A página precisa ser rápida o bastante para rodar a cada clique. Daí o [`V.cache`](/docs/vitrine/estado), que existe desde o primeiro dia e não como otimização posterior — e o [`V.formulario`](/docs/vitrine/componentes), para campos ligados a consulta pesada."}},

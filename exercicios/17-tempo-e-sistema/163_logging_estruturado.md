@@ -27,6 +27,8 @@ estruturados** e **destino configurável**.
 O nível do logger é um **piso**: com `WARN`, tudo abaixo é descartado sem custo.
 
 ```dataforge
+adopt Arcane.Logging as Log
+
 registro := Log.logger("pedidos", "DEBUG")     // durante o desenvolvimento
 registro := Log.logger("pedidos", "WARN")      // em produção
 ```

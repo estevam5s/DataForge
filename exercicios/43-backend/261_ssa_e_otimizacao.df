@@ -85,7 +85,16 @@ monitor:
     assert no
 handle Error as e:
     assert e.type is "DivisionByZeroError"
-    assert e.line is 84
+    divisao := e.line
+
+// A linha e conferida contra uma REFERENCIA, e nao contra um numero:
+// a pagina do site mostra este arquivo sem o cabecalho, e um numero
+// absoluto so valeria aqui. O 'trigger' fica onze linhas abaixo da
+// divisao — se ela tivesse sido dobrada, o erro viria da carga.
+monitor:
+    trigger "referencia"
+handle Error as referencia:
+    assert referencia.line - divisao is 11
 
 // e texto com numero nao dobra: mudaria a mensagem de erro
 assert K.otimizar('x := "a" + 1\n')["dobra-de-constante"] is 0

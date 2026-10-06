@@ -65,8 +65,17 @@ mais frágil: ela precisa saber a ordem das chaves estrangeiras.
 ## Teste instável
 
 ```dataforge
+adopt Crucible
+
+tentativas := [0]
+action consultar_a_api():
+    tentativas[0] += 1
+    given tentativas[0] smaller 2:
+        trigger "a rede oscilou"
+    yield {"ok": yes}
+
 r := Crucible.flaky(consultar_a_api, 3, 0.5)
-Crucible.expect(r["ok"]).to_be(yes)
+out r
 ```
 
 Existe para o que depende de rede, de relógio ou de escalonamento — e

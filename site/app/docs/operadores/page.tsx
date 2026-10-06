@@ -18,10 +18,16 @@ out 7 % 2      # 1
 out 7 ** 2     # 49
 out 7 ~/ 2     # 3      — divisão inteira` },
   {"callout": {"tipo": "atencao", "titulo": "Divisão inteira: use ~/", "texto": "`//` também funciona, mas é ambíguo: ele abre comentários. A regra é conservadora — **`//` é comentário**, salvo quando seguido de dígito, `(`, ou identificador que abre chamada, índice ou membro. Com `~/` você nunca precisa pensar nisso."}},
-  { code: `x := 7 // 2              # divisão inteira (dígito depois)
+  { code: `a := 7
+b := 2
+total := 10
+xs := [1, 2, 3]
+
+x := 7 // 2              # divisão inteira (dígito depois)
 y := total // len(xs)    # divisão inteira (chamada depois)
 z := 3  // marcar item   # COMENTÁRIO
-w := a // b              # COMENTÁRIO` },
+w := a // b              # COMENTÁRIO — w recebe só o a
+out x, y, z, w           # 3 3 3 7` },
   {"h2": "Comparação"},
   {"p": "Cada operador tem duas grafias, equivalentes. A forma por palavra lê melhor em condições longas; a simbólica é mais compacta."},
   {"table": {"head": ["Palavra", "Símbolo", "Significado"], "rows": [["`is`", "`==`", "igual"], ["`isnt` / `is not`", "`!=`", "diferente"], ["`bigger`", "`>`", "maior"], ["`smaller`", "`<`", "menor"], ["`bigger_eq`", "`>=`", "maior ou igual"], ["`smaller_eq`", "`<=`", "menor ou igual"]]}},

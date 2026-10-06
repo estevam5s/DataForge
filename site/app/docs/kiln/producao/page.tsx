@@ -64,7 +64,10 @@ route GET "/":
   ]}},
   {"callout": {"tipo": "nota", "titulo": "`append` não perde", "texto": "Medido: quatro threads chamando `append` 5 mil vezes cada entregaram 20.000 de 20.000 — a operação é atômica sob o GIL. O que perde é **ler-modificar-escrever**, e o que **lê para decidir o que escrever** (`remove`, `pop`, `insert`). Por isso o aviso do `check` não dispara em `append`: seria alarme em código que funciona."}},
   {"h2": "Modo debug"},
-  { code: `Kiln.config(app, "debug", yes)` },
+  { code: `adopt Kiln
+
+app := Kiln.forge("loja")
+Kiln.config(app, "debug", yes)` },
   {"p": "Com `debug`, o corpo do 500 traz a mensagem do erro e o traceback sai no terminal. **Deixe desligado em produção**: a mensagem de erro descreve a sua implementação para quem estiver olhando."},
   {"h2": "Antes de publicar"},
   {"table": {"head": ["Item", "Por quê"], "rows": [
@@ -87,7 +90,10 @@ EXPOSE 8080
 CMD ["run", "src/main.df"]` },
   {"p": "A imagem oficial já traz a linguagem e a biblioteca inteira; não há `pip install` nem `npm install` porque não há dependência nenhuma para instalar."},
   {"h2": "Saber o que está acontecendo"},
-  { code: `numeros := Kiln.stats(app)
+  { code: `adopt Kiln
+
+app := Kiln.forge("loja")
+numeros := Kiln.stats(app)
 out numeros["pedidos"], numeros["erros"], numeros["uptime"]` },
   {"p": "Toda resposta também sai com `X-Response-Time`, o que dá para medir latência sem instrumentar nada."},
 ];

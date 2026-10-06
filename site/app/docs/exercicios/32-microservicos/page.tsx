@@ -239,10 +239,21 @@ assert Malha.de("estoque") is cliente     // o MESMO objeto`, lang: 'df' },
   {"p": "Sem disjuntor, um serviço que cai **leva** os que dependem dele: cada pedido espera o prazo inteiro antes de falhar, as threads acabam, e o que estava de pé cai também. E o serviço caído nunca se recupera, porque nunca para de receber."},
   {"p": "O `entreaberto` existe para a volta: com cem threads esperando, abrir tudo de uma vez derruba o serviço no instante em que ele volta."},
   {"p": "**A conta que engana** — o disjuntor conta cada **tentativa**, não cada chamada:"},
-  { code: `cliente := Malha.cliente(base, {"tentativas": 4, "disjuntor": {"falhas": 3}})
+  { code: `adopt Kiln
+adopt Arcane.Malha as Malha
+
+server servico on 0:
+    route GET "/quebrado":
+        respond 500 json {"erro": "quebrado"}
+
+porta := Kiln.serve(servico, 0)
+base := $"http://127.0.0.1:{porta}"
+
+cliente := Malha.cliente(base, {"tentativas": 4, "disjuntor": {"falhas": 3}})
 r := cliente.get("/quebrado")
 assert r["tentativas"] is 4
-assert cliente.disjuntor.estado is "aberto"   // a PRIMEIRA chamada abriu`, lang: 'df' },
+assert cliente.disjuntor.estado is "aberto"   // a PRIMEIRA chamada abriu
+Kiln.stop(servico)`, lang: 'df' },
   {"p": "Quatro tentativas contra um limite de três: uma chamada só já abre. Ao calibrar, o limite precisa ser lido como \"tentativas até desistir\", e `cliente.disjuntor.falhas` mostra o número de verdade."},
   {"p": "**Um 4xx não abre o disjuntor.** Não é falha do serviço — o pedido está errado. Contar isso abriria o disjuntor por um bug de quem chama, e derrubaria uma dependência sadia."},
   {"h3": "O rastro atravessa a fronteira"},
@@ -551,7 +562,9 @@ assert r3["orfas"][0]["passo"] is "cobrar"`, lang: 'df' },
   {"p": "Um estorno que não passa deixa o sistema inconsistente, e isso precisa chegar a um humano. `ok` continua `no` mesmo que o resto tenha desfeito."},
   {"p": "E as compensações **seguintes ainda rodam**: o estoque preso por um estorno que não passou seria um segundo problema criado pelo primeiro."},
   {"p": "**3. Cada passo tem chave de idempotência estável**"},
-  { code: `s4 := Malha.saga("checkout", "pedido-4711")
+  { code: `adopt Arcane.Malha as Malha
+
+s4 := Malha.saga("checkout", "pedido-4711")
 assert s4.chave_de("cobrar") is "pedido-4711:cobrar"`, lang: 'df' },
   {"p": "Derivada do id da saga mais o nome do passo — **estável entre execuções**. É o que permite reprocessar uma fila: a saga roda de novo, `cobrar` reconhece a chave e não cobra duas vezes."},
   { code: `action cobrar(estado, chave):
@@ -563,7 +576,9 @@ assert s4.chave_de("cobrar") is "pedido-4711:cobrar"`, lang: 'df' },
 assert estoque["CAF-500"] is 6   // mas debitou DUAS`, lang: 'df' },
   {"p": "Idempotência é uma promessa que cada serviço faz por si. A saga não pode fabricá-la."},
   {"h3": "`conferir()` — antes de executar"},
-  { code: `s6 := Malha.saga("risco")
+  { code: `adopt Arcane.Malha as Malha
+
+s6 := Malha.saga("risco")
 s6.passo("consultar", lambda e, c: {"score": 700}, escreve := no)
 s6.passo("marcar", lambda e, c: void)
 assert s6.conferir() is ["marcar"]`, lang: 'df' },

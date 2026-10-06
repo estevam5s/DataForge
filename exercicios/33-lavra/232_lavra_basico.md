@@ -33,6 +33,8 @@ busca:
 Esta é a decisão que define o módulo:
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 record Usuario:
     id: Integer
     nome: String
@@ -70,6 +72,8 @@ voltar vazio, quem consome teria de conferir cada campo mesmo assim.
 por ele é o resolvedor:
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 action pedidos_de(u):
     yield [p cycle p in pedidos given p.usuario_id is u.id]
 
@@ -83,6 +87,8 @@ faria toda linha carregar um `_, _` que não diz nada.
 ## `conferir` fecha o esquema
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 Lavra.conferir(esq)
 ```
 

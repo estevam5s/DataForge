@@ -134,7 +134,7 @@ adopt {realcar as destacar} from textos       // seletivo, com apelido`, lang: '
   { code: `adopt {realcar as destacar, linha} from textos`, lang: 'df' },
   {"p": "Se dois módulos exportam `formatar`, você não precisa renomear nada na origem — resolve no ponto de importação:"},
   { code: `adopt {formatar as formatar_data} from datas
-adopt {formatar as formatar_moeda} from dinheiro`, lang: 'df' },
+adopt {formatar as formatar_moeda} from moeda`, lang: 'df' },
   {"h3": "Erro que ajuda"},
   {"p": "Pedir algo que o módulo não exporta:"},
   { code: `Module 'geometria' does not export: nao_existe.
@@ -255,7 +255,17 @@ relay LIMITE_CRITICO, situacao_de, precisa_repor`, lang: 'df' },
   { code: `assert situacao_de(Produto("X", "Y", 1, 0)) is Situacao.EmFalta`, lang: 'df' },
   {"p": "Se ela também formatasse a saída, testá-la exigiria comparar strings — e mudar o formato quebraria o teste da regra."},
   {"h3": "O detalhe do ternário"},
-  { code: `marca := "!" given precisa_repor(p) otherwise " "`, lang: 'df' },
+  { code: `record Produto:
+    nome: String
+    estoque: Integer
+    minimo: Integer
+
+action precisa_repor(p: Produto) -> Boolean:
+    yield p.estoque smaller_eq p.minimo
+
+p := Produto("Teclado", 2, 5)
+marca := "!" given precisa_repor(p) otherwise " "
+out $"{marca} {p.nome}"      // ! Teclado`, lang: 'df' },
   {"p": "Uma linha em vez de um `given`/`otherwise` de quatro. Vale para valores simples como este; para lógica maior, o bloco continua mais legível."},
   {"h3": "Saída esperada"},
   { code: `Inventario
@@ -378,8 +388,14 @@ dataforge run                 # executar`, lang: 'bash' },
   {"p": "Cada um sai com código diferente de zero em caso de falha."},
   {"h3": "TOML no seu próprio código"},
   {"p": "`Arcane.Serialization` lê e escreve TOML, útil para configuração da sua aplicação:"},
-  { code: `config := Serde.from_toml(IO.read("config.toml"))
-porta := Serde.json_path(config, "servidor.porta", 8080)`, lang: 'df' },
+  { code: `adopt Arcane.Serialization as Serde
+adopt Arcane.IO as IO
+
+IO.write("config.toml", "[servidor]\\nporta = 9090\\n")
+
+config := Serde.from_toml(IO.read("config.toml"))
+porta := Serde.json_path(config, "servidor.porta", 8080)
+out porta      // 9090 — e 8080 se a chave faltasse`, lang: 'df' },
   {"p": "O terceiro argumento de `json_path` é o padrão quando o caminho não existe — mais direto que encadear `given` para cada nível."},
   {"h3": "Saída esperada"},
   { code: `name = "meu-app"
@@ -511,7 +527,15 @@ dataforge test --fail-fast`, lang: 'bash' },
   { code: `action test_saque_acima_do_saldo():        // bom
 action test_sacar_2():                     // ruim`, lang: 'df' },
   {"p": "**Mensagem em cada assert.** Quando falha, é ela que você lê:"},
-  { code: `assert depois.saldo is 700, "saldo apos saque"`, lang: 'df' },
+  { code: `record Conta:
+    titular: String
+    saldo: Integer
+
+action sacar(conta, valor):
+    yield conta with {"saldo": conta.saldo - valor}
+
+depois := sacar(Conta("Ana", 1000), 300)
+assert depois.saldo is 700, "saldo apos saque"`, lang: 'df' },
   {"p": "**Um comportamento por caso.** Se um `test_tudo` falha, você não sabe qual das oito verificações quebrou."},
   {"h3": "Testando erros"},
   {"p": "O erro esperado é parte do contrato, e merece teste:"},
@@ -963,8 +987,25 @@ L.criar("CAF", 42)       // 'nome' expects String but got Integer`, lang: 'df' }
   {"p": "E os testes passavam: eles chamavam no **nível de topo**, onde o escopo global é o certo. O bug só aparecia dentro de uma ação."},
   {"p": "Quem pegou foi rodar o `check` no projeto grande. É a mesma lição de sempre: comparar contra uma fonte de verdade, não reler o código."},
   {"h3": "O que o faz calar, e por que isso importa igual"},
-  { code: `x := L.sem_tipo("qualquer coisa")   // 'action sem_tipo(x)' — sem tipo
-out x.campo_que_nao_existe          // passa, e está certo passar`, lang: 'df' },
+  { code: `adopt Arcane.IO as IO
+adopt Arcane.Process as Proc
+
+// loja.df: uma ação SEM tipo de retorno
+IO.write("loja.df", """action sem_tipo(x):
+    yield x
+
+relay sem_tipo
+""")
+
+IO.write("main.df", """adopt ./loja as L
+
+x := L.sem_tipo("qualquer coisa")
+out x.campo_que_nao_existe
+""")
+
+// o check não tem o que provar, e cala — está certo calar
+r := Proc.run(["dataforge", "check", "main.df"])
+assert r["exit_code"] is 0`, lang: 'df' },
   {"p": "Um falso alarme ensina a ignorar mensagens — e aí os verdadeiros também são ignorados. A calibragem atual é **zero erros** em 333 arquivos conhecidamente bons do repositório."},
   {"p": "Ele também cala **inteiro** quando a superfície do outro arquivo não é confiável:"},
   {"table": {"head": ["Cala quando", "Porque"], "rows": [["o outro arquivo **não compila**", "é problema dele, e o `check` sobre ele vai dizer isso"], ["há **ciclo de import**", "seguir entraria em laço"], ["a profundidade (4 níveis) acaba", "o custo cresce e o ganho não"], ["o `relay` nomeia algo calculado", "o conteúdo só existe em execução"]]}},
@@ -975,13 +1016,21 @@ out x.campo_que_nao_existe          // passa, e está certo passar`, lang: 'df' 
 …
 IO.remove_tree(pasta)       // apaga o temporário de TODOS os processos`, lang: 'df' },
   {"p": "`OS.temp_dir()` devolve `/var/folders/…/T` — compartilhada com toda a máquina. Escrever direto nela deixa lixo; apagá-la no fim destrói o temporário dos outros programas. O certo é uma subpasta com nome único:"},
-  { code: `pasta := $"{OS.temp_dir()}/df-157-{randint(100000, 999999)}"
+  { code: `adopt Arcane.OS as OS
+adopt Arcane.IO as IO
+
+pasta := $"{OS.temp_dir()}/df-157-{randint(100000, 999999)}"
 IO.mkdir(pasta)`, lang: 'df' },
   {"h3": "Rodar o `check` de dentro de um `.df`"},
   { code: `adopt Arcane.Process as Proc
+adopt Arcane.IO as IO
+
+caminho := "exemplo.df"
+IO.write(caminho, "x := 1\\nout x\\n")
 
 r := Proc.run(["dataforge", "check", caminho])
-saida := r["stdout"] + r["stderr"]`, lang: 'df' },
+saida := r["stdout"] + r["stderr"]
+out r["exit_code"]      // 0 — nenhum erro`, lang: 'df' },
   {"p": "`Proc.run` devolve um vault com `stdout`, `stderr` e `code`. Note que `\"sem erros\"` **contém** a palavra `erro` — conferir a ausência dela contradiz a conferência do sucesso, e foi o que a primeira versão deste exercício fez."},
   {"hr": true},
   {"p": "Rode um isolado com `dataforge run exercicios/16-modulos-e-projetos/151_adopt_e_relay.df`."},

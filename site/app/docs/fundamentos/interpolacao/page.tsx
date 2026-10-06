@@ -32,7 +32,16 @@ out $"{nome}"     # sai: Ana` },
   {"p": "Isso preserva código existente e permite escrever JSON, regex e templates de outros sistemas sem escapar nada."},
   {"h2": "O que cabe dentro"},
   {"p": "Qualquer expressão:"},
-  { code: `out $"{idade + 1}"                                  # aritmética
+  { code: `idade := 30
+saldo := 1250.5
+usuario := {"tags": ["admin", "beta"]}
+n := 3
+nums := [1, 2, 3]
+
+action moeda(v):
+    yield $"R$ {round(v, 2)}"
+
+out $"{idade + 1}"                                  # aritmética
 out $"{moeda(saldo)}"                               # chamada de ação
 out $"{usuario["tags"][0]}"                         # índices e chaves
 out $"{"par" given n % 2 is 0 otherwise "impar"}"   # ternário
@@ -42,23 +51,38 @@ out $"{[x * 2 cycle x in nums]}"                    # compreensão` },
   { code: `out $"{yes} {no} {void}"     # "yes no void", não "True False None"` },
   {"p": "Os valores usam as mesmas regras de `out`: um record com `toString` usa o seu `toString`, uma lista sai como `[1, 2, 3]`."},
   {"h2": "Chaves literais"},
-  { code: `out $"{{isso e literal}} e {nome} e interpolado"
+  { code: `nome := "Ana"
+out $"{{isso e literal}} e {nome} e interpolado"
 # {isso e literal} e Ana e interpolado` },
   {"h2": "Multilinha"},
-  { code: `out $"""
+  { code: `mes := "setembro"
+total := 1280.5
+
+out $"""
 Relatorio de {mes}
 {"-".repeat(30)}
 Total: {total}
 """` },
   {"h2": "Alinhar colunas"},
   {"p": "`pad_end` para texto, `pad_start` para número:"},
-  { code: `cycle p in produtos:
+  { code: `record Produto:
+    nome: String
+    qtd: Integer
+    preco: Float
+
+produtos := [Produto("Café", 3, 18.0), Produto("Pão", 12, 0.8)]
+
+cycle p in produtos:
     out $"{p.nome.pad_end(12)}{str(p.qtd).pad_start(5)}{str(p.preco).pad_start(10)}"` },
   { code: `Mouse          15      80.0
 Teclado         3     200.0`, lang: 'text', title: `saída` },
   {"h2": "Comparando com concatenação"},
-  { code: `antigo := "Ola, " + nome + "! Voce tem " + str(idade) + " anos."
-novo := $"Ola, {nome}! Voce tem {idade} anos."` },
+  { code: `nome := "Ana"
+idade := 30
+
+antigo := "Ola, " + nome + "! Voce tem " + str(idade) + " anos."
+novo := $"Ola, {nome}! Voce tem {idade} anos."
+assert antigo is novo` },
   {"p": "A segunda tem menos ruído, menos `+` e nenhum `str()`. As duas produzem exatamente o mesmo texto."},
   {"callout": {"tipo": "nota", "texto": "`$\"{}\"` com chaves vazias é erro do lexer: `Empty interpolation: '{}' needs an expression`. Melhor falhar do que produzir texto vazio em silêncio."}},
 ];

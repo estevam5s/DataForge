@@ -203,9 +203,16 @@ const colorido = codigo.replace(palavras, '<b>$1</b>');""", "lang": "javascript"
 
  {"h2": "E o OpenAPI, que é outra coisa"},
  {"p": "Esta página é a API **do site**. Se você quer o contrato de uma API que você escreveu em DataForge, o `Arcane.API` gera OpenAPI 3.1, coleção do Postman, do Insomnia, comandos `curl` e Markdown — tudo derivado das rotas registradas no seu servidor Kiln."},
- {"code": """adopt Arcane.API as API
+ {"code": """adopt Kiln
+adopt Arcane.API as API
+adopt Arcane.Serialization as Serde
 
-doc := API.openapi(minha_api, {"titulo": "Loja", "versao": "2.0"})""", "lang": "df"},
+server minha_api on 0:
+    route GET "/produtos":
+        respond {"produtos": []}
+
+doc := API.openapi(minha_api, {"titulo": "Loja", "versao": "2.0"})   // o documento, em JSON
+out Serde.from_json(doc)["info"]["title"]      // Loja""", "lang": "df"},
  {"p": "Em [OpenAPI, Insomnia e Postman](/docs/tecnicas/api)."},
 
  {"h2": "Onde continuar"},

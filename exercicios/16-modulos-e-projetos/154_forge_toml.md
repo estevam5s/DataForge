@@ -84,8 +84,14 @@ Cada um sai com código diferente de zero em caso de falha.
 aplicação:
 
 ```dataforge
+adopt Arcane.Serialization as Serde
+adopt Arcane.IO as IO
+
+IO.write("config.toml", "[servidor]\nporta = 9090\n")
+
 config := Serde.from_toml(IO.read("config.toml"))
 porta := Serde.json_path(config, "servidor.porta", 8080)
+out porta      // 9090 — e 8080 se a chave faltasse
 ```
 
 O terceiro argumento de `json_path` é o padrão quando o caminho não existe — mais

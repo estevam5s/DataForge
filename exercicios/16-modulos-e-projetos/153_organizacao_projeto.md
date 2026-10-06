@@ -69,7 +69,17 @@ formato quebraria o teste da regra.
 ## O detalhe do ternário
 
 ```dataforge
+record Produto:
+    nome: String
+    estoque: Integer
+    minimo: Integer
+
+action precisa_repor(p: Produto) -> Boolean:
+    yield p.estoque smaller_eq p.minimo
+
+p := Produto("Teclado", 2, 5)
 marca := "!" given precisa_repor(p) otherwise " "
+out $"{marca} {p.nome}"      // ! Teclado
 ```
 
 Uma linha em vez de um `given`/`otherwise` de quatro. Vale para valores simples

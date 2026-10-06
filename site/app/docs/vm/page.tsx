@@ -21,7 +21,9 @@ const blocos: Bloco[] = [
   {"p": "A análise é **opcional** para rodar e obrigatória no `check`: é a mesma função nos dois casos, e é por isso que o editor, o CI e a linha de comando nunca discordam."},
   {"h2": "A indentação vira token"},
   {"p": "Blocos por indentação exigem que o lexer conte colunas e emita marcas — não há chave para o parser casar:"},
-  { code: `given x > 5:
+  { code: `x := 7
+
+given x > 5:
     out "grande"
 out "fim"
 `, lang: 'df' },

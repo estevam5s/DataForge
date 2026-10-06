@@ -13,6 +13,21 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Os cinco sistemas que as pessoas pedem — livraria, biblioteca, loja, controle de estoque, PDV — têm o **mesmo esqueleto**. Esta página o constrói inteiro, e depois mostra o que muda em cada um."},
+  {"p": "Os exemplos desta página usam o banco e o app abaixo."},
+  { code: `adopt Kiln
+adopt Arcane.Database as Banco
+
+// um banco em memória com as tabelas que os exemplos usam
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL, quando TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 120.0, '2026-09-01'), ('rui', 'cha', 80.0, '2026-09-02'), ('ana', 'cafe', 45.0, '2026-09-03')")
+
+dados := {"sku": "CAF-1", "nome": "Café", "preco": 18.0}
+lote := [{"sku": "CAF-1", "nome": "Café", "preco": 19.0},
+         {"sku": "LEI-1", "nome": "Leite", "preco": 6.5}]
+
+app := Kiln.forge("livraria")`, lang: 'df', title: `contexto desta página` },
   {"p": "O código roda: ele é o [exercício 219](/docs/exercicios/29-banco-e-crud) mais o [220](/docs/exercicios/29-banco-e-crud), que se verificam a cada execução da suíte."},
   {"h2": "1. O schema, onde a regra mora"},
   { code: `adopt Arcane.Database as Banco

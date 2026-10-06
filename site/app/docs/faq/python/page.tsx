@@ -25,7 +25,9 @@ def media(notas):
 
 aprovados = [a for a in alunos if a["nota"] >= 7]
 print(f"{len(aprovados)} aprovados, media {media([a['nota'] for a in alunos]):.2f}")`, lang: 'text', title: `Python` },
-  { code: `action media(notas: Cluster) -> Float:
+  { code: `alunos := [{"nome": "Ana", "nota": 9.0}, {"nome": "Rui", "nota": 6.0}]
+
+action media(notas: Cluster) -> Float:
     given len(notas) is 0:
         yield 0.0
     yield sum(notas) / len(notas)

@@ -29,7 +29,7 @@ Para tipos que você define, `typeof` devolve o nome que você deu:
 
 `cast valor as Tipo` converte explicitamente.
 
-```dataforge
+```dataforge encerra com 1
 cast "42" as Integer     // 42
 cast 3.9 as Integer      // 3     — trunca, não arredonda
 cast "abc" as Integer    // erro

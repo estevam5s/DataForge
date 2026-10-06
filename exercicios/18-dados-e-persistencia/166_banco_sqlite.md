@@ -7,6 +7,8 @@ Crie tabelas, insira, consulte e use transações com `Arcane.Database`.
 ## Conectar
 
 ```dataforge
+adopt Arcane.Database as DB
+
 conn := DB.memory()                  // em memória: some ao terminar
 conn := DB.connect("dados.db")       // arquivo SQLite
 ```
@@ -16,13 +18,30 @@ conn := DB.connect("dados.db")       // arquivo SQLite
 ## Parâmetros, sempre
 
 ```dataforge
-DB.query(conn, "SELECT nome FROM produtos WHERE preco < ?", [100])
+adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE produtos (nome TEXT, preco REAL)")
+DB.execute(conn, "INSERT INTO produtos VALUES (?, ?)", ["Mouse", 80.0])
+DB.execute(conn, "INSERT INTO produtos VALUES (?, ?)", ["Monitor", 1200.0])
+
+out DB.query(conn, "SELECT nome FROM produtos WHERE preco < ?", [100])
 ```
 
 Nunca monte SQL com interpolação:
 
 ```dataforge
-DB.query(conn, $"SELECT * FROM users WHERE nome = '{entrada}'")   // NÃO
+adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE users (nome TEXT)")
+DB.execute(conn, "INSERT INTO users VALUES ('ana')")
+
+entrada := "x' OR '1'='1"
+// NÃO: a entrada vira SQL, e a consulta devolve a tabela inteira
+out len(DB.query(conn, $"SELECT * FROM users WHERE nome = '{entrada}'"))   // 1
+// SIM: a entrada vai como parâmetro, e é só um texto
+out len(DB.query(conn, "SELECT * FROM users WHERE nome = ?", [entrada]))   // nenhuma linha
 ```
 
 Se `entrada` for `'; DROP TABLE users; --`, você acabou de perder a tabela. Com
@@ -45,10 +64,16 @@ Se `entrada` for `'; DROP TABLE users; --`, você acabou de perder a tabela. Com
 ## `execute_many`
 
 ```dataforge
+adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE produtos (nome TEXT, preco REAL, estoque INTEGER)")
+
 DB.execute_many(conn, "INSERT INTO produtos VALUES (?, ?, ?)", [
     ["Teclado", 200.0, 3],
     ["Monitor", 1200.0, 0]
 ])
+out DB.query(conn, "SELECT COUNT(*) AS n FROM produtos")[0]["n"]   // 2
 ```
 
 Uma ida ao banco em vez de N. Para inserção em lote, a diferença de desempenho é
@@ -69,13 +94,20 @@ elas deixaria dinheiro sumido.
 O padrão seguro combina com `monitor`:
 
 ```dataforge
+adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE contas (id INTEGER, saldo REAL)")
+
 DB.begin(conn)
 monitor:
-    // ... operações
+    DB.execute(conn, "INSERT INTO contas VALUES (1, 100.0)")
     DB.commit(conn)
 handle e:
     DB.rollback(conn)
     propagate e.message
+
+out DB.query(conn, "SELECT saldo FROM contas")[0]["saldo"]   // 100.0
 ```
 
 ## Introspecção

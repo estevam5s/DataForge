@@ -13,6 +13,108 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "A consulta é um **texto** — ela atravessa a rede. A escrita é indentada, como a linguagem, e o `:` no fim marca que aquele campo tem seleção dentro."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está."},
+  { code: `// O contexto dos exemplos desta página: a loja, os dados e o banco de
+// exemplo que os resolvedores consultam. Num projeto, cada parte mora no
+// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.
+adopt Kiln
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+    email: String
+
+record Cliente:
+    id: Integer
+    nome: String
+
+record Pedido:
+    id: Integer
+    numero: Integer
+    total: Float
+    cliente_id: Integer
+
+record Produto:
+    id: Integer
+    nome: String
+    preco: Float
+
+record Relatorio:
+    linhas: Integer
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+usuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]
+pedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]
+produtos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]
+
+// O banco de exemplo: as mesmas perguntas que um banco de verdade
+// responderia, sobre as listas acima.
+blueprint BancoDeExemplo:
+    action pedidos(usuario_id, limite := 10):
+        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]
+    action pedidos_do_usuario(usuario_id):
+        yield self.pedidos(usuario_id)
+    action varios(_conexao, _tabela, ids):
+        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+    action achar(_conexao, _tabela, id):
+        achados := [p cycle p in produtos given p.id is id]
+        yield achados[0] given len(achados) bigger 0 otherwise void
+    action inserir(_conexao, _tabela, dados):
+        yield dados
+
+Banco := spawn BancoDeExemplo()
+conexao := "banco-de-exemplo"
+token := "token-de-exemplo"
+
+action autenticar(_token):
+    yield {"id": 1, "papel": "admin"}
+
+action achar_usuario(raiz, args, ctx):
+    achados := [u cycle u in usuarios given u.id is args["id"]]
+    yield achados[0] given len(achados) bigger 0 otherwise void
+
+action criar(raiz, args, ctx):
+    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])
+
+action classificar(valor, ctx):
+    yield typeof(valor)
+
+action gerar_relatorio(usuario, args, ctx):
+    yield Relatorio(len(pedidos))
+
+action preco_de(produto, args, ctx):
+    yield produto.preco
+
+action buscar_clientes(ids):
+    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+
+esq := Lavra.esquema("loja")
+Lavra.tipo(esq, Usuario)
+Lavra.tipo(esq, Cliente)
+Lavra.tipo(esq, Pedido)
+Lavra.tipo(esq, Produto)
+Lavra.tipo(esq, Relatorio)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)
+
+consulta := """
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+"""
+
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}`, lang: 'df', title: `contexto desta página` },
   {"h2": "As três operações"},
   {"table": {"head": ["Operação", "Para quê"], "rows": [["`busca`", "ler — sem efeito colateral"], ["`mudanca`", "escrever — o efeito aparece no nome"], ["`assinatura`", "acompanhar — o servidor empurra cada novo valor"]]}},
   {"p": "A separação não é burocracia. Quem lê a consulta sabe, **sem abrir o resolvedor**, se aquilo muda alguma coisa — e é o que permite a um intermediário guardar em cache uma `busca` e nunca uma `mudanca`."},
@@ -77,7 +179,9 @@ busca:
         nome
         pedidos(limite: $limite):
             numero`, lang: 'lavra' },
-  { code: `r := Lavra.executar(esq, consulta, variaveis := {"id": 7})`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+r := Lavra.executar(esq, consulta, variaveis := {"id": 7})`, lang: 'df' },
   {"table": {"head": ["Declaração", "O que acontece se não vier"], "rows": [["`$id: Integer!`", "a consulta é recusada"], ["`$id: Integer`", "chega como `void`"], ["`$id: Integer := 3`", "chega como `3`"]]}},
   {"callout": {"tipo": "atencao", "titulo": "A validação confere o tipo da variável", "texto": "Passar `$nome: String` para um argumento `Integer!` é recusado **antes** de executar, com as duas declarações na mensagem. E uma variável declarada e nunca usada também é apontada — ela costuma ser o resto de uma edição pela metade."}},
   {"h2": "Diretivas"},
@@ -88,7 +192,9 @@ busca:
         telefone @pular(se: $detalhado)`, lang: 'lavra' },
   {"p": "`@incluir(se:)` põe o campo quando a condição é verdadeira; `@pular(se:)` tira. Servem para uma consulta só atender a duas telas — a compacta e a completa — sem duas versões dela para divergirem."},
   {"p": "Diretivas próprias entram no esquema:"},
-  { code: `action so_admin(args, ctx):
+  { code: `adopt Arcane.Lavra as Lavra
+
+action so_admin(args, ctx):
     yield ctx["papel"] is "admin"
 
 Lavra.diretiva(esq, "admin", so_admin)`, lang: 'df' },

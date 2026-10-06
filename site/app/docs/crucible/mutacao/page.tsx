@@ -14,14 +14,39 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   {"h2": "Contrato: um trait, muitas implementações"},
   {"p": "Duas implementações do mesmo trait costumam ter **dois** conjuntos de testes, escritos em épocas diferentes, cobrindo coisas diferentes. A segunda passa nos testes dela e quebra no uso — porque o que ela não cumpre é justamente o que só o teste da primeira cobria."},
-  { code: `action guarda_e_le(a):
+  { code: `adopt Crucible
+adopt Arcane.IO as IO
+adopt Arcane.Serialization as Serde
+
+// duas implementações do mesmo "armazém"
+blueprint EmMemoria:
+    dados: Vault := {}
+    action guardar(chave, valor):
+        self.dados[chave] := valor
+    action ler(chave):
+        yield self.dados.get(chave)
+    action apagar(chave):
+        self.dados.remove(chave)
+
+blueprint EmDisco(pasta):
+    action guardar(chave, valor):
+        IO.mkdir(self.pasta)
+        IO.write($"{self.pasta}/{chave}.json", Serde.to_json(valor))
+    action ler(chave):
+        caminho := $"{self.pasta}/{chave}.json"
+        yield Serde.from_json(IO.read(caminho)) given IO.exists(caminho) otherwise void
+    action apagar(chave):
+        IO.delete($"{self.pasta}/{chave}.json")
+
+// o contrato: as provas que TODA implementação precisa passar
+action guarda_e_le(a):
     a.guardar("x", 1)
-    expect(a.ler("x")).to_be(1)
+    Crucible.expect(a.ler("x")).to_be(1)
 
 action apaga(a):
     a.guardar("x", 1)
     a.apagar("x")
-    expect(a.ler("x")).to_be_void()
+    Crucible.expect(a.ler("x")).to_be_void()
 
 provas := Crucible.contrato("Armazem", [
     {"nome": "guarda e le", "prova": guarda_e_le},
@@ -29,7 +54,7 @@ provas := Crucible.contrato("Armazem", [
 ])
 
 provas.para("em memoria", lambda => spawn EmMemoria())
-provas.para("em disco", lambda => spawn EmDisco("/tmp/x"))
+provas.para("em disco", lambda => spawn EmDisco("armazem"))
 provas.cobrar()`, lang: 'df' },
   {"p": "`cobrar()` levanta nomeando **qual implementação** falhou em **qual caso**. A alternativa — um resumo dizendo \"2 falhas\" — manda procurar em dois lugares."},
   {"h2": "Mutação: o teste testa mesmo?"},

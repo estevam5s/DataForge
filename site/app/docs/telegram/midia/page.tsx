@@ -20,6 +20,30 @@ ctx.responder_documento("fechamento.pdf", "Fechamento do mês")
 app.bot.video(outro_chat, "clipe.mp4")
 app.bot.enquete(ctx.chat, "Qual prefere?", ["A", "B"], anonima := no)`, lang: 'df' },
   {"p": "Um **`file_id`** ou uma **URL** vão como texto; só o que está em disco (ou em memória) sobe por multipart. Mandar tudo por multipart funcionaria — e reenviaria um arquivo que o Telegram já tem."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`."},
+  { code: `// O contexto dos exemplos desta página: o app do bot e o que os
+// tratadores chamam. O token é o de exemplo — nada sai para a rede antes
+// de 'app.rodar()', e 'Tg.testar(app)' conversa com ele sem token nenhum.
+adopt Arcane.Telegram as Tg
+adopt Arcane.Logging as Log
+
+token := "123456:AAHexemplo"
+app := Tg.app(token)
+
+action salvar(nome, email):
+    out $"salvo: {nome} <{email}>"
+
+action assinante(_id):
+    yield yes
+
+action resultados_de(_texto):
+    yield []
+
+action consulta_demorada():
+    yield [12, 7, 30]
+
+action resumo(dados):
+    yield $"{len(dados)} itens, total {sum(dados)}"`, lang: 'df', title: `contexto desta página` },
   {"callout": {"tipo": "dica", "titulo": "Guarde o `file_id`", "texto": "Quando um arquivo só vai voltar ao Telegram, guardar o `file_id` que ele devolveu evita as duas chamadas do download e o upload de volta."}},
   {"h2": "\"Digitando…\""},
   { code: `mark @app.comando("relatorio")
@@ -39,11 +63,13 @@ action recebeu(ctx):
   {"table": {"head": ["", ""], "rows": [["`bot.e_admin(chat, usuario)`", "a pergunta mais comum, já pronta"], ["`bot.banir` · `bot.desbanir` · `bot.silenciar`", "moderação"], ["`bot.fixar` · `bot.desafixar`", "mensagem fixada"], ["`bot.chat(id)` · `bot.membro(chat, id)`", "o que o Telegram sabe"]]}},
   {"callout": {"tipo": "atencao", "titulo": "Em grupo, o bot só vê comandos — por padrão", "texto": "A privacidade vem **ligada** no @BotFather: o bot recebe apenas mensagens que começam com `/` ou que o citam. Em privado tudo funciona, e no grupo ele parece mudo. `dataforge telegram doctor` pergunta isso ao Telegram e diz como desligar."}},
   {"h2": "O que o módulo não embrulha"},
-  { code: `Tg.chamar(token, "setChatTitle",
+  { code: `adopt Arcane.Telegram as Tg
+
+Tg.chamar(token, "setChatTitle",
           {"chat_id": -100123, "title": "Novo nome"})
 
 // ou, com o bot aberto:
-app.bot.chamar("setChatPhoto", {"chat_id": ctx.chat}, arquivos := {"photo": "logo.png"})`, lang: 'df' },
+app.bot.chamar("setChatPhoto", {"chat_id": ctx.chat}, arquivos := {"photo": "logo.png"})`, lang: 'df', title: `precisa do token de um bot de verdade` },
   {"p": "A Bot API cresce, e um módulo que só oferece o que ele conhece envelhece no dia seguinte. `chamar` é a porta para qualquer método, com o mesmo tratamento de erro e de limite de taxa."},
 ];
 

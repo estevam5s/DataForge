@@ -19,7 +19,9 @@ Proc.run("...", shell := yes)           # shell, conscientemente` },
   {"h2": "O resultado"},
   {"p": "`run` sempre devolve um `ProcessResult`, mesmo quando falha:"},
   {"table": {"head": ["Campo", "Contém"], "rows": [["`stdout`", "a saída padrão"], ["`stderr`", "a saída de erro"], ["`exit_code`", "0 = sucesso"], ["`ok`", "`yes` se o código foi 0"], ["`failed`", "o oposto de `ok`"], ["`lines`", "`stdout` já separado em linhas"]]}},
-  { code: `r := Proc.run("comando_inexistente")
+  { code: `adopt Arcane.Process as Proc
+
+r := Proc.run("comando_inexistente")
 given r.failed:
     out $"nao rolou: {r.stderr}"     # código 127` },
   {"p": "Um comando inexistente devolve 127 em vez de derrubar o programa. Falha de processo externo é um resultado esperado, não uma exceção."},
@@ -34,7 +36,9 @@ Proc.exists("git")         # o programa está instalado?` },
 Proc.pipeline(["printf 'c\\na\\nb'", "sort"])` },
   {"p": "A cadeia **para no primeiro que falhar** — devolvendo o resultado daquele, não um sucesso enganoso."},
   {"h2": "Tempo limite"},
-  { code: `Proc.run("sleep 5", timeout := 1)     # ok = no, timed_out = yes` },
+  { code: `adopt Arcane.Process as Proc
+
+Proc.run("sleep 5", timeout := 1)     # ok = no, timed_out = yes` },
   {"p": "Sempre ponha timeout em comando que fala com a rede. Sem ele, um servidor que não responde trava seu programa indefinidamente."},
   {"h2": "Segundo plano"},
   { code: `p := Proc.spawn("servidor --porta 8080")

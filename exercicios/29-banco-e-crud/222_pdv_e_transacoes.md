@@ -57,10 +57,29 @@ Um item sem estoque não precisa derrubar a venda inteira. O savepoint é
 uma transação **dentro** da transação: ele desfaz só a parte dele.
 
 ```dataforge
-monitor:
-    total += Banco.savepoint(db, "item", tentar_item)
-handle Error as e:
-    recusados.append(item["sku"])
+adopt Arcane.Database as Banco
+
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT, preco REAL, estoque INTEGER)")
+Banco.execute(db, "INSERT INTO produtos VALUES ('CAF', 18.0, 5), ('LEI', 6.5, 0)")
+
+total := 0.0
+recusados := []
+cycle item in [{"sku": "CAF", "quantidade": 1}, {"sku": "LEI", "quantidade": 2}]:
+    action tentar_item():
+        p := Banco.query_one(db, "SELECT * FROM produtos WHERE sku = ?", [item["sku"]])
+        given p["estoque"] smaller item["quantidade"]:
+            trigger "sem estoque"
+        Banco.execute(db, "UPDATE produtos SET estoque = estoque - ? WHERE sku = ?",
+            [item["quantidade"], item["sku"]])
+        yield p["preco"] * item["quantidade"]
+
+    monitor:
+        total += Banco.savepoint(db, "item", tentar_item)
+    handle Error as e:
+        recusados.append(item["sku"])
+
+out total, recusados      // 18.0 ["LEI"]
 ```
 
 O SQLite não aninha `BEGIN`, mas aninha savepoint —

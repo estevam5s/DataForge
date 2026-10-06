@@ -169,9 +169,13 @@ out "260 ok"`, lang: 'df', title: `exercicios/42-compilador/260_pipeline_hir_mir
   {"p": "Três decisões:"},
   {"p": "1. **O MIR sai do HIR**, e é isso que paga a normalização: sem ela, `orif` e `perform` seriam dois casos a mais no construtor de grafo — e um caso esquecido ali não dá erro, produz análise errada com cara de verdade. 2. **A aresta de erro sai da ENTRADA do `monitor`**, não de cada instrução. O `handle` vê o estado de **antes** do corpo, que é o pior caso honesto; uma aresta por instrução daria o mesmo resultado com um grafo três vezes maior. 3. **O que roda fora da ordem é opaco.** `thread`, `parallel`, `server` entram como **uma** instrução: abrir o corpo deles num grafo sequencial afirmaria uma ordem que não existe."},
   {"h3": "O aviso que o check não sabia dar"},
-  { code: `given n bigger 10:
-    rotulo := "alto"
-yield rotulo          // e quando a condicao e falsa?`, lang: 'df' },
+  { code: `action rotular(n):
+    rotulo := "baixo"
+    given n bigger 10:
+        rotulo := "alto"
+    yield rotulo          // sem a primeira linha: e quando a condicao e falsa?
+
+out rotular(3), rotular(30)`, lang: 'df' },
   {"p": "O analisador **registra** o nome do ramo, e isso está certo: um `given` compartilha o escopo, e é assim que se decide um valor em dois caminhos. O que faltava era contar por **quantos** caminhos ele passa — e essa pergunta só o grafo responde (`talvez-nao-definida`)."},
   {"p": "O laço conta como ramo pelo mesmo motivo: ele pode não rodar nenhuma vez."},
   {"p": "**Cada silêncio é um falso alarme que não acontece.** Ela cala quando o corpo tem `monitor` (o `handle` lê o que o corpo talvez não tenha atribuído, e isso é o uso normal), quando tem `defer`, quando há fechamento ou bloco opaco, e — o que só apareceu **medindo** — quando o nome existe **fora**: `:=` dentro de uma ação escreve o nome externo quando ele existe. Sem essa última regra, os nove contadores por fechamento do repositório seriam todos acusados."},

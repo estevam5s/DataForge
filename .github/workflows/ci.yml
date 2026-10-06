@@ -232,6 +232,9 @@ jobs:
           python-version: '3.13'
       - run: pip install -e ".[dev]"
       - run: python tools/verificar_docs.py
+      # Compilar nao basta: cada bloco RODA com 'dataforge run'.
+      - name: os trechos da doc rodam
+        run: python tools/executar_docs.py --paralelo 4
 
   # ── O site ──
   site:

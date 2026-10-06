@@ -90,6 +90,8 @@ não passou seria um segundo problema criado pelo primeiro.
 ### 3. Cada passo tem chave de idempotência estável
 
 ```dataforge
+adopt Arcane.Malha as Malha
+
 s4 := Malha.saga("checkout", "pedido-4711")
 assert s4.chave_de("cobrar") is "pedido-4711:cobrar"
 ```
@@ -119,6 +121,8 @@ fabricá-la.
 ## `conferir()` — antes de executar
 
 ```dataforge
+adopt Arcane.Malha as Malha
+
 s6 := Malha.saga("risco")
 s6.passo("consultar", lambda e, c: {"score": 700}, escreve := no)
 s6.passo("marcar", lambda e, c: void)

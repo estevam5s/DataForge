@@ -54,7 +54,30 @@ handle e:
   {"p": "O custo é uma indireção — `self.motor.ligar()` em vez de `self.ligar()`. Para uma relação que realmente é \"é um\", herança é mais direta."},
   {"h2": "Polimorfismo"},
   {"p": "O ganho não é evitar `given`. É que o código que percorre a lista **não muda quando chega um tipo novo**:"},
-  { code: `formatos := [spawn ComoJson(dados), spawn ComoCsv(dados), spawn ComoTexto(dados)]
+  { code: `trait Exportavel:
+    action extensao()
+    action exportar()
+
+blueprint ComoJson(dados) with Exportavel:
+    action extensao():
+        yield "json"
+    action exportar():
+        yield $"{self.dados}"
+
+blueprint ComoCsv(dados) with Exportavel:
+    action extensao():
+        yield "csv"
+    action exportar():
+        yield (self.dados >> morph d: $"{d["nome"]},{d["nota"]}").join("\\n")
+
+blueprint ComoTexto(dados) with Exportavel:
+    action extensao():
+        yield "txt"
+    action exportar():
+        yield (self.dados >> morph d: $"{d["nome"]}: {d["nota"]}").join("\\n")
+
+dados := [{"nome": "Ana", "nota": 9}, {"nome": "Rui", "nota": 7}]
+formatos := [spawn ComoJson(dados), spawn ComoCsv(dados), spawn ComoTexto(dados)]
 
 // este laco nao sabe quantos formatos existem, nem quais
 cycle f in formatos:

@@ -151,13 +151,21 @@ action deu_errado(ctx, erro):
               "texto": "O limite é do protocolo e conta bytes: um texto com acento estoura antes do que parece. Guarde o valor no estado do chat e mande só uma chave curta."}},
 
  {"h2": "O teclado do celular"},
- {"code": """ctx.responder("Escolha:", teclado := Tg.teclado([
-    ["Consultar saldo", "Extrato"],
-    ["Falar com alguem"]
-], dica := "toque numa opcao"))
+ {"code": """mark @app.comando("menu")
+action menu(ctx):
+    ctx.responder("Escolha:", teclado := Tg.teclado([
+        ["Consultar saldo", "Extrato"],
+        ["Falar com alguem"]
+    ], dica := "toque numa opcao"))
 
-// e para tirar:
-ctx.responder("Pronto.", teclado := Tg.remover_teclado())""", "lang": "df"},
+mark @app.texto("Extrato")
+action extrato(ctx):
+    // e para tirar:
+    ctx.responder("Pronto.", teclado := Tg.remover_teclado())
+
+t := Tg.testar(app)
+t.comando("menu")
+out t.ultima()      // Escolha:""", "lang": "df"},
 
  {"h2": "O escape que salva a mensagem"},
  {"p": "O MarkdownV2 do Telegram exige escapar dezoito caracteres, e a lista inclui o **ponto** e o **hífen** — ou seja, um preço e uma data. Um caractere sem escape faz o Telegram recusar a mensagem **inteira** com 400, e o texto que quebra costuma ser justamente o que veio do usuário: funciona em teste e falha em produção, com o nome de alguém."},
@@ -217,7 +225,9 @@ action lembrar(ctx):
    ["`Tg.estado_em_memoria()`", "nada — some ao reiniciar", "desenvolvimento, e bots sem memória"],
    ["`Tg.estado_em_arquivo(pasta)`", "o reinício do processo", "um bot só, num servidor só"]]}},
  {"p": "O nome do arquivo sai do id do chat, e ele é **conferido**: um id que chegasse com `../` escreveria fora da pasta. O id vem do Telegram e é sempre numérico — mas \"sempre\" é uma suposição sobre um sistema de terceiros, e é barato não depender dela."},
- {"code": """app := Tg.app(Tg.segredo_do_ambiente(),
+ {"code": """adopt Arcane.Telegram as Tg
+
+app := Tg.app(Tg.segredo_do_ambiente(),
               estado := Tg.estado_em_arquivo(".telegram/estado"))""", "lang": "df"},
 ]},
 
@@ -264,11 +274,13 @@ action recebeu(ctx):
               "texto": "A privacidade vem **ligada** no @BotFather: o bot recebe apenas mensagens que começam com `/` ou que o citam. Em privado tudo funciona, e no grupo ele parece mudo. `dataforge telegram doctor` pergunta isso ao Telegram e diz como desligar."}},
 
  {"h2": "O que o módulo não embrulha"},
- {"code": """Tg.chamar(token, "setChatTitle",
+ {"code": """adopt Arcane.Telegram as Tg
+
+Tg.chamar(token, "setChatTitle",
           {"chat_id": -100123, "title": "Novo nome"})
 
 // ou, com o bot aberto:
-app.bot.chamar("setChatPhoto", {"chat_id": ctx.chat}, arquivos := {"photo": "logo.png"})""", "lang": "df"},
+app.bot.chamar("setChatPhoto", {"chat_id": ctx.chat}, arquivos := {"photo": "logo.png"})""", "lang": "df", "title": 'precisa do token de um bot de verdade'},
  {"p": "A Bot API cresce, e um módulo que só oferece o que ele conhece envelhece no dia seguinte. `chamar` é a porta para qualquer método, com o mesmo tratamento de erro e de limite de taxa."},
 ]},
 
@@ -331,7 +343,7 @@ action test_o_botao_edita_a_mensagem():
  {"h2": "Webhook"},
  {"code": """app.publicar("https://bot.seudominio.dev",
              porta := 8443,
-             segredo := Tg.segredo_do_ambiente("WEBHOOK_SEGREDO"))""", "lang": "df"},
+             segredo := Tg.segredo_do_ambiente("WEBHOOK_SEGREDO"))""", "lang": "df", "title": 'precisa de um domínio com HTTPS e do token de um bot de verdade'},
  {"p": "Ou em dois passos, quando o servidor já existe: `dataforge telegram webhook https://bot.seudominio.dev` registra, e `app.montar(\"/telegram\", segredo)` devolve um app Kiln para você montar onde quiser."},
  {"callout": {"tipo": "atencao", "titulo": "Use o segredo",
               "texto": "Sem ele, qualquer um que descubra a URL manda updates falsos para o seu bot — e a URL vaza em log de proxy, em print de tela, em qualquer lugar. O módulo confere o cabeçalho `X-Telegram-Bot-Api-Secret-Token` e responde 403 quando não bate."}},
@@ -348,7 +360,9 @@ action test_o_botao_edita_a_mensagem():
    ["quantos updates estão na fila?", "o servidor do webhook não está respondendo 200"]]}},
 
  {"h2": "Ritmo"},
- {"code": """app := Tg.app(Tg.segredo_do_ambiente(),
+ {"code": """adopt Arcane.Telegram as Tg
+
+app := Tg.app(Tg.segredo_do_ambiente(),
               limitador := Tg.limitar(por_segundo := 25,
                                       por_chat_por_minuto := 18))""", "lang": "df"},
  {"p": "O Telegram corta acima de ~30 mensagens por segundo, e num grupo o limite é de cerca de 20 por minuto. Segurar aqui custa milissegundos; ser bloqueado custa minutos — e o `retry_after` que ele devolve é obedecido ao pé da letra, porque repetir antes dele só gasta a cota."},
@@ -367,3 +381,22 @@ GET <caminho>/saude                      # métricas e erros""", "lang": "bash"}
    {"href": "/docs/kiln", "title": "Kiln", "desc": "O servidor HTTP que atende o webhook."}]},
 ]},
 ]
+
+
+# ══════════════════════════════════════════════════════════════
+#  O contexto das páginas
+# ══════════════════════════════════════════════════════════════
+#
+# Os blocos mostram um tratador por vez, sobre um 'app' montado uma vez.
+# O contexto é um bloco VISÍVEL, de título próprio, e
+# `tools/executar_docs.py` o antepõe aos demais blocos da página — é o
+# que faz todo exemplo daqui rodar com `dataforge run`.
+
+CONTEXTO = '// O contexto dos exemplos desta página: o app do bot e o que os\n// tratadores chamam. O token é o de exemplo — nada sai para a rede antes\n// de \'app.rodar()\', e \'Tg.testar(app)\' conversa com ele sem token nenhum.\nadopt Arcane.Telegram as Tg\nadopt Arcane.Logging as Log\n\ntoken := "123456:AAHexemplo"\napp := Tg.app(token)\n\naction salvar(nome, email):\n    out $"salvo: {nome} <{email}>"\n\naction assinante(_id):\n    yield yes\n\naction resultados_de(_texto):\n    yield []\n\naction consulta_demorada():\n    yield [12, 7, 30]\n\naction resumo(dados):\n    yield $"{len(dados)} itens, total {sum(dados)}"'
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href.startswith("/docs/telegram"), CONTEXTO,
+    "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`.")

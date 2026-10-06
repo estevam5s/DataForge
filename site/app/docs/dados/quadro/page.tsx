@@ -39,7 +39,7 @@ acucar   sul     30     5
   {"h2": "As cinco decisões"},
   {"table": {"head": ["Decisão", "Porque"], "rows": [["**A linha é um vault**", "é a forma que o resto da linguagem já usa: `IO.read_csv(c, yes)` devolve vaults, `Database.query` devolve vaults, e o `>>` já sabe percorrê-los"], ["**Por dentro é colunar**", "`descrever`, `normalizar` e `correlacao` viram uma passada por coluna em vez de uma por célula"], ["**Todo verbo devolve um quadro NOVO**", "como `record` e `with`: o original nunca muda, e o pipeline fica reexecutável"], ["**A ausência tem um nome só**", "`void`, texto vazio e NaN são três jeitos de dizer a mesma coisa; tratá-los como coisas diferentes é de onde vem metade do bug de limpeza"], ["**Coluna que não existe é ERRO**", "com sugestão. Devolver uma coluna vazia calada é o jeito mais rápido de um relatório sair errado sem ninguém notar"]]}},
   { code: `out vendas.pegar("prodto")
-`, lang: 'df' },
+`, lang: 'df', title: `encerra com 1` },
   { code: `erro: a coluna 'prodto' não existe neste quadro
   = nota: as colunas são: produto, regiao, valor, qtd
   = dica: você quis dizer 'produto'?
@@ -76,7 +76,9 @@ acucar   30          5
   {"p": "**`contagem` e `contagem_valida` respondem perguntas diferentes**: quantas linhas há, e quantas têm valor. Num conjunto com ausência, confundir as duas troca a média."},
   {"h2": "Juntar"},
   {"p": "Os quatro `JOIN` do SQL, com os nomes da linguagem:"},
-  { code: `regioes := Q.de_vaults([{"regiao": "sul", "gerente": "Ana"}])
+  { code: `adopt Arcane.Quadro as Q
+
+regioes := Q.de_vaults([{"regiao": "sul", "gerente": "Ana"}])
 
 out vendas.juntar(regioes, "regiao").altura()               // 3  — dentro
 out vendas.juntar(regioes, "regiao", "esquerda").altura()   // 5

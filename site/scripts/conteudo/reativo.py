@@ -181,3 +181,11 @@ assert vistos is [20, 40]""", "lang": "df"},
  {"p": "`examples/reativo_carrinho.df` percorre sinal, derivado, efeito, lote e observável num carrinho de compras, com `assert` em cada afirmação — inclusive as contagens que **provam** a preguiça."},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+CONTEXTO = '// O contexto dos exemplos desta página: os sinais que os derivados e\n// efeitos abaixo leem, e a lista onde os efeitos anotam o que viram.\nadopt Arcane.Reativo as R\n\nvistos := []\nitens := R.sinal([1, 2, 3])\nsubtotal := R.sinal(120.0)\ncupom := R.sinal(5.0)'
+
+com_contexto(PAGINAS, lambda href: href.startswith("/docs/reativo/"), CONTEXTO,
+             'Os exemplos desta página partem do contexto abaixo: os sinais que os derivados leem, e a lista onde os efeitos anotam o que viram.')

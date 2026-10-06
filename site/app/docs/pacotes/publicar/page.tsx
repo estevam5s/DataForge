@@ -63,7 +63,7 @@ relay publica          // 'interna' fica dentro do módulo`, lang: 'df' },
 adopt meu_pacote as M
 
 action test_faz_o_que_promete():
-    T.assert_eq(M.publica(), 42)`, lang: 'df' },
+    T.assert_eq(M.publica(), 42)`, lang: 'df', title: 'tests/test_meu_pacote.df' },
   { code: `dataforge test tests/`, lang: 'bash' },
   {"h2": "Mandar para o registro da comunidade"},
   {"p": "O registro do site aceita pacotes de qualquer pessoa, por **dois caminhos**. Os dois chegam na mesma fila de revisão."},

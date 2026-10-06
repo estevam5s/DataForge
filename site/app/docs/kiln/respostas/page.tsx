@@ -72,7 +72,10 @@ route GET "/mudou-de-vez":
 route GET "/download":
     respond Kiln.file("/tmp/r.xlsx", void, "relatorio-marco.xlsx")` },
   {"h2": "Páginas de erro"},
-  { code: `Kiln.on_error(app, 404, lambda req => Kiln.html(
+  { code: `adopt Kiln
+
+app := Kiln.forge("loja")
+Kiln.on_error(app, 404, lambda req => Kiln.html(
     "<h1>404</h1><p>Não achei essa página.</p>", 404))
 
 Kiln.on_error(app, 500, lambda req => Kiln.html(

@@ -13,6 +13,13 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Qualidade não é uma etapa no fim: é parte do pipeline. `Arcane.Qualidade` cobre as seis dimensões clássicas — **completude, validade, unicidade, consistência, precisão e atualidade**."},
+  {"p": "Os exemplos desta página conferem as linhas abaixo."},
+  { code: `linhas := [{"id": 1, "nome": "Ana", "valor": 10.0},
+           {"id": 2, "nome": "", "valor": 7.5},
+           {"id": 3, "nome": "Rui", "valor": void}]
+
+action todas(itens, teste):
+    yield len([i cycle i in itens given not teste(i)]) is 0`, lang: 'df', title: `contexto desta página` },
   {"h2": "Por que isto não é um `assert`"},
   { code: `assert todas(linhas, lambda l: l["id"] is not void)`, lang: 'df' },
   {"p": "Isso responde *passou?* e nada mais. Quando falha — e vai falhar, com dado de verdade — não diz **qual** linha, **quantas**, nem se é um caso isolado ou metade do arquivo. E é essa diferença que decide se o pipeline para ou segue."},
@@ -43,7 +50,9 @@ r := Q.conferir(linhas, REGRAS)`, lang: 'df' },
   {"p": "O mínimo existe porque nem todo dado precisa ser perfeito. Um arquivo com 0,1% de e-mails inválidos costuma poder seguir, e parar por isso seria pior que o problema. Quando ele levanta, a mensagem traz a taxa, quantas linhas e os cinco campos que mais falharam."},
   {"h2": "Perfil — quando o arquivo é desconhecido"},
   {"p": "Mede sem regra nenhuma. É por onde se começa, e é a partir daí que se escreve a regra:"},
-  { code: `p := Q.perfil(linhas)
+  { code: `adopt Arcane.Qualidade as Q
+
+p := Q.perfil(linhas)
 
 // por campo:
 //   preenchidos, vazios, completude

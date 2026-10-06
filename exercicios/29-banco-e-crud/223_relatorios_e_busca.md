@@ -8,6 +8,14 @@ ingênua que funciona com cem linhas e morre com cem mil.
 ## Conceitos
 
 ```dataforge
+adopt Arcane.Database as Banco
+
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL)")
+Banco.execute(db, "CREATE TABLE produtos (nome TEXT, sku TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 30.0), ('rui', 'cha', 12.0)")
+Banco.execute(db, "INSERT INTO produtos VALUES ('cafe torrado', 'C1')")
+
 Banco.aggregate(db, "vendas",
                 {"receita": ["sum", "valor"], "vendas": ["count", "*"]},
                 group_by := "vendedor", order_by := "receita DESC")
@@ -15,7 +23,7 @@ Banco.aggregate(db, "vendas",
 Banco.group_count(db, "vendas", "categoria")
 
 Banco.create_search(db, "produtos", ["nome", "sku"])
-Banco.search(db, "produtos", "cafe")
+out Banco.search(db, "produtos", "cafe")
 
 Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
 Banco.indexes(db, "vendas")
@@ -83,6 +91,8 @@ Três detalhes que fazem a diferença:
 A linha que importa é a que diz `SCAN` em vez de `SEARCH`:
 
 ```dataforge
+adopt Arcane.Database as Banco
+
 Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
 // {"varre_tabela": yes, "aviso": "le a tabela inteira: SCAN vendas"}
 

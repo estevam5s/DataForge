@@ -170,11 +170,15 @@ Time.add_minutes(d, 45)`, lang: 'df' },
   {"p": "Todas devolvem uma **data nova** — a original não muda. Para subtrair, passe um número negativo."},
   {"h3": "O caso difícil: `add_months`"},
   {"p": "O que é \"31 de janeiro mais um mês\"? Não existe 31 de fevereiro."},
-  { code: `Time.add_months(Time.date(2026, 1, 31), 1)     // 28/02/2026`, lang: 'df' },
+  { code: `adopt Arcane.Time as Time
+
+Time.add_months(Time.date(2026, 1, 31), 1)     // 28/02/2026`, lang: 'df' },
   {"p": "A regra adotada é **grampear no último dia válido** do mês de destino. É o que Java (`java.time`), C# e a maioria das bibliotecas fazem."},
   {"p": "Consequência a ter em mente: a operação **não é reversível**. Somar um mês e subtrair um mês pode não voltar ao dia original (31/01 → 28/02 → 28/01). Se a reversibilidade importa, trabalhe em dias."},
   {"h3": "Diferenças"},
-  { code: `d := Time.diff(inicio, fim)`, lang: 'df' },
+  { code: `adopt Arcane.Time as Time
+
+d := Time.diff(inicio, fim)`, lang: 'df' },
   {"p": "O resultado é uma **Duration** com vários formatos prontos:"},
   {"table": {"head": ["Campo", "Exemplo"], "rows": [["`d.days`", "`364`"], ["`d.total_hours`", "`8736.0`"], ["`d.total_seconds`", "`31449600.0`"], ["`d.human`", "`\"364d 0h\"`"]]}},
   {"p": "Ter todos calculados evita a conta de conversão espalhada pelo código."},
@@ -271,14 +275,20 @@ assert crono.elapsed() is 0.0, "zerado"
 out ""
 out "cronometro zerado"`, lang: 'df', title: `exercicios/17-tempo-e-sistema/160_cronometro.df` },
   {"h3": "`measure` — a forma direta"},
-  { code: `medida := Time.measure(trabalho_pesado)
+  { code: `adopt Arcane.Time as Time
+
+medida := Time.measure(trabalho_pesado)
 out medida.result      // o que a ação devolveu
 out medida.ms          // quanto levou, em milissegundos`, lang: 'df' },
   {"p": "Recebe uma ação sem argumentos e devolve resultado **e** tempo. Para medir algo com argumentos, envolva numa lambda:"},
-  { code: `Time.measure(lambda: com_laco(100000))`, lang: 'df' },
+  { code: `adopt Arcane.Time as Time
+
+Time.measure(lambda: com_laco(100000))`, lang: 'df' },
   {"h3": "`stopwatch` — controle manual"},
   {"p": "Quando você precisa de tempos parciais:"},
-  { code: `crono := Time.stopwatch()
+  { code: `adopt Arcane.Time as Time
+
+crono := Time.stopwatch()
 crono.start()
 // ... primeira parte
 parcial := crono.elapsed_ms()
@@ -299,7 +309,9 @@ action com_formula(n):
   {"p": "As duas dão o mesmo resultado. A segunda é O(1) contra O(n) da primeira, e o cronômetro mostra isso em números."},
   {"p": "Essa é a disciplina que vale levar: **meça antes de otimizar**. A intuição sobre o que é lento erra com frequência, e otimizar o lugar errado gasta tempo sem efeito."},
   {"h3": "Medir várias vezes"},
-  { code: `tempos := []
+  { code: `adopt Arcane.Time as Time
+
+tempos := []
 cycle _ in [1, 2, 3, 4, 5]:
     tempos.append(Time.measure(lambda: com_laco(20000)).ms)
 
@@ -436,17 +448,25 @@ OS.has_env("HOME")
 OS.env()                                 // todas, como vault
 OS.set_env("MINHA_VAR", "valor")`, lang: 'df' },
   {"p": "O segundo argumento de `get_env` é o que torna configuração por ambiente utilizável:"},
-  { code: `porta := cast OS.get_env("PORTA", "8080") as Integer`, lang: 'df' },
+  { code: `adopt Arcane.OS as OS
+
+porta := cast OS.get_env("PORTA", "8080") as Integer`, lang: 'df' },
   {"p": "Sem ele, cada leitura precisaria de um `given` para o caso ausente."},
   {"p": "**Cuidado com segredos:** variáveis de ambiente costumam guardar senhas e chaves. `OS.env()` traz tudo — nunca despeje isso em log."},
   {"h3": "Disco"},
-  { code: `uso := OS.disk_usage(".")
+  { code: `adopt Arcane.OS as OS
+
+uso := OS.disk_usage(".")
 out uso.total_gb, uso.free_gb, uso.percent_used`, lang: 'df' },
   {"p": "Os campos em GB vêm arredondados, prontos para exibir; os campos em bytes (`total`, `free`) servem para conta."},
   {"h3": "`which`"},
-  { code: `OS.which("python3")     // caminho, ou void`, lang: 'df' },
+  { code: `adopt Arcane.OS as OS
+
+OS.which("python3")     // caminho, ou void`, lang: 'df' },
   {"p": "Devolve `void` quando não encontra — combine com `??` para um padrão:"},
-  { code: `editor := OS.which("nvim") ?? OS.which("vim") ?? "nano"`, lang: 'df' },
+  { code: `adopt Arcane.OS as OS
+
+editor := OS.which("nvim") ?? OS.which("vim") ?? "nano"`, lang: 'df' },
   {"h3": "Saída esperada"},
   { code: `┌─────────┐
 │ Sistema │
@@ -560,7 +580,9 @@ Proc.run("...", shell := yes)           // shell, conscientemente`, lang: 'df' }
   {"table": {"head": ["Campo", "Contém"], "rows": [["`stdout`", "a saída padrão"], ["`stderr`", "a saída de erro"], ["`exit_code`", "0 = sucesso"], ["`ok`", "`yes` se o código foi 0"], ["`failed`", "o oposto de `ok`"], ["`lines`", "`stdout` já separado em linhas"]]}},
   {"p": "Um comando inexistente devolve `exit_code` **127** em vez de derrubar o programa. Isso é deliberado: falha de processo externo é um resultado esperado, não uma exceção."},
   {"p": "E é 127 nos três sistemas. O Windows não devolve código nenhum nesse caso — ele levanta um erro de sistema —, e `Arcane.Process` traduz. Quem escreve não precisa saber de qual lado está."},
-  { code: `r := Proc.run("comando_inexistente")
+  { code: `adopt Arcane.Process as Proc
+
+r := Proc.run("comando_inexistente")
 given r.failed:
     out $"nao rolou: {r.stderr}"`, lang: 'df' },
   {"h3": "Atalhos"},
@@ -569,22 +591,30 @@ Proc.check("test -f x")    // só yes/no
 Proc.exit_code("cmd")      // só o número
 Proc.exists("git")         // o programa está instalado?`, lang: 'df' },
   {"h3": "Enviar entrada"},
-  { code: `Proc.run("sort", input_text := "c\\na\\nb")`, lang: 'df' },
+  { code: `adopt Arcane.Process as Proc
+
+Proc.run("sort", input_text := "c\\na\\nb")`, lang: 'df' },
   {"p": "Útil para alimentar um filtro sem escrever arquivo temporário."},
   {"h3": "Encadear"},
-  { code: `Proc.pipeline(["echo zebra", "sort"])`, lang: 'df' },
+  { code: `adopt Arcane.Process as Proc
+
+Proc.pipeline(["echo zebra", "sort"])`, lang: 'df' },
   {"p": "A saída de cada comando vira a entrada do próximo, e a cadeia **para no primeiro que falhar** — devolvendo o resultado daquele, não um sucesso enganoso."},
   {"h3": "Tempo limite"},
-  { code: `Proc.run("sleep 5", timeout := 1)     // ok = no, timed_out = yes
+  { code: `adopt Arcane.Process as Proc
+
+Proc.run("sleep 5", timeout := 1)     // ok = no, timed_out = yes
 // (no Windows: "timeout 5")`, lang: 'df' },
   {"p": "Sempre ponha timeout em comando que fala com a rede. Sem ele, um servidor que não responde trava seu programa indefinidamente."},
   {"h3": "Processos em segundo plano"},
-  { code: `p := Proc.spawn("servidor --porta 8080")
+  { code: `adopt Arcane.Process as Proc
+
+p := Proc.spawn("sleep 30")
 // ... o programa continua
-Proc.is_running(p)
+out Proc.is_running(p)   // yes
 Proc.terminate(p)      // pede para encerrar (SIGTERM)
-Proc.kill(p)           // força (SIGKILL)
-r := Proc.wait(p)      // espera e colhe o resultado`, lang: 'df' },
+r := Proc.wait(p)      // espera e colhe o resultado
+out Proc.is_running(p)   // no`, lang: 'df' },
   {"h3": "O comando externo é onde o programa deixa de ser portátil"},
   {"p": "Tudo o mais em DataForge roda igual nos três sistemas. Chamar um programa de fora é a fronteira: `echo` existe no Linux e no macOS como arquivo executável e no Windows é embutido do interpretador de comandos, `cat` se chama `more`, e `sleep` se chama `timeout` — e o `timeout` do Windows recusa entrada redirecionada e sai na hora, então quem precisa de uma espera de verdade usa `ping` para o próprio computador."},
   {"p": "A resposta não é fingir que dá no mesmo. É decidir **uma vez**, no topo, e escrever o resto igual:"},
@@ -698,7 +728,9 @@ out "arquivo temporario removido"`, lang: 'df', title: `exercicios/17-tempo-e-si
   {"h3": "Os seis níveis"},
   {"table": {"head": ["Nível", "Quando"], "rows": [["`TRACE`", "detalhe fino, normalmente desligado"], ["`DEBUG`", "o que ajuda a investigar"], ["`INFO`", "eventos normais que valem registrar"], ["`WARN`", "algo estranho, mas o programa segue"], ["`ERROR`", "uma operação falhou"], ["`FATAL`", "o programa não continua"]]}},
   {"p": "O nível do logger é um **piso**: com `WARN`, tudo abaixo é descartado sem custo."},
-  { code: `registro := Log.logger("pedidos", "DEBUG")     // durante o desenvolvimento
+  { code: `adopt Arcane.Logging as Log
+
+registro := Log.logger("pedidos", "DEBUG")     // durante o desenvolvimento
 registro := Log.logger("pedidos", "WARN")      // em produção`, lang: 'df' },
   {"p": "Uma linha muda a verbosidade do sistema inteiro."},
   {"h3": "Campos estruturados"},

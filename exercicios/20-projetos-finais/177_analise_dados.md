@@ -50,7 +50,10 @@ um erro — pode ser a venda excepcional que você quer entender.
 ## Histograma proporcional
 
 ```dataforge
+valores := [120, 80]
+r := {"total": 120}
 barra := "#".repeat(r["total"] * 30 ~/ max(sum(valores), 1))
+out barra.length()      // 18
 ```
 
 O `~/` (divisão inteira) dá o número de blocos; `max(..., 1)` evita divisão por
@@ -76,6 +79,8 @@ prever o mês 50 não é. A reta descreve o passado observado, não garante o fu
 ## Média móvel
 
 ```dataforge
+adopt Arcane.Analytics as An
+
 An.moving_average(serie, 2)
 ```
 

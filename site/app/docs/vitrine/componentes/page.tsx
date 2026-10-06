@@ -13,6 +13,47 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Todo componente faz duas coisas: **põe um nó na árvore** e **devolve o que quem escreve precisa**. É essa devolução que dispensa callback."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: dados de exemplo, um banco com a tabela de pedidos e o app. Cada bloco depois dele é o corpo de uma página."},
+  { code: `// O contexto dos exemplos desta página: dados de exemplo, um banco com
+// a tabela de pedidos e o app com duas páginas. Os blocos abaixo são o
+// CORPO de uma página — num projeto, cada um mora numa 'action'.
+adopt Arcane.Vitrine as V
+adopt Arcane.Database as DB
+adopt Arcane.IO as IO
+
+linhas := [{"mes": "jan", "receita": 120.0}, {"mes": "fev", "receita": 98.5}]
+movimento := [{"mes": "jan", "receitas": 120.0, "despesas": 80.0},
+              {"mes": "fev", "receitas": 98.5, "despesas": 91.0}]
+mes_a_mes := [{"mes": "jan", "receita": 120.0, "despesa": 80.0, "margem": 33.3},
+              {"mes": "fev", "receita": 98.5, "despesa": 91.0, "margem": 7.6}]
+pedidos := [{"cliente": "Ana", "total": 450.0, "margem": 22, "situacao": "pago"},
+            {"cliente": "Rui", "total": 80.0, "margem": 6, "situacao": "aberto"}]
+precos := [{"produto": "Café", "preco": 18.0}, {"produto": "Leite", "preco": 6.5}]
+clientes := [{"id": 1, "nome": "Ana"}, {"id": 2, "nome": "Rui"}]
+muitos := [$"item {n}" cycle n in range(1, 31)]
+consulta_sql := "SELECT mes, SUM(total) FROM pedidos GROUP BY mes"
+mes := "2026-09"
+
+// o arquivo que 'V.conexao' abre
+IO.mkdir("dados")
+db := DB.connect("dados/vendas.db")
+DB.execute(db, "CREATE TABLE IF NOT EXISTS pedidos (mes TEXT, total REAL)")
+DB.execute(db, "INSERT INTO pedidos VALUES ('2026-09', 450.0)")
+
+blueprint BancoDeExemplo:
+    action executar(sql, parametros):
+        yield 1
+Banco := spawn BancoDeExemplo()
+
+action inicio():
+    V.titulo("Início")
+
+action produto():
+    V.titulo($"Produto {V.parametro("id")}")
+
+app := V.app("Painel")
+V.pagina("/", inicio, titulo := "Início")
+V.pagina("/produto/:id", produto, oculta := yes)`, lang: 'df', title: `contexto desta página` },
   {"h2": "Texto"},
   { code: `V.titulo("Vendas", icone := "📊")
 V.subtitulo("Primeiro semestre")
@@ -26,7 +67,9 @@ V.espaco(24)`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "V.html não escapa nada", "texto": "`V.html(\"<b>x</b>\")` insere o HTML cru. É a única porta de XSS da Vitrine, e ela existe porque às vezes não há alternativa. **Nunca passe por ali algo que veio do usuário** — para isso, `V.texto`, que escapa."}},
   {"h2": "Entrada"},
   {"table": {"head": ["Componente", "Devolve", "Para"], "rows": [["`V.botao(rótulo)`", "`yes` no ciclo do clique", "uma ação"], ["`V.entrada(rótulo)`", "o texto digitado", "uma linha de texto"], ["`V.area_de_texto(rótulo)`", "o texto digitado", "várias linhas"], ["`V.numero(rótulo)`", "o número", "quantidade, com mínimo e máximo"], ["`V.deslizante(rótulo, min, max)`", "o número", "escolher numa faixa"], ["`V.caixa(rótulo)`", "`yes`/`no`", "uma opção ligada ou desligada"], ["`V.interruptor(rótulo)`", "`yes`/`no`", "o mesmo, com cara de chave"], ["`V.opcao(rótulo, opções)`", "a escolhida", "uma de poucas, em rádio"], ["`V.escolha(rótulo, opções)`", "a escolhida", "uma de muitas, em lista"], ["`V.escolhas(rótulo, opções)`", "um cluster", "várias de muitas"], ["`V.data(rótulo)`", "`\"2026-03-14\"`", "uma data"], ["`V.cor(rótulo)`", "`\"#FED403\"`", "uma cor"], ["`V.arquivo(rótulo)`", "`void` ou o vault do arquivo", "enviar arquivo"]]}},
-  { code: `nome := V.entrada("Nome", "", dica := "como no documento")
+  { code: `adopt Arcane.Vitrine as V
+
+nome := V.entrada("Nome", "", dica := "como no documento")
 senha := V.entrada("Senha", tipo := "senha")
 idade := V.numero("Idade", 18, minimo := 0, maximo := 120)
 fatia := V.deslizante("Desconto", 0, 100, valor := 10, passo := 5)
@@ -35,7 +78,9 @@ tags  := V.escolhas("Tags", ["novo", "urgente", "revisar"])`, lang: 'df' },
   {"p": "`V.botao` devolve `yes` **só** no ciclo em que foi clicado. Se fosse permanente, a ação dispararia de novo no próximo carregamento da página — e duplicar um pagamento é o tipo de bug que ninguém perdoa."},
   {"h3": "Formulário: quando cada tecla custa caro"},
   {"p": "Sem formulário, **cada tecla digitada roda o programa inteiro**. Num campo ligado a uma consulta pesada, isso é a diferença entre um app usável e um que trava a cada letra."},
-  { code: `forma := V.formulario("cadastro")
+  { code: `adopt Arcane.Vitrine as V
+
+forma := V.formulario("cadastro")
 nome  := forma.entrada("Nome")
 email := forma.entrada("E-mail", tipo := "email")
 
@@ -44,7 +89,9 @@ given forma.enviar("Cadastrar"):
     V.sucesso("Usuário cadastrado.")`, lang: 'df' },
   {"p": "Dentro do formulário, os valores só chegam ao programa quando alguém aperta o botão de envio. Com `limpar := yes`, os campos são esvaziados depois — e só os **deste** formulário, não os da página inteira."},
   {"h3": "Arquivos"},
-  { code: `arq := V.arquivo("Planilha", tipos := [".csv"], varios := no)
+  { code: `adopt Arcane.Vitrine as V
+
+arq := V.arquivo("Planilha", tipos := [".csv"], varios := no)
 given arq is not void:
     V.texto($"{arq["nome"]} — {arq["tamanho"]} bytes")
     linhas := arq["texto"].lines()
@@ -52,7 +99,9 @@ given arq is not void:
   {"p": "O vault tem `nome`, `tamanho`, `tipo`, `conteudo` (bytes) e `texto`. Com `varios := yes`, devolve um cluster deles. O teto padrão é 8 MB, ajustável em `V.configurar(\"limite_upload\", …)`."},
   {"h3": "Validação"},
   {"p": "O erro aparece **sob o campo**, e não num alerta no topo. Num formulário de doze campos, um alerta dizendo \"há erros\" obriga a pessoa a caçar qual deles — e é a diferença entre corrigir na hora e desistir."},
-  { code: `adopt Arcane.Regex as Regex
+  { code: `adopt Arcane.Vitrine as V
+
+adopt Arcane.Regex as Regex
 
 email := V.entrada("E-mail")
 V.validar(email, Regex.is_email, "Digite um e-mail válido.")
@@ -91,7 +140,9 @@ V.baixar("Baixar relatório", texto, "relatorio.txt")`, lang: 'df' },
   {"p": "Para exportar dados já formatados, `V.exportar_csv(linhas)` e `V.exportar_json(dados)` desenham o botão e cuidam do escape."},
   {"h2": "Componentes próprios"},
   {"p": "Uma ação **já é** um componente. Chamá-la desenha o que ela desenha, e nada além disso é necessário:"},
-  { code: `action cartao_de_usuario(nome, email):
+  { code: `adopt Arcane.Vitrine as V
+
+action cartao_de_usuario(nome, email):
     caixa := V.cartao(nome)
     caixa.texto(email)
 

@@ -12,10 +12,17 @@ const blocos: Bloco[] = [
   {"h2": "Texto"},
   { code: `adopt Arcane.IO as IO
 
+caminho := "notas.txt"
+texto := "primeira linha\\n"
+
 IO.write(caminho, texto)      # cria ou substitui
 IO.append(caminho, texto)     # acrescenta ao fim
 IO.read(caminho)              # devolve o conteúdo
 
+action processar(linha):
+    out linha.upper()
+
+IO.write("dados.txt", "um\\ndois")
 cycle linha in IO.read("dados.txt").lines():
     processar(linha)` },
   {"callout": {"tipo": "atencao", "texto": "`IO.read` carrega o arquivo inteiro na memória. Para arquivos grandes, prefira um [`stream action`](/docs/tecnicas/streams) que emite linha por linha."}},
@@ -41,7 +48,15 @@ IO.size(caminho)         # bytes` },
 IO.rename(antigo, novo)     # também move entre pastas
 IO.delete(caminho)` },
   {"h2": "Filtrar por extensão"},
-  { code: `textos := IO.list_dir(pasta) >> sift nome: nome.endswith(".txt")` },
+  { code: `adopt Arcane.IO as IO
+
+pasta := "notas"
+IO.mkdir(pasta)
+IO.write($"{pasta}/a.txt", "x")
+IO.write($"{pasta}/b.md", "y")
+
+textos := IO.list_dir(pasta) >> sift nome: nome.endswith(".txt")
+out textos` },
   {"p": "`list_dir` devolve uma lista comum, então todo o pipeline funciona sobre ela."},
   {"h2": "Zip e tar"},
   {"p": "`Arcane.Archive` compacta e extrai. É um módulo à parte porque a extração tem uma responsabilidade que a leitura de arquivo não tem: o conteúdo veio de fora."},
@@ -75,7 +90,9 @@ Zip.extrair_tar("projeto.tar.gz", "destino")` },
     yield resultado` },
   {"p": "Detalhes em [Tratamento de erros](/docs/erros)."},
   {"h2": "Um relatório de pasta"},
-  { code: `action formatar_bytes(n) -> String:
+  { code: `adopt Arcane.IO as IO
+
+action formatar_bytes(n) -> String:
     given n smaller 1024:
         yield $"{n} B"
     orif n smaller 1048576:

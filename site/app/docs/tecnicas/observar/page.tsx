@@ -47,7 +47,15 @@ O.fechar(p, transformar)`, lang: 'df' },
   ✗ carregar                    0.006s   8.0% █`, lang: 'text' },
   {"p": "*carregar levou 40s* não ajuda. *Dos 40s, 38 foram no INSERT* resolve — e é o aninhamento que mostra isso."},
   {"h3": "A forma que não deixa trecho aberto"},
-  { code: `O.cronometrar(p, "carregar", lambda => carregar(dados))`, lang: 'df' },
+  { code: `adopt Arcane.Observar as O
+
+p := O.painel("etl-vendas", "2.1.0")
+dados := [1, 2, 3]
+
+action carregar(linhas):
+    yield len(linhas)
+
+O.cronometrar(p, "carregar", lambda => carregar(dados))`, lang: 'df' },
   {"p": "Mesmo quando a ação estoura, o trecho é fechado — marcado como falha, e com a mensagem. E `resumo` **avisa** se sobrou trecho aberto no fim, que é quase sempre um `ensure` que faltou."},
   {"h2": "Linhagem: de onde veio esse número"},
   { code: `O.derivar(p, "vendas_bruto",  ["api_erp"], "extração diária")
@@ -60,7 +68,9 @@ O.derivar(p, "painel_diario", ["vendas_prata", "metas"], "agregação por dia")`
 //   vendas_bruto → vendas_prata    (limpeza e deduplicação)
 //   api_erp      → vendas_bruto    (extração diária)`, lang: 'df' },
   {"h3": "E a pergunta inversa, que é a mais cara"},
-  { code: `O.impacto(p, "vendas_bruto")
+  { code: `adopt Arcane.Observar as O
+
+O.impacto(p, "vendas_bruto")
 // ["vendas_prata", "painel_diario"]`, lang: 'df' },
   {"p": "*Se eu mexer aqui, o que quebra?* — a pergunta que trava refatoração em pipeline grande."},
   {"h2": "Sair"},

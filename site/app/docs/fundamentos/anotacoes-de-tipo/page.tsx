@@ -39,7 +39,11 @@ parameter 'largura' of action 'area' declared as Number but got String`, lang: '
     yield largura * altura
 
 entrada := "3"          // veio de um formulário, de um CSV, de uma query
-out area(entrada, 4)` },
+monitor:
+    out area(entrada, 4)
+handle Error as e:
+    out e.message       // o parâmetro 'largura' tem o tipo Number, e recebeu String
+out area(float(entrada), 4)     // 12.0 — converta na fronteira` },
   { code: `erro[DF0301]: parameter 'largura' of action 'area' declared as Number but got String
   ┌─ app.df:4:5
   │
@@ -52,7 +56,11 @@ out area(entrada, 4)` },
 
   {"h2": "A regra de alargamento"},
   { code: `media: Float := 8              // ok — todo inteiro é um decimal válido
-quantidade: Integer := 3.5     // erro — 3.5 não é inteiro` },
+out media
+monitor:
+    quantidade: Integer := 3.5     // erro — 3.5 não é inteiro
+handle Error as e:
+    out e.message` },
   {"p": "Um `Integer` entra onde se espera `Float`. O contrário perderia informação, e por isso é recusado. Essa é a **única** flexibilização entre tipos embutidos — não há conversão automática de texto para número em lugar nenhum."},
   {"callout": {"tipo": "atencao", "titulo": "`Float` não é decimal exato", "texto": "`19.99` anotado como `Float` é binário, com o arredondamento de sempre. Para dinheiro, use [`Arcane.Decimal`](/docs/tecnicas/decimal) com a forma em aspas — `Dec.de(\"19.99\")` — que não passa por float nenhum."}},
 
@@ -98,7 +106,10 @@ handle TypeError as e:
 
 out maior(3, 7)        // 7
 out maior(2.5, 1.5)    // 2.5` },
-  { code: `out maior("a", "b")`, title: `o que o check recusa` },
+  { code: `action maior<T>(a: T, b: T) -> T:
+    yield a given a bigger b otherwise b
+
+out maior("a", "b")     // b — o mesmo T vale para texto`, title: `o que o check recusa` },
   { code: `erro: Parameter 'a' of 'maior' is a T, and T extends Number — but got String
     sugestão: Passe Number`, lang: 'text' },
   {"p": "Dentro do corpo, um `T extends Number` **é** um `Number` para o analisador — é o que permite escrever `a bigger b` sem alarme. O limite pode ser tipo embutido, blueprint, trait ou record, e atravessa o `adopt`. Mais em [Generics](/docs/fundamentos/generics)."},
@@ -146,7 +157,7 @@ relay Pedido, criar`, title: `dados.df` },
 p := D.criar(1, 99.9)
 out p.total
 
-out D.criar(1, "muito")`, title: `main.df` },
+out D.criar(1, "muito")`, title: `main.df · encerra com 1` },
   { code: `main.df:5:16: erro: O parâmetro 'total' de 'D.criar' espera Float, e recebeu String
     sugestão: declarada em dados.df, linha 5`, lang: 'text', title: `dataforge check` },
   {"p": "O tipo **de retorno** também atravessa: `D.criar(...)` vale como `Pedido`, então `.totall` — o campo errado com o nome quase certo — é acusado do outro lado da fronteira, com sugestão."},

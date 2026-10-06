@@ -121,11 +121,17 @@ Bytes.empacotar("<i32", 1)     // 01 00 00 00   ordem do Intel`, lang: 'df' },
   {"table": {"head": ["Escrita", "O quê", "Bytes"], "rows": [["`i8` `u8`", "inteiro de 8 bits, com e sem sinal", "1"], ["`i16` `u16`", "16 bits", "2"], ["`i32` `u32`", "32 bits", "4"], ["`i64` `u64`", "64 bits", "8"], ["`f32` `f64`", "ponto flutuante", "4 / 8"], ["`bool`", "verdadeiro ou falso", "1"], ["`bytesN`", "um bloco de tamanho fixo", "N"]]}},
   {"h3": "O cursor anda sozinho"},
   {"p": "Ler com fatias exige calcular o deslocamento de cada campo:"},
-  { code: `versao := dados[0]
+  { code: `adopt Arcane.Bytes as Bytes
+
+dados := Bytes.empacotar(">u8 u8 u32", 1, 7, 512)
+versao := dados[0]
 tipo := dados[1]
-tamanho := dados[2:6]      // e aqui já é preciso lembrar que u32 são 4 bytes`, lang: 'df' },
+tamanho := dados[2:6]      // e aqui já é preciso lembrar que u32 são 4 bytes
+out versao, tipo`, lang: 'df' },
   {"p": "Um erro num deles **desalinha tudo o que vem depois** — e o pior é que o programa não quebra: ele entrega números plausíveis e errados."},
-  { code: `leitor := Bytes.ler(mensagem)
+  { code: `adopt Arcane.Bytes as Bytes
+
+leitor := Bytes.ler(mensagem)
 versao := leitor.ler("u8")
 tipo := leitor.ler("u8")
 tamanho := leitor.ler("u32")
@@ -138,7 +144,11 @@ e só há 1 até o fim.`, lang: 'text' },
   { code: `00000000  01 07 00 00 04 00 44 61 74 61 46 6f 72 67 65     |......DataForge|`, lang: 'text' },
   {"p": "É assim que se vê o byte a mais que desalinhou tudo."},
   {"h3": "Segredo se compara em tempo fixo"},
-  { code: `Bytes.igual_em_tempo_fixo(token_recebido, token_certo)`, lang: 'df' },
+  { code: `adopt Arcane.Bytes as Bytes
+
+token_certo := Bytes.de_texto("s3gr3d0")
+token_recebido := Bytes.de_texto("s3gr3d0")
+out Bytes.igual_em_tempo_fixo(token_recebido, token_certo)    // yes`, lang: 'df' },
   {"p": "Uma comparação comum para no **primeiro byte diferente**, e o tempo conta quantos bateram. Com isso, um atacante descobre um token byte a byte, sem nunca precisar acertá-lo inteiro por sorte."},
   {"h3": "A janela não copia"},
   {"p": "Copiar um arquivo de 200 MB para ler 8 bytes é o jeito mais fácil de estourar a memória. `Bytes.janela` aponta para os mesmos bytes; `Bytes.copiar` só é chamado quando o pedaço precisa mesmo ser guardado."},
@@ -282,8 +292,13 @@ action receber(conexao):
   {"table": {"head": ["Sem", "O que acontece"], "rows": [["prazo", "o outro lado caiu sem fechar o socket, e o `recv` espera um byte que nunca vem"], ["limite na linha", "um cliente que nunca manda `\\n` enche a memória do servidor — um ataque de uma linha"]]}},
   {"h3": "UDP: manda e esquece"},
   {"p": "Sem conexão, sem ordem, sem garantia. Parece pior, e é o **certo** para métrica, descoberta e log: perder um pacote custa menos que a espera de confirmar cada um."},
-  { code: `coletor := Rede.udp(porta := 8125, escutar := yes)
-chegou := coletor.receber()
+  { code: `adopt Arcane.Rede as Rede
+
+coletor := Rede.udp("127.0.0.1", porta := 0, escutar := yes)     // porta 0: o sistema escolhe
+emissor := Rede.udp()
+emissor.enviar("pedidos:1|c", "127.0.0.1", coletor.porta)
+
+chegou := coletor.receber(prazo := 2)
 out chegou["host"], chegou["dados"]`, lang: 'df' },
   {"p": "Repare que `receber` diz **de quem veio** — sem conexão, essa é a única forma de saber."},
   {"h3": "Portas"},

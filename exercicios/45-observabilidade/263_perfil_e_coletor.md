@@ -30,6 +30,8 @@ se quer é uma medida que **existiu**.
 que separa medição de superstição.
 
 ```dataforge
+adopt Arcane.Perfil as P
+
 igual := P.comparar(consulta, consulta, {"amostras": 40})
 assert igual["mais_rapido"] is "empate"
 ```

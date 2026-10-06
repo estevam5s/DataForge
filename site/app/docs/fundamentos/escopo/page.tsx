@@ -64,7 +64,9 @@ out [f() cycle f in fs]      # [1, 2, 3]
 assert [f() cycle f in fs] is [1, 2, 3]` },
   {"h3": "O condicional não cria"},
   {"p": "Um nome atribuído num ramo existe depois do bloco. Sem isso, escolher um valor entre dois caminhos exigiria declará-lo antes com um valor que nunca é usado:"},
-  { code: `given n % 2 is 0:
+  { code: `n := 4
+
+given n % 2 is 0:
     rotulo := "par"
 otherwise:
     rotulo := "impar"

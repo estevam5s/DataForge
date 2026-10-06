@@ -18,9 +18,18 @@ Serde.json_pretty(dados, 2)           # indentado
 Serde.from_json(texto)                # pode disparar
 Serde.from_json_safe(texto, padrao)   # nunca dispara` },
   {"h3": "A variante _safe"},
-  { code: `r := Serde.from_json_safe("{isso nao e json")
-# {ok: no, value: void, error: "Expecting property name..."}
+  { code: `adopt Arcane.Serialization as Serde
 
+r := Serde.from_json_safe("{isso nao e json")
+out r.ok      # no
+
+action processar(valor):
+    out valor["nome"]
+
+action responder_erro(erro):
+    out $"JSON inválido: {erro}"
+
+corpo := "{\\"nome\\": \\"Ana\\"}"
 r := Serde.from_json_safe(corpo)
 given r.ok:
     processar(r.value)
@@ -40,7 +49,9 @@ Serde.from_csv(texto, ",", yes)` },
   {"p": "As duas primeiras assumem que a primeira linha é cabeçalho e que cada linha vira um vault — o formato natural para dados tabulares."},
   {"h2": "TOML"},
   {"p": "Legível para humanos, ideal para configuração:"},
-  { code: `config := {"servidor": {"host": "localhost", "porta": 8080}}
+  { code: `adopt Arcane.Serialization as Serde
+
+config := {"servidor": {"host": "localhost", "porta": 8080}}
 out Serde.to_toml(config)` },
   { code: `[servidor]
 host = "localhost"

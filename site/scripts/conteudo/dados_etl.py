@@ -69,11 +69,15 @@ out somar_por(vendas, "regiao", "valor")
  {"h2": "4. Descrever"},
  {"code": """adopt Arcane.Analytics as An
 
+vendas := [
+    {"produto": "cafe", "valor": 120.0}, {"produto": "cha", "valor": 60.0},
+    {"produto": "acucar", "valor": 30.0}
+]
 valores := [v["valor"] cycle v in vendas]
 
-out An.media(valores)
-out An.mediana(valores)
-out An.desvio_padrao(valores)
+out An.mean(valores)
+out An.median(valores)
+out An.stdev(valores)
 out min(valores), max(valores)
 """, "lang": "df"},
  {"p": "**Média e mediana juntas dizem mais que qualquer uma sozinha.** Quando as duas se afastam, há assimetria — um valor muito alto puxando a média —, e é o sinal de que a média não representa o conjunto."},
@@ -175,7 +179,11 @@ action rodar(caminho, destino):
 
  {"h2": "A linha que não entra"},
  {"p": "Descartar silenciosamente uma linha ruim é a forma mais comum de um relatório ficar errado sem ninguém notar. Separe, conte e **guarde**:"},
- {"code": """action separar(linhas):
+ {"code": """adopt Arcane.IO as IO
+
+brutas := [{"id": 1, "valor": "120.0"}, {"id": 2, "valor": ""}, {"id": 3, "valor": "30.0"}]
+
+action separar(linhas):
     boas := []
     ruins := []
     cycle l in linhas:
@@ -200,6 +208,15 @@ given len(resultado["ruins"]) > 0:
    ["**o banco**", "nenhum dos dois", "agregue **no** banco em vez de trazer"]]}},
  {"code": """adopt Arcane.Concurrent as P
 
+action baixar(fonte):
+    yield [{"fonte": fonte, "valor": n * 1.5} cycle n in range(1, 25001)]
+
+action em_lotes(linhas, tamanho):
+    yield [linhas[i:i + tamanho] cycle i in range(0, len(linhas), tamanho)]
+
+action transformar_lote(lote):
+    yield [l["valor"] * 1.1 cycle l in lote]
+
 // as três fontes são independentes: baixam juntas
 parallel:
     vendas := baixar("vendas")
@@ -208,6 +225,7 @@ parallel:
 
 // a transformação é CPU: processos de verdade
 limpas := P.map_processos(transformar_lote, em_lotes(vendas, 10000))
+out len(limpas), "lotes"      // 3 lotes
 """, "lang": "df"},
 
  {"h2": "Agendar"},
@@ -374,8 +392,13 @@ DB.close(db)
  {"p": "A consulta devolve um **cluster de vaults** — a mesma forma que o resto da linguagem usa, e a mesma que a [análise de dados](/docs/dados) espera."},
 
  {"h2": "Parâmetro, sempre"},
- {"code": """// NÃO: um nome com aspas quebra a consulta, e um nome malicioso a reescreve
-DB.query(db, $"SELECT * FROM pedidos WHERE cliente = '{nome}'", [])
+ {"code": """adopt Arcane.Database as DB
+
+// NÃO: um nome com aspas quebra a consulta, e um nome malicioso a reescreve
+monitor:
+    DB.query(db, $"SELECT * FROM pedidos WHERE cliente = '{nome}'", [])
+handle Error as e:
+    out "quebrou:", e.message
 
 // SIM: o valor vai por fora do SQL
 DB.query(db, "SELECT * FROM pedidos WHERE cliente = ?", [nome])
@@ -383,14 +406,18 @@ DB.query(db, "SELECT * FROM pedidos WHERE cliente = ?", [nome])
  {"callout": {"tipo": "perigo", "titulo": "O nome da coluna é a exceção", "texto": "O SQLite não aceita **nome de coluna** por parâmetro, então ele vai cru para o SQL. É por isso que `order_by` e amigos passam por uma validação que recusa o que não parece um identificador — e isso importa porque um `?ordenar=` de uma listagem chega de fora."}},
 
  {"h2": "Transação: tudo ou nada"},
- {"code": """DB.transacao(db, lambda:
+ {"code": """adopt Arcane.Database as DB
+
+DB.transacao(db, lambda:
     [DB.insert(db, "itens", i) cycle i in itens])
 """, "lang": "df"},
  {"p": "Sem transação, cada escrita confirma sozinha — e uma falha no meio deixa metade dentro. Com ela, as duas únicas saídas são \"tudo\" e \"nada\"."},
  {"p": "**E a transação também é desempenho.** Mil `insert` soltos são mil confirmações em disco; dentro de uma transação, é uma — a diferença costuma ser de duas ordens de grandeza."},
 
  {"h2": "Índice: de varrer para buscar"},
- {"code": """DB.create_index(db, "pedidos", ["cliente"])
+ {"code": """adopt Arcane.Database as DB
+
+DB.create_index(db, "pedidos", ["cliente"])
 out DB.explain(db, "SELECT * FROM pedidos WHERE cliente = ?", ["Ana"])
 """, "lang": "df"},
  {"code": """{passos: [SEARCH pedidos USING INDEX idx_pedidos_cliente (cliente=?)],
@@ -399,17 +426,23 @@ out DB.explain(db, "SELECT * FROM pedidos WHERE cliente = ?", ["Ana"])
  {"p": "Antes do índice, o mesmo `explain` responde `varre_tabela: yes`. Medido com 20 mil linhas e 200 consultas: **73,6 ms → 4,4 ms**, 16,6×. Ver [complexidade em dados](/docs/big-o/dados)."},
 
  {"h2": "Busca textual"},
- {"code": """DB.create_search(db, "pedidos", ["cliente"])
+ {"code": """adopt Arcane.Database as DB
+
+DB.create_search(db, "pedidos", ["cliente"])
 out DB.search(db, "pedidos", "ana")
 """, "lang": "df"},
  {"p": "Duas armadilhas que a implementação já pagou, as duas silenciosas: o `*` de prefixo vai **fora** das aspas (`\"livr\"*`, e não `\"livr*\"`), e o nome da tabela junto de um apelido devolvia vazio — as duas devolviam lista vazia sem erro."},
 
  {"h2": "Migrações"},
- {"code": """DB.migrate(db, [
-    {"nome": "001_pedidos",
+ {"code": """adopt Arcane.Database as DB
+
+loja := DB.connect("loja.db")     // as migrações partem de um banco vazio
+
+DB.migrate(loja, [
+    {"version": 1, "description": "pedidos",
      "up": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente TEXT)",
      "down": "DROP TABLE pedidos"},
-    {"nome": "002_total",
+    {"version": 2, "description": "o total do pedido",
      "up": "ALTER TABLE pedidos ADD COLUMN total REAL DEFAULT 0",
      "down": "ALTER TABLE pedidos DROP COLUMN total"}
 ])
@@ -458,3 +491,33 @@ C.run()
    {"href": "/docs/big-o/dados", "title": "Custo em dados", "desc": "N+1, índice e paginação por cursor"}]},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/dados/qualidade", '''
+// as vendas que as regras conferem — uma com valor negativo, uma de
+// região desconhecida
+vendas := [
+    {"produto": "cafe",   "regiao": "sul",   "valor": 120.0, "qtd": 4},
+    {"produto": "cafe",   "regiao": "norte", "valor": 90.0,  "qtd": 3},
+    {"produto": "cha",    "regiao": "sul",   "valor": -60.0, "qtd": 2},
+    {"produto": "acucar", "regiao": "leste", "valor": 30.0,  "qtd": 5}
+]
+''', "Os exemplos desta página conferem as vendas abaixo.")
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/sqlite", '''
+adopt Arcane.Database as DB
+
+// um banco em memória com as tabelas que os exemplos consultam — e um
+// cliente com aspas no nome, que é o caso da injeção de SQL
+db := DB.connect(":memory:")
+DB.execute(db, "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente TEXT, total REAL)")
+DB.execute(db, "INSERT INTO pedidos (cliente, total) VALUES ('Ana', 80.0), ('O''Brien', 35.5)")
+DB.execute(db, "CREATE TABLE itens (produto TEXT, qtd INTEGER)")
+
+nome := "O'Brien"
+itens := [{"produto": "cafe", "qtd": 2}, {"produto": "pao", "qtd": 6}]
+''', "Os exemplos desta página consultam o banco abaixo, em memória.")

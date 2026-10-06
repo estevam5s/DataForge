@@ -101,7 +101,16 @@ Serde.from_json_safe(texto, padrao)   // nunca dispara`, lang: 'df' },
   { code: `r := Serde.from_json_safe("{isso nao e json")
 // {ok: no, value: void, error: "Expecting property name..."}`, lang: 'df' },
   {"p": "Dado que veio de fora **vai** estar malformado alguma hora. `from_json_safe` transforma isso num valor que você examina, em vez de uma exceção que precisa envolver em `monitor`:"},
-  { code: `r := Serde.from_json_safe(corpo)
+  { code: `adopt Arcane.Serialization as Serde
+
+action processar(dado):
+    out $"recebido: {dado}"
+
+action responder_erro(erro):
+    out $"JSON inválido: {erro}"
+
+corpo := "{\\"nome\\": \\"Ana\\"}"
+r := Serde.from_json_safe(corpo)
 given r.ok:
     processar(r.value)
 otherwise:
@@ -121,7 +130,9 @@ Serde.from_csv(texto, ",", yes)`, lang: 'df' },
   {"p": "As duas primeiras assumem que a primeira linha é cabeçalho e que cada linha vira um vault — o formato natural para dados tabulares."},
   {"h3": "TOML"},
   {"p": "Legível para humanos, ideal para configuração:"},
-  { code: `config := {"servidor": {"host": "localhost", "porta": 8080}}
+  { code: `adopt Arcane.Serialization as Serde
+
+config := {"servidor": {"host": "localhost", "porta": 8080}}
 Serde.to_toml(config)`, lang: 'df' },
   { code: `[servidor]
 host = "localhost"
@@ -239,7 +250,14 @@ out "tudo limpo"`, lang: 'df', title: `exercicios/18-dados-e-persistencia/165_ar
 IO.append(caminho, texto)     // acrescenta ao fim
 IO.read(caminho)              // devolve o conteúdo`, lang: 'df' },
   {"p": "Para trabalhar linha a linha, `.lines()` da própria string:"},
-  { code: `cycle linha in IO.read("dados.txt").lines():
+  { code: `adopt Arcane.IO as IO
+
+IO.write("dados.txt", "um\\ndois\\ntres")
+
+action processar(linha):
+    out linha.upper()
+
+cycle linha in IO.read("dados.txt").lines():
     processar(linha)`, lang: 'df' },
   {"p": "Para arquivos grandes, prefira um `stream action` que emite linha por linha — `IO.read` carrega tudo na memória."},
   {"h3": "Formatos estruturados"},
@@ -264,7 +282,15 @@ IO.rename(antigo, novo)
 IO.delete(caminho)`, lang: 'df' },
   {"p": "`rename` também **move** entre pastas — é a mesma operação no sistema de arquivos."},
   {"h3": "Filtrar por extensão"},
-  { code: `textos := IO.list_dir(pasta) >> sift nome: nome.endswith(".txt")`, lang: 'df' },
+  { code: `adopt Arcane.IO as IO
+
+pasta := "notas"
+IO.mkdir(pasta)
+IO.write($"{pasta}/a.txt", "x")
+IO.write($"{pasta}/b.md", "y")
+
+textos := IO.list_dir(pasta) >> sift nome: nome.endswith(".txt")
+out textos      // ["a.txt"]`, lang: 'df' },
   {"p": "`list_dir` devolve uma lista comum, então todo o pipeline funciona sobre ela."},
   {"h3": "Limpeza garantida"},
   {"p": "Este exercício apaga o que criou. Num programa real, use `defer` para garantir isso mesmo se algo falhar no meio:"},
@@ -379,22 +405,47 @@ DB.close(conn)
 out ""
 out "conexao fechada"`, lang: 'df', title: `exercicios/18-dados-e-persistencia/166_banco_sqlite.df` },
   {"h3": "Conectar"},
-  { code: `conn := DB.memory()                  // em memória: some ao terminar
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.memory()                  // em memória: some ao terminar
 conn := DB.connect("dados.db")       // arquivo SQLite`, lang: 'df' },
   {"p": "`memory()` é ideal para teste: cada execução começa limpa, e nada fica no disco."},
   {"h3": "Parâmetros, sempre"},
-  { code: `DB.query(conn, "SELECT nome FROM produtos WHERE preco < ?", [100])`, lang: 'df' },
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE produtos (nome TEXT, preco REAL)")
+DB.execute(conn, "INSERT INTO produtos VALUES (?, ?)", ["Mouse", 80.0])
+DB.execute(conn, "INSERT INTO produtos VALUES (?, ?)", ["Monitor", 1200.0])
+
+out DB.query(conn, "SELECT nome FROM produtos WHERE preco < ?", [100])`, lang: 'df' },
   {"p": "Nunca monte SQL com interpolação:"},
-  { code: `DB.query(conn, $"SELECT * FROM users WHERE nome = '{entrada}'")   // NÃO`, lang: 'df' },
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE users (nome TEXT)")
+DB.execute(conn, "INSERT INTO users VALUES ('ana')")
+
+entrada := "x' OR '1'='1"
+// NÃO: a entrada vira SQL, e a consulta devolve a tabela inteira
+out len(DB.query(conn, $"SELECT * FROM users WHERE nome = '{entrada}'"))   // 1
+// SIM: a entrada vai como parâmetro, e é só um texto
+out len(DB.query(conn, "SELECT * FROM users WHERE nome = ?", [entrada]))   // nenhuma linha`, lang: 'df' },
   {"p": "Se `entrada` for `'; DROP TABLE users; --`, você acabou de perder a tabela. Com `?`, o valor é enviado separado do comando e nunca é interpretado como SQL. Essa é a defesa contra injeção, e ela é completa."},
   {"h3": "As operações"},
   {"table": {"head": ["Chamada", "Para"], "rows": [["`execute(conn, sql, params)`", "INSERT, UPDATE, DELETE, CREATE"], ["`execute_many(conn, sql, lista)`", "vários INSERT de uma vez"], ["`query(conn, sql, params)`", "várias linhas, como lista de vaults"], ["`query_one(conn, sql, params)`", "uma linha, ou `void`"], ["`count(conn, tabela)`", "atalho para `COUNT(*)`"]]}},
   {"p": "`query` devolve vaults com os nomes das colunas como chaves — dá para usar `p[\"nome\"]` direto, sem índices."},
   {"h3": "`execute_many`"},
-  { code: `DB.execute_many(conn, "INSERT INTO produtos VALUES (?, ?, ?)", [
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE produtos (nome TEXT, preco REAL, estoque INTEGER)")
+
+DB.execute_many(conn, "INSERT INTO produtos VALUES (?, ?, ?)", [
     ["Teclado", 200.0, 3],
     ["Monitor", 1200.0, 0]
-])`, lang: 'df' },
+])
+out DB.query(conn, "SELECT COUNT(*) AS n FROM produtos")[0]["n"]   // 2`, lang: 'df' },
   {"p": "Uma ida ao banco em vez de N. Para inserção em lote, a diferença de desempenho é grande."},
   {"h3": "Transações"},
   { code: `DB.begin(conn)
@@ -403,13 +454,20 @@ DB.execute(conn, "UPDATE contas SET saldo = saldo + 100 WHERE id = 2")
 DB.commit(conn)         // ou DB.rollback(conn)`, lang: 'df' },
   {"p": "As duas operações acontecem **juntas ou nenhuma**. Sem transação, uma falha entre elas deixaria dinheiro sumido."},
   {"p": "O padrão seguro combina com `monitor`:"},
-  { code: `DB.begin(conn)
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE contas (id INTEGER, saldo REAL)")
+
+DB.begin(conn)
 monitor:
-    // ... operações
+    DB.execute(conn, "INSERT INTO contas VALUES (1, 100.0)")
     DB.commit(conn)
 handle e:
     DB.rollback(conn)
-    propagate e.message`, lang: 'df' },
+    propagate e.message
+
+out DB.query(conn, "SELECT saldo FROM contas")[0]["saldo"]   // 100.0`, lang: 'df' },
   {"h3": "Introspecção"},
   { code: `DB.tables(conn)                  // as tabelas
 DB.columns(conn, "produtos")     // as colunas
@@ -549,7 +607,9 @@ Http.post(app, "/api/tarefas", criar)
 Http.put(app, "/api/tarefas/:id", concluir)
 Http.delete(app, "/api/tarefas/:id", remover)`, lang: 'df' },
   {"p": "O `:id` é um **parâmetro de caminho**, disponível em `req[\"params\"][\"id\"]` — como texto, sempre. Converta antes de comparar:"},
-  { code: `id := cast req["params"]["id"] as Integer`, lang: 'df' },
+  { code: `req := {"params": {"id": "42"}}
+id := cast req["params"]["id"] as Integer
+out id + 1      // 43`, lang: 'df' },
   {"h3": "O par requisição/resposta"},
   {"table": {"head": ["Leitura", "Contém"], "rows": [["`req[\"params\"]`", "parâmetros do caminho (`:id`)"], ["`req[\"query\"]`", "da query string (`?pagina=2`)"], ["`req[\"json\"]`", "o corpo, já interpretado"], ["`req[\"headers\"]`", "os cabeçalhos"]]}},
   {"table": {"head": ["Escrita", "Faz"], "rows": [["`res.json(dados)`", "responde JSON com 200"], ["`res.json(dados, 404)`", "com o código que você escolher"], ["`res.html(texto)`", "responde HTML"], ["`res.send(texto, 200)`", "texto puro"]]}},
@@ -686,11 +746,17 @@ Web.decode_url(texto)`, lang: 'df' },
 yield $"{base}?{partes.join("&")}"`, lang: 'df' },
   {"p": "Repare: **chave e valor** são codificados, e `str()` converte números antes. Concatenar valores crus é a origem de metade dos bugs de integração."},
   {"h3": "Classificar respostas com `match`"},
-  { code: `match codigo:
-    point c when c bigger_eq 200 and c smaller 300:
-        yield "sucesso"
-    point c when c bigger_eq 400 and c smaller 500:
-        yield "erro do cliente"`, lang: 'df' },
+  { code: `action categoria(codigo):
+    match codigo:
+        point c when c bigger_eq 200 and c smaller 300:
+            yield "sucesso"
+        point c when c bigger_eq 400 and c smaller 500:
+            yield "erro do cliente"
+        default:
+            yield "outro"
+
+out categoria(201)    // sucesso
+out categoria(404)    // erro do cliente`, lang: 'df' },
   {"p": "As guardas expressam faixas diretamente. A distinção 4xx/5xx importa na prática:"},
   {"list": ["**4xx** é culpa do cliente — repetir a mesma requisição dá o mesmo erro", "**5xx** é do servidor — vale tentar de novo, com espera crescente"]},
   {"h3": "Tratar a resposta em camadas"},
@@ -900,11 +966,20 @@ APLICACAO      cadastro, relatório, distribuição`, lang: 'text' },
   {"p": "Duas linhas de defesa, e as duas são necessárias:"},
   {"p": "1. **A validação** pega o que dá para prever (nome curto, e-mail sem `@`). 2. **A restrição do banco** (`UNIQUE`) pega o que só ele sabe (e-mail repetido)."},
   {"p": "A segunda vem envolvida em `monitor`, porque a violação chega como erro do SQLite:"},
-  { code: `monitor:
-    DB.execute(conn, "INSERT ...")
-    yield {"ok": yes}
-handle e:
-    yield {"ok": no, "erros": ["email ja cadastrado"]}`, lang: 'df' },
+  { code: `adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE usuarios (email TEXT UNIQUE)")
+
+action cadastrar(email):
+    monitor:
+        DB.execute(conn, "INSERT INTO usuarios VALUES (?)", [email])
+        yield {"ok": yes}
+    handle e:
+        yield {"ok": no, "erros": ["email ja cadastrado"]}
+
+out cadastrar("ana@x.com")    // {"ok": yes}
+out cadastrar("ana@x.com")    // {"ok": no, ...}`, lang: 'df' },
   {"p": "Repare que a mensagem técnica do banco é traduzida para algo que o usuário entende."},
   {"h3": "O padrão de resultado"},
   {"p": "Toda operação devolve a mesma forma:"},
@@ -919,7 +994,9 @@ handle e:
     D := 0`, lang: 'df' },
   {"p": "O valor é a **nota mínima** daquele conceito. Isso guarda a regra no próprio enum, em vez de espalhá-la em números soltos pelo código."},
   {"h3": "Gráfico em texto"},
-  { code: `out $"  {nome_conceito}: {"#".repeat(quantos)} ({quantos})"`, lang: 'df' },
+  { code: `contagem := {"records": 3, "enums": 2}
+cycle nome_conceito, quantos in contagem:
+    out $"  {nome_conceito}: {"#".repeat(quantos)} ({quantos})"`, lang: 'df' },
   {"p": "Um histograma com uma linha. Em ferramenta de terminal, isso comunica a distribuição melhor que uma tabela de números."},
   {"h3": "Saída esperada"},
   { code: `┌────────────────────┐

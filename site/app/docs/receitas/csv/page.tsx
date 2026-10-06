@@ -36,10 +36,16 @@ assert contagem["TI"] is 3, "TI aparece 3x"`, title: `105_dados_tabulares.df` },
   {"h2": "O fluxo"},
   {"p": "Ler o CSV, converter cada linha num record tipado, validar, agregar e reportar. Para arquivos grandes, o mesmo desenho vira um [pipeline de streams](/docs/tecnicas/streams)."},
   {"h2": "Serialização"},
-  { code: `adopt Arcane.Serialization as Serde
+  { code: `adopt Arcane.IO as IO
+
+adopt Arcane.Serialization as Serde
+
+IO.write("dados.csv", "nome,valor\\nAna,10\\nRui,20\\n")
 
 registros := Serde.csv_to_records(IO.read("dados.csv"))
-IO.write("saida.csv", Serde.records_to_csv(processados))` },
+processados := registros >> morph r: r with {"valor": int(r["valor"]) * 2}
+IO.write("saida.csv", Serde.records_to_csv(processados))
+out IO.read("saida.csv")` },
   {"p": "`csv_to_records` assume que a primeira linha é cabeçalho e transforma cada linha num vault — o formato natural para dados tabulares."},
 ];
 

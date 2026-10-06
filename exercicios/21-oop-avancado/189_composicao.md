@@ -23,7 +23,24 @@ blueprint Carro:
 Herança amarra o filho ao pai para sempre. Composição permite **trocar a peça**:
 
 ```dataforge
+trait Motor:
+    action potencia()
+
+blueprint MotorEletrico(kw) with Motor:
+    action potencia():
+        yield self.kw
+
+blueprint MotorCombustao(cv) with Motor:
+    action potencia():
+        yield self.cv
+
+blueprint Carro(modelo, motor):
+    action ficha():
+        yield $"{self.modelo}: {self.motor.potencia()}"
+
+carro := spawn Carro("Modelo E", spawn MotorEletrico(150))
 carro.motor := spawn MotorCombustao(100)   // mesmo carro, outro motor
+out carro.ficha()      // Modelo E: 100
 ```
 
 Com herança, isso exigiria outro tipo.

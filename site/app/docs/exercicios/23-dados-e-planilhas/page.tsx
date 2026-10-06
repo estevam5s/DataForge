@@ -230,7 +230,16 @@ assert Xls.get_formula(Xls.sheet(conferencia, "Vendas"), "E7") is "SUM(E2:E6)",
 DB.close(banco)`, lang: 'df', title: `exercicios/23-dados-e-planilhas/202_planilha_banco_e_analise.df` },
   {"h3": "Conceitos"},
   {"p": "Este é o caminho completo de um trabalho de dados, e as três peças conversam:"},
-  { code: `registros := DB.query(banco, "SELECT * FROM vendas")
+  { code: `adopt Arcane.Database as DB
+adopt Arcane.Analytics as An
+adopt Arcane.Excel as Xls
+
+banco := DB.connect(":memory:")
+DB.execute(banco, "CREATE TABLE vendas (mes TEXT, valor REAL)")
+DB.execute(banco, "INSERT INTO vendas VALUES ('jan', 100.0)")
+livro := Xls.new()
+
+registros := DB.query(banco, "SELECT * FROM vendas")
 tabela    := An.from_records(registros)     // vira frame de análise
 Xls.sheet(livro, "Vendas", registros)       // vira planilha`, lang: 'df' },
   {"table": {"head": ["Módulo", "Para"], "rows": [["`Arcane.Database`", "SQLite: consultas, migrações, transações, modelos"], ["`Arcane.Analytics`", "média, desvio, correlação, regressão, `describe`"], ["`Arcane.Excel`", "ler e gravar `.xlsx`"], ["`Arcane.IO`", "ler e gravar arquivos, CSV, JSON"]]}},

@@ -40,6 +40,8 @@ levanta um erro de sistema —, e `Arcane.Process` traduz. Quem escreve não
 precisa saber de qual lado está.
 
 ```dataforge
+adopt Arcane.Process as Proc
+
 r := Proc.run("comando_inexistente")
 given r.failed:
     out $"nao rolou: {r.stderr}"
@@ -57,6 +59,8 @@ Proc.exists("git")         // o programa está instalado?
 ## Enviar entrada
 
 ```dataforge
+adopt Arcane.Process as Proc
+
 Proc.run("sort", input_text := "c\na\nb")
 ```
 
@@ -65,6 +69,8 @@ Proc.run("sort", input_text := "c\na\nb")
 ## Encadear
 
 ```dataforge
+adopt Arcane.Process as Proc
+
 Proc.pipeline(["echo zebra", "sort"])
 ```
 
@@ -74,6 +80,8 @@ que falhar** — devolvendo o resultado daquele, não um sucesso enganoso.
 ## Tempo limite
 
 ```dataforge
+adopt Arcane.Process as Proc
+
 Proc.run("sleep 5", timeout := 1)     // ok = no, timed_out = yes
 // (no Windows: "timeout 5")
 ```
@@ -84,12 +92,14 @@ não responde trava seu programa indefinidamente.
 ## Processos em segundo plano
 
 ```dataforge
-p := Proc.spawn("servidor --porta 8080")
+adopt Arcane.Process as Proc
+
+p := Proc.spawn("sleep 30")
 // ... o programa continua
-Proc.is_running(p)
+out Proc.is_running(p)   // yes
 Proc.terminate(p)      // pede para encerrar (SIGTERM)
-Proc.kill(p)           // força (SIGKILL)
 r := Proc.wait(p)      // espera e colhe o resultado
+out Proc.is_running(p)   // no
 ```
 
 ## O comando externo é onde o programa deixa de ser portátil

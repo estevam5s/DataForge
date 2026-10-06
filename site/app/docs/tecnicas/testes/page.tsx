@@ -30,7 +30,15 @@ dataforge test --fail-fast`, lang: 'bash' },
 action test_sacar_2():                  # ruim` },
   {"h3": "Mensagem em cada assert"},
   {"p": "Quando falha, é ela que você lê:"},
-  { code: `assert depois.saldo is 700, "saldo apos saque"` },
+  { code: `record Conta:
+    titular: String
+    saldo: Integer
+
+action sacar(conta, valor):
+    yield conta with {"saldo": conta.saldo - valor}
+
+depois := sacar(Conta("Ana", 1000), 300)
+assert depois.saldo is 700, "saldo apos saque"` },
   {"h3": "Um comportamento por caso"},
   {"p": "Se um `test_tudo` falha, você não sabe qual das oito verificações quebrou."},
   {"h2": "Testar erros"},
@@ -68,7 +76,19 @@ action test_sacar_2():                  # ruim` },
 4 passaram, 1 falharam em 2 arquivo(s) — 0.02s`, lang: 'text' },
   {"h2": "Regras puras são testáveis"},
   {"p": "Uma ação que não imprime, não lê arquivo e não consulta banco tem teste de uma linha:"},
-  { code: `assert situacao_de(Produto("X", 1, 0)) is Situacao.EmFalta` },
+  { code: `record Produto:
+    nome: String
+    preco: Float
+    estoque: Integer
+
+enum Situacao:
+    EmFalta
+    Normal
+
+action situacao_de(p: Produto) -> Situacao:
+    yield Situacao.EmFalta given p.estoque is 0 otherwise Situacao.Normal
+
+assert situacao_de(Produto("X", 1, 0)) is Situacao.EmFalta` },
   {"p": "Se ela também formatasse a saída, testá-la exigiria comparar strings — e mudar o formato quebraria o teste da regra. Separe [as camadas](/docs/tecnicas/projeto)."},
 ];
 

@@ -28,7 +28,10 @@ action acrescentar(p, nome, preco):
 pedido.acrescentar("cafe", 32)
 out pedido.ler("total")        // 32
 
-pedido.mudar(total := 999999)  // recusado: so muda dentro de um comando`, lang: 'df' },
+monitor:
+    pedido.mudar(total := 999999)  // recusado: so muda dentro de um comando
+handle Error as e:
+    out e.message`, lang: 'df' },
   {"h2": "As sete peças"},
   {"table": {"head": ["", "O que é", "O que ela recusa"], "rows": [["`valor`", "igualdade por **conteúdo**, imutável", "criar um valor que a regra não permite"], ["`entidade`", "igualdade por **identidade**, estado muda", "confundir duas pessoas de mesmo nome"], ["`agregado`", "a única porta de escrita", "escrever por fora, e sair de um comando inválido"], ["`evento`", "um fato no passado, imutável", "reescrever o que já aconteceu"], ["`regra`", "condição de negócio combinável", "um `given` que não dá para reaproveitar"], ["`repositorio`", "guarda agregados **inteiros**", "guardar algo sem identidade"], ["`unidade`", "confirma tudo, ou nada", "publicar um fato que a transação vai desfazer"]]}},
   {"h2": "Onde continuar"},

@@ -7,8 +7,11 @@ usa — o "para quê" é o que falta em quase toda documentação de API.
 """
 
 
-def cod(texto, lang="df"):
-    return {"code": texto.strip("\n"), "lang": lang}
+def cod(texto, lang="df", title=None):
+    bloco = {"code": texto.strip("\n"), "lang": lang}
+    if title:
+        bloco["title"] = title
+    return bloco
 
 
 PAGINAS = [
@@ -105,6 +108,12 @@ assert partes is [1, 7, 1024]
  {"h2": "O cursor anda sozinho"},
  {"p": "Ler com fatias exige calcular o deslocamento de cada campo, e **um erro num deles desalinha tudo o que vem depois** — com o programa entregando números plausíveis e errados."},
  cod("""
+adopt Arcane.Bytes as Bytes
+
+// uma mensagem: versão, tipo, o tamanho do corpo e o corpo
+corpo_enviado := Bytes.de_texto("olá")
+mensagem := Bytes.concatenar([Bytes.empacotar(">u8 u8 u32", 1, 2, Bytes.tamanho(corpo_enviado)), corpo_enviado])
+
 leitor := Bytes.ler(mensagem)
 
 versao := leitor.ler("u8")
@@ -113,6 +122,7 @@ tamanho := leitor.ler("u32")
 corpo := leitor.ler_bytes(tamanho)
 
 assert leitor.acabou
+out Bytes.para_texto(corpo)      // olá
 """),
  {"table": {"head": ["Chamada", "Faz"], "rows": [
    ["`leitor.ler(tipo)`", "um campo, e anda"],
@@ -143,17 +153,30 @@ bloco := e.finalizar()
  {"h2": "A janela não copia"},
  {"p": "Copiar um arquivo de 200 MB para ler 8 bytes é o jeito mais fácil de estourar a memória. A janela aponta para os mesmos bytes:"},
  cod("""
+adopt Arcane.Bytes as Bytes
+
+arquivo_inteiro := Bytes.de_texto("x".repeat(200))
+
 pedaco := Bytes.janela(arquivo_inteiro, 100, 108)   // não copia
 guardado := Bytes.copiar(pedaco)                    // agora sim
+out Bytes.tamanho(guardado)                         // 8
 """),
 
  {"h2": "Ver o que está errado"},
  {"p": "O despejo é o que se olha quando o protocolo não bate — posição, hexadecimal e o texto legível, lado a lado:"},
- cod("""out Bytes.despejo(mensagem)"""),
+ cod("""adopt Arcane.Bytes as Bytes
+
+mensagem := Bytes.empacotar(">u8 u8 u32", 1, 2, 3)
+out Bytes.despejo(mensagem)"""),
  cod("""00000000  01 07 00 00 04 00 44 61 74 61 46 6f 72 67 65     |......DataForge|""", "text"),
 
  {"h2": "Segredo se compara em tempo fixo"},
  cod("""
+adopt Arcane.Bytes as Bytes
+
+token_certo := Bytes.de_texto("s3gr3d0")
+token_recebido := Bytes.de_texto("s3gr3d0")
+
 given Bytes.igual_em_tempo_fixo(token_recebido, token_certo):
     out "ok"
 """),
@@ -196,10 +219,19 @@ action atender(conexao):
 Rede.servir(atender, host := "0.0.0.0", porta := 9000)
 """),
  cod("""
-cliente := Rede.conectar("127.0.0.1", 9000)
+adopt Arcane.Rede as Rede
+
+action atender(conexao):
+    pedido := conexao.receber_linha()
+    conexao.enviar_linha(pedido.upper())
+
+servidor := Rede.servir_em_segundo_plano(atender)     // o servidor do bloco acima, numa porta livre
+
+cliente := Rede.conectar("127.0.0.1", servidor.porta)
 cliente.enviar_linha("forja")
 out cliente.receber_linha()        // FORJA
 cliente.fechar()
+servidor.parar()
 """),
 
  {"h3": "O TCP não tem fronteira de mensagem"},
@@ -233,12 +265,15 @@ action receber(conexao):
  {"h2": "UDP"},
  {"p": "Manda e esquece: sem conexão, sem ordem, sem garantia. É o **certo** para métrica, descoberta e log — onde perder um pacote custa menos que a espera de confirmar cada um."},
  cod("""
-coletor := Rede.udp(porta := 8125, escutar := yes)
-chegou := coletor.receber()
-out chegou["host"], chegou["dados"]
+adopt Arcane.Rede as Rede
+
+coletor := Rede.udp("127.0.0.1", porta := 0, escutar := yes)     // porta 0: o sistema escolhe
 
 agente := Rede.udp()
-agente.enviar("pedidos=42", "127.0.0.1", 8125)
+agente.enviar("pedidos=42", "127.0.0.1", coletor.porta)
+
+chegou := coletor.receber(prazo := 2)
+out chegou["host"], chegou["dados"]
 """),
 
  {"h2": "DNS"},
@@ -254,11 +289,21 @@ out Rede.meu_ip()                // o IP com que esta máquina sai
 
  {"h2": "Portas"},
  cod("""
-porta := Rede.porta_livre()                          // livre agora
-given Rede.porta_aberta("db", 5432):
-    out "o banco está de pé"
+adopt Kiln
+adopt Arcane.Rede as Rede
 
-Rede.esperar_porta("api", 8080, prazo := 30.0)       // espera subir
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}
+
+porta := Kiln.serve(api, 0)                           // sobe em segundo plano
+
+out Rede.porta_livre() bigger 0                       // uma porta livre agora
+given Rede.porta_aberta("127.0.0.1", porta):
+    out "a api está de pé"
+
+Rede.esperar_porta("127.0.0.1", porta, prazo := 5.0)  // espera subir
+Kiln.stop(api)
 """),
  {"p": "`esperar_porta` substitui o *\"sobe o serviço e dorme dois segundos torcendo para dar tempo\"* de todo script de integração. Quando ela desiste, diz o que costuma ser:"},
  cod("""
@@ -271,21 +316,25 @@ erro: api:8080 não abriu em 30s.
 
  {"h2": "TLS"},
  cod("""
+adopt Arcane.Rede as Rede
+
 // cliente
 seguro := Rede.conectar("api.exemplo.br", 443, tls := yes)
 
 // servidor
 Rede.servir(atender, porta := 443,
     tls := {"certificado": "cert.pem", "chave": "chave.pem"})
-"""),
+""", title='precisa de um servidor com TLS e dos certificados'),
  {"h3": "O certificado que vence sem avisar"},
  {"p": "Um certificado vencido derruba o site inteiro, e o aviso chega pelo cliente reclamando. Isto é o que um monitor pergunta:"},
  cod("""
+adopt Arcane.Rede as Rede
+
 ficha := Rede.certificado_de("dataforge-lang.vercel.app")
 out ficha["emissor"], ficha["valido_ate"], ficha["nomes"]
 
-given Rede.dias_ate_vencer("api.exemplo.br") smaller 14:
-    alertar("o certificado vence em menos de duas semanas")
+given Rede.dias_ate_vencer("dataforge-lang.vercel.app") smaller 14:
+    out "o certificado vence em menos de duas semanas"
 """),
 ]},
 
@@ -301,12 +350,20 @@ given Rede.dias_ate_vencer("api.exemplo.br") smaller 14:
  cod("""
 adopt Arcane.Eventos as Eventos
 
+action gravar_nota(pedido):
+    out $"nota do pedido {pedido["id"]}"
+
+action avisar_estoque(pedido):
+    out $"estoque: baixa de {pedido["itens"]} item(ns)"
+
 loja := Eventos.emissor("loja")
 
 loja.ao("venda", lambda pedido: gravar_nota(pedido))
 loja.ao("venda", lambda pedido: avisar_estoque(pedido))
 
+pedido := {"id": 7, "itens": 2}
 quantos := loja.emitir("venda", pedido)
+out quantos      // 2 — os dois ouvintes rodaram
 """),
  {"callout": {"tipo": "dica", "titulo": "`emitir` devolve quantos ouviram",
               "texto": "Zero é **informação**: o evento com o nome errado não falha, ele simplesmente não chega — e essa é a falha mais difícil de achar num sistema de eventos."}},
@@ -355,6 +412,13 @@ route POST "/cadastro":
     respond 201 json {"ok": yes}
 """),
  cod("""
+adopt Arcane.Eventos as Eventos
+
+enviados := []
+envios := Eventos.fila(lambda mensagem: enviados.append(mensagem), operarios := 4)
+cycle n in range(0, 40):
+    envios.publicar($"boas-vindas {n}")
+
 envios.esperar(prazo := 5.0)     // num teste: espera esvaziar
 out envios.resumo()              // {feitos: 40, falhos: 0, pendentes: 0, operarios: 4}
 """),
@@ -440,13 +504,15 @@ match opcoes["__comando__"]:
 
  {"h2": "Perguntar"},
  cod("""
+adopt Arcane.Cli as Cli
+
 nome := Cli.perguntar("Nome do projeto", padrao := "meu-app")
 banco := Cli.escolher("Banco?", ["SQLite", "Postgres", "MySQL"])
 senha := Cli.segredo("Senha do banco")
 
 given Cli.confirmar("Apagar tudo?", padrao := no):
     apagar()
-"""),
+""", title='precisa de um terminal interativo'),
  {"callout": {"tipo": "perigo", "titulo": "Elas recusam rodar sem terminal",
               "texto": "Numa pipeline de CI, uma pergunta interativa trava o build **para sempre**, sem dizer por quê. É melhor falhar na hora, dizendo qual opção passar. `Cli.tem_terminal()` responde antes."}},
 
@@ -502,11 +568,13 @@ out m.prever()
 
  {"h2": "Enviar"},
  cod("""
+adopt Arcane.Email as Email
+
 r := Email.enviar(m, "smtp.exemplo.br", porta := 587,
     usuario := "forja@exemplo.br", senha := OS.env("SMTP_SENHA"))
 
 out r["entregues"], r["recusados"], r["ok"]
-"""),
+""", title='precisa de um servidor SMTP'),
  {"table": {"head": ["Porta", "O quê"], "rows": [
    ["`587`", "STARTTLS — o padrão"],
    ["`465`", "TLS direto"],
@@ -519,6 +587,11 @@ out r["entregues"], r["recusados"], r["ok"]
  {"h2": "Caixa de teste"},
  {"p": "O mesmo contrato, sem mandar nada — então o código que envia não muda entre o teste e a produção:"},
  cod("""
+adopt Arcane.Email as Email
+
+m := Email.mensagem("forja@exemplo.br", "ana@exemplo.br", "Seu pedido")
+m.texto("Pedido P-1 confirmado.")
+
 caixa := Email.caixa()
 caixa.enviar(m)
 
@@ -538,6 +611,12 @@ assert caixa.ultimo()["assunto"] is "Seu pedido"
  {"h2": "Seletor CSS"},
  cod("""
 adopt Arcane.Html as Html
+
+pagina := \"\"\"
+<div class="produto" id="p1"><h2>Cadeira</h2><span class="preco">R$ 450,00</span>
+  <a href="https://loja.exemplo.br/produtos/1">ver</a></div>
+<div class="produto" id="p2"><h2>Mesa</h2></div>
+\"\"\"
 
 doc := Html.ler(pagina)
 
@@ -560,12 +639,25 @@ out doc.achar("a[href]").atributo("href")
 <span class="preco"><b>R$</b> <span>450,00</span></span>
 """, "text"),
  cod("""
+adopt Arcane.Html as Html
+
+doc := Html.ler(\"\"\"<span class="preco"><b>R$</b> <span>450,00</span></span>\"\"\")
 out doc.achar(".preco").texto        // "R$ 450,00"
+assert doc.achar(".preco").texto is "R$ 450,00"
 """),
  {"p": "Colado, isso viraria `R$450,00`. Com espaço é o que a página **mostra** — e é o que quem extrai quer."},
 
  {"h2": "Extrair"},
  cod("""
+adopt Arcane.Html as Html
+
+doc := Html.ler(\"\"\"
+<a href="/produto/1">Ver</a>
+<table><tr><th>Item</th><th>Preço</th></tr>
+  <tr><td>Bigorna</td><td>450</td></tr><tr><td>Marreta</td><td>75</td></tr></table>
+<img src="/a.png" alt="bigorna">
+\"\"\")
+
 out doc.links("https://forja.br/loja/")
 // [{texto: Ver, destino: https://forja.br/produto/1, titulo: }]
 
@@ -573,6 +665,7 @@ out doc.tabela()
 // {cabecalho: [Item, Preço], linhas: [[Bigorna, 450], [Marreta, 75]]}
 
 out doc.imagens()
+// [{origem: /a.png, alternativo: bigorna}]
 """),
 
  {"h2": "As duas defesas"},
@@ -584,6 +677,8 @@ respond html $"<p>{Html.escapar(comentario)}</p>"
 
  {"h3": "Limpar — tirar toda a marcação"},
  cod("""
+adopt Arcane.Html as Html
+
 assert Html.limpar("<p>ok</p><script>roubar()</script>") is "ok"
 """),
  {"callout": {"tipo": "atencao", "titulo": "Ele tira o conteúdo do script também",

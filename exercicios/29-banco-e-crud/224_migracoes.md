@@ -9,6 +9,8 @@ recriar perde tudo.
 ## Conceitos
 
 ```dataforge
+adopt Arcane.Database as Banco
+
 steady MIGRACOES := [
     {"version": 1, "description": "clientes",
      "up":   "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT);",

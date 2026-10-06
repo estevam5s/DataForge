@@ -35,7 +35,7 @@ dataforge editor remove     # desinstala de todos`, lang: 'bash' },
   { code: `// Pare na linha do 'yield' e escreva no console:
 total * 2 + len(nome)
 cliente.saldo
-[n * n cycle n in itens]`, lang: 'df' },
+[n * n cycle n in itens]`, lang: 'df', title: `trecho para o console do depurador` },
   {"callout": {"tipo": "atencao", "titulo": "Uma parada em comentário é movida", "texto": "Uma parada numa linha que o interpretador não executa nunca dispararia, e o editor a mostraria acesa — o pior dos dois mundos. Ela é movida para a próxima linha executável, e o painel mostra onde ficou de verdade. A pergunta \"o que é linha executável\" é respondida pelo **mesmo** módulo que a cobertura usa: duas definições divergiriam, e a parada cairia onde a cobertura não conta."}},
   {"p": "As variáveis embutidas — 228 delas — **não** aparecem no painel. Elas vivem no escopo global, e despejá-las enterra as três variáveis que você parou para ver."},
   {"h3": "Depurar no terminal"},

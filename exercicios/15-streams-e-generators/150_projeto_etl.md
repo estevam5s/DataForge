@@ -41,7 +41,15 @@ O ponto mais delicado de um ETL: **uma linha ruim não pode derrubar as outras**
 A solução aqui é fazer o erro viajar como um dado:
 
 ```dataforge
-emit {"__erro__": $"campos de menos: '{linha.trim()}'"}
+stream action interpretar(linhas):
+    cycle linha in linhas:
+        partes := linha.split(";")
+        given len(partes) smaller 3:
+            emit {"__erro__": $"campos de menos: '{linha.trim()}'"}
+            skip
+        emit {"nivel": partes[0], "hora": partes[1], "texto": partes[2]}
+
+out interpretar(["ERROR;10:00;falhou", "  so-um-campo "]).take(2)
 ```
 
 Cada estágio seguinte reconhece o marcador e o repassa intacto:

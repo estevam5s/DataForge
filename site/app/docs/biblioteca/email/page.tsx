@@ -35,16 +35,23 @@ m.html(corpo_rico, alternativa := "Seu pedido P-1 foi confirmado.")`, lang: 'df'
 //  texto: …, html: …, anexos: [{nome: P-1.pdf, bytes: 84213}], tamanho: 85102}`, lang: 'df' },
   {"callout": {"tipo": "perigo", "titulo": "O erro mais caro daqui", "texto": "Disparar mil e-mails de teste para endereços reais. `prever` mostra o que **seria** enviado, e não envia nada."}},
   {"h2": "Enviar"},
-  { code: `r := Email.enviar(m, "smtp.exemplo.br", porta := 587,
+  { code: `adopt Arcane.Email as Email
+
+r := Email.enviar(m, "smtp.exemplo.br", porta := 587,
     usuario := "forja@exemplo.br", senha := OS.env("SMTP_SENHA"))
 
-out r["entregues"], r["recusados"], r["ok"]`, lang: 'df' },
+out r["entregues"], r["recusados"], r["ok"]`, lang: 'df', title: `precisa de um servidor SMTP` },
   {"table": {"head": ["Porta", "O quê"], "rows": [["`587`", "STARTTLS — o padrão"], ["`465`", "TLS direto"], ["`25`", "sem cifra (`seguro := no`)"]]}},
   {"callout": {"tipo": "perigo", "titulo": "TLS é o padrão", "texto": "Uma senha de SMTP trafegando em claro numa rede que você não controla é uma credencial perdida. Quem quiser sem TLS escreve `seguro := no` — e aí a escolha está no código, para alguém ver na revisão."}},
   {"p": "Quando o login é recusado, a mensagem lembra o que costuma ser: **muitos provedores exigem uma senha de aplicativo**, e não a senha da conta."},
   {"h2": "Caixa de teste"},
   {"p": "O mesmo contrato, sem mandar nada — então o código que envia não muda entre o teste e a produção:"},
-  { code: `caixa := Email.caixa()
+  { code: `adopt Arcane.Email as Email
+
+m := Email.mensagem("forja@exemplo.br", "ana@exemplo.br", "Seu pedido")
+m.texto("Pedido P-1 confirmado.")
+
+caixa := Email.caixa()
 caixa.enviar(m)
 
 assert len(caixa.para("ana@exemplo.br")) is 1

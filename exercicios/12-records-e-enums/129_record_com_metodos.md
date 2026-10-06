@@ -46,11 +46,19 @@ Sem ele, `out r` mostraria `Retangulo(largura: 3, altura: 4)`. Com ele, `3x4`.
 Records se desmontam em padrões, e é aí que o desenho todo se paga:
 
 ```dataforge
-match fig:
-    point Retangulo(l, a) when l is a:
-        yield "quadrado"
-    point Retangulo:
-        yield "retangulo"
+record Retangulo:
+    largura: Integer
+    altura: Integer
+
+action forma(fig):
+    match fig:
+        point Retangulo(l, a) when l is a:
+            yield "quadrado"
+        point Retangulo:
+            yield "retangulo"
+
+out forma(Retangulo(3, 3))   // quadrado
+out forma(Retangulo(3, 5))   // retangulo
 ```
 
 `point Retangulo(l, a)` faz três coisas de uma vez: verifica o tipo, extrai os

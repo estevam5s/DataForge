@@ -41,9 +41,16 @@ O bloco `defer` roda ao sair da ação, em **todos** os caminhos:
 ## Declare junto de quem adquire
 
 ```dataforge
-IO.write(caminho, "dados")
-defer:
-    IO.delete(caminho)
+adopt Arcane.IO as IO
+
+action gravar_temporario(caminho):
+    IO.write(caminho, "dados")
+    defer:
+        IO.delete(caminho)
+    yield IO.read(caminho)
+
+out gravar_temporario("tmp.txt")    // dados
+out IO.exists("tmp.txt")            // no — o defer apagou
 ```
 
 O `defer` fica **imediatamente após** a aquisição. Assim, ler o código é ver o
@@ -52,10 +59,20 @@ par completo — não há como esquecer a limpeza porque ela está uma linha aba
 ## LIFO: o último declarado roda primeiro
 
 ```dataforge
-defer:
-    fechar_arquivo()      // roda por último
-defer:
-    fechar_conexao()      // roda primeiro
+action fechar_arquivo():
+    out "arquivo fechado"
+
+action fechar_conexao():
+    out "conexão fechada"
+
+action trabalhar():
+    defer:
+        fechar_arquivo()      // roda por último
+    defer:
+        fechar_conexao()      // roda primeiro
+    out "trabalhando"
+
+trabalhar()
 ```
 
 A ordem inversa é a correta para recursos que dependem uns dos outros: você

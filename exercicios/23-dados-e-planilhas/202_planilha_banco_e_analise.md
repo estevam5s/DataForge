@@ -9,6 +9,15 @@ Consulte o banco, analise os números e exporte a planilha.
 Este é o caminho completo de um trabalho de dados, e as três peças conversam:
 
 ```dataforge
+adopt Arcane.Database as DB
+adopt Arcane.Analytics as An
+adopt Arcane.Excel as Xls
+
+banco := DB.connect(":memory:")
+DB.execute(banco, "CREATE TABLE vendas (mes TEXT, valor REAL)")
+DB.execute(banco, "INSERT INTO vendas VALUES ('jan', 100.0)")
+livro := Xls.new()
+
 registros := DB.query(banco, "SELECT * FROM vendas")
 tabela    := An.from_records(registros)     // vira frame de análise
 Xls.sheet(livro, "Vendas", registros)       // vira planilha

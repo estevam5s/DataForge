@@ -82,7 +82,11 @@ out cadeia.take(5)     # [4, 8, 12, 16, 20]` },
   {"p": "É o mesmo desenho dos pipes do Unix: `yes | grep … | sed …` não trava porque cada estágio consome o anterior aos poucos."},
   {"h2": "Processamento incremental"},
   {"p": "O ganho fica óbvio quando a fonte é grande:"},
-  { code: `stream action linhas_do_log():
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "2026-09-01 INFO subiu\\n2026-09-01 ERROR disco cheio")
+
+stream action linhas_do_log():
     cycle l in IO.read("app.log").lines():
         emit l
 
@@ -96,7 +100,8 @@ stream action apenas(fonte, nivel):
         given registro["nivel"] is nivel:
             emit registro
 
-primeiro_erro := apenas(interpretar(linhas_do_log()), "ERROR").first()` },
+primeiro_erro := apenas(interpretar(linhas_do_log()), "ERROR").first()
+out primeiro_erro` },
   {"p": "Isso lê até o primeiro erro e **para**. Se ele estiver na linha 3, as outras 999.997 nunca são tocadas."},
   {"h2": "emit fora de um generator"},
   {"p": "Fora do corpo de um `stream action`, `emit` é um alias histórico de `out` — ele imprime. Isso mantém compatível o código escrito antes do 4.0."},

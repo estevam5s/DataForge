@@ -128,9 +128,14 @@ server api on 0:
         respond json {"usuario": req["state"]["user"]}
 `, lang: 'df' },
   {"h2": "Documentar, e testar"},
-  { code: `adopt Arcane.API as API
+  { code: `adopt Kiln
+adopt Arcane.API as API
 
-API.openapi(api, {"titulo": "API de Pedidos", "versao": "1.0.0"})
+server api on 0:
+    route GET "/pedidos":
+        respond {"pedidos": []}
+
+out API.openapi(api, {"titulo": "API de Pedidos", "versao": "1.0.0"})
 `, lang: 'df' },
   {"p": "Isso publica `/openapi.json`, que Insomnia, Postman e gerador de cliente leem. E o teste de rota não precisa de socket:"},
   { code: `adopt Arcane.Crucible as C

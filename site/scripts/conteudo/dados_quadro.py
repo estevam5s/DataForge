@@ -40,7 +40,7 @@ acucar   sul     30     5
    ["**A ausência tem um nome só**", "`void`, texto vazio e NaN são três jeitos de dizer a mesma coisa; tratá-los como coisas diferentes é de onde vem metade do bug de limpeza"],
    ["**Coluna que não existe é ERRO**", "com sugestão. Devolver uma coluna vazia calada é o jeito mais rápido de um relatório sair errado sem ninguém notar"]]}},
  {"code": """out vendas.pegar("prodto")
-""", "lang": "df"},
+""", "lang": "df", "title": 'encerra com 1'},
  {"code": """erro: a coluna 'prodto' não existe neste quadro
   = nota: as colunas são: produto, regiao, valor, qtd
   = dica: você quis dizer 'produto'?
@@ -96,7 +96,9 @@ acucar   30          5
 
  {"h2": "Juntar"},
  {"p": "Os quatro `JOIN` do SQL, com os nomes da linguagem:"},
- {"code": """regioes := Q.de_vaults([{"regiao": "sul", "gerente": "Ana"}])
+ {"code": """adopt Arcane.Quadro as Q
+
+regioes := Q.de_vaults([{"regiao": "sul", "gerente": "Ana"}])
 
 out vendas.juntar(regioes, "regiao").altura()               // 3  — dentro
 out vendas.juntar(regioes, "regiao", "esquerda").altura()   // 5
@@ -167,7 +169,9 @@ cha      60
  {"code": """out (vendas >> onde qtd bigger 3).altura()
 """, "lang": "df"},
  {"p": "Nem todo cabeçalho de CSV é um identificador válido — `Valor Total` e `preco/kg` são nomes comuns de coluna. Por isso as duas formas convivem:"},
- {"code": """q := Q.de_vaults([{"Valor Total": 10}, {"Valor Total": 30}])
+ {"code": """adopt Arcane.Quadro as Q
+
+q := Q.de_vaults([{"Valor Total": 10}, {"Valor Total": 30}])
 out (q >> pegar "Valor Total").colunas()
 """, "lang": "df"},
 
@@ -382,3 +386,20 @@ out onde + pegar + agrupar
    {"href": "/docs/dados/etl", "title": "ETL", "desc": "idempotência, falha parcial e reprocessamento"}]},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/dados/verbos", '''
+adopt Arcane.Quadro as Q
+
+// o mesmo quadro da página do Quadro: uma linha sem valor, três do sul
+vendas := Q.de_vaults([
+    {"produto": "cafe",   "regiao": "sul",   "valor": 120.0, "qtd": 4},
+    {"produto": "cafe",   "regiao": "norte", "valor": 90.0,  "qtd": 3},
+    {"produto": "cha",    "regiao": "sul",   "valor": 60.0,  "qtd": 2},
+    {"produto": "cha",    "regiao": "norte", "valor": void,  "qtd": 1},
+    {"produto": "acucar", "regiao": "sul",   "valor": 30.0,  "qtd": 5}
+])
+''', "Os exemplos desta página usam o quadro abaixo — o mesmo da página do Quadro.")

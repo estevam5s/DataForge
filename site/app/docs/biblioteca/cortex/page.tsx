@@ -14,6 +14,11 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   { code: `adopt Arcane.Cortex as ML
 
+// 60 clientes: quem visita mais e ganha mais tende a comprar
+dados := [{"idade": 20 + i % 40, "renda": 1500 + (i * 137) % 6000,
+           "visitas": i % 9, "comprou": "sim" given i % 9 bigger 4 otherwise "nao"}
+          cycle i in range(0, 60)]
+
 treino, teste := ML.dividir(dados, 0.2)
 modelo := ML.floresta(treino, "comprou", ["idade", "renda", "visitas"])
 

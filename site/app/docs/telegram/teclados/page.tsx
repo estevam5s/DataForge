@@ -18,15 +18,47 @@ const blocos: Bloco[] = [
     [Tg.botao("Ver no site", url := "https://exemplo.dev")]
 ]))`, lang: 'df' },
   {"p": "O `dados` volta em `ctx.dados` quando alguém clica. `dados` e `url` no mesmo botão é um erro do Telegram — e ele recusa o teclado **inteiro** sem dizer qual botão é o culpado, então é melhor descobrir na chamada."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o app do bot, com o token de exemplo, e o que os tratadores chamam. Nada sai para a rede antes de `app.rodar()`."},
+  { code: `// O contexto dos exemplos desta página: o app do bot e o que os
+// tratadores chamam. O token é o de exemplo — nada sai para a rede antes
+// de 'app.rodar()', e 'Tg.testar(app)' conversa com ele sem token nenhum.
+adopt Arcane.Telegram as Tg
+adopt Arcane.Logging as Log
+
+token := "123456:AAHexemplo"
+app := Tg.app(token)
+
+action salvar(nome, email):
+    out $"salvo: {nome} <{email}>"
+
+action assinante(_id):
+    yield yes
+
+action resultados_de(_texto):
+    yield []
+
+action consulta_demorada():
+    yield [12, 7, 30]
+
+action resumo(dados):
+    yield $"{len(dados)} itens, total {sum(dados)}"`, lang: 'df', title: `contexto desta página` },
   {"callout": {"tipo": "atencao", "titulo": "O `dados` tem 64 BYTES, não 64 caracteres", "texto": "O limite é do protocolo e conta bytes: um texto com acento estoura antes do que parece. Guarde o valor no estado do chat e mande só uma chave curta."}},
   {"h2": "O teclado do celular"},
-  { code: `ctx.responder("Escolha:", teclado := Tg.teclado([
-    ["Consultar saldo", "Extrato"],
-    ["Falar com alguem"]
-], dica := "toque numa opcao"))
+  { code: `mark @app.comando("menu")
+action menu(ctx):
+    ctx.responder("Escolha:", teclado := Tg.teclado([
+        ["Consultar saldo", "Extrato"],
+        ["Falar com alguem"]
+    ], dica := "toque numa opcao"))
 
-// e para tirar:
-ctx.responder("Pronto.", teclado := Tg.remover_teclado())`, lang: 'df' },
+mark @app.texto("Extrato")
+action extrato(ctx):
+    // e para tirar:
+    ctx.responder("Pronto.", teclado := Tg.remover_teclado())
+
+t := Tg.testar(app)
+t.comando("menu")
+out t.ultima()      // Escolha:`, lang: 'df' },
   {"h2": "O escape que salva a mensagem"},
   {"p": "O MarkdownV2 do Telegram exige escapar dezoito caracteres, e a lista inclui o **ponto** e o **hífen** — ou seja, um preço e uma data. Um caractere sem escape faz o Telegram recusar a mensagem **inteira** com 400, e o texto que quebra costuma ser justamente o que veio do usuário: funciona em teste e falha em produção, com o nome de alguém."},
   { code: `// errado: o '.' e o '-' derrubam a mensagem

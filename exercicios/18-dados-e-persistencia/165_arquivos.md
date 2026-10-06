@@ -15,6 +15,13 @@ IO.read(caminho)              // devolve o conteúdo
 Para trabalhar linha a linha, `.lines()` da própria string:
 
 ```dataforge
+adopt Arcane.IO as IO
+
+IO.write("dados.txt", "um\ndois\ntres")
+
+action processar(linha):
+    out linha.upper()
+
 cycle linha in IO.read("dados.txt").lines():
     processar(linha)
 ```
@@ -68,7 +75,15 @@ IO.delete(caminho)
 ## Filtrar por extensão
 
 ```dataforge
+adopt Arcane.IO as IO
+
+pasta := "notas"
+IO.mkdir(pasta)
+IO.write($"{pasta}/a.txt", "x")
+IO.write($"{pasta}/b.md", "y")
+
 textos := IO.list_dir(pasta) >> sift nome: nome.endswith(".txt")
+out textos      // ["a.txt"]
 ```
 
 `list_dir` devolve uma lista comum, então todo o pipeline funciona sobre ela.

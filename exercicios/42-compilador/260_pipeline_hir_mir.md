@@ -58,9 +58,13 @@ Três decisões:
 ## O aviso que o check não sabia dar
 
 ```dataforge
-given n bigger 10:
-    rotulo := "alto"
-yield rotulo          // e quando a condicao e falsa?
+action rotular(n):
+    rotulo := "baixo"
+    given n bigger 10:
+        rotulo := "alto"
+    yield rotulo          // sem a primeira linha: e quando a condicao e falsa?
+
+out rotular(3), rotular(30)
 ```
 
 O analisador **registra** o nome do ramo, e isso está certo: um `given`

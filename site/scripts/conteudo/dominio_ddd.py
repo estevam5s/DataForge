@@ -24,7 +24,10 @@ action acrescentar(p, nome, preco):
 pedido.acrescentar("cafe", 32)
 out pedido.ler("total")        // 32
 
-pedido.mudar(total := 999999)  // recusado: so muda dentro de um comando""", "lang": "df"},
+monitor:
+    pedido.mudar(total := 999999)  // recusado: so muda dentro de um comando
+handle Error as e:
+    out e.message""", "lang": "df"},
 
  {"h2": "As sete peças"},
  {"table": {"head": ["", "O que é", "O que ela recusa"], "rows": [
@@ -215,3 +218,11 @@ out len(falhas)      // quantos ouvintes quebraram — os demais rodaram""", "la
  {"p": "`examples/dominio_ddd.df` percorre as sete peças com `assert` em cada afirmação — inclusive as recusas."},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+CONTEXTO = '// O contexto dos exemplos desta página: o agregado Pedido, com dois\n// itens já acrescentados, e o repositório dele.\nadopt Arcane.Dominio as D\n\npedido := D.agregado("Pedido", "PED-7", total := 0, itens := 0)\npedido.invariante("o total nunca e negativo",\n    lambda p => p.ler("total", 0) bigger_eq 0)\n\nmark @pedido.comando("acrescentar")\naction acrescentar(p, nome, preco):\n    p.mudar(total := p.ler("total", 0) + preco, itens := p.ler("itens", 0) + 1)\n    p.aconteceu("ItemAcrescentado", {"item": nome, "preco": preco})\n\npedido.acrescentar("cafe", 32)\npedido.acrescentar("pao", 18)       // total 50, dois eventos\n\npedidos := D.repositorio("Pedido")'
+
+com_contexto(PAGINAS, lambda href: href.startswith("/docs/dominio/"), CONTEXTO,
+             'Os exemplos desta página partem do contexto abaixo: o agregado Pedido, com dois itens, e o repositório dele.')

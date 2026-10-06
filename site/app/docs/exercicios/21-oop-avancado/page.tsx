@@ -597,7 +597,24 @@ out "ok"`, lang: 'df', title: `exercicios/21-oop-avancado/189_composicao.df` },
     action dar_partida():
         yield self.motor.ligar()`, lang: 'df' },
   {"p": "Herança amarra o filho ao pai para sempre. Composição permite **trocar a peça**:"},
-  { code: `carro.motor := spawn MotorCombustao(100)   // mesmo carro, outro motor`, lang: 'df' },
+  { code: `trait Motor:
+    action potencia()
+
+blueprint MotorEletrico(kw) with Motor:
+    action potencia():
+        yield self.kw
+
+blueprint MotorCombustao(cv) with Motor:
+    action potencia():
+        yield self.cv
+
+blueprint Carro(modelo, motor):
+    action ficha():
+        yield $"{self.modelo}: {self.motor.potencia()}"
+
+carro := spawn Carro("Modelo E", spawn MotorEletrico(150))
+carro.motor := spawn MotorCombustao(100)   // mesmo carro, outro motor
+out carro.ficha()      // Modelo E: 100`, lang: 'df' },
   {"p": "Com herança, isso exigiria outro tipo."},
   {"h3": "O que observar"},
   {"p": "**O trait define o encaixe.** `Motor` diz o que qualquer motor precisa saber fazer; o carro depende do contrato, não da implementação."},

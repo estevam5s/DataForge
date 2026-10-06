@@ -34,6 +34,8 @@ action cliente_do_pedido(p, _args, ctx):
 E o lote é declarado no contexto da consulta:
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 ctx := Lavra.contexto({})
 _ := Lavra.lote(ctx, "clientes", buscar_clientes)
 ```
@@ -77,6 +79,8 @@ recebe o cliente de outro, e **nada falha**.
 Um grafo com ciclo deixa pedir `pedido.cliente.pedidos.cliente…` para sempre:
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 Lavra.limites(esq, profundidade := 8, complexidade := 1000, itens := 500)
 ```
 
@@ -97,6 +101,8 @@ alguém insere uma linha entre a página 1 e a 2, um item **desaparece** — ele
 desceu para a posição que já foi lida.
 
 ```dataforge
+adopt Arcane.Lavra as Lavra
+
 p1 := Lavra.pagina(pedidos, primeiros := 3)
 p2 := Lavra.pagina(pedidos, primeiros := 3, depois := p1["info"]["cursor_fim"])
 ```

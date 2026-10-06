@@ -16,6 +16,12 @@ const blocos: Bloco[] = [
   {"h2": "Seletor CSS"},
   { code: `adopt Arcane.Html as Html
 
+pagina := """
+<div class="produto" id="p1"><h2>Cadeira</h2><span class="preco">R$ 450,00</span>
+  <a href="https://loja.exemplo.br/produtos/1">ver</a></div>
+<div class="produto" id="p2"><h2>Mesa</h2></div>
+"""
+
 doc := Html.ler(pagina)
 
 out doc.achar("#p1 h2").texto
@@ -25,22 +31,38 @@ out doc.achar("a[href]").atributo("href")`, lang: 'df' },
   {"p": "É CSS, e não XPath: `div.preco > span` é o que quem escreve HTML já sabe de cor."},
   {"h2": "O texto junta com espaço"},
   { code: `<span class="preco"><b>R$</b> <span>450,00</span></span>`, lang: 'text' },
-  { code: `out doc.achar(".preco").texto        // "R$ 450,00"`, lang: 'df' },
+  { code: `adopt Arcane.Html as Html
+
+doc := Html.ler("""<span class="preco"><b>R$</b> <span>450,00</span></span>""")
+out doc.achar(".preco").texto        // "R$ 450,00"
+assert doc.achar(".preco").texto is "R$ 450,00"`, lang: 'df' },
   {"p": "Colado, isso viraria `R$450,00`. Com espaço é o que a página **mostra** — e é o que quem extrai quer."},
   {"h2": "Extrair"},
-  { code: `out doc.links("https://forja.br/loja/")
+  { code: `adopt Arcane.Html as Html
+
+doc := Html.ler("""
+<a href="/produto/1">Ver</a>
+<table><tr><th>Item</th><th>Preço</th></tr>
+  <tr><td>Bigorna</td><td>450</td></tr><tr><td>Marreta</td><td>75</td></tr></table>
+<img src="/a.png" alt="bigorna">
+""")
+
+out doc.links("https://forja.br/loja/")
 // [{texto: Ver, destino: https://forja.br/produto/1, titulo: }]
 
 out doc.tabela()
 // {cabecalho: [Item, Preço], linhas: [[Bigorna, 450], [Marreta, 75]]}
 
-out doc.imagens()`, lang: 'df' },
+out doc.imagens()
+// [{origem: /a.png, alternativo: bigorna}]`, lang: 'df' },
   {"h2": "As duas defesas"},
   {"h3": "Escapar — antes de mostrar"},
   { code: `respond html $"<p>{Html.escapar(comentario)}</p>"`, lang: 'df' },
   {"p": "É a defesa contra XSS que mais se esquece: um texto que veio de fora, escrito direto na página, é código."},
   {"h3": "Limpar — tirar toda a marcação"},
-  { code: `assert Html.limpar("<p>ok</p><script>roubar()</script>") is "ok"`, lang: 'df' },
+  { code: `adopt Arcane.Html as Html
+
+assert Html.limpar("<p>ok</p><script>roubar()</script>") is "ok"`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "Ele tira o conteúdo do script também", "texto": "Um `limpar` que só tira as **tags** deixa o corpo do `<script>` como texto — e aí o \"texto limpo\" contém exatamente o código que se queria tirar."}},
   {"h3": "Podar — deixar alguma marcação"},
   {"p": "Para comentário e conteúdo de usuário, onde negrito e link fazem sentido:"},

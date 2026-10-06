@@ -18,6 +18,9 @@ const blocos: Bloco[] = [
 registro := Log.logger("pedidos", "DEBUG")
 
 registro.debug("iniciando o processamento")
+adopt Arcane.Logging as Log
+
+registro := Log.logger("loja")
 registro.info("pedido recebido", {"id": 1042, "cliente": "Ana"})
 registro.warn("estoque baixo", {"produto": "P02", "restam": 3})
 registro.error("pagamento recusado", {"id": 1042, "codigo": 402})` },

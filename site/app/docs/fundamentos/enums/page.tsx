@@ -56,12 +56,23 @@ enum Moeda:
   {"p": "Sem `:=`, o valor é o próprio nome. Com `:=`, é o que você escrever."},
   {"h3": "A ponte com o mundo externo"},
   {"p": "Dentro do programa você quer `Moeda.Real`. Mas o banco guarda `\"BRL\"`, a API devolve `\"BRL\"`, o CSV tem `\"BRL\"`. O valor é a **ponte**:"},
-  { code: `vinda_do_banco := "BRL"
+  { code: `enum Moeda:
+    Real := "BRL"
+    Dolar := "USD"
+
+entrada := "XYZ"
+vinda_do_banco := "BRL"
 moeda := Moeda.from_value(vinda_do_banco)     # Moeda.Real
-moeda := Moeda.from_value(entrada) ?? Moeda.Real   # com padrão` },
+moeda := Moeda.from_value(entrada) ?? Moeda.Real   # com padrão
+out moeda` },
   {"p": "`from_value` devolve `void` para um valor desconhecido, em vez de inventar um membro. Combinado com `??`, isso vira um padrão limpo."},
   {"h3": "Valores numéricos como ordem"},
-  { code: `tarefas := [
+  { code: `enum Prioridade:
+    Baixa := 1
+    Media := 10
+    Critica := 100
+
+tarefas := [
     {"titulo": "revisar", "prio": Prioridade.Baixa},
     {"titulo": "deploy", "prio": Prioridade.Critica}
 ]

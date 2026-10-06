@@ -29,13 +29,25 @@ field 'nome' of record 'Usuario' declared as String but got Integer`, lang: 'tex
 out Usuario("Ana", 30) is Usuario("Ana", 31)     # no` },
   {"p": "Duas instâncias com os mesmos valores **são iguais**, mesmo sendo objetos distintos. Blueprints comparam por identidade; records, por conteúdo. É isso que torna records úteis como chaves e em comparações de teste."},
   {"h2": "Imutabilidade"},
-  { code: `u := Usuario("Ana", 30)
-u.idade := 31` },
+  { code: `record Usuario:
+    nome: String
+    idade: Integer
+
+u := Usuario("Ana", 30)
+monitor:
+    u.idade := 31          # um record não muda
+handle Error as e:
+    out e.message
+out (u with {"idade": 31}).idade   # 31 — a forma certa: uma cópia` },
   { code: `Record 'Usuario' is immutable: cannot assign to 'idade'.
 Build a changed copy with "registro with {'idade': valor}".`, lang: 'text' },
   {"p": "Não é uma restrição arbitrária: é o que permite a igualdade estrutural funcionar de forma confiável, e elimina a classe de bugs em que o valor guardado muda debaixo dos seus pés."},
   {"h2": "with — a cópia alterada"},
-  { code: `original := Conta("Ana", 1000)
+  { code: `record Conta:
+    titular: String
+    saldo: Integer
+
+original := Conta("Ana", 1000)
 depositado := original with {"saldo": original.saldo + 500}
 
 out original.saldo, depositado.saldo     # 1000 1500` },
@@ -43,7 +55,13 @@ out original.saldo, depositado.saldo     # 1000 1500` },
   {"table": {"head": ["Linguagem", "Equivalente"], "rows": [["Python", "`dataclasses.replace(obj, saldo=…)`"], ["JavaScript", "`{...obj, saldo: …}`"], ["Rust", "`Conta { saldo: …, ..original }`"], ["Elixir", "`%{original | saldo: …}`"]]}},
   {"p": "O `with` também **valida os nomes**: pedir um campo que não existe é erro. Compare com o spread de JavaScript, onde `{...obj, sldo: 1}` cria alegremente um campo com o nome digitado errado."},
   {"h2": "Transformações encadeadas"},
-  { code: `action depositar(conta, valor):
+  { code: `record Conta:
+    titular: String
+    saldo: Integer
+
+original := Conta("Ana", 1000)
+
+action depositar(conta, valor):
     yield conta with {"saldo": conta.saldo + valor}
 
 action sacar(conta, valor):
@@ -74,16 +92,28 @@ out r, r.area(), r.escalar(2)` },
   {"p": "Quando um método precisaria mudar o estado, ele devolve um record novo — o mesmo padrão de `\"abc\".upper()`."},
   {"h2": "Em pattern matching"},
   {"p": "Records se desmontam em padrões, e é aí que o desenho todo se paga:"},
-  { code: `match fig:
-    point Retangulo(l, a) when l is a:
-        yield "quadrado"
-    point Retangulo(largura := 0):
-        yield "degenerado"
-    point Retangulo:
-        yield "retangulo"` },
+  { code: `record Retangulo:
+    largura: Integer
+    altura: Integer
+
+action forma(fig):
+    match fig:
+        point Retangulo(l, a) when l is a:
+            yield "quadrado"
+        point Retangulo(largura := 0):
+            yield "degenerado"
+        point Retangulo:
+            yield "retangulo"
+
+out forma(Retangulo(2, 2)), forma(Retangulo(0, 5)), forma(Retangulo(3, 4))` },
   {"p": "`point Retangulo(l, a)` faz três coisas de uma vez: verifica o tipo, extrai os campos e liga cada um a um nome. Veja [Pattern matching](/docs/fundamentos/pattern-matching)."},
   {"h2": "Desestruturar"},
-  { code: `{nome, idade} := u
+  { code: `record Usuario:
+    nome: String
+    idade: Integer
+
+u := Usuario("Ana", 30)
+{nome, idade} := u
 out nome, idade` },
 ];
 

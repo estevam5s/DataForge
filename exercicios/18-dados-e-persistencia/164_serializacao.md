@@ -31,6 +31,15 @@ transforma isso num valor que você examina, em vez de uma exceção que precisa
 envolver em `monitor`:
 
 ```dataforge
+adopt Arcane.Serialization as Serde
+
+action processar(dado):
+    out $"recebido: {dado}"
+
+action responder_erro(erro):
+    out $"JSON inválido: {erro}"
+
+corpo := "{\"nome\": \"Ana\"}"
 r := Serde.from_json_safe(corpo)
 given r.ok:
     processar(r.value)
@@ -72,6 +81,8 @@ um vault — o formato natural para dados tabulares.
 Legível para humanos, ideal para configuração:
 
 ```dataforge
+adopt Arcane.Serialization as Serde
+
 config := {"servidor": {"host": "localhost", "porta": 8080}}
 Serde.to_toml(config)
 ```

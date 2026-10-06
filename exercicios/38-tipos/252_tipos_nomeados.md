@@ -23,11 +23,16 @@ sabe o próprio nome. É o que torna o tipo **nominal**, e é o ponto todo —
 um texto com onze dígitos não é um `Cpf`:
 
 ```dataforge
+opaque type Cpf := String where len(valor) is 11
+
 action cadastrar(quem: Cpf) -> String:
     yield quem.valor
 
-cadastrar("12345678901")     // recusado: texto não é Cpf
-cadastrar(Cpf("12345678901")) // aceito
+monitor:
+    cadastrar("12345678901")     // recusado: texto não é Cpf
+handle Error as e:
+    out e.message
+out cadastrar(Cpf("12345678901")) // aceito
 ```
 
 Se o opaco fosse só uma conferência de formato, `cadastrar(senha)`

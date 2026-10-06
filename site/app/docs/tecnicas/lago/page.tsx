@@ -21,6 +21,20 @@ L.ler(lago, "vendas", {"ano": 2026})`, lang: 'df' },
   {"h2": "O caminho carrega o filtro"},
   { code: `dados/vendas/ano=2026/mes=03/parte-20260910-084726-0000.parquet`, lang: 'text' },
   {"p": "Uma consulta por `ano=2026` não abre um arquivo sequer de 2025 — ela nem os lista. Com dois anos de dados isso é conveniência; com dez, é a diferença entre segundos e minutos."},
+  {"p": "Os exemplos desta página partem do lago abaixo, com uma tabela de vendas já gravada."},
+  { code: `adopt Arcane.Lago as L
+adopt Arcane.Qualidade as Q
+
+lago := L.lago("dados/")
+linhas := [{"id": i, "ano": 2026, "mes": 1 + i % 3, "valor": 10.0 * i}
+           cycle i in range(1, 13)]
+bruto := linhas
+REGRAS := {"id": {"tipo": "Integer"}, "valor": {"minimo": 0}}
+
+action agregar(linhas):
+    yield [{"ano": 2026, "total": sum([l["valor"] cycle l in linhas])}]
+
+L.gravar(lago, "vendas", linhas, ["ano", "mes"])`, lang: 'df', title: `contexto desta página` },
   {"callout": {"tipo": "dica", "titulo": "É o layout do Hive", "texto": "`chave=valor` na pasta não é invenção nossa: é o que Spark, DuckDB e pandas já sabem ler. Um lago escrito aqui é lido por eles sem conversão — `pd.read_parquet(\"dados/vendas\")` traz as partições como colunas."}},
   {"p": "O campo de partição **sai** das linhas antes de gravar: ele já está no caminho, e guardá-lo duas vezes é desperdício. Na leitura ele volta, vindo da pasta."},
   {"h2": "Gravar sempre acrescenta"},
@@ -30,12 +44,16 @@ L.gravar(lago, "vendas", linhas_de_marco, ["ano", "mes"])`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "Sem filtro, ele recusa", "texto": "`remover_particao` sem filtro apagaria a tabela inteira. Ele levanta em vez de fazer — apagar dado por engano não tem desfazer."}},
   {"h2": "Compactar"},
   {"p": "Um lago que recebe carga de hora em hora acumula 24 arquivos por dia por partição. Ler mil arquivos de 4 KB é muito mais lento que ler um de 4 MB — **o custo está em abrir, não em ler**."},
-  { code: `L.compactar(lago, "vendas")
+  { code: `adopt Arcane.Lago as L
+
+L.compactar(lago, "vendas")
 // {"particoes_compactadas": 12, "arquivos_removidos": 276}`, lang: 'df' },
   {"p": "Ele grava o arquivo novo **inteiro** antes de apagar os antigos. Apagar primeiro e falhar no meio perderia os dados."},
   {"h2": "As três camadas"},
   {"table": {"head": ["Camada", "O que guarda"], "rows": [["**bronze**", "o dado como chegou, sem tocar"], ["**prata**", "limpo, tipado, sem duplicata"], ["**ouro**", "agregado, pronto para consumo"]]}},
-  { code: `action limpar(linhas):
+  { code: `adopt Arcane.Lago as L
+
+action limpar(linhas):
     yield Q.so_validas(Q.sem_duplicadas(linhas, ["id"]), REGRAS)
 
 L.gravar(L.camada(lago, "bronze"), "vendas", bruto, ["ano"])

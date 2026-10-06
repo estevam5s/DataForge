@@ -39,6 +39,8 @@ forno é `ignite` — ou `Kiln.serve`, que sobe em segundo plano. Essa separaç�
 o que permite testar uma rota sem abrir socket nenhum:
 
 ```dataforge
+adopt Kiln
+
 Kiln.test(ola, "GET", "/")   // executa a rota, sem rede
 ```
 

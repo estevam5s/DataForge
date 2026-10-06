@@ -13,6 +13,18 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "SQLite é um banco **dentro do processo**: um arquivo, sem servidor, sem porta, sem senha. Ele vem com o Python e portanto com a DataForge — `adopt Arcane.Database` e já existe banco."},
+  {"p": "Os exemplos desta página consultam o banco abaixo, em memória."},
+  { code: `adopt Arcane.Database as DB
+
+// um banco em memória com as tabelas que os exemplos consultam — e um
+// cliente com aspas no nome, que é o caso da injeção de SQL
+db := DB.connect(":memory:")
+DB.execute(db, "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente TEXT, total REAL)")
+DB.execute(db, "INSERT INTO pedidos (cliente, total) VALUES ('Ana', 80.0), ('O''Brien', 35.5)")
+DB.execute(db, "CREATE TABLE itens (produto TEXT, qtd INTEGER)")
+
+nome := "O'Brien"
+itens := [{"produto": "cafe", "qtd": 2}, {"produto": "pao", "qtd": 6}]`, lang: 'df', title: `contexto desta página` },
   {"p": "É a escolha certa para muito mais coisa do que costuma parecer: ferramenta de linha de comando, aplicação de uma máquina, cache local, teste automatizado, e sites de leitura pesada com escrita moderada."},
   {"h2": "Abrir, criar, inserir, consultar"},
   { code: `adopt Arcane.Database as DB
@@ -38,21 +50,30 @@ DB.close(db)
 `, lang: 'df' },
   {"p": "A consulta devolve um **cluster de vaults** — a mesma forma que o resto da linguagem usa, e a mesma que a [análise de dados](/docs/dados) espera."},
   {"h2": "Parâmetro, sempre"},
-  { code: `// NÃO: um nome com aspas quebra a consulta, e um nome malicioso a reescreve
-DB.query(db, $"SELECT * FROM pedidos WHERE cliente = '{nome}'", [])
+  { code: `adopt Arcane.Database as DB
+
+// NÃO: um nome com aspas quebra a consulta, e um nome malicioso a reescreve
+monitor:
+    DB.query(db, $"SELECT * FROM pedidos WHERE cliente = '{nome}'", [])
+handle Error as e:
+    out "quebrou:", e.message
 
 // SIM: o valor vai por fora do SQL
 DB.query(db, "SELECT * FROM pedidos WHERE cliente = ?", [nome])
 `, lang: 'df' },
   {"callout": {"tipo": "perigo", "titulo": "O nome da coluna é a exceção", "texto": "O SQLite não aceita **nome de coluna** por parâmetro, então ele vai cru para o SQL. É por isso que `order_by` e amigos passam por uma validação que recusa o que não parece um identificador — e isso importa porque um `?ordenar=` de uma listagem chega de fora."}},
   {"h2": "Transação: tudo ou nada"},
-  { code: `DB.transacao(db, lambda:
+  { code: `adopt Arcane.Database as DB
+
+DB.transacao(db, lambda:
     [DB.insert(db, "itens", i) cycle i in itens])
 `, lang: 'df' },
   {"p": "Sem transação, cada escrita confirma sozinha — e uma falha no meio deixa metade dentro. Com ela, as duas únicas saídas são \"tudo\" e \"nada\"."},
   {"p": "**E a transação também é desempenho.** Mil `insert` soltos são mil confirmações em disco; dentro de uma transação, é uma — a diferença costuma ser de duas ordens de grandeza."},
   {"h2": "Índice: de varrer para buscar"},
-  { code: `DB.create_index(db, "pedidos", ["cliente"])
+  { code: `adopt Arcane.Database as DB
+
+DB.create_index(db, "pedidos", ["cliente"])
 out DB.explain(db, "SELECT * FROM pedidos WHERE cliente = ?", ["Ana"])
 `, lang: 'df' },
   { code: `{passos: [SEARCH pedidos USING INDEX idx_pedidos_cliente (cliente=?)],
@@ -60,16 +81,22 @@ out DB.explain(db, "SELECT * FROM pedidos WHERE cliente = ?", ["Ana"])
 `, lang: 'text' },
   {"p": "Antes do índice, o mesmo `explain` responde `varre_tabela: yes`. Medido com 20 mil linhas e 200 consultas: **73,6 ms → 4,4 ms**, 16,6×. Ver [complexidade em dados](/docs/big-o/dados)."},
   {"h2": "Busca textual"},
-  { code: `DB.create_search(db, "pedidos", ["cliente"])
+  { code: `adopt Arcane.Database as DB
+
+DB.create_search(db, "pedidos", ["cliente"])
 out DB.search(db, "pedidos", "ana")
 `, lang: 'df' },
   {"p": "Duas armadilhas que a implementação já pagou, as duas silenciosas: o `*` de prefixo vai **fora** das aspas (`\"livr\"*`, e não `\"livr*\"`), e o nome da tabela junto de um apelido devolvia vazio — as duas devolviam lista vazia sem erro."},
   {"h2": "Migrações"},
-  { code: `DB.migrate(db, [
-    {"nome": "001_pedidos",
+  { code: `adopt Arcane.Database as DB
+
+loja := DB.connect("loja.db")     // as migrações partem de um banco vazio
+
+DB.migrate(loja, [
+    {"version": 1, "description": "pedidos",
      "up": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente TEXT)",
      "down": "DROP TABLE pedidos"},
-    {"nome": "002_total",
+    {"version": 2, "description": "o total do pedido",
      "up": "ALTER TABLE pedidos ADD COLUMN total REAL DEFAULT 0",
      "down": "ALTER TABLE pedidos DROP COLUMN total"}
 ])

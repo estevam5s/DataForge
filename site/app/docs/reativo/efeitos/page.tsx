@@ -21,6 +21,15 @@ steady vigia := R.efeito(mostrar)   // ja rodou uma vez
 itens.escrever([...])               // roda de novo
 vigia.parar()                       // e para de rodar`, lang: 'df' },
   {"p": "Sem isso, quem escreve `R.efeito(…)` vê a tela vazia até a primeira mudança — e conclui que o efeito não funciona. A alternativa seria chamá-lo à mão depois de criar, o que se esquece exatamente uma vez."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: os sinais que os derivados leem, e a lista onde os efeitos anotam o que viram."},
+  { code: `// O contexto dos exemplos desta página: os sinais que os derivados e
+// efeitos abaixo leem, e a lista onde os efeitos anotam o que viram.
+adopt Arcane.Reativo as R
+
+vistos := []
+itens := R.sinal([1, 2, 3])
+subtotal := R.sinal(120.0)
+cupom := R.sinal(5.0)`, lang: 'df', title: `contexto desta página` },
   {"h2": "A propagação tem duas fases"},
   {"p": "Esta é a decisão que mais importa do módulo, e ela veio de um defeito medido. Num **losango** — `c` lê `a` e `b`, e `b` lê `a` — marcar e avisar numa fase só entrega um valor que nunca existiu."},
   { code: `a := R.sinal(1)

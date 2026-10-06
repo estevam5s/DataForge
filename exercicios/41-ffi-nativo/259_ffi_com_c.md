@@ -68,8 +68,25 @@ Metade das bibliotecas C úteis pede um ponteiro de função: `qsort` pede o
 comparador, a libcurl pede o recebedor, a libz pede o alocador.
 
 ```dataforge
+adopt Arcane.C as C
+
+libc := C.padrao()
+qsort := libc.funcao("qsort", ["ponteiro", "tamanho", "tamanho", "ponteiro"], "void")
+
+numeros := [42, 7, 19, 3]
+area := C.alocar(len(numeros) * C.tamanho_de("i32"))
+q := C.ponteiro(area, "i32")
+cycle i in range(0, len(numeros)):
+    q.deslocar(i).escrever(numeros[i])
+
+action comparar(a, b):
+    yield C.ponteiro(a, "i32").ler() - C.ponteiro(b, "i32").ler()
+
 comparador := C.retorno_de_chamada(comparar, ["ponteiro", "ponteiro"], "i32")
 qsort(area, 4, C.tamanho_de("i32"), comparador)
+
+out [q.deslocar(i).ler() cycle i in range(0, 4)]      // [3, 7, 19, 42]
+C.liberar(area)
 ```
 
 O `qsort` do C chama uma ação escrita em DataForge e ordena memória crua

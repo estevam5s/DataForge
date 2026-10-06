@@ -23,6 +23,8 @@ número negativo.
 O que é "31 de janeiro mais um mês"? Não existe 31 de fevereiro.
 
 ```dataforge
+adopt Arcane.Time as Time
+
 Time.add_months(Time.date(2026, 1, 31), 1)     // 28/02/2026
 ```
 
@@ -36,6 +38,8 @@ reversibilidade importa, trabalhe em dias.
 ## Diferenças
 
 ```dataforge
+adopt Arcane.Time as Time
+
 d := Time.diff(inicio, fim)
 ```
 

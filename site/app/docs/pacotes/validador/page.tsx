@@ -17,6 +17,7 @@ const blocos: Bloco[] = [
   { code: `adopt validador as V
 out V.cpf("529.982.247-25")        // yes
 
+dados := {"email": "ana@exemplo.br", "idade": 15}
 
 regras := V.esquema({
     "email": [V.regra_obrigatorio(), V.regra_email()],

@@ -77,10 +77,21 @@ uma vez derruba o serviço no instante em que ele volta.
 chamada:
 
 ```dataforge
+adopt Kiln
+adopt Arcane.Malha as Malha
+
+server servico on 0:
+    route GET "/quebrado":
+        respond 500 json {"erro": "quebrado"}
+
+porta := Kiln.serve(servico, 0)
+base := $"http://127.0.0.1:{porta}"
+
 cliente := Malha.cliente(base, {"tentativas": 4, "disjuntor": {"falhas": 3}})
 r := cliente.get("/quebrado")
 assert r["tentativas"] is 4
 assert cliente.disjuntor.estado is "aberto"   // a PRIMEIRA chamada abriu
+Kiln.stop(servico)
 ```
 
 Quatro tentativas contra um limite de três: uma chamada só já abre. Ao calibrar,

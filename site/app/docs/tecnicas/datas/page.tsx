@@ -36,16 +36,22 @@ Time.add_hours(d, 3)      Time.add_minutes(d, 45)` },
   {"p": "Todas devolvem uma **data nova** — a original não muda. Para subtrair, passe um número negativo."},
   {"h3": "O caso difícil: add_months"},
   {"p": "O que é \"31 de janeiro mais um mês\"? Não existe 31 de fevereiro."},
-  { code: `Time.add_months(Time.date(2026, 1, 31), 1)     # 28/02/2026` },
+  { code: `adopt Arcane.Time as Time
+
+Time.add_months(Time.date(2026, 1, 31), 1)     # 28/02/2026` },
   {"p": "A regra é **grampear no último dia válido** do mês de destino — o que Java, C# e a maioria das bibliotecas fazem."},
   {"callout": {"tipo": "atencao", "texto": "A operação **não é reversível**: somar um mês e subtrair um mês pode não voltar ao dia original (31/01 → 28/02 → 28/01). Se isso importa, trabalhe em dias."}},
   {"h2": "Diferenças"},
-  { code: `d := Time.diff(inicio, fim)
+  { code: `adopt Arcane.Time as Time
 
-d.days             # 364
-d.total_hours      # 8736.0
-d.total_seconds    # 31449600.0
-d.human            # "364d 0h"` },
+inicio := Time.date(2025, 1, 1)
+fim := Time.date(2025, 12, 31)
+d := Time.diff(inicio, fim)
+
+out d.days             # 364
+out d.total_hours      # 8736.0
+out d.total_seconds    # 31449600.0
+out d.human            # "364d 0h"` },
   {"p": "Ter todos os formatos calculados evita a conta de conversão espalhada pelo código."},
   {"h2": "Humanizar"},
   { code: `Time.humanize(45)       # "45s"
@@ -64,7 +70,12 @@ Time.start_of_month(d)   Time.end_of_month(d)
 Time.days_in_month(2024, 2)     # 29` },
   {"p": "`start_of_day` e `end_of_day` são o que você usa para filtrar \"tudo de hoje\" numa consulta — sem eles, comparar com `Time.today()` deixa de fora tudo depois da meia-noite."},
   {"h2": "Cronometrar"},
-  { code: `medida := Time.measure(trabalho_pesado)
+  { code: `adopt Arcane.Time as Time
+
+action trabalho_pesado():
+    yield sum([n cycle n in range(0, 100000)])
+
+medida := Time.measure(trabalho_pesado)
 out medida.result, round(medida.ms, 2)
 
 crono := Time.stopwatch()

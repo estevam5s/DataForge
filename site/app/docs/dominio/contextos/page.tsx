@@ -14,6 +14,24 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   {"h2": "A regra é um objeto, e não um `given`"},
   {"p": "Um `given` dentro do serviço não pode ser combinado, nem reaproveitado na consulta que lista \"quem pode\", nem explicado ao usuário. Os três usos são a **mesma** regra, e escrevê-la três vezes é como as três divergem."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o agregado Pedido, com dois itens, e o repositório dele."},
+  { code: `// O contexto dos exemplos desta página: o agregado Pedido, com dois
+// itens já acrescentados, e o repositório dele.
+adopt Arcane.Dominio as D
+
+pedido := D.agregado("Pedido", "PED-7", total := 0, itens := 0)
+pedido.invariante("o total nunca e negativo",
+    lambda p => p.ler("total", 0) bigger_eq 0)
+
+mark @pedido.comando("acrescentar")
+action acrescentar(p, nome, preco):
+    p.mudar(total := p.ler("total", 0) + preco, itens := p.ler("itens", 0) + 1)
+    p.aconteceu("ItemAcrescentado", {"item": nome, "preco": preco})
+
+pedido.acrescentar("cafe", 32)
+pedido.acrescentar("pao", 18)       // total 50, dois eventos
+
+pedidos := D.repositorio("Pedido")`, lang: 'df', title: `contexto desta página` },
   { code: `steady grande := D.regra("o pedido passa de R$ 100",
     lambda p => p.ler("total", 0) bigger 100)
 steady cheio := D.regra("o pedido tem ao menos 3 itens",

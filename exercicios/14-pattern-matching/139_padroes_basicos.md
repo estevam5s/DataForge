@@ -64,11 +64,14 @@ seria ambíguo: comparar com uma variável chamada `Integer` ou testar o tipo?
 ## A ordem é tudo
 
 ```dataforge
-match n:
-    point x:              // captura tudo
-        yield "pegou tudo"
-    point 5:              // inalcançável
-        yield "nunca chega aqui"
+action classificar(n):
+    match n:
+        point x:              // captura tudo
+            yield "pegou tudo"
+        point 5:              // inalcançável  // df: permitir point-inalcancavel
+            yield "nunca chega aqui"
+
+out classificar(5)    // pegou tudo — o 'point 5' nunca é alcançado
 ```
 
 Uma captura no topo engole todos os casos abaixo. Coloque sempre **do mais

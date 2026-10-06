@@ -17,9 +17,17 @@ RELATORIO    agregação por estado e prioridade
 ## Fila de prioridade
 
 ```dataforge
+adopt Arcane.Collections as Col
+
+record Tarefa:
+    nome: String
+    prioridade: Integer
+
 fila := Col.priority_queue()
-fila.push(tarefa, tarefa.prioridade)
+cycle tarefa in [Tarefa("deploy", 2), Tarefa("hotfix", 1)]:
+    fila.push(tarefa, tarefa.prioridade)
 t := fila.pop()      // sempre a de MENOR número
+out t.nome           // hotfix
 ```
 
 Menor número = mais urgente. A convenção pode parecer invertida, mas é a
@@ -45,12 +53,28 @@ hora, e `Estado.names()` dá a lista completa para o relatório sem repetição.
 ## Retentativa por tarefa
 
 ```dataforge
-retry 2:
-    saida := executar(t)
-    resultado["estado"] := Estado.Concluida
-handle e:
-    resultado["estado"] := Estado.Falhou
-    resultado["detalhe"] := e
+enum Estado:
+    Pendente
+    Concluida
+    Falhou
+
+action executar(t):
+    given t is "quebra":
+        trigger "falhou de novo"
+    yield $"{t} ok"
+
+action rodar(t):
+    resultado := {"tarefa": t}
+    retry 2:
+        saida := executar(t)
+        resultado["estado"] := Estado.Concluida
+    handle e:
+        resultado["estado"] := Estado.Falhou
+        resultado["detalhe"] := e
+    yield resultado
+
+out rodar("build")["estado"]     // Estado.Concluida
+out rodar("quebra")["estado"]    // Estado.Falhou
 ```
 
 O `retry` fica em volta de **uma** tarefa. Uma falha não interrompe a fila — ela
@@ -80,7 +104,9 @@ tarefas que sempre falham.
 ## Histograma em texto
 
 ```dataforge
-out $"  {nome_estado.pad_end(12)} {"#".repeat(quantos)} ({quantos})"
+contagem := {"concluida": 4, "falhou": 1}
+cycle nome_estado, quantos in contagem:
+    out $"  {nome_estado.pad_end(12)} {"#".repeat(quantos)} ({quantos})"
 ```
 
 ## Saída esperada

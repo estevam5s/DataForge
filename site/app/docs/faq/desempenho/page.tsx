@@ -23,6 +23,9 @@ const blocos: Bloco[] = [
   {"h2": "Meça antes de otimizar"},
   { code: `adopt Arcane.Time as Time
 
+action trabalho_pesado():
+    yield sum([n * n cycle n in range(0, 200000)])
+
 medida := Time.measure(trabalho_pesado)
 out $"{medida.result} em {round(medida.ms, 2)} ms"` },
   {"p": "A intuição sobre o que é lento erra com frequência. Uma medição isolada também é ruído — o **mínimo** de várias execuções é mais informativo que a média."},
@@ -39,21 +42,42 @@ action com_formula(n):       # O(1)
   {"p": "As duas dão o mesmo resultado. Para `n = 100000`, a segunda é milhares de vezes mais rápida."},
   {"h2": "Streams para dados grandes"},
   {"p": "A diferença não é de velocidade, é de **memória** — e às vezes de trabalho evitado:"},
-  { code: `# carrega tudo três vezes
+  { code: `adopt Arcane.IO as IO
+
+IO.write("app.log", "2026-09-01 INFO subiu\\n2026-09-01 ERROR disco cheio\\n2026-09-01 INFO fim")
+
+stream action linhas_do_log():
+    cycle l in IO.read("app.log").lines():
+        emit l
+
+stream action interpretar(fonte):
+    cycle linha in fonte:
+        partes := linha.split(" ")
+        emit {"data": partes[0], "nivel": partes[1]}
+
+stream action apenas(fonte, nivel):
+    cycle registro in fonte:
+        given registro["nivel"] is nivel:
+            emit registro
+
+# carrega tudo três vezes
 linhas := IO.read("app.log").lines()
-registros := linhas >> morph interpretar
+registros := linhas >> morph l: {"nivel": l.split(" ")[1]}
 erros := registros >> sift e: e["nivel"] is "ERROR"
 
 # lê até o primeiro erro e para
-apenas(interpretar(linhas_do_log()), "ERROR").first()` },
+out apenas(interpretar(linhas_do_log()), "ERROR").first()` },
   {"p": "Veja [Streams](/docs/tecnicas/streams)."},
   {"h2": "Índice em vez de busca linear"},
-  { code: `# O(n) a cada consulta
+  { code: `pessoas := [{"id": n, "nome": $"pessoa {n}"} cycle n in range(1, 101)]
+
+# O(n) a cada consulta
 achado := pessoas >> sift p: p["id"] is 20
 
 # O(n) uma vez, O(1) depois
 por_id := {p["id"]: p cycle p in pessoas}
-achado := por_id[20]` },
+achado := por_id[20]
+out achado["nome"]` },
   {"h2": "Banco: execute_many e índices"},
   { code: `DB.execute_many(conn, "INSERT INTO t VALUES (?, ?)", lote)  # uma ida
 DB.execute(conn, "CREATE INDEX idx_nome ON produtos(nome)")` },

@@ -100,7 +100,11 @@ IO.write(IO.join(base, "trabalho.txt"), "…")
   {"p": "`OS.unset_env` existe porque a falta dela aparecia como poluição entre execuções: um exercício imprimia 77 variáveis na primeira rodada e 78 na segunda. Ela devolve `yes`/`no` em vez de levantar — remover é pedir um estado final, e nesse ponto já não importa se estava lá."},
   {"h2": "Arquivo grande: não carregue inteiro"},
   {"p": "`IO.read` traz tudo para a memória. Para um arquivo maior que a RAM, processe por partes — ver [complexidade de espaço](/docs/big-o/espaco)."},
-  { code: `// O(n) de espaço: o arquivo inteiro na memória
+  { code: `adopt Arcane.IO as IO
+
+IO.write("grande.csv", "id,valor\\n1,10\\n2,20\\n3,30\\n4,40")   // num caso real, gigabytes
+
+// O(n) de espaço: o arquivo inteiro na memória
 todas := IO.read("grande.csv").split("\\n")
 
 // O(1) de espaço: uma linha por vez

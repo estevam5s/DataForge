@@ -13,8 +13,25 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Num sistema em produção o banco tem dado dentro. Trocar o `create_table` no código não muda a tabela que já existe, e apagar e recriar perde tudo."},
+  {"p": "Os exemplos desta página usam o banco e o app abaixo."},
+  { code: `adopt Kiln
+adopt Arcane.Database as Banco
+
+// um banco em memória com as tabelas que os exemplos usam
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL, quando TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 120.0, '2026-09-01'), ('rui', 'cha', 80.0, '2026-09-02'), ('ana', 'cafe', 45.0, '2026-09-03')")
+
+dados := {"sku": "CAF-1", "nome": "Café", "preco": 18.0}
+lote := [{"sku": "CAF-1", "nome": "Café", "preco": 19.0},
+         {"sku": "LEI-1", "nome": "Leite", "preco": 6.5}]
+
+app := Kiln.forge("livraria")`, lang: 'df', title: `contexto desta página` },
   {"h2": "A lista, com ida e volta"},
-  { code: `steady MIGRACOES := [
+  { code: `adopt Arcane.Database as Banco
+
+steady MIGRACOES := [
     {
         "version": 1,
         "description": "clientes",
@@ -47,7 +64,9 @@ V.subir(porta := 8501)`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "Por padrão desfaz uma", "texto": "Desfazer em cascata por acidente é perda de dado, e é a diferença entre \"corrigi a última\" e \"apaguei o banco\". Para ir mais fundo, diga explicitamente até onde: `ate := 3`."}},
   {"callout": {"tipo": "atencao", "titulo": "Sem `down`, o rollback para com erro", "texto": "Pular em silêncio deixaria o banco num estado que **nenhuma versão descreve** — nem a anterior, nem a nova. Descobrir isso depois é pior que o erro agora."}},
   {"h2": "O dado sobrevive"},
-  { code: `Banco.insert(db, "clientes", {"nome": "Ana", "email": "ana@exemplo.br"})
+  { code: `adopt Arcane.Database as Banco
+
+Banco.insert(db, "clientes", {"nome": "Ana", "email": "ana@exemplo.br"})
 
 steady MAIS := [...MIGRACOES, {
     "version": 3, "description": "telefone",
@@ -67,7 +86,13 @@ Banco.integrity(db)`, lang: 'df' },
   {"p": "`backup` faz uma cópia consistente **com o banco em uso** — é a API de backup do SQLite, não um `cp`. Um `cp` de um banco sendo escrito copia um arquivo pela metade."},
   {"p": "E o SQLite não desfaz DDL dentro de transação de forma confiável em todas as versões: o backup é a rede de segurança real, não o `rollback`."},
   {"h2": "Comparar dois ambientes"},
-  { code: `// em produção
+  { code: `adopt Arcane.IO as IO
+adopt Arcane.Database as Banco
+
+prod := Banco.connect("prod.db")    // a conexão de produção
+dev := Banco.connect("dev.db")      // a sua
+
+// em produção
 IO.write("schema-prod.sql", Banco.schema_sql(prod))
 // no seu
 IO.write("schema-dev.sql", Banco.schema_sql(dev))`, lang: 'df' },

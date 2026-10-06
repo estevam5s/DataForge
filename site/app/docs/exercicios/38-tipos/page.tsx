@@ -182,11 +182,16 @@ out "252 ok"`, lang: 'df', title: `exercicios/38-tipos/252_tipos_nomeados.df` },
   {"h3": "Transparente confere, opaco embrulha"},
   {"p": "Um tipo transparente é uma **conferência**: `x: Positivo := 5` guarda o número 5, e `typeof(x)` responde `Integer`. Nada muda de forma, e por isso nada quebra — o valor continua sendo aceito onde um `Integer` é aceito."},
   {"p": "Um tipo opaco é um **valor**: `Cpf(\"12345678901\")` devolve um objeto que sabe o próprio nome. É o que torna o tipo **nominal**, e é o ponto todo — um texto com onze dígitos não é um `Cpf`:"},
-  { code: `action cadastrar(quem: Cpf) -> String:
+  { code: `opaque type Cpf := String where len(valor) is 11
+
+action cadastrar(quem: Cpf) -> String:
     yield quem.valor
 
-cadastrar("12345678901")     // recusado: texto não é Cpf
-cadastrar(Cpf("12345678901")) // aceito`, lang: 'df' },
+monitor:
+    cadastrar("12345678901")     // recusado: texto não é Cpf
+handle Error as e:
+    out e.message
+out cadastrar(Cpf("12345678901")) // aceito`, lang: 'df' },
   {"p": "Se o opaco fosse só uma conferência de formato, `cadastrar(senha)` passaria sem reclamar — e aí o tipo não protegeria de nada."},
   {"h3": "A regra roda na fronteira"},
   {"p": "`where valor bigger 0` é uma expressão comum, com `valor` ligado ao que está entrando. Ela é conferida na declaração, no parâmetro, no **retorno** e no campo. É por isso que `desconto(100, 200)` falha: a conta daria `-100`, e o retorno promete `Positivo`."},

@@ -44,7 +44,9 @@ fonte.addEventListener('fim', () => fonte.close());`, lang: 'javascript' },
   {"p": "`fluxo.comentario()` a cada 15 segundos evita que proxy e balanceador fechem a conexão ociosa — eles fecham tipicamente em 30 a 60. O navegador ignora o comentário."},
   {"p": "A resposta já sai com `Cache-Control: no-cache`, `Connection: keep-alive` e `X-Accel-Buffering: no`. O último importa: o nginx guarda resposta em buffer por padrão, e com isso o evento só chegaria quando o buffer enchesse — o que destrói o SSE."},
   {"h3": "O formato, se você quiser montá-lo"},
-  { code: `Kiln.evento({"n": 1}, tipo := "tick", identificador := "7")
+  { code: `adopt Kiln
+
+Kiln.evento({"n": 1}, tipo := "tick", identificador := "7")
 // "id: 7\\nevent: tick\\ndata: {\\"n\\": 1}\\n\\n"`, lang: 'df' },
   {"p": "O `\\n\\n` final não é enfeite: é ele que diz ao navegador que o evento acabou. E um texto com `\\n` dentro leva um `data:` por linha — senão o evento quebraria no meio."},
   {"h2": "`Kiln.stream` — o arquivo grande"},

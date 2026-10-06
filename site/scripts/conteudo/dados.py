@@ -39,13 +39,17 @@ ok      notificar""", "lang": "text"},
  {"callout": {"tipo": "atencao", "titulo": "Rodar mesmo assim produz dado corrompido", "texto": "E dado corrompido é **pior** que dado ausente: o ausente alguém percebe. Uma etapa que não depende da que falhou continua rodando — `notificar`, acima, é justamente a que você quer que rode."}},
 
  {"h3": "3. Retry para a falha passageira"},
- {"code": """// 3 tentativas, esperando 2s, 4s entre elas
+ {"code": """adopt Arcane.Pipeline as P
+
+// 3 tentativas, esperando 2s, 4s entre elas
 P.etapa(fluxo, "carregar", carregar, ["limpar"], 3, 2)""", "lang": "df"},
  {"p": "A espera **cresce** a cada tentativa. Se o banco está ocupado, insistir no mesmo ritmo mantém ele ocupado. E o relatório diz em qual tentativa passou — uma etapa que sempre precisa de três é um problema que a média esconde."},
 
  {"h2": "Carga incremental"},
  {"p": "Reprocessar tudo a cada execução é o que faz um pipeline de 10 minutos virar um de 6 horas em dois anos."},
- {"code": """fluxo := P.fluxo("vendas", "estado/vendas.json")
+ {"code": """adopt Arcane.Pipeline as P
+
+fluxo := P.fluxo("vendas", "estado/vendas.json")
 
 action extrair(ctx):
     desde := P.marca(fluxo, "ate") ?? "1970-01-01"
@@ -57,7 +61,9 @@ action extrair(ctx):
  {"callout": {"tipo": "nota", "titulo": "A marca só avança quando a execução INTEIRA termina bem", "texto": "É a garantia que evita perda silenciosa. Avançar por etapa deixaria o checkpoint à frente do que foi realmente carregado — e o que ficou no meio some para sempre, sem ninguém notar. O arquivo é gravado num temporário e renomeado: um checkpoint pela metade é pior que nenhum."}},
 
  {"h2": "Rodar só um pedaço"},
- {"code": """P.rodar_ate(fluxo, "limpar")   // roda 'extrair' e 'limpar', e para""", "lang": "df"},
+ {"code": """adopt Arcane.Pipeline as P
+
+P.rodar_ate(fluxo, "limpar")   // roda 'extrair' e 'limpar', e para""", "lang": "df"},
  {"p": "Ele resolve as dependências sozinho — roda o que `limpar` precisa, e nada além. É como se depura um pipeline longo sem esperar a carga."},
 
  {"h2": "O relatório"},
@@ -75,7 +81,9 @@ action extrair(ctx):
  {"p": "O relatório é o produto. Sem ele, saber o que aconteceu exige ler log — e log de pipeline é o que ninguém lê até quebrar."},
 
  {"h2": "Condição: o mesmo fluxo em modos diferentes"},
- {"code": """P.etapa(fluxo, "carga_completa", completa, ["limpar"],
+ {"code": """adopt Arcane.Pipeline as P
+
+P.etapa(fluxo, "carga_completa", completa, ["limpar"],
         1, 0, lambda ctx: MODO is "cheio")""", "lang": "df"},
  {"p": "A etapa é **saltada** quando a condição dá falso — e saltar não é falhar: o fluxo segue verde. É como se roda o mesmo pipeline em modo cheio e incremental sem duplicá-lo."},
 ]},
@@ -127,7 +135,9 @@ r := Q.conferir(linhas, REGRAS)""", "lang": "df"},
 
  {"h2": "Perfil — quando o arquivo é desconhecido"},
  {"p": "Mede sem regra nenhuma. É por onde se começa, e é a partir daí que se escreve a regra:"},
- {"code": """p := Q.perfil(linhas)
+ {"code": """adopt Arcane.Qualidade as Q
+
+p := Q.perfil(linhas)
 
 // por campo:
 //   preenchidos, vazios, completude
@@ -152,3 +162,42 @@ Q.atualidade(linhas, "atualizado_em", 7)   // quantas passaram de 7 dias""", "la
  {"p": "**Atualidade** é a dimensão que mais escapa da validação. Dado antigo não é dado errado — é dado que passou a mentir sem avisar."},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/tecnicas/pipeline", '''
+adopt Arcane.Pipeline as P
+
+MODO := "cheio"
+
+action extrair(ctx):
+    yield [{"id": 1, "valor": 10.0}, {"id": 1, "valor": 10.0}, {"id": 2, "valor": -3.0}]
+
+action limpar(ctx):
+    yield [l cycle l in ctx["extrair"] given l["valor"] bigger 0]
+
+action conferir(ctx):
+    yield len(ctx["limpar"])
+
+action carregar(ctx):
+    yield ctx["limpar"]
+
+action completa(ctx):
+    yield ctx["limpar"]
+
+fluxo := P.fluxo("vendas")
+P.etapa(fluxo, "extrair", extrair)
+P.etapa(fluxo, "limpar", limpar, ["extrair"])
+''', "Os exemplos desta página usam o fluxo e as etapas abaixo.")
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/tecnicas/qualidade", '''
+linhas := [{"id": 1, "nome": "Ana", "valor": 10.0},
+           {"id": 2, "nome": "", "valor": 7.5},
+           {"id": 3, "nome": "Rui", "valor": void}]
+
+action todas(itens, teste):
+    yield len([i cycle i in itens given not teste(i)]) is 0
+''', "Os exemplos desta página conferem as linhas abaixo.")

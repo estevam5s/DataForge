@@ -13,7 +13,111 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Um **resolvedor** é a ação que responde por um campo. Ele recebe o objeto pai, os argumentos e o contexto — e devolve o valor."},
-  { code: `action pedidos_de(usuario, args, ctx):
+  {"p": "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está."},
+  { code: `// O contexto dos exemplos desta página: a loja, os dados e o banco de
+// exemplo que os resolvedores consultam. Num projeto, cada parte mora no
+// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.
+adopt Kiln
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+    email: String
+
+record Cliente:
+    id: Integer
+    nome: String
+
+record Pedido:
+    id: Integer
+    numero: Integer
+    total: Float
+    cliente_id: Integer
+
+record Produto:
+    id: Integer
+    nome: String
+    preco: Float
+
+record Relatorio:
+    linhas: Integer
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+usuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]
+pedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]
+produtos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]
+
+// O banco de exemplo: as mesmas perguntas que um banco de verdade
+// responderia, sobre as listas acima.
+blueprint BancoDeExemplo:
+    action pedidos(usuario_id, limite := 10):
+        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]
+    action pedidos_do_usuario(usuario_id):
+        yield self.pedidos(usuario_id)
+    action varios(_conexao, _tabela, ids):
+        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+    action achar(_conexao, _tabela, id):
+        achados := [p cycle p in produtos given p.id is id]
+        yield achados[0] given len(achados) bigger 0 otherwise void
+    action inserir(_conexao, _tabela, dados):
+        yield dados
+
+Banco := spawn BancoDeExemplo()
+conexao := "banco-de-exemplo"
+token := "token-de-exemplo"
+
+action autenticar(_token):
+    yield {"id": 1, "papel": "admin"}
+
+action achar_usuario(raiz, args, ctx):
+    achados := [u cycle u in usuarios given u.id is args["id"]]
+    yield achados[0] given len(achados) bigger 0 otherwise void
+
+action criar(raiz, args, ctx):
+    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])
+
+action classificar(valor, ctx):
+    yield typeof(valor)
+
+action gerar_relatorio(usuario, args, ctx):
+    yield Relatorio(len(pedidos))
+
+action preco_de(produto, args, ctx):
+    yield produto.preco
+
+action buscar_clientes(ids):
+    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+
+esq := Lavra.esquema("loja")
+Lavra.tipo(esq, Usuario)
+Lavra.tipo(esq, Cliente)
+Lavra.tipo(esq, Pedido)
+Lavra.tipo(esq, Produto)
+Lavra.tipo(esq, Relatorio)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)
+
+consulta := """
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+"""
+
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}`, lang: 'df', title: `contexto desta página` },
+  { code: `adopt Arcane.Lavra as Lavra
+
+action pedidos_de(usuario, args, ctx):
     yield Banco.pedidos(usuario.id, limite := args["limite"])
 
 Lavra.campo(esq, "Usuario", "pedidos", "[Pedido!]!",
@@ -33,7 +137,9 @@ resposta: dados, erros, extensoes`, lang: 'text' },
   {"p": "A validação vem **antes** de executar de propósito. Executar e descobrir no meio que o campo não existe já custou tudo o que veio antes — inclusive escritas, numa `mudanca`."},
   {"h2": "O contexto"},
   {"p": "O contexto é o que atravessa a consulta inteira: quem pediu, a conexão do banco, o rastro. Ele é montado **por pedido** e morre com ele."},
-  { code: `action contexto_de(req):
+  { code: `adopt Arcane.Lavra as Lavra
+
+action contexto_de(req):
     token := req["headers"]["authorization"] ?? ""
     yield {
         "usuario": autenticar(token),

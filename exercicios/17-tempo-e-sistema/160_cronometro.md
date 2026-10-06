@@ -8,6 +8,8 @@ palpite.
 ## `measure` — a forma direta
 
 ```dataforge
+adopt Arcane.Time as Time
+
 medida := Time.measure(trabalho_pesado)
 out medida.result      // o que a ação devolveu
 out medida.ms          // quanto levou, em milissegundos
@@ -17,6 +19,8 @@ Recebe uma ação sem argumentos e devolve resultado **e** tempo. Para medir alg
 com argumentos, envolva numa lambda:
 
 ```dataforge
+adopt Arcane.Time as Time
+
 Time.measure(lambda: com_laco(100000))
 ```
 
@@ -25,6 +29,8 @@ Time.measure(lambda: com_laco(100000))
 Quando você precisa de tempos parciais:
 
 ```dataforge
+adopt Arcane.Time as Time
+
 crono := Time.stopwatch()
 crono.start()
 // ... primeira parte
@@ -68,6 +74,8 @@ efeito.
 ## Medir várias vezes
 
 ```dataforge
+adopt Arcane.Time as Time
+
 tempos := []
 cycle _ in [1, 2, 3, 4, 5]:
     tempos.append(Time.measure(lambda: com_laco(20000)).ms)

@@ -57,7 +57,9 @@ assert Kiln.test(ola, "GET", "/nada")["status"] is 404, "404 automatico"`, lang:
   {"table": {"head": ["Framework", "Equivalente"], "rows": [["Flask", "`@app.route(\"/\")` + `return`"], ["Express", "`app.get(\"/\", (req, res) => res.send(...))`"], ["FastAPI", "`@app.get(\"/\")`"], ["Fastify", "`fastify.get(\"/\", handler)`"]]}},
   {"h3": "O que observar"},
   {"p": "**`server` não sobe nada.** Ele monta a aplicação e liga ao nome. Quem acende o forno é `ignite` — ou `Kiln.serve`, que sobe em segundo plano. Essa separação é o que permite testar uma rota sem abrir socket nenhum:"},
-  { code: `Kiln.test(ola, "GET", "/")   // executa a rota, sem rede`, lang: 'df' },
+  { code: `adopt Kiln
+
+Kiln.test(ola, "GET", "/")   // executa a rota, sem rede`, lang: 'df' },
   {"p": "Testar uma rota fica tão barato quanto testar uma função — que é o que faz alguém realmente escrever esses testes."},
   {"p": "**`respond` encerra a rota**, exatamente como `yield` encerra uma ação. O que vier depois não roda."},
   {"p": "**O 404 é de graça.** Um caminho não registrado responde 404 sem você escrever nada. E se o caminho existe mas o verbo não, a resposta é **405** com o cabeçalho `Allow` — distinguir os dois poupa depuração."},
@@ -599,10 +601,14 @@ assert "# API da Loja" in tabela, "o titulo"
 out ""
 out "ok"`, lang: 'df', title: `exercicios/22-web-kiln/199_api_rest_export.df` },
   {"h3": "Conceitos"},
-  { code: `adopt Arcane.API as API
+  { code: `adopt Kiln
+adopt Arcane.API as API
+
+server servidor on 8080:
+    route GET "/itens":
+        respond {"itens": []}
 
 out API.openapi(servidor, {"titulo": "Minha API"})
-out API.insomnia(servidor)
 out API.curl(servidor)`, lang: 'df' },
   {"p": "E na linha de comando, que é como se usa na prática:"},
   { code: `dataforge api src/app.df --openapi  -o=openapi.json

@@ -49,7 +49,10 @@ route GET "/dados":
   {"h2": "Cache"},
   {"p": "Arquivos estáticos saem com `Cache-Control: public, max-age=3600`. Uma hora é curta o bastante para não atrapalhar durante o desenvolvimento e longa o bastante para valer a pena. Se você versiona os nomes (`estilo.a1b2.css`), sirva com um `Kiln.header` mais generoso."},
   {"h2": "Limite de corpo"},
-  { code: `Kiln.config(app, "limite_corpo", 5 * 1024 * 1024)   // 5 MB` },
+  { code: `adopt Kiln
+
+app := Kiln.forge("loja")
+Kiln.config(app, "limite_corpo", 5 * 1024 * 1024)   // 5 MB` },
   {"p": "O padrão é 10 MB, e um corpo maior é recusado com **413 antes de ser lido inteiro na memória**. Sem esse limite, um POST de 2 GB derruba o processo — e ninguém precisa de permissão para tentar."},
 ];
 

@@ -57,7 +57,9 @@ cycle n in [100000, 200000, 400000, 800000]:
   {"p": "O quicksort é `O(n log n)` no caso **médio** e `O(n²)` no pior: uma entrada infeliz custa caro. O `append` é `O(1)` **amortizado**: não existe sequência de appends que fuja disso. Ver [melhor, médio e pior](/docs/big-o/casos)."},
   {"h2": "Onde isso muda a decisão"},
   {"list": ["**Construir uma lista com `append` num laço é linear**, e não quadrático. A alternativa \"esperta\" — `saida := [...saida, x]` — **é** quadrática, porque copia a cada volta.", "**Num sistema de tempo real, o amortizado não basta.** A cópia acontece de verdade, e naquela volta o prazo estoura. Ali se pré-aloca.", "**Um vault tem a mesma história**, com um detalhe a mais: ele também cresce por realocação, e uma colisão ruim de chaves degrada a busca."]},
-  { code: `// linear: cada append é O(1) amortizado
+  { code: `fonte := range(0, 1000)
+
+// linear: cada append é O(1) amortizado
 saida := []
 cycle x in fonte:
     saida.append(x)
@@ -65,7 +67,9 @@ cycle x in fonte:
 // quadrático: cada volta copia a lista inteira
 saida := []
 cycle x in fonte:
-    saida := [...saida, x]`, lang: 'df' },
+    saida := [...saida, x]
+
+out len(saida)      // 1000 — o mesmo resultado, a outro custo`, lang: 'df' },
   {"p": "O `dataforge big-o` acusa o segundo — é o [padrão 4](/docs/big-o/padroes) da lista de armadilhas."},
   {"h2": "Por onde seguir"},
   {"cards": [{"href": "/docs/big-o/estruturas", "title": "Custo das estruturas", "desc": "o que cada operação de cluster, vault e string custa"}, {"href": "/docs/big-o/casos", "title": "Melhor, médio e pior", "desc": "e por que o médio é o que se observa"}, {"href": "/docs/big-o/constantes", "title": "A constante que decide", "desc": "quando o algoritmo pior no papel ganha na máquina"}]},

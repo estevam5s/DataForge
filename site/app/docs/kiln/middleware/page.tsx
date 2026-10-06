@@ -53,7 +53,10 @@ middleware Kiln.auth(conferir)` },
 middleware so_de_dia` },
   {"p": "Devolva algo **só quando for para cortar** o pedido. Um middleware que devolve um valor sem querer interrompe a cadeia e a rota nunca roda — e nada no terminal explica por quê."},
   {"h2": "Depois da resposta"},
-  { code: `Kiln.after(app, lambda req, resp => Kiln.header(
+  { code: `adopt Kiln
+
+app := Kiln.forge("loja")
+Kiln.after(app, lambda req, resp => Kiln.header(
     resp, "X-Powered-By", "DataForge"))` },
   {"p": "Roda com a resposta pronta, para carimbar cabeçalhos ou medir. Um erro aqui é engolido: nada pode derrubar uma resposta que já está montada."},
   {"h2": "CORS"},

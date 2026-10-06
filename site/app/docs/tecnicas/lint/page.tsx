@@ -27,11 +27,19 @@ app.df:7:5: aviso: Variable 'naoUsada' is assigned but never read
   {"list": ["**Métodos especiais** (`toString`, `setup`, `add`, `mul`…) não seguem snake_case porque o runtime os chama pelo nome — a grafia é parte do contrato.", "**Assinaturas de trait** (ações sem corpo) não disparam `empty-block` nem `unused-parameter`."]},
   {"h2": "Silenciar de propósito"},
   {"p": "Um `_` no início do nome diz \"não usar isto é intencional\":"},
-  { code: `cycle _ in range(0, 3):        # o valor não interessa
+  { code: `action fazer_algo():
+    out "feito"
+
+action processar(dados):
+    yield dados
+
+cycle _ in range(0, 3):        # o valor não interessa
     fazer_algo()
 
 action f(dados, _contexto):    # parâmetro exigido pela interface
-    yield processar(dados)` },
+    yield processar(dados)
+
+out f(1, void)` },
   {"h2": "Configurar no projeto"},
   { code: `[lint]
 strict = false

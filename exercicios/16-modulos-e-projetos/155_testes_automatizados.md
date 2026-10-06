@@ -49,6 +49,14 @@ action test_sacar_2():                     // ruim
 **Mensagem em cada assert.** Quando falha, é ela que você lê:
 
 ```dataforge
+record Conta:
+    titular: String
+    saldo: Integer
+
+action sacar(conta, valor):
+    yield conta with {"saldo": conta.saldo - valor}
+
+depois := sacar(Conta("Ana", 1000), 300)
 assert depois.saldo is 700, "saldo apos saque"
 ```
 

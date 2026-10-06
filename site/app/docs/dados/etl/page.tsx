@@ -65,7 +65,11 @@ action rodar(caminho, destino):
   {"p": "O `trigger` de fora preserva o erro original em `.causa` — o relatório mostra as duas camadas, e quem lê o log de manhã vê tanto o que o pipeline tentava fazer quanto o que o impediu."},
   {"h2": "A linha que não entra"},
   {"p": "Descartar silenciosamente uma linha ruim é a forma mais comum de um relatório ficar errado sem ninguém notar. Separe, conte e **guarde**:"},
-  { code: `action separar(linhas):
+  { code: `adopt Arcane.IO as IO
+
+brutas := [{"id": 1, "valor": "120.0"}, {"id": 2, "valor": ""}, {"id": 3, "valor": "30.0"}]
+
+action separar(linhas):
     boas := []
     ruins := []
     cycle l in linhas:
@@ -86,6 +90,15 @@ given len(resultado["ruins"]) > 0:
   {"table": {"head": ["O gargalo é", "Use", "Ganho"], "rows": [["**rede ou disco** (baixar, consultar API)", "`parallel:` ou `async`", "real — o GIL é solto na espera"], ["**CPU** (transformar milhões de linhas)", "`P.map_processos`", "real — medido 4,71× em 10 núcleos"], ["**o banco**", "nenhum dos dois", "agregue **no** banco em vez de trazer"]]}},
   { code: `adopt Arcane.Concurrent as P
 
+action baixar(fonte):
+    yield [{"fonte": fonte, "valor": n * 1.5} cycle n in range(1, 25001)]
+
+action em_lotes(linhas, tamanho):
+    yield [linhas[i:i + tamanho] cycle i in range(0, len(linhas), tamanho)]
+
+action transformar_lote(lote):
+    yield [l["valor"] * 1.1 cycle l in lote]
+
 // as três fontes são independentes: baixam juntas
 parallel:
     vendas := baixar("vendas")
@@ -94,6 +107,7 @@ parallel:
 
 // a transformação é CPU: processos de verdade
 limpas := P.map_processos(transformar_lote, em_lotes(vendas, 10000))
+out len(limpas), "lotes"      // 3 lotes
 `, lang: 'df' },
   {"h2": "Agendar"},
   {"p": "O pipeline em si não deveria saber a que horas roda. Quem agenda é de fora — `cron`, um orquestrador, ou `Arcane.Concurrent.repetir_a_cada` num processo que fica de pé:"},

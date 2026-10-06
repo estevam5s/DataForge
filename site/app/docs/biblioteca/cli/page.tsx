@@ -65,12 +65,14 @@ match opcoes["__comando__"]:
     point "parar":
         parar_servidor()`, lang: 'df' },
   {"h2": "Perguntar"},
-  { code: `nome := Cli.perguntar("Nome do projeto", padrao := "meu-app")
+  { code: `adopt Arcane.Cli as Cli
+
+nome := Cli.perguntar("Nome do projeto", padrao := "meu-app")
 banco := Cli.escolher("Banco?", ["SQLite", "Postgres", "MySQL"])
 senha := Cli.segredo("Senha do banco")
 
 given Cli.confirmar("Apagar tudo?", padrao := no):
-    apagar()`, lang: 'df' },
+    apagar()`, lang: 'df', title: `precisa de um terminal interativo` },
   {"callout": {"tipo": "perigo", "titulo": "Elas recusam rodar sem terminal", "texto": "Numa pipeline de CI, uma pergunta interativa trava o build **para sempre**, sem dizer por quê. É melhor falhar na hora, dizendo qual opção passar. `Cli.tem_terminal()` responde antes."}},
   {"h2": "Console interativo"},
   { code: `c := Cli.console("forja> ", sobre := "Console da forja.")

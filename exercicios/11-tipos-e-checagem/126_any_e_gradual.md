@@ -31,11 +31,17 @@ Aceitar `Any` não significa tratar tudo igual. O padrão é estreitar logo na
 entrada:
 
 ```dataforge
-match v:
-    point Integer as n:
-        yield $"inteiro {n}"
-    point String as s:
-        yield $"texto de {len(s)} letras"
+action descrever(v):
+    match v:
+        point Integer as n:
+            yield $"inteiro {n}"
+        point String as s:
+            yield $"texto de {len(s)} letras"
+        default:
+            yield "outro"
+
+out descrever(7)        // inteiro 7
+out descrever("olá")    // texto de 3 letras
 ```
 
 Cada `point Tipo as nome` faz duas coisas ao mesmo tempo: **testa** o tipo e

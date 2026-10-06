@@ -197,7 +197,9 @@ out "263 ok"`, lang: 'df', title: `exercicios/45-observabilidade/263_perfil_e_co
   {"p": "E o percentil sai da amostra **por posto**, não de uma interpolação. Interpolar inventa um valor que não aconteceu — num P99 de latência o que se quer é uma medida que **existiu**."},
   {"h3": "O teste que importa"},
   {"p": "**Comparar uma ação com ela mesma não pode dar \"3% mais rápida\".** É o que separa medição de superstição."},
-  { code: `igual := P.comparar(consulta, consulta, {"amostras": 40})
+  { code: `adopt Arcane.Perfil as P
+
+igual := P.comparar(consulta, consulta, {"amostras": 40})
 assert igual["mais_rapido"] is "empate"`, lang: 'df' },
   {"p": "A conta é o **Mann-Whitney U**, e não o teste t. Tempo de execução não é normal: tem cauda longa à direita, piso duro à esquerda (nada roda em tempo negativo) e picos de escalonamento. Um teste t supõe normalidade e responde com confiança sobre uma suposição falsa. O U não supõe nada sobre a forma — ele compara **ordens** —, e a correção de empates importa quando o relógio tem resolução grossa."},
   {"p": "E as duas medições são **intercaladas**: medir A inteiro e depois B inteiro faz uma queda de clock no meio virar \"B é mais lenta\". Alternar espalha a deriva da máquina pelos dois lados."},

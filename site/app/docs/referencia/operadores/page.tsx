@@ -14,15 +14,23 @@ const blocos: Bloco[] = [
   {"h2": "A ambiguidade do //"},
   {"p": "`//` abre comentário **e** é divisão inteira. A regra do lexer é conservadora — **`//` é comentário**, salvo quando **todas** estas condições valem:"},
   {"list": ["o token anterior pode terminar uma expressão (valor, `)`, `]`, `}`);", "o que vem depois começa como operando: dígito, `(`, `-` seguido de número, ou identificador;", "esse identificador abre uma chamada, índice ou membro — `len(`, `xs[`, `obj.`."]},
-  { code: `x := 7 // 2              # divisão inteira
+  { code: `a := 7
+b := 2
+total := 10
+xs := [1, 2, 3]
+
+x := 7 // 2              # divisão inteira
 x := total // len(xs)    # divisão inteira (chamada depois)
 x := (a + b) // 2        # divisão inteira
 x := 3  // marcar item   # COMENTÁRIO
-x := a // b              # COMENTÁRIO (identificador solto)` },
+x := a // b              # COMENTÁRIO (identificador solto)
+out x                    # 7` },
   {"callout": {"tipo": "dica", "texto": "**Use `~/`.** É inequívoco e não depende de heurística. O formatador reimprime a divisão inteira sempre nessa grafia."}},
   {"h2": "Comparações encadeadas"},
-  { code: `0 <= nota <= 10        # equivale a (0 <= nota) and (nota <= 10)
-1 smaller 5 smaller 10` },
+  { code: `nota := 8
+
+out 0 <= nota <= 10        # equivale a (0 <= nota) and (nota <= 10)
+out 1 smaller 5 smaller 10` },
   {"p": "O termo do meio é avaliado uma única vez."},
   {"h2": "Coalescência: só void dispara"},
   { code: `void ?? "padrao"     # "padrao"

@@ -13,6 +13,21 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Três coisas que toda tela de gestão pede. As três têm uma versão ingênua que funciona com cem linhas e morre com cem mil."},
+  {"p": "Os exemplos desta página usam o banco e o app abaixo."},
+  { code: `adopt Kiln
+adopt Arcane.Database as Banco
+
+// um banco em memória com as tabelas que os exemplos usam
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL, quando TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 120.0, '2026-09-01'), ('rui', 'cha', 80.0, '2026-09-02'), ('ana', 'cafe', 45.0, '2026-09-03')")
+
+dados := {"sku": "CAF-1", "nome": "Café", "preco": 18.0}
+lote := [{"sku": "CAF-1", "nome": "Café", "preco": 19.0},
+         {"sku": "LEI-1", "nome": "Leite", "preco": 6.5}]
+
+app := Kiln.forge("livraria")`, lang: 'df', title: `contexto desta página` },
   {"h2": "Relatório agrupado"},
   { code: `adopt Arcane.Database as Banco
 

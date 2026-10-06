@@ -49,11 +49,20 @@ A segunda vem envolvida em `monitor`, porque a violação chega como erro do
 SQLite:
 
 ```dataforge
-monitor:
-    DB.execute(conn, "INSERT ...")
-    yield {"ok": yes}
-handle e:
-    yield {"ok": no, "erros": ["email ja cadastrado"]}
+adopt Arcane.Database as DB
+
+conn := DB.connect(":memory:")
+DB.execute(conn, "CREATE TABLE usuarios (email TEXT UNIQUE)")
+
+action cadastrar(email):
+    monitor:
+        DB.execute(conn, "INSERT INTO usuarios VALUES (?)", [email])
+        yield {"ok": yes}
+    handle e:
+        yield {"ok": no, "erros": ["email ja cadastrado"]}
+
+out cadastrar("ana@x.com")    // {"ok": yes}
+out cadastrar("ana@x.com")    // {"ok": no, ...}
 ```
 
 Repare que a mensagem técnica do banco é traduzida para algo que o usuário
@@ -87,7 +96,9 @@ em vez de espalhá-la em números soltos pelo código.
 ## Gráfico em texto
 
 ```dataforge
-out $"  {nome_conceito}: {"#".repeat(quantos)} ({quantos})"
+contagem := {"records": 3, "enums": 2}
+cycle nome_conceito, quantos in contagem:
+    out $"  {nome_conceito}: {"#".repeat(quantos)} ({quantos})"
 ```
 
 Um histograma com uma linha. Em ferramenta de terminal, isso comunica a

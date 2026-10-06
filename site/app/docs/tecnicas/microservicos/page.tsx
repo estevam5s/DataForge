@@ -244,21 +244,31 @@ otherwise:
     out $"desfeitos: {r["desfeitos"]}"
     given r["orfas"] is not []:
         // Isto precisa chegar a um humano.
-        out $"COMPENSACAO FALHOU: {r["orfas"]}"`, lang: 'df' },
+        out $"COMPENSACAO FALHOU: {r["orfas"]}"`, lang: 'df', title: `precisa dos serviços de estoque, cobrança e despacho no ar` },
   {"h3": "Três coisas que a diferenciam de um `monitor` com `ensure`"},
   {"table": {"head": ["", "O quê", "Por quê"], "rows": [["1", "a compensação roda em **ordem inversa**", "estornar a cobrança antes de liberar o estoque deixa uma janela em que o cliente não tem dinheiro nem produto"], ["2", "uma compensação que falha **não é engolida**", "um estorno que não passa deixa o sistema inconsistente, e isso precisa chegar a um humano — `ok` continua `no` mesmo que o resto tenha desfeito"], ["3", "cada passo tem **chave de idempotência estável**", "derivada do id da saga mais o nome do passo: reprocessar uma fila não cobra duas vezes"]]}},
   {"p": "O passo que **falhou** não é compensado. Ele não concluiu, e desfazer o que não aconteceu é o outro lado do mesmo bug — um estorno de cobrança que nunca existiu devolve dinheiro que nunca foi cobrado."},
   {"callout": {"tipo": "atencao", "titulo": "A saga dá a chave; quem honra é o outro lado", "texto": "Idempotência é uma promessa que cada serviço faz por si. `Malha` põe a chave em `Idempotency-Key` e a mantém estável entre execuções, mas se o serviço de cobrança não a guardar, repetir cobra duas vezes. **O exercício 228 mostra isso acontecendo**: `cobrar` honra a chave, `reservar` não, e o estoque é debitado duas vezes enquanto a cobrança acontece uma."}},
   {"h3": "`conferir()` roda antes de executar"},
   {"p": "Um passo que escreve e não declara compensação não falha em teste feliz. Ele aparece no dia em que o passo seguinte falha — e aí já escreveu."},
-  { code: `s := Malha.saga("risco")
+  { code: `adopt Arcane.Malha as Malha
+
+action consultar_score(estado, chave):
+    yield {"score": 720}
+
+action marcar_cliente(estado, chave):
+    yield {"marcado": yes}
+
+s := Malha.saga("risco")
 s.passo("consultar", consultar_score, escreve := no)
 s.passo("marcar", marcar_cliente)
 
 assert s.conferir() is ["marcar"]`, lang: 'df' },
   {"p": "`escreve := no` é a declaração de que o passo não precisa de compensação: uma leitura, um log, uma consulta de score."},
   {"h3": "O diário, e por que a cada passo"},
-  { code: `// O terceiro argumento e onde escrever cada linha.
+  { code: `adopt Arcane.Malha as Malha
+
+// O terceiro argumento e onde escrever cada linha.
 s := Malha.saga("checkout", $"pedido-{id}",
                 lambda linha: Banco.insert(db, "saga_log", linha))`, lang: 'df' },
   {"p": "Gravado a **cada passo**, e não no fim: uma queda do processo no meio da saga perderia o que já foi feito, e ninguém saberia o que compensar. Cada linha leva o `rastro` do contexto, o que liga o diário da saga ao log dos serviços que ela chamou."},

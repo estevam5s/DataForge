@@ -21,6 +21,11 @@ PAGINAS = [
 "blocos": [
  {"code": """adopt Arcane.Cortex as ML
 
+// 60 clientes: quem visita mais e ganha mais tende a comprar
+dados := [{"idade": 20 + i % 40, "renda": 1500 + (i * 137) % 6000,
+           "visitas": i % 9, "comprou": "sim" given i % 9 bigger 4 otherwise "nao"}
+          cycle i in range(0, 60)]
+
 treino, teste := ML.dividir(dados, 0.2)
 modelo := ML.floresta(treino, "comprou", ["idade", "renda", "visitas"])
 
@@ -91,7 +96,9 @@ ML.salvar(modelo, "modelos/compra.json")""", "lang": "df"},
 
  {"h2": "Dividir antes de olhar"},
  {"p": "`dividir` **embaralha sempre**, e isso não é detalhe. Dado quase nunca chega em ordem aleatória: vem ordenado por data, por id, por categoria. Cortar sem embaralhar põe todo um tipo de exemplo de um lado só, e a avaliação passa a medir outra coisa."},
- {"code": """// num problema com 2% de fraude, o corte cego pode
+ {"code": """adopt Arcane.Cortex as ML
+
+// num problema com 2% de fraude, o corte cego pode
 // deixar o teste sem fraude nenhuma
 treino, teste := ML.dividir(dados, 0.2, 42, "fraude")""", "lang": "df"},
  {"p": "O quarto argumento **estratifica**: mantém a proporção das classes nos dois lados."},
@@ -115,7 +122,9 @@ comum                  190        0
 raro                    10        0""", "lang": "text"},
 
  {"h2": "Uma divisão mede um sorteio"},
- {"code": """r := ML.validacao_cruzada(dados, "comprou", colunas, "floresta", 5)
+ {"code": """adopt Arcane.Cortex as ML
+
+r := ML.validacao_cruzada(dados, "comprou", colunas, "floresta", 5)
 // {"media": 0.9533, "desvio": 0.0163,
 //  "por_dobra": [0.9833, 0.95, 0.95, 0.95, 0.9333]}""", "lang": "df"},
  {"callout": {"tipo": "dica", "titulo": "O desvio diz mais que a média", "texto": "Um modelo que varia muito entre as dobras não é confiável, por melhor que seja a média. Com 200 linhas, a diferença entre duas sementes chega a dez pontos — e escolher um modelo por causa disso é escolher pelo sorteio."}},
@@ -136,26 +145,34 @@ raro                    10        0""", "lang": "text"},
  {"p": "Sem as duas, as árvores sairiam quase idênticas e a votação não acrescentaria nada. Num problema onde uma classe está *dentro* da outra — que nenhuma reta separa — a diferença medida foi de 90% para 97%."},
 
  {"h2": "Escala importa (para alguns)"},
- {"code": """escala := ML.escalonar(treino, ["idade", "renda"])
+ {"code": """adopt Arcane.Cortex as ML
+
+escala := ML.escalonar(treino, ["idade", "renda"])
 treino := ML.aplicar_escala(treino, escala)
 teste  := ML.aplicar_escala(teste, escala)     // a MESMA escala""", "lang": "df"},
  {"p": "Sem escala, uma coluna em milhares domina uma em unidades no k-NN e na logística — a distância vira a da coluna grande, e as outras deixam de existir. **Árvore e floresta não precisam**: elas cortam por coluna, e a grandeza não muda a ordem."},
  {"callout": {"tipo": "atencao", "titulo": "A escala vem do TREINO", "texto": "Calcular a escala com o teste junto é vazamento: o modelo passa a saber algo sobre os dados que deveria não conhecer, e a avaliação fica otimista sem ninguém notar."}},
 
  {"h2": "Texto vira número por one-hot"},
- {"code": """r := ML.categorico(linhas, "cidade")
+ {"code": """adopt Arcane.Cortex as ML
+
+r := ML.categorico(linhas, "cidade")
 // cria 'cidade_sp', 'cidade_rj', 'cidade_bh' — 0 ou 1""", "lang": "df"},
  {"p": "Uma coluna por valor, e não um número por categoria: numerar `azul=0, verde=1, vermelho=2` faria o modelo achar que vermelho é *maior* que azul, e que verde está no meio dos dois."},
 
  {"h2": "Guardar"},
- {"code": """ML.salvar(modelo, "modelos/compra.json")
+ {"code": """adopt Arcane.Cortex as ML
+
+ML.salvar(modelo, "modelos/compra.json")
 modelo := ML.carregar("modelos/compra.json")""", "lang": "df"},
  {"p": "É **JSON**, e não pickle. Pickle executaria código ao carregar: um modelo baixado de qualquer lugar viraria execução arbitrária. E o JSON ainda dá para abrir e entender o que o modelo é."},
 
  {"h2": "As três palavras da linguagem"},
  {"p": "`frame`, `train` e `predict` são **palavras reservadas** — e por muito tempo devolviam um vault com `__type__` e nada acontecia. Pareciam implementadas, que é o pior tipo de lacuna."},
  {"p": "Hoje elas são **açúcar fino** sobre o que já existia aqui: `frame` devolve o mesmo `Frame` do `Arcane.Analytics`, e `train`/`predict` chamam o Cortex."},
- {"code": """registros := IO.read_csv("casas.csv")
+ {"code": """adopt Arcane.IO as IO
+
+registros := IO.read_csv("casas.csv", cabecalho := yes)
 
 t := frame registros                  // uma tabela de verdade
 out t.describe()
@@ -183,3 +200,32 @@ out predict modelo using novos""", "lang": "df"},
    "**Nada disso substitui olhar os dados.** `Qualidade.perfil()` antes de treinar acha mais problema que qualquer modelo."]},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/tecnicas/ml", '''
+adopt Arcane.Cortex as ML
+adopt Arcane.IO as IO
+
+// 120 clientes de exemplo: quem visita mais e ganha mais tende a comprar,
+// e um em cada cinquenta é fraude
+clientes := [{"idade": 20 + i % 45, "renda": 1500.0 + (i * 137) % 6000,
+              "visitas": i % 9, "cidade": ["sp", "rj", "bh"][i % 3],
+              "comprou": "sim" given i % 9 bigger 4 otherwise "nao",
+              "fraude": "sim" given i % 50 is 0 otherwise "nao"}
+             cycle i in range(0, 120)]
+dados := clientes
+linhas := clientes
+colunas := ["idade", "renda", "visitas"]
+
+treino, teste := ML.dividir(clientes, 0.2, 42, "comprou")
+modelo := ML.floresta(treino, "comprou", colunas, 10)
+
+IO.mkdir("modelos")
+IO.write_csv("casas.csv", [{"area": 50 + i * 3, "quartos": 1 + i % 4, "idade": i % 30,
+                            "vendeu": "sim" given i % 3 is 0 otherwise "nao"}
+                           cycle i in range(0, 40)])
+novos := [{"area": 80, "quartos": 2, "idade": 5}]
+''', "Os exemplos desta página usam os dados abaixo — 120 clientes de exemplo e um arquivo de casas.")

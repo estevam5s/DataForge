@@ -25,10 +25,24 @@ out triplo(5)` },
 15`, lang: 'text', title: `saída` },
   {"p": "Um decorador é uma ação que **recebe** a ação decorada e **devolve** a substituta. `mark @nome` faz a troca."},
   {"h2": "Empilhar"},
-  { code: `mark @medir_tempo
+  { code: `action medir_tempo(alvo):
+    yield lambda dados: alvo(dados)
+
+action com_log(alvo):
+    action embrulho(dados):
+        out "processando"
+        yield alvo(dados)
+    yield embrulho
+
+action transformar(dados):
+    yield dados * 2
+
+mark @medir_tempo
 mark @com_log
 action processar(dados):
-    yield transformar(dados)` },
+    yield transformar(dados)
+
+out processar(21)` },
   {"p": "O mais **próximo** da ação é aplicado primeiro. Aqui: `com_log` envolve `processar`, e `medir_tempo` envolve o resultado."},
   {"h2": "Com argumentos"},
   { code: `action repetir(vezes):

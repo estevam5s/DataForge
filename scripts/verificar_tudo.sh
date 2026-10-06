@@ -110,6 +110,13 @@ $PY tools/verificar_docs.py > /tmp/df_docs.txt 2>&1
 registrar $? "verificar_docs"
 tail -2 /tmp/df_docs.txt | head -1
 
+passo "os trechos da doc RODAM"
+# Compilar não basta: um 'assert' errado compila. Cada bloco roda com
+# 'dataforge run', como quem lê a página o rodaria.
+$PY tools/executar_docs.py > /tmp/df_docs_rodam.txt 2>&1
+registrar $? "executar_docs"
+head -1 /tmp/df_docs_rodam.txt
+
 passo "regerar tudo, e conferir o diff"
 # O DIFF, e nao 'git status': comparar o status pegaria tambem o que
 # ja estava modificado antes de o script rodar, e o relatorio acusaria
@@ -133,6 +140,7 @@ for gerador in \
     site/scripts/gerar_roadmap.py \
     site/scripts/gerar_conteudo.py \
     site/scripts/gerar_indices.py \
+    site/scripts/gerar_trechos_landing.py \
     scripts/gerar_superficie.py
 do
     [ -f "$gerador" ] || continue

@@ -56,7 +56,11 @@ out quadrado(7), soma(3, 4), constante()` },
   {"p": "Com anotação de tipo, os parênteses são obrigatórios — sem eles, `:` iniciaria o corpo:"},
   { code: `lambda (n: Integer): n + 1` },
   {"h3": "Onde usam-se"},
-  { code: `out [1, 2, 3].map(lambda n: n * n)
+  { code: `adopt Arcane.Collections as Col
+
+itens := [{"nome": "café", "preco": 18.0}, {"nome": "pão", "preco": 6.5}]
+
+out [1, 2, 3].map(lambda n: n * n)
 out [1, 2, 3, 4].filter(lambda n: n % 2 is 0)
 out [1, 2, 3].reduce(lambda a, b: a + b, 0)
 out Col.sort_by(itens, lambda i: -i["preco"])` },

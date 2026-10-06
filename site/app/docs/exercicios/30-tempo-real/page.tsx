@@ -322,7 +322,15 @@ Kiln.get(app, "/ws", lambda req: Kiln.render(app, "chat"))`, lang: 'df' },
   {"h3": "O método `WS`"},
   {"p": "A rota de WebSocket usa o método `WS`, que **não existe em HTTP**. Duas consequências boas: ela não pode ser alcançada por um GET comum, e um `GET /ws` continua livre para servir a página que abre a conexão — que é exatamente o que se quer."},
   {"h3": "`fechar` com aperto de mão"},
-  { code: `ws.fechar(1000, "fim")`, lang: 'df' },
+  { code: `adopt Kiln
+
+app := Kiln.forge("chat")
+
+action despedida(req, ws):
+    ws.enviar("até logo")
+    ws.fechar(1000, "fim")
+
+Kiln.ws(app, "/ws", despedida)`, lang: 'df' },
   {"p": "Cortar o socket faria o `onerror` disparar do outro lado, e quem escreveu o cliente vai procurar um bug que não existe."},
   {"h3": "Testar"},
   {"p": "`Kiln.test` **não serve** para SSE nem WebSocket: ele roda tudo numa thread e não abre socket. Para esses dois é preciso um cliente do outro lado — `Kiln.serve(app, 0)` sobe em segundo plano e devolve a porta."},

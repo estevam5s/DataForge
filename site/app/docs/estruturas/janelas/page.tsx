@@ -13,21 +13,53 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"h2": "O bloco"},
-  { code: `b := Est.bloco(64)          // 64 bytes zerados
+  { code: `adopt Arcane.Estrutura as Est
+
+b := Est.bloco(64)          // 64 bytes zerados
 c := Est.de_bytes(dados)    // a partir do que já existe
 
 out len(b)
 b.liberar()                 // marca o fim`, lang: 'df' },
   {"p": "`liberar()` não devolve memória ao sistema — quem faz isso é o CPython. O que ele faz é **marcar**: a partir dali, toda janela e todo ponteiro sobre este bloco levantam em vez de ler. É idempotente, como o `soltar` do `Arcane.Posse`: um `liberar` no `defer` e no caminho de erro não pode virar erro."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: um arquivo binário pequeno — um cabeçalho e dois registros — e os moldes que o descrevem."},
+  { code: `// O contexto dos exemplos desta página: um arquivo binário pequeno — um
+// cabeçalho de 8 bytes e dois registros — e os moldes que o descrevem.
+adopt Arcane.Estrutura as Est
+adopt Arcane.Bytes as Bytes
+
+steady Cabecalho := Est.definir("Cabecalho", [
+    ["magia", "u32"],
+    ["versao", "u16"],
+    ["registros", "u16"]
+], ordem := "rede")
+
+steady Registro := Est.definir("Registro", [
+    ["id", "u32"],
+    ["preco", "f64"],
+    ["quantidade", "u16"],
+    ["ativo", "bool"]
+], ordem := "rede")
+
+dados := Bytes.empacotar(">u32 u16 u16", 3405691582, 2, 2)
+arquivo := Est.de_bytes(Bytes.concatenar([dados,
+    Registro({"id": 1, "preco": 18.5, "quantidade": 3, "ativo": yes}).bytes(),
+    Registro({"id": 2, "preco": 6.25, "quantidade": 0, "ativo": no}).bytes()]))
+
+numeros := Est.de_bytes(Bytes.empacotar("<u32 u32 u32 u32", 10, 20, 30, 40))
+caixa := Est.bloco(4)`, lang: 'df', title: `contexto desta página` },
   {"h2": "A janela não copia"},
-  { code: `j := Est.janela(arquivo, Registro, deslocamento := 8)
+  { code: `adopt Arcane.Estrutura as Est
+
+j := Est.janela(arquivo, Registro, deslocamento := 8)
 
 out j.ler("preco")
 j.escrever("quantidade", 7)     // muda O BLOCO
 j["ativo"] := yes               // o mesmo, por índice`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "Por que não devolver um vault", "texto": "Copiar um registro de 4 KB para ler um campo de 2 bytes é o que faz um parser de arquivo grande levar minutos. `j.vault()` existe para quando a cópia é o que se quer — e ela deixa de acompanhar o bloco a partir dali."}},
   {"h2": "Percorrer um arquivo de registros"},
-  { code: `linhas := Est.janelas(arquivo, Registro,
+  { code: `adopt Arcane.Estrutura as Est
+
+linhas := Est.janelas(arquivo, Registro,
     deslocamento := Cabecalho.tamanho)
 
 cycle linha in linhas:

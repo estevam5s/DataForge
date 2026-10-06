@@ -6,7 +6,7 @@ Quinze erros que **falham em execução**, conferidos contra o que o
 `dataforge check` pegava antes de rodar. Ele pegava oito. Dos sete
 silêncios, quatro eram o mesmo caso em tipos diferentes:
 
-```dataforge
+```dataforge encerra com 1
 nome := "ana"
 out nome.naoExiste()      // passava limpo, e estourava em execução
 ```

@@ -27,7 +27,9 @@ V.rodar(painel, porta := 8501)""", "lang": "df"},
               └──────────  o estado da sessão continua  ─────────────┘""", "lang": "text"},
  {"p": "Parece desperdício e é o contrário. Quem escreve nunca pensa em callback, em diffing, nem em qual pedaço da tela atualizar: a linha de cima sempre aconteceu antes da linha de baixo, como em qualquer programa."},
  {"p": "É por isso que um componente **devolve** o que quem escreve precisa. `V.botao(…)` devolve `yes` ou `no`; `V.entrada(…)` devolve o texto digitado. A linha seguinte já usa o valor:"},
- {"code": """given V.botao("Salvar"):
+ {"code": """adopt Arcane.Vitrine as V
+
+given V.botao("Salvar"):
     salvar(V.entrada("Nome"))
     V.sucesso("Pronto.")""", "lang": "df"},
  {"callout": {"tipo": "atencao", "titulo": "O preço", "texto": "A página precisa ser rápida o bastante para rodar a cada clique. Daí o [`V.cache`](/docs/vitrine/estado), que existe desde o primeiro dia e não como otimização posterior — e o [`V.formulario`](/docs/vitrine/componentes), para campos ligados a consulta pesada."}},
@@ -182,7 +184,9 @@ V.espaco(24)""", "lang": "df"},
    ["`V.data(rótulo)`", "`\"2026-03-14\"`", "uma data"],
    ["`V.cor(rótulo)`", "`\"#FED403\"`", "uma cor"],
    ["`V.arquivo(rótulo)`", "`void` ou o vault do arquivo", "enviar arquivo"]]}},
- {"code": """nome := V.entrada("Nome", "", dica := "como no documento")
+ {"code": """adopt Arcane.Vitrine as V
+
+nome := V.entrada("Nome", "", dica := "como no documento")
 senha := V.entrada("Senha", tipo := "senha")
 idade := V.numero("Idade", 18, minimo := 0, maximo := 120)
 fatia := V.deslizante("Desconto", 0, 100, valor := 10, passo := 5)
@@ -193,7 +197,9 @@ tags  := V.escolhas("Tags", ["novo", "urgente", "revisar"])""", "lang": "df"},
 
  {"h3": "Formulário: quando cada tecla custa caro"},
  {"p": "Sem formulário, **cada tecla digitada roda o programa inteiro**. Num campo ligado a uma consulta pesada, isso é a diferença entre um app usável e um que trava a cada letra."},
- {"code": """forma := V.formulario("cadastro")
+ {"code": """adopt Arcane.Vitrine as V
+
+forma := V.formulario("cadastro")
 nome  := forma.entrada("Nome")
 email := forma.entrada("E-mail", tipo := "email")
 
@@ -203,7 +209,9 @@ given forma.enviar("Cadastrar"):
  {"p": "Dentro do formulário, os valores só chegam ao programa quando alguém aperta o botão de envio. Com `limpar := yes`, os campos são esvaziados depois — e só os **deste** formulário, não os da página inteira."},
 
  {"h3": "Arquivos"},
- {"code": """arq := V.arquivo("Planilha", tipos := [".csv"], varios := no)
+ {"code": """adopt Arcane.Vitrine as V
+
+arq := V.arquivo("Planilha", tipos := [".csv"], varios := no)
 given arq is not void:
     V.texto($"{arq["nome"]} — {arq["tamanho"]} bytes")
     linhas := arq["texto"].lines()
@@ -212,7 +220,9 @@ given arq is not void:
 
  {"h3": "Validação"},
  {"p": "O erro aparece **sob o campo**, e não num alerta no topo. Num formulário de doze campos, um alerta dizendo \"há erros\" obriga a pessoa a caçar qual deles — e é a diferença entre corrigir na hora e desistir."},
- {"code": """adopt Arcane.Regex as Regex
+ {"code": """adopt Arcane.Vitrine as V
+
+adopt Arcane.Regex as Regex
 
 email := V.entrada("E-mail")
 V.validar(email, Regex.is_email, "Digite um e-mail válido.")
@@ -260,7 +270,9 @@ V.baixar("Baixar relatório", texto, "relatorio.txt")""", "lang": "df"},
 
  {"h2": "Componentes próprios"},
  {"p": "Uma ação **já é** um componente. Chamá-la desenha o que ela desenha, e nada além disso é necessário:"},
- {"code": """action cartao_de_usuario(nome, email):
+ {"code": """adopt Arcane.Vitrine as V
+
+action cartao_de_usuario(nome, email):
     caixa := V.cartao(nome)
     caixa.texto(email)
 
@@ -285,12 +297,16 @@ action cartao_de_usuario(nome, email):
  {"h2": "A área é um objeto"},
  {"p": "Em Python isto seria um `with`. A DataForge não tem bloco de contexto, e inventar um só para o layout significaria acrescentar uma palavra reservada à linguagem inteira para resolver um problema de um módulo."},
  {"p": "A saída é o idioma que a linguagem já tem: **a área é um objeto, e os componentes são métodos dele**."},
- {"code": """colunas := V.colunas(3)
+ {"code": """adopt Arcane.Vitrine as V
+
+colunas := V.colunas(3)
 colunas[0].metrica("Vendas", "R$ 100K")
 colunas[1].metrica("Clientes", "2.500")
 colunas[2].metrica("Pedidos", "8.400")""", "lang": "df"},
  {"p": "Lê-se melhor, aninha sem indentação extra, e a área pode ser guardada numa variável e passada adiante — o que um `with` não permite:"},
- {"code": """action cartao_de_metrica(area, rotulo, valor):
+ {"code": """adopt Arcane.Vitrine as V
+
+action cartao_de_metrica(area, rotulo, valor):
     caixa := area.cartao(rotulo)
     caixa.metrica(rotulo, valor)
     caixa.texto("atualizado agora")
@@ -308,7 +324,9 @@ V.colunas(2, espacamento := "grande")""", "lang": "df"},
 
  {"h2": "Barra lateral"},
  {"p": "`V.lateral()` devolve sempre a mesma área, chamada de onde for. É o lugar dos filtros:"},
- {"code": """lado := V.lateral()
+ {"code": """adopt Arcane.Vitrine as V
+
+lado := V.lateral()
 lado.cabecalho("Filtros", 4)
 regiao := lado.escolha("Região", ["Sul", "Norte"])
 de     := lado.data("De")
@@ -319,14 +337,18 @@ given lado.botao("Limpar", tipo := "secundario"):
  {"p": "Se nada for posto nela, a barra não aparece."},
 
  {"h2": "Abas"},
- {"code": """abas := V.abas(["Resumo", "Detalhe", "Sobre"])
+ {"code": """adopt Arcane.Vitrine as V
+
+abas := V.abas(["Resumo", "Detalhe", "Sobre"])
 abas[0].metrica("Total", 128400)
 abas[1].frame(linhas)
 abas[2].markdown("Feito com **Arcane.Vitrine**.")""", "lang": "df"},
  {"callout": {"tipo": "nota", "titulo": "Todas as abas são montadas", "texto": "Só a escolhida aparece, mas **todas** rodam. É uma decisão consciente: montar apenas a visível deixaria o programa com um caminho diferente por aba, e um erro escondido atrás de um clique é um erro que só aparece em produção."}},
 
  {"h2": "Cartões, seções e containers"},
- {"code": """cartao := V.cartao("Vendas", subtitulo := "primeiro semestre")
+ {"code": """adopt Arcane.Vitrine as V
+
+cartao := V.cartao("Vendas", subtitulo := "primeiro semestre")
 cartao.metrica("Receita", "R$ 850K")
 
 secao := V.expandir("Detalhes técnicos", aberto := no)
@@ -362,7 +384,9 @@ lugar.frame(dados)""", "lang": "df"},
    ["`V.cache`", "todas, por argumento", "o TTL vence ou é invalidado"]]}},
 
  {"h2": "Estado da sessão"},
- {"code": """V.estado.padrao("contador", 0)       // define só se ainda não existe
+ {"code": """adopt Arcane.Vitrine as V
+
+V.estado.padrao("contador", 0)       // define só se ainda não existe
 
 given V.botao("Incrementar"):
     V.estado.somar("contador")
@@ -511,7 +535,9 @@ V.recarregar()            // roda de novo, do começo, jogando fora a árvore"""
 
  {"h2": "Autenticação"},
  {"p": "Registre a ação que confere usuário e senha. Ela recebe os dois e devolve o vault do usuário, ou `void`:"},
- {"code": """action conferir(usuario, senha):
+ {"code": """adopt Arcane.Vitrine as V
+
+action conferir(usuario, senha):
     linha := Banco.um("SELECT * FROM usuarios WHERE email = ?", [usuario])
     given linha is not void and Crypto.conferir_senha(senha, linha["hash"]):
         yield {"nome": linha["nome"], "papel": linha["papel"]}
@@ -665,7 +691,9 @@ crucible "o painel":
 
  {"h2": "HTTP de verdade, sem socket"},
  {"p": "A sonda pula o HTTP. Para testar status, cabeçalho e redirecionamento, `V.pedir`:"},
- {"code": """r := V.pedir(app, "GET", "/")
+ {"code": """adopt Arcane.Vitrine as V
+
+r := V.pedir(app, "GET", "/")
 assert r["status"] is 200
 assert r["headers"]["X-Content-Type-Options"] is "nosniff"
 
@@ -704,7 +732,9 @@ V.parar_servidor()""", "lang": "df"},
  {"p": "Com `recarregar := yes`, salvar um `.df` do projeto **reinicia o processo**. Reiniciar, e não recarregar o módulo: o estado de um módulo recarregado pela metade produz erros que não existem no código, e depurar isso custa mais do que o segundo do reinício."},
 
  {"h2": "Configuração"},
- {"code": """V.app("Painel",
+ {"code": """adopt Arcane.Vitrine as V
+
+V.app("Painel",
       icone := "📊",
       descricao := "Vendas da Forja Ltda.",
       tema := "escuro",
@@ -741,7 +771,9 @@ V.saude()         // o que um balanceador pergunta""", "lang": "df"},
  {"p": "Duas rotas vêm prontas: `GET /__vitrine__/saude` e `GET /__vitrine__/metricas`. O log em memória tem teto de 2 000 linhas — sem teto, ele é um vazamento que só aparece depois de semanas no ar."},
 
  {"h2": "Middleware"},
- {"code": """action so_de_dia(ctx):
+ {"code": """adopt Arcane.Vitrine as V
+
+action so_de_dia(ctx):
     given Time.hora() bigger 22:
         V.aviso("O painel está fechado à noite.")
         yield no                  // 'no' interrompe a página
@@ -756,7 +788,9 @@ V.agendar(recalcular_totais, 3600)      // de hora em hora""", "lang": "df"},
  {"p": "`V.tarefa` é para o que a página não vai mostrar agora. Para um resultado que a página precisa, `Arcane.Async`, que tem `await`. O primeiro disparo de `V.agendar` é depois do primeiro intervalo — agendar algo \"a cada hora\" não deveria fazê-lo agora e de novo em uma hora."},
 
  {"h2": "Plugins"},
- {"code": """action tema_da_empresa(app):
+ {"code": """adopt Arcane.Vitrine as V
+
+action tema_da_empresa(app):
     app.configurar("tema", {"primaria": "#7B1FA2"})
     app.configurar("css", ".v-titulo { letter-spacing: -.03em }")
 
@@ -767,8 +801,10 @@ V.plugin("tema-empresa", tema_da_empresa)""", "lang": "df"},
  {"callout": {"tipo": "atencao", "titulo": "Em produção pública, ponha um nginx ou Caddy na frente", "texto": "A Vitrine roda sobre o Kiln, que roda sobre o `http.server` do Python: não há HTTP/2, TLS nem streaming de resposta. O proxy cuida de TLS, compressão e arquivos estáticos; a Vitrine cuida da aplicação."}},
  {"h3": "Mais de um processo: a sessão num lugar comum"},
  {"p": "Por padrão a sessão vive **na memória do processo**. Com dois processos atrás de um balanceador, o segundo pedido da mesma pessoa cai numa memória que nunca a viu: o contador volta a 1 e o login \"cai\". Dê às sessões um lugar que todos os processos veem:"},
- {"code": """V.app("Painel", sessoes_em := V.sessoes_em_banco("/dados/sessoes.db"))
-// ou: V.sessoes_em_arquivos("/dados/sessoes")""", "lang": "df"},
+ {"code": """adopt Arcane.Vitrine as V
+
+V.app("Painel", sessoes_em := V.sessoes_em_banco("/dados/sessoes.db"))
+// ou: V.sessoes_em_arquivos("/dados/sessoes")""", "lang": "df", "title": 'precisa do volume /dados do contêiner'},
  {"p": "A página continua falando com um dicionário: a sessão é aberta no começo do pedido e gravada **uma vez**, no fim, só com o que mudou — inclusive `itens.append(x)`, que não passa por `definir`. A gravação é **por chave**: duas abas mexendo em chaves diferentes não apagam uma à outra; na mesma chave, vence a última."},
  {"table": {"head": ["Armazém", "Quem vê"], "rows": [["o padrão", "este processo"], ["`V.sessoes_em_banco(caminho)`", "todo processo que abre o mesmo SQLite — aceita também a conexão do `Arcane.Database`"], ["`V.sessoes_em_arquivos(pasta)`", "todo processo que vê a mesma pasta"], ["um blueprint com `carregar`, `gravar` e `apagar`", "o que ele decidir: Redis, Postgres…"]]}},
  {"callout": {"tipo": "atencao", "titulo": "O que atravessa processo", "texto": "Número, texto, lógico, `void`, `Cluster`, `Vault`, `Set`, bytes e `Decimal`. Um record ou uma instância é recusado **na página**, com a chave e o tipo — guarde os campos num vault. E um id que o armazém não conhece vira uma sessão **nova**, com id sorteado: aceitar o id que o cliente inventou é fixação de sessão."}},
@@ -1225,7 +1261,9 @@ V.subir(porta := 8501, host := "127.0.0.1")""", "lang": "df"},
 
  {"h2": "O indicador"},
  {"p": "`V.metrica` mostra um número. O **indicador** é o bloco de que um painel é feito: faixa de cor à esquerda, nota embaixo, meta com barra de progresso e uma série miúda ao fundo."},
- {"code": """V.indicador("Patrimônio líquido", 1091947.91,
+ {"code": """adopt Arcane.Vitrine as V
+
+V.indicador("Patrimônio líquido", 1091947.91,
     formato := "moeda", cor := "aviso", variacao := 4.2,
     nota := "Total em ago/26")
 
@@ -1233,7 +1271,9 @@ V.indicador("Aportes", 8495.0,
     formato := "moeda", cor := "info", alvo := 12000.0,
     mini := [6200, 7100, 6800, 9300, 8495])""", "lang": "df"},
  {"p": "`V.indicadores` põe vários numa faixa que se ajusta sozinha à largura — quatro cartões numa tela larga, um no celular, sem ninguém escolher o número."},
- {"code": """V.indicadores([
+ {"code": """adopt Arcane.Vitrine as V
+
+V.indicadores([
     {"rotulo": "Receita", "valor": 128400.0, "formato": "moeda"},
     {"rotulo": "Clientes", "valor": 2500, "variacao": 8.1},
     {"rotulo": "Churn", "valor": 2.4, "formato": "percentual", "cor": "erro"}])""", "lang": "df"},
@@ -1241,7 +1281,9 @@ V.indicador("Aportes", 8495.0,
 
  {"h2": "Malha e painel"},
  {"p": "`V.malha` quebra pela **largura**, e não pelo número de colunas: com `minimo := 260`, três painéis numa tela larga viram dois numa média e um no celular. O servidor não mede a tela, então quem decide é o CSS."},
- {"code": """m := V.malha(3, minimo := 260)
+ {"code": """adopt Arcane.Vitrine as V
+
+m := V.malha(3, minimo := 260)
 
 carteira := m.painel("Balanceamento", subtitulo := "6 tipos", icone := "pizza")
 carteira.grafico_rosca({"Ações": 303561.0, "Fundos": 377733.0})
@@ -1251,7 +1293,9 @@ fluxo.grafico_barras(movimento, x := "mes", y := ["receitas", "despesas"])""", "
  {"p": "O título de um painel é pequeno e em caixa alta de propósito: num painel com doze blocos, o que precisa saltar é o **dado** — não doze títulos competindo com ele."},
 
  {"h2": "A barra do topo"},
- {"code": """topo := V.barra_superior("Gestão financeira",
+ {"code": """adopt Arcane.Vitrine as V
+
+topo := V.barra_superior("Gestão financeira",
     subtitulo := "Cliente",
     itens := ["Dados", "Carteira", "Painel"],
     ativo := "Painel")
@@ -1261,7 +1305,9 @@ ano := topo.escolha("Período", ["2026", "2025"])""", "lang": "df"},
 
  {"h2": "A grade"},
  {"p": "A `V.frame` ordena e filtra **no navegador**, com o que já está na tela: é instantâneo e mente sobre um conjunto de cem mil linhas, porque só as que vieram participam. A **grade** ordena, filtra e pagina **no servidor**, sobre o conjunto inteiro."},
- {"code": """escolhidas := V.grade(pedidos,
+ {"code": """adopt Arcane.Vitrine as V
+
+escolhidas := V.grade(pedidos,
     colunas := [
         V.coluna("cliente", "Cliente", largura := 240),
         V.coluna("total", "Total", tipo := "moeda"),
@@ -1287,7 +1333,9 @@ given len(escolhidas) bigger 0:
  {"p": "O formato é aplicado **na hora de desenhar**, nunca no dado: a coluna continua numérica, e é isso que permite ordenar por valor e somar o rodapé depois de a célula já dizer `R$ 1.091.947,91`."},
 
  {"h2": "O editor"},
- {"code": """linhas := V.editor(precos, colunas := [
+ {"code": """adopt Arcane.Vitrine as V
+
+linhas := V.editor(precos, colunas := [
     V.coluna("produto", editavel := no),
     V.coluna("preco", tipo := "moeda")])
 
@@ -1316,7 +1364,9 @@ given V.botao("Salvar"):
    ["o mercado", "`grafico_velas`"],
    ["onde", "`grafico_mapa`"],
    ["a tendência ao lado de um número", "`mini_grafico`"]]}},
- {"code": """g := V.grafico_combo(mes_a_mes, x := "mes",
+ {"code": """adopt Arcane.Vitrine as V
+
+g := V.grafico_combo(mes_a_mes, x := "mes",
     barras := ["receita", "despesa"],
     linhas := ["margem"],
     direita := ["margem"])""", "lang": "df"},
@@ -1335,7 +1385,9 @@ f.metrica("Euro", cotacao("EUR"))""", "lang": "df"},
  {"p": "A resposta volta a ser a página inteira quando houve falha, quando mais de um campo mudou, ou quando o fragmento saiu da árvore. Responder a página inteira sem precisar custa desempenho; responder um pedaço sem poder custa correção."},
 
  {"h2": "Conversa, situação e aviso"},
- {"code": """pergunta := V.chat_entrada()
+ {"code": """adopt Arcane.Vitrine as V
+
+pergunta := V.chat_entrada()
 given pergunta is not void:
     V.guardar_no_chat("usuario", pergunta)
     V.guardar_no_chat("assistente", responder(pergunta))
@@ -1350,7 +1402,9 @@ V.toast("Salvo", nivel := "sucesso")""", "lang": "df"},
  {"p": "O `V.toast` não ocupa espaço no fluxo: é para confirmar o que acabou de acontecer sem empurrar o resto da tela para baixo. O `V.esqueleto` faz o contrário — ocupa o espaço do que ainda não chegou, para a página não saltar quando o dado chegar."},
 
  {"h2": "Conexão, recurso e segredo"},
- {"code": """banco := V.conexao("vendas", arquivo := "dados/vendas.db")
+ {"code": """adopt Arcane.Vitrine as V
+
+banco := V.conexao("vendas", arquivo := "dados/vendas.db")
 linhas := banco.consultar("SELECT * FROM pedidos WHERE mes = ?",
                           [mes], validade := 300)""", "lang": "df"},
  {"p": "A conexão é **do processo**: chamar de novo com o mesmo nome devolve a mesma. Sem isso, cada execução da página abriria outra — o gargalo mais fácil de criar e o mais difícil de notar, porque cada abertura é rápida."},
@@ -1361,12 +1415,16 @@ linhas := banco.consultar("SELECT * FROM pedidos WHERE mes = ?",
    ["vai a disco", "pode", "não"],
    ["serve para", "consulta, API, agregação", "conexão, modelo, cliente"]]}},
  {"p": "A diferença não é de tamanho. Um cache com teto solta o menos usado; se a conexão do banco caísse fora por isso, a próxima página abriria outra e o pool do banco acabaria — o bug que faz um painel morrer só depois de uma hora no ar."},
- {"code": """chave := V.segredo("OPENAI_API_KEY")
+ {"code": """adopt Arcane.Vitrine as V
+
+chave := V.segredo("OPENAI_API_KEY")
 V.vault(V.segredos_mascarados())""", "lang": "df"},
  {"p": "O **ambiente vence o arquivo**: é assim que um deploy troca a senha sem reescrever nada. E `V.segredos_mascarados` mostra só os quatro últimos caracteres — o suficiente para conferir *qual* chave está configurada sem entregá-la a quem está olhando a tela junto."},
 
  {"h2": "Tema e densidade"},
- {"code": """V.app("Painel", tema := "meia-noite", densidade := "compacta")""", "lang": "df"},
+ {"code": """adopt Arcane.Vitrine as V
+
+V.app("Painel", tema := "meia-noite", densidade := "compacta")""", "lang": "df"},
  {"p": "Seis temas prontos: `claro`, `escuro`, `meia-noite`, `oceano`, `contraste` e `papel`. Um tema escuro pedido **pelo nome** vale sempre — deixá-lo no automático faria o tema escolhido deixar de valer numa máquina configurada como clara."},
  {"p": "A densidade muda espaçamento e tamanho sem tocar em cor nenhuma. Um painel de operação cabe um terço mais de linha na mesma tela com `compacta`, e é a diferença entre rolar e não rolar."},
 
@@ -1378,3 +1436,22 @@ V.vault(V.segredos_mascarados())""", "lang": "df"},
    {"href": "/docs/vitrine/testes", "title": "Testar sem navegador", "desc": "A sonda clica, digita e pergunta."}]},
 ]},
 ]
+
+
+# ══════════════════════════════════════════════════════════════
+#  O contexto das páginas
+# ══════════════════════════════════════════════════════════════
+#
+# A maioria dos blocos daqui é o CORPO de uma página: `V.grade(pedidos)`
+# solto. O contexto, visível e de título próprio, traz os dados e o app;
+# `tools/executar_docs.py` roda cada corpo como página, pela sonda, com
+# o contexto em volta.
+
+CONTEXTO = '// O contexto dos exemplos desta página: dados de exemplo, um banco com\n// a tabela de pedidos e o app com duas páginas. Os blocos abaixo são o\n// CORPO de uma página — num projeto, cada um mora numa \'action\'.\nadopt Arcane.Vitrine as V\nadopt Arcane.Database as DB\nadopt Arcane.IO as IO\n\nlinhas := [{"mes": "jan", "receita": 120.0}, {"mes": "fev", "receita": 98.5}]\nmovimento := [{"mes": "jan", "receitas": 120.0, "despesas": 80.0},\n              {"mes": "fev", "receitas": 98.5, "despesas": 91.0}]\nmes_a_mes := [{"mes": "jan", "receita": 120.0, "despesa": 80.0, "margem": 33.3},\n              {"mes": "fev", "receita": 98.5, "despesa": 91.0, "margem": 7.6}]\npedidos := [{"cliente": "Ana", "total": 450.0, "margem": 22, "situacao": "pago"},\n            {"cliente": "Rui", "total": 80.0, "margem": 6, "situacao": "aberto"}]\nprecos := [{"produto": "Café", "preco": 18.0}, {"produto": "Leite", "preco": 6.5}]\nclientes := [{"id": 1, "nome": "Ana"}, {"id": 2, "nome": "Rui"}]\nmuitos := [$"item {n}" cycle n in range(1, 31)]\nconsulta_sql := "SELECT mes, SUM(total) FROM pedidos GROUP BY mes"\nmes := "2026-09"\n\n// o arquivo que \'V.conexao\' abre\nIO.mkdir("dados")\ndb := DB.connect("dados/vendas.db")\nDB.execute(db, "CREATE TABLE IF NOT EXISTS pedidos (mes TEXT, total REAL)")\nDB.execute(db, "INSERT INTO pedidos VALUES (\'2026-09\', 450.0)")\n\nblueprint BancoDeExemplo:\n    action executar(sql, parametros):\n        yield 1\nBanco := spawn BancoDeExemplo()\n\naction inicio():\n    V.titulo("Início")\n\naction produto():\n    V.titulo($"Produto {V.parametro("id")}")\n\napp := V.app("Painel")\nV.pagina("/", inicio, titulo := "Início")\nV.pagina("/produto/:id", produto, oculta := yes)'
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href.startswith("/docs/vitrine/"), CONTEXTO,
+    "Os exemplos desta página partem do contexto abaixo: dados de exemplo, um banco com a tabela de pedidos e o app. Cada bloco depois dele é o corpo de uma página.")

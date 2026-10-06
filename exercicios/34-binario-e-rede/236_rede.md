@@ -52,8 +52,13 @@ métrica, descoberta e log: perder um pacote custa menos que a espera de
 confirmar cada um.
 
 ```dataforge
-coletor := Rede.udp(porta := 8125, escutar := yes)
-chegou := coletor.receber()
+adopt Arcane.Rede as Rede
+
+coletor := Rede.udp("127.0.0.1", porta := 0, escutar := yes)     // porta 0: o sistema escolhe
+emissor := Rede.udp()
+emissor.enviar("pedidos:1|c", "127.0.0.1", coletor.porta)
+
+chegou := coletor.receber(prazo := 2)
 out chegou["host"], chegou["dados"]
 ```
 

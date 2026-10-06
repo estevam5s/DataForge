@@ -175,6 +175,10 @@ out C.somar()      // 3
 
  {"h2": "O que roda, e quando"},
  {"code": """// config.df — tudo isto roda no primeiro 'adopt'
+action abrir_banco():
+    out "abrindo o banco"
+    yield "conexão"
+
 out "lendo a configuração"
 steady PORTA := 8000
 conexao := abrir_banco()          // acontece AQUI, não no primeiro uso

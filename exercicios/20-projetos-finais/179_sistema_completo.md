@@ -74,6 +74,8 @@ em `validar_livro`.
 ## Agrupar por expressão
 
 ```dataforge
+adopt Arcane.Collections as Col
+
 Col.group_by(todos, lambda l: $"seculo {l.ano ~/ 100 + 1}")
 ```
 

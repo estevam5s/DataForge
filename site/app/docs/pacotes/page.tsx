@@ -64,7 +64,8 @@ dataforge add git+https://github.com/voce/lib.git`, lang: 'bash' },
   {"h2": "Como o adopt encontra"},
   {"p": "Na ordem: biblioteca padrão (`Arcane.*`), arquivos ao lado do seu, e então `forge_modules/`, procurando da pasta atual para cima até achar um `forge.toml`."},
   { code: `adopt validador as V           # forge_modules/validador/src/main.df
-adopt validador.email as E     # forge_modules/validador/src/email.df`, lang: 'df' },
+// e 'adopt validador.email as E' procuraria forge_modules/validador/src/email.df
+out V.cpf("529.982.247-25")`, lang: 'df' },
 ];
 
 const headings = [{ id: 'comecar', text: "Começar", level: 2 as const }, { id: 'os-comandos', text: "Os comandos", level: 2 as const }, { id: 'onde-as-coisas-ficam', text: "Onde as coisas ficam", level: 2 as const }, { id: 'faixas-de-versao', text: "Faixas de versão", level: 2 as const }, { id: 'outras-origens', text: "Outras origens", level: 2 as const }, { id: 'conflito-de-versoes', text: "Conflito de versões", level: 2 as const }, { id: 'integridade', text: "Integridade", level: 2 as const }, { id: 'trabalhar-offline', text: "Trabalhar offline", level: 2 as const }, { id: 'como-o-adopt-encontra', text: "Como o adopt encontra", level: 2 as const }];

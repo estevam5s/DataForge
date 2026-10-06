@@ -24,9 +24,34 @@ const blocos: Bloco[] = [
         yield self.celsius * 9 / 5 + 32`, lang: 'df' },
   {"h2": "Construtor alternativo"},
   {"p": "É o uso mais comum: uma segunda forma de criar o objeto, com nome que diz o que ela faz."},
-  { code: `gelo := Temperatura.de_fahrenheit(32)
+  { code: `blueprint Temperatura:
+    celsius: Float := 0.0
+
+    static action de_fahrenheit(f):
+        t := spawn Temperatura()
+        t.celsius := (f - 32) * 5 / 9
+        yield t
+
+blueprint Config:
+    valores: Vault := {}
+
+    static action do_arquivo(caminho):
+        c := spawn Config()
+        c.valores := {"origem": caminho}
+        yield c
+
+blueprint Data:
+    texto: String := ""
+
+    static action de_iso(texto):
+        d := spawn Data()
+        d.texto := texto
+        yield d
+
+gelo := Temperatura.de_fahrenheit(32)
 config := Config.do_arquivo("app.json")
-data := Data.de_iso("2026-09-07")`, lang: 'df' },
+data := Data.de_iso("2026-09-07")
+out gelo.celsius, data.texto     // 0.0 2026-09-07`, lang: 'df' },
   {"p": "`Temperatura.de_fahrenheit(32)` é mais claro que um `setup` com um parâmetro `escala` que muda o significado do primeiro argumento."},
   {"h2": "Valor estático"},
   { code: `blueprint Contador:

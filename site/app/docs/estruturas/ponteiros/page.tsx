@@ -13,30 +13,69 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"h2": "Andar por elemento, e não por byte"},
-  { code: `p := Est.ponteiro(numeros, "u32")
+  { code: `adopt Arcane.Estrutura as Est
+
+p := Est.ponteiro(numeros, "u32")
 
 out p.ler()
 out p.mais(1).ler()          // o PRÓXIMO u32
 out p.mais(1).endereco()     // 4 — e não 1
 out p.cluster(4)             // os quatro a partir daqui`, lang: 'df' },
   {"p": "`p + 1` num `u32*` do C anda quatro bytes. Andar um byte é um índice, não um ponteiro — e é a conta que quem escreve C faz o tempo todo. `p.distancia(q)` responde na mesma unidade, e é recusada entre tipos diferentes: a conta é em elementos, e dois tipos têm tamanhos diferentes."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: um arquivo binário pequeno — um cabeçalho e dois registros — e os moldes que o descrevem."},
+  { code: `// O contexto dos exemplos desta página: um arquivo binário pequeno — um
+// cabeçalho de 8 bytes e dois registros — e os moldes que o descrevem.
+adopt Arcane.Estrutura as Est
+adopt Arcane.Bytes as Bytes
+
+steady Cabecalho := Est.definir("Cabecalho", [
+    ["magia", "u32"],
+    ["versao", "u16"],
+    ["registros", "u16"]
+], ordem := "rede")
+
+steady Registro := Est.definir("Registro", [
+    ["id", "u32"],
+    ["preco", "f64"],
+    ["quantidade", "u16"],
+    ["ativo", "bool"]
+], ordem := "rede")
+
+dados := Bytes.empacotar(">u32 u16 u16", 3405691582, 2, 2)
+arquivo := Est.de_bytes(Bytes.concatenar([dados,
+    Registro({"id": 1, "preco": 18.5, "quantidade": 3, "ativo": yes}).bytes(),
+    Registro({"id": 2, "preco": 6.25, "quantidade": 0, "ativo": no}).bytes()]))
+
+numeros := Est.de_bytes(Bytes.empacotar("<u32 u32 u32 u32", 10, 20, 30, 40))
+caixa := Est.bloco(4)`, lang: 'df', title: `contexto desta página` },
   {"h2": "O cast"},
-  { code: `p.como("u8").mais(3).ler()   // os mesmos bytes, outro tipo`, lang: 'df' },
+  { code: `p := Est.ponteiro(numeros, "u32")
+p.como("u8").mais(3).ler()   // os mesmos bytes, outro tipo`, lang: 'df' },
   {"h2": "As duas formas de não valer nada"},
   {"table": {"head": ["", "O que é"], "rows": [["`Est.nulo()`", "o endereço existe e vale **zero**; lê-lo seria a falha de segmentação clássica"], ["bloco liberado", "o endereço continua na mão de alguém, e o bloco declarou o fim"]]}},
-  { code: `p := Est.nulo()
+  { code: `adopt Arcane.Estrutura as Est
+
+p := Est.nulo()
 out p.e_nulo()      // yes
-p.ler()             // NullPointerError
+monitor:
+    p.ler()
+handle Error as e:
+    out e.type      // NullPointerError
 
 morto := Est.bloco(8)
 q := Est.ponteiro(morto, "u32")
 morto.liberar()
-q.ler()             // DanglingPointerError`, lang: 'df' },
+monitor:
+    q.ler()
+handle Error as e:
+    out e.type      // DanglingPointerError`, lang: 'df' },
   {"p": "`NullPointerError` é diferente de `NullReferenceError`, que fala de um `void` da linguagem. Aqui o endereço existe."},
   {"h2": "O ponteiro segura o bloco — e isso é uma decisão"},
   {"callout": {"tipo": "nota", "titulo": "A referência fraca era uma armadilha", "texto": "A primeira versão guardava uma referência fraca, para imitar o C. O efeito: `Est.ponteiro(Est.bloco(8), \"u32\")` nascia pendurado, porque o bloco temporário morria assim que a chamada voltava. Um ponteiro cuja validade depende de a expressão ter sido guardada numa variável aparece e some conforme a contagem de referências — que é a pior classe de defeito. Num mundo com coletor a memória nunca esteve em risco; o que se protege é o **protocolo**, e ele tem um ponto só: `liberar()`."}},
   {"h2": "União"},
-  { code: `Valor := Est.uniao("Valor", [
+  { code: `adopt Arcane.Estrutura as Est
+
+Valor := Est.uniao("Valor", [
     ["inteiro", "u32"],
     ["flutuante", "f32"]
 ], ordem := "rede")

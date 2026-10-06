@@ -137,8 +137,12 @@ def _e_listagem_de_api(linhas, sem_comentario):
     # Toda linha no nível zero, e a maioria com a forma 'nome(...)'.
     if any(l.startswith((" ", "\t")) for l in linhas):
         return False
+    # Uma CONSTANTE exportada ('ESCADAS', 'MASSA') aparece na listagem
+    # ao lado das assinaturas, e conta como linha de índice — sem isso a
+    # superfície de /docs/pacotes/medida era lida como programa.
     chamadas = sum(1 for l in sem_comentario
-                   if re.match(r"^[A-Za-z_][\w.]*\(.*\)\s*$", l.strip()))
+                   if re.match(r"^[A-Za-z_][\w.]*\(.*\)\s*$", l.strip())
+                   or re.fullmatch(r"[A-Z][A-Z0-9_]*", l.strip()))
     return len(linhas) >= 2 and chamadas >= len(linhas) * 0.6
 
 
@@ -157,7 +161,12 @@ def classificar(bloco):
     if bloco["lingua"] and bloco["lingua"] not in ("dataforge", "df"):
         return "outro"
 
-    codigo = bloco["codigo"]
+    # O miolo de um texto de três aspas não é código: um HTML recuado ali
+    # parecia "fragmento indentado", e uma linha terminada em ':' dentro
+    # dele parecia um bloco sem corpo. Os dois faziam o bloco nunca rodar.
+    # As regras abaixo leem LINHAS, então o miolo vira uma linha só.
+    codigo = re.sub(r'"""(.*?)"""', lambda m: '"""' + " ".join(
+        m.group(1).split()) + '"""', bloco["codigo"], flags=re.S)
     linhas = [l for l in codigo.split("\n") if l.strip()]
     if not linhas:
         return "outro"

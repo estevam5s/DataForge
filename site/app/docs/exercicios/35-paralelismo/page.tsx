@@ -206,11 +206,17 @@ assert P.map_processos(nao_usa_nada_de_fora, [1, 2, 3]) is [10, 20, 30]
 out "ok"`, lang: 'df', title: `exercicios/35-paralelismo/239_o_que_atravessa.df` },
   {"h3": "A regra"},
   {"p": "Um processo recebe o trabalho por **cópia**. O que atravessa não é a ação — é a **declaração** dela, mais os nomes que ela lê e não cria, mais tudo o que esses nomes alcançam."},
-  { code: `steady TAXA := 0.08
+  { code: `adopt Arcane.Concurrent as P
+
+steady TAXA := 0.08
 
 record Pedido:
     cliente: String
     valor: Float
+
+record Nota:
+    cliente: String
+    total: Float
 
 action imposto(v):
     yield v * TAXA
@@ -218,7 +224,8 @@ action imposto(v):
 action emitir(p):
     yield Nota(p.cliente, p.valor + imposto(p.valor))
 
-P.map_processos(emitir, pedidos)`, lang: 'df' },
+pedidos := [Pedido("ana", 100.0), Pedido("bia", 250.0)]
+out P.map_processos(emitir, pedidos) >> morph n: n.total     // [108.0, 270.0]`, lang: 'df' },
   {"p": "Atravessam junto, sem que nada disso precise ser dito:"},
   {"list": ["a `steady TAXA`, porque `imposto` a lê", "a ação `imposto`, porque `emitir` a chama", "os `record` e o `enum`, porque são construídos lá dentro", "o módulo `Arcane.Math` — **pelo nome**: o outro lado o carrega de novo, em vez"]},
   {"p": "de recebê-lo copiado"},
@@ -240,7 +247,9 @@ P.map_processos(emitir, pedidos)`, lang: 'df' },
   {"p": "Cada processo abre o seu. É também o desenho certo para um banco de verdade: uma conexão compartilhada entre processos seria um gargalo, mesmo se pudesse ser copiada."},
   {"h3": "O que a análise NÃO faz"},
   {"p": "Um recurso que a ação não usa não atrapalha:"},
-  { code: `_trava := P.mutex()
+  { code: `adopt Arcane.Concurrent as P
+
+_trava := P.mutex()
 _canal := P.canal()
 
 action nao_usa_nada_de_fora(n):

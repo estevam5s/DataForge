@@ -300,10 +300,22 @@ assert atomico.valor() is 2000, "o contador atomico nao perde nada"`, lang: 'df'
   {"p": "O bloco roda numa thread daemon: o programa **não espera** por ela. Se o programa principal terminar antes, a thread é interrompida no meio."},
   {"p": "Por isso o `wait 200` — sem ele, o programa acabaria antes das threads produzirem qualquer coisa."},
   {"h3": "`parallel`"},
-  { code: `parallel:
+  { code: `action tarefa_a():
+    yield "a"
+
+action tarefa_b():
+    yield "b"
+
+action tarefa_c():
+    yield "c"
+
+saidas := []
+parallel:
     saidas.append(tarefa_a())
     saidas.append(tarefa_b())
-    saidas.append(tarefa_c())`, lang: 'df' },
+    saidas.append(tarefa_c())
+
+out sorted(saidas)      // ["a", "b", "c"] — a ordem de chegada varia`, lang: 'df' },
   {"p": "**Cada instrução** do bloco vai para uma thread, e há um join de 30 segundos no fim."},
   {"p": "Note a semântica: é uma thread por *instrução*, não uma thread para o bloco inteiro. Isso é uma limitação conhecida — o roadmap prevê mudar para blocos. Enquanto isso, mantenha cada linha do `parallel` autossuficiente."},
   {"h3": "A condição de corrida"},
@@ -351,9 +363,14 @@ assert valor bigger 0, "algo foi contado"`, lang: 'df' },
   {"p": "Duas threads só podem **perder** incrementos, nunca inventar — então o limite superior é garantido. O texto diz qual dos dois casos aconteceu nesta execução, sem imprimir o número."},
   {"h3": "Como evitar"},
   {"p": "Há duas respostas, e a primeira é a melhor: **não compartilhe**."},
-  { code: `channel resultados
+  { code: `action calcular():
+    yield 6 * 7
+
+channel resultados
 thread:
-    resultados.send(calcular())`, lang: 'df' },
+    resultados.send(calcular())
+
+out resultados.receive(void)      // 42 — espera o envio`, lang: 'df' },
   {"p": "Cada thread envia o que produziu; a thread principal recebe e agrega. Ninguém escreve na mesma variável, então não há o que proteger."},
   {"p": "Quando o compartilhamento é inevitável, `Arcane.Concurrent` tem `mutex`, `semaforo`, `barreira`, `contador` atômico e `trava_leitura_escrita` — esta linha já disse que a linguagem não tinha nenhum deles, e ela tem. O que ela **não** faz é aplicar qualquer um sozinho: a escolha é de quem escreve, e o `dataforge check` avisa (`escrita-concorrente`) quando um `thread`, um `parallel` ou uma `route` escreve num nome que vem de fora."},
   {"p": "O próximo exercício mostra esse padrão."},
@@ -522,14 +539,24 @@ thread:
   {"p": "Essa ideia tem nome: *\"não comunique compartilhando memória; compartilhe memória comunicando\"* — é o lema de Go, e vale igual aqui."},
   {"h3": "Recolher tudo"},
   {"p": "Como `receive` devolve `void` quando a fila esvazia:"},
-  { code: `persist yes:
+  { code: `channel canal
+cycle n in [1, 2, 3]:
+    canal.send(n)
+
+colhidos := []
+persist yes:
     item := canal.receive()
     given item is void:
         halt
-    colhidos.append(item)`, lang: 'df' },
+    colhidos.append(item)
+
+out colhidos      // [1, 2, 3]`, lang: 'df' },
   {"h3": "Fila de trabalho"},
   {"p": "O mesmo canal serve para distribuir tarefas:"},
-  { code: `channel tarefas
+  { code: `action executar(t):
+    out $"executando {t}"
+
+channel tarefas
 cycle t in ["compilar", "testar", "empacotar"]:
     tarefas.send(t)
 
@@ -677,15 +704,32 @@ assert trilha is ["interna limpou", "externa limpou", "topo tratou"], "de dentro
   {"table": {"head": ["Saída", "`defer` roda?"], "rows": [["chegou ao fim", "sim"], ["`yield` no meio", "sim"], ["`trigger` / erro", "sim"], ["erro vindo de uma ação chamada", "sim"]]}},
   {"p": "> Este comportamento no caminho de erro foi corrigido no 4.0 — antes, o `defer` > só rodava no sucesso, deixando arquivos temporários para trás."},
   {"h3": "Declare junto de quem adquire"},
-  { code: `IO.write(caminho, "dados")
-defer:
-    IO.delete(caminho)`, lang: 'df' },
+  { code: `adopt Arcane.IO as IO
+
+action gravar_temporario(caminho):
+    IO.write(caminho, "dados")
+    defer:
+        IO.delete(caminho)
+    yield IO.read(caminho)
+
+out gravar_temporario("tmp.txt")    // dados
+out IO.exists("tmp.txt")            // no — o defer apagou`, lang: 'df' },
   {"p": "O `defer` fica **imediatamente após** a aquisição. Assim, ler o código é ver o par completo — não há como esquecer a limpeza porque ela está uma linha abaixo."},
   {"h3": "LIFO: o último declarado roda primeiro"},
-  { code: `defer:
-    fechar_arquivo()      // roda por último
-defer:
-    fechar_conexao()      // roda primeiro`, lang: 'df' },
+  { code: `action fechar_arquivo():
+    out "arquivo fechado"
+
+action fechar_conexao():
+    out "conexão fechada"
+
+action trabalhar():
+    defer:
+        fechar_arquivo()      // roda por último
+    defer:
+        fechar_conexao()      // roda primeiro
+    out "trabalhando"
+
+trabalhar()`, lang: 'df' },
   {"p": "A ordem inversa é a correta para recursos que dependem uns dos outros: você desmonta na ordem oposta à que montou."},
   {"h3": "Em cadeia"},
   { code: `action interna():
@@ -1006,9 +1050,17 @@ FILA         Col.priority_queue
 EXECUCAO     retry + registro de estado
 RELATORIO    agregação por estado e prioridade`, lang: 'text' },
   {"h3": "Fila de prioridade"},
-  { code: `fila := Col.priority_queue()
-fila.push(tarefa, tarefa.prioridade)
-t := fila.pop()      // sempre a de MENOR número`, lang: 'df' },
+  { code: `adopt Arcane.Collections as Col
+
+record Tarefa:
+    nome: String
+    prioridade: Integer
+
+fila := Col.priority_queue()
+cycle tarefa in [Tarefa("deploy", 2), Tarefa("hotfix", 1)]:
+    fila.push(tarefa, tarefa.prioridade)
+t := fila.pop()      // sempre a de MENOR número
+out t.nome           // hotfix`, lang: 'df' },
   {"p": "Menor número = mais urgente. A convenção pode parecer invertida, mas é a tradicional: \"prioridade 1\" é o topo da lista."},
   {"p": "Isso permite inserir em qualquer ordem e sempre tirar a certa. No exercício, `alerta de seguranca` (p1) sai antes de `backup` (p9), mesmo tendo entrado depois."},
   {"h3": "Estado como enum"},
@@ -1019,12 +1071,28 @@ t := fila.pop()      // sempre a de MENOR número`, lang: 'df' },
     Falhou`, lang: 'df' },
   {"p": "Comparado a guardar `\"concluida\"` como texto: um erro de digitação vira erro na hora, e `Estado.names()` dá a lista completa para o relatório sem repetição."},
   {"h3": "Retentativa por tarefa"},
-  { code: `retry 2:
-    saida := executar(t)
-    resultado["estado"] := Estado.Concluida
-handle e:
-    resultado["estado"] := Estado.Falhou
-    resultado["detalhe"] := e`, lang: 'df' },
+  { code: `enum Estado:
+    Pendente
+    Concluida
+    Falhou
+
+action executar(t):
+    given t is "quebra":
+        trigger "falhou de novo"
+    yield $"{t} ok"
+
+action rodar(t):
+    resultado := {"tarefa": t}
+    retry 2:
+        saida := executar(t)
+        resultado["estado"] := Estado.Concluida
+    handle e:
+        resultado["estado"] := Estado.Falhou
+        resultado["detalhe"] := e
+    yield resultado
+
+out rodar("build")["estado"]     // Estado.Concluida
+out rodar("quebra")["estado"]    // Estado.Falhou`, lang: 'df' },
   {"p": "O `retry` fica em volta de **uma** tarefa. Uma falha não interrompe a fila — ela é registrada e o laço segue para a próxima. Um `monitor` em volta do laço inteiro abortaria tudo na primeira falha."},
   {"h3": "Registrar o resultado, não só o sucesso"},
   { code: `historico.append({"tarefa": t, "estado": ..., "detalhe": ...})`, lang: 'df' },
@@ -1034,7 +1102,9 @@ handle e:
     fila.push(h["tarefa"], 0)`, lang: 'df' },
   {"p": "Tarefas que falharam voltam com prioridade 0 — à frente de tudo. Numa fila real, isso precisaria de um contador de tentativas para não gerar um laço infinito com tarefas que sempre falham."},
   {"h3": "Histograma em texto"},
-  { code: `out $"  {nome_estado.pad_end(12)} {"#".repeat(quantos)} ({quantos})"`, lang: 'df' },
+  { code: `contagem := {"concluida": 4, "falhou": 1}
+cycle nome_estado, quantos in contagem:
+    out $"  {nome_estado.pad_end(12)} {"#".repeat(quantos)} ({quantos})"`, lang: 'df' },
   {"h3": "Saída esperada"},
   { code: `┌──────────────────┐
 │ Fila de Trabalho │

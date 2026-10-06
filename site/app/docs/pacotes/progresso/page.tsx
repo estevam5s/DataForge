@@ -16,6 +16,11 @@ const blocos: Bloco[] = [
   {"h2": "Uso"},
   { code: `adopt progresso as P
 
+arquivos := ["a.csv", "b.csv", "c.csv"]
+
+action copiar(nome):
+    yield nome
+
 b := P.barra(len(arquivos), "copiando")
 cycle a in arquivos:
     copiar(a)

@@ -16,6 +16,7 @@ const blocos: Bloco[] = [
   {"table": {"head": ["", "O que resolve", "O que falta"], "rows": [["`Arcane.Bytes`", "empacota e desempacota por **formato**: `'>i32 u16'`", "não tem **nome** — o resultado é posicional, e `dados[3]` três meses depois não diz nada"], ["`Arcane.C`", "`estrutura` e `ponteiro` de verdade", "é **FFI**: exige uma biblioteca nativa carregada"], ["`Arcane.Estrutura`", "campos nomeados, alinhamento, janela, ponteiro", "não fala com o C — para isso é o `Arcane.C`"]]}},
   {"p": "Ler o cabeçalho de um PNG não deveria exigir `ctypes`."},
   { code: `adopt Arcane.Estrutura as Est
+adopt Arcane.Bytes as Bytes
 
 steady Cabecalho := Est.definir("Cabecalho", [
     ["magia", "u32"],
@@ -23,12 +24,16 @@ steady Cabecalho := Est.definir("Cabecalho", [
     ["registros", "u16"]
 ], ordem := "rede")
 
+dados := Bytes.empacotar(">u32 u16 u16", 3405691582, 2, 40)   // os 8 bytes do começo de um arquivo
+
 c := Cabecalho.ler(dados)
-out c["versao"]`, lang: 'df' },
+out c["versao"]      // 2`, lang: 'df' },
   {"h2": "A ordem dos bytes é obrigatória"},
   {"callout": {"tipo": "atencao", "titulo": "Sem ela, o mesmo arquivo dá dois valores", "texto": "E nenhuma das duas máquinas falha. É a mesma cobrança do `Arcane.Bytes`, e pelo mesmo motivo. `\"rede\"` é big-endian — o de todo formato de arquivo e todo protocolo; `\"intel\"` é little-endian."}},
   {"h2": "O alinhamento é declarado, e conferido"},
-  { code: `Alinhado := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]])
+  { code: `adopt Arcane.Estrutura as Est
+
+Alinhado := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]])
 Junto := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]],
     empacotado := yes)
 

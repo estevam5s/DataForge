@@ -26,7 +26,7 @@ out sqrt(16), raiz(25)` },
   {"p": "O prefixo não é burocracia: `Math.sqrt(x)` diz de onde `sqrt` veio. Num arquivo que importa cinco módulos, é o que evita a pergunta \"onde é que isso está definido?\"."},
   {"h3": "Apelidos resolvem colisões"},
   { code: `adopt {formatar as formatar_data} from datas
-adopt {formatar as formatar_moeda} from dinheiro` },
+adopt {formatar as formatar_moeda} from moeda` },
   {"h2": "Exportar com relay"},
   { code: `// geometria.df
 steady PI := 3.14159265
@@ -42,7 +42,7 @@ relay PI, area_circulo`, title: `geometria.df` },
   {"p": "Sem `relay`, você tem a conveniência de um script. Com `relay`, tem uma **interface pública** — e o que ficou de fora é detalhe de implementação que pode ser reescrito sem quebrar ninguém."},
   { code: `adopt geometria as geo
 out geo._detalhe_interno()
-# Vault has no key '_detalhe_interno'` },
+# Vault has no key '_detalhe_interno'`, title: 'encerra com 1' },
   {"p": "Essa é a diferença entre \"por convenção não use isso\" (o `_` do Python) e \"isso não está acessível\". A segunda é verificável."},
   {"h2": "Erros com mensagem útil"},
   { code: `Module 'Arcane.NaoExiste' not found.

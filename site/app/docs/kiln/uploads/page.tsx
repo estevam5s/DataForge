@@ -43,9 +43,15 @@ server importador on 8080:
   {"callout": {"tipo": "nota", "titulo": "Campo repetido vira cluster", "texto": "`tags=a&tags=b` chega como `[\"a\", \"b\"]`, e não como `\"b\"`. É assim que um `<select multiple>` e uma lista de caixas de marcar chegam — o último valor sozinho perderia os outros."}},
   {"p": "O caminho que o cliente manda é descartado: o IE mandava `C:\\Users\\ana\\foto.jpg`, e um navegador hostil manda o que quiser. Fica só `foto.jpg`."},
   {"h2": "Gravar"},
-  { code: `gravado := Kiln.salvar_upload(arquivo, "envios",
+  { code: `adopt Kiln
+
+// o que chega em req["files"]["planilha"] num POST multipart
+arquivo := {"nome": "vendas.csv", "conteudo": "id,valor\\n1,10\\n"}
+
+gravado := Kiln.salvar_upload(arquivo, "envios",
                               tipos := [".csv", ".xlsx"],
                               limite := 5242880)
+out gravado["nome_original"], gravado["tamanho"]
 // {"caminho": "envios/a3f91c2e4b08.csv",
 //  "nome": "a3f91c2e4b08.csv",
 //  "nome_original": "vendas.csv",

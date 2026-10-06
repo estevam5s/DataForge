@@ -83,7 +83,9 @@ L.gravar(lago, "vendas", linhas_de_marco, ["ano", "mes"])""", "lang": "df"},
 
  {"h2": "Compactar"},
  {"p": "Um lago que recebe carga de hora em hora acumula 24 arquivos por dia por partição. Ler mil arquivos de 4 KB é muito mais lento que ler um de 4 MB — **o custo está em abrir, não em ler**."},
- {"code": """L.compactar(lago, "vendas")
+ {"code": """adopt Arcane.Lago as L
+
+L.compactar(lago, "vendas")
 // {"particoes_compactadas": 12, "arquivos_removidos": 276}""", "lang": "df"},
  {"p": "Ele grava o arquivo novo **inteiro** antes de apagar os antigos. Apagar primeiro e falhar no meio perderia os dados."},
 
@@ -92,7 +94,9 @@ L.gravar(lago, "vendas", linhas_de_marco, ["ano", "mes"])""", "lang": "df"},
    ["**bronze**", "o dado como chegou, sem tocar"],
    ["**prata**", "limpo, tipado, sem duplicata"],
    ["**ouro**", "agregado, pronto para consumo"]]}},
- {"code": """action limpar(linhas):
+ {"code": """adopt Arcane.Lago as L
+
+action limpar(linhas):
     yield Q.so_validas(Q.sem_duplicadas(linhas, ["id"]), REGRAS)
 
 L.gravar(L.camada(lago, "bronze"), "vendas", bruto, ["ano"])
@@ -115,3 +119,23 @@ L.vacuo(lago)                      // tira pasta vazia e gravação interrompida
  {"callout": {"tipo": "atencao", "titulo": "O valor da partição vem do dado", "texto": "E dado vem de fora. Um campo com `../..` escreveria fora do lago — é o mesmo Zip Slip, por outra porta. Todo valor é higienizado antes de virar pasta, e há teste conferindo que nada escapa da raiz."}},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href == "/docs/tecnicas/lago", '''
+adopt Arcane.Lago as L
+adopt Arcane.Qualidade as Q
+
+lago := L.lago("dados/")
+linhas := [{"id": i, "ano": 2026, "mes": 1 + i % 3, "valor": 10.0 * i}
+           cycle i in range(1, 13)]
+bruto := linhas
+REGRAS := {"id": {"tipo": "Integer"}, "valor": {"minimo": 0}}
+
+action agregar(linhas):
+    yield [{"ano": 2026, "total": sum([l["valor"] cycle l in linhas])}]
+
+L.gravar(lago, "vendas", linhas, ["ano", "mes"])
+''', "Os exemplos desta página partem do lago abaixo, com uma tabela de vendas já gravada.")

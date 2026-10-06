@@ -32,14 +32,21 @@ partes := Bytes.desempacotar(">u8 u8 u32", cabecalho)
 assert partes is [1, 7, 1024]`, lang: 'df' },
   {"h2": "O cursor anda sozinho"},
   {"p": "Ler com fatias exige calcular o deslocamento de cada campo, e **um erro num deles desalinha tudo o que vem depois** — com o programa entregando números plausíveis e errados."},
-  { code: `leitor := Bytes.ler(mensagem)
+  { code: `adopt Arcane.Bytes as Bytes
+
+// uma mensagem: versão, tipo, o tamanho do corpo e o corpo
+corpo_enviado := Bytes.de_texto("olá")
+mensagem := Bytes.concatenar([Bytes.empacotar(">u8 u8 u32", 1, 2, Bytes.tamanho(corpo_enviado)), corpo_enviado])
+
+leitor := Bytes.ler(mensagem)
 
 versao := leitor.ler("u8")
 tipo := leitor.ler("u8")
 tamanho := leitor.ler("u32")
 corpo := leitor.ler_bytes(tamanho)
 
-assert leitor.acabou`, lang: 'df' },
+assert leitor.acabou
+out Bytes.para_texto(corpo)      // olá`, lang: 'df' },
   {"table": {"head": ["Chamada", "Faz"], "rows": [["`leitor.ler(tipo)`", "um campo, e anda"], ["`leitor.ler(tipo, n)`", "`n` campos iguais"], ["`leitor.ler_bytes(n)`", "um bloco"], ["`leitor.ler_texto(n)`", "um bloco, como texto"], ["`leitor.ler_ate_zero()`", "texto terminado em zero, como num formato antigo"], ["`leitor.espiar(n)`", "olha **sem** andar, para decidir o que vem"], ["`leitor.pular(n)` · `leitor.ir_para(p)`", "move o cursor"], ["`leitor.resto()`", "tudo o que sobrou"], ["`leitor.sobrou` · `leitor.acabou`", "onde estamos"]]}},
   {"p": "Ler além do fim diz **quanto falta**, em vez de estourar calado:"},
   { code: `erro: faltam bytes para ler 'u32': o cursor está em 1, o campo pede 4
@@ -52,14 +59,27 @@ e.escrever_texto("fim", com_zero := yes)
 bloco := e.finalizar()`, lang: 'df' },
   {"h2": "A janela não copia"},
   {"p": "Copiar um arquivo de 200 MB para ler 8 bytes é o jeito mais fácil de estourar a memória. A janela aponta para os mesmos bytes:"},
-  { code: `pedaco := Bytes.janela(arquivo_inteiro, 100, 108)   // não copia
-guardado := Bytes.copiar(pedaco)                    // agora sim`, lang: 'df' },
+  { code: `adopt Arcane.Bytes as Bytes
+
+arquivo_inteiro := Bytes.de_texto("x".repeat(200))
+
+pedaco := Bytes.janela(arquivo_inteiro, 100, 108)   // não copia
+guardado := Bytes.copiar(pedaco)                    // agora sim
+out Bytes.tamanho(guardado)                         // 8`, lang: 'df' },
   {"h2": "Ver o que está errado"},
   {"p": "O despejo é o que se olha quando o protocolo não bate — posição, hexadecimal e o texto legível, lado a lado:"},
-  { code: `out Bytes.despejo(mensagem)`, lang: 'df' },
+  { code: `adopt Arcane.Bytes as Bytes
+
+mensagem := Bytes.empacotar(">u8 u8 u32", 1, 2, 3)
+out Bytes.despejo(mensagem)`, lang: 'df' },
   { code: `00000000  01 07 00 00 04 00 44 61 74 61 46 6f 72 67 65     |......DataForge|`, lang: 'text' },
   {"h2": "Segredo se compara em tempo fixo"},
-  { code: `given Bytes.igual_em_tempo_fixo(token_recebido, token_certo):
+  { code: `adopt Arcane.Bytes as Bytes
+
+token_certo := Bytes.de_texto("s3gr3d0")
+token_recebido := Bytes.de_texto("s3gr3d0")
+
+given Bytes.igual_em_tempo_fixo(token_recebido, token_certo):
     out "ok"`, lang: 'df' },
   {"callout": {"tipo": "perigo", "titulo": "Por que não `is`", "texto": "Uma comparação comum para no primeiro byte diferente, e o **tempo** conta quantos bateram. Com isso, um atacante descobre um token byte a byte — sem nunca acertar o token inteiro por sorte."}},
   {"h2": "O resto"},

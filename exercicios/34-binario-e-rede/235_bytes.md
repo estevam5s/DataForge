@@ -46,15 +46,21 @@ descobrir isso depois de gravar um arquivo é caro.
 Ler com fatias exige calcular o deslocamento de cada campo:
 
 ```dataforge
+adopt Arcane.Bytes as Bytes
+
+dados := Bytes.empacotar(">u8 u8 u32", 1, 7, 512)
 versao := dados[0]
 tipo := dados[1]
 tamanho := dados[2:6]      // e aqui já é preciso lembrar que u32 são 4 bytes
+out versao, tipo
 ```
 
 Um erro num deles **desalinha tudo o que vem depois** — e o pior é que o
 programa não quebra: ele entrega números plausíveis e errados.
 
 ```dataforge
+adopt Arcane.Bytes as Bytes
+
 leitor := Bytes.ler(mensagem)
 versao := leitor.ler("u8")
 tipo := leitor.ler("u8")
@@ -83,7 +89,11 @@ legível, lado a lado:
 ## Segredo se compara em tempo fixo
 
 ```dataforge
-Bytes.igual_em_tempo_fixo(token_recebido, token_certo)
+adopt Arcane.Bytes as Bytes
+
+token_certo := Bytes.de_texto("s3gr3d0")
+token_recebido := Bytes.de_texto("s3gr3d0")
+out Bytes.igual_em_tempo_fixo(token_recebido, token_certo)    // yes
 ```
 
 Uma comparação comum para no **primeiro byte diferente**, e o tempo conta

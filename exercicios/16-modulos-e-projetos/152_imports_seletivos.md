@@ -39,7 +39,7 @@ resolve no ponto de importação:
 
 ```dataforge
 adopt {formatar as formatar_data} from datas
-adopt {formatar as formatar_moeda} from dinheiro
+adopt {formatar as formatar_moeda} from moeda
 ```
 
 ## Erro que ajuda

@@ -18,10 +18,17 @@ const {nome, idade} = usuario;
 const todos = [...a, ...b];
 const config = {...padrao, ...usuario};
 const porta = cfg?.servidor?.porta ?? 8080;`, lang: 'text', title: `TypeScript` },
-  { code: `{nome, idade} := usuario
+  { code: `usuario := {"nome": "Ana", "idade": 30}
+a := [1, 2]
+b := [3]
+padrao := {"porta": 80, "tema": "claro"}
+cfg := {"servidor": void}
+
+{nome, idade} := usuario
 todos := [...a, ...b]
 config := {...padrao, ...usuario}
-porta := cfg?.servidor?.porta ?? 8080`, title: `DataForge` },
+porta := cfg?.servidor?.porta ?? 8080
+out nome, todos, porta`, title: `DataForge` },
   {"h2": "A diferença que mais confunde"},
   {"p": "Em JavaScript, `??` só dispara em `null` e `undefined`. Em DataForge, só em `void` — a mesma ideia. Mas `||` do JavaScript dispara também em `0` e `\"\"`, e **DataForge não tem esse comportamento em `??`**:"},
   { code: `0 ?? 99        # 0   — zero é um valor
@@ -32,12 +39,21 @@ no ?? yes      # no  — falso é um valor` },
   { code: `action media(nums: Cluster) -> Float:
     yield sum(nums) / len(nums)
 
-media("texto")     # erro na chamada, não só no editor` },
+monitor:
+    media("texto")     # erro na chamada, não só no editor
+handle Error as e:
+    out e.message` },
   {"h2": "Traduzindo"},
   { code: `const aprovados = alunos.filter(a => a.nota >= 7);
 const media = alunos.reduce((s, a) => s + a.nota, 0) / alunos.length;
 console.log(\`\${aprovados.length} aprovados, media \${media.toFixed(2)}\`);`, lang: 'text', title: `JavaScript` },
-  { code: `aprovados := alunos >> sift a: a.nota bigger_eq 7
+  { code: `record Aluno:
+    nome: String
+    nota: Float
+
+alunos := [Aluno("Ana", 9.0), Aluno("Rui", 6.0), Aluno("Bia", 7.5)]
+
+aprovados := alunos >> sift a: a.nota bigger_eq 7
 media := alunos >> morph a: a.nota >> distill s, n: s + n 0
 out $"{len(aprovados)} aprovados, media {round(media / len(alunos), 2)}"`, title: `DataForge` },
 ];

@@ -13,6 +13,17 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "O operador `>>` já existia, com `sift`, `morph` e `distill`. Para dado tabular faltava o vocabulário: **seis verbos** que operam sobre o quadro inteiro, e não sobre um item por vez."},
+  {"p": "Os exemplos desta página usam o quadro abaixo — o mesmo da página do Quadro."},
+  { code: `adopt Arcane.Quadro as Q
+
+// o mesmo quadro da página do Quadro: uma linha sem valor, três do sul
+vendas := Q.de_vaults([
+    {"produto": "cafe",   "regiao": "sul",   "valor": 120.0, "qtd": 4},
+    {"produto": "cafe",   "regiao": "norte", "valor": 90.0,  "qtd": 3},
+    {"produto": "cha",    "regiao": "sul",   "valor": 60.0,  "qtd": 2},
+    {"produto": "cha",    "regiao": "norte", "valor": void,  "qtd": 1},
+    {"produto": "acucar", "regiao": "sul",   "valor": 30.0,  "qtd": 5}
+])`, lang: 'df', title: `contexto desta página` },
   { code: `resumo := vendas
     >> onde valor bigger 50
     >> agrupar produto
@@ -34,7 +45,9 @@ cha      60
   { code: `out (vendas >> onde qtd bigger 3).altura()
 `, lang: 'df' },
   {"p": "Nem todo cabeçalho de CSV é um identificador válido — `Valor Total` e `preco/kg` são nomes comuns de coluna. Por isso as duas formas convivem:"},
-  { code: `q := Q.de_vaults([{"Valor Total": 10}, {"Valor Total": 30}])
+  { code: `adopt Arcane.Quadro as Q
+
+q := Q.de_vaults([{"Valor Total": 10}, {"Valor Total": 30}])
 out (q >> pegar "Valor Total").colunas()
 `, lang: 'df' },
   {"h2": "Duas regras de escopo, e elas são previsíveis"},

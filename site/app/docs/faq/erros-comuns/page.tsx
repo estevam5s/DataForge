@@ -18,8 +18,13 @@ stream action g():
     emit 1         # produz 1 e CONTINUA
     emit 2` },
   {"h2": "`//` virou comentário sem querer"},
-  { code: `x := a // b        # isto é COMENTÁRIO — x fica sem valor
-x := a ~/ b        # isto é divisão inteira` },
+  { code: `a := 7
+b := 2
+
+x := a // b        # isto é COMENTÁRIO — x recebe só o a
+out x              # 7
+x := a ~/ b        # isto é divisão inteira
+out x              # 3` },
   {"p": "Regra: `//` só é divisão quando seguido de dígito, `(`, ou identificador que abre chamada/índice/membro. **Use `~/`.**"},
   {"h2": "`SyncError: Tab character detected`"},
   {"p": "DataForge exige **espaços**, nunca tabs. No VS Code: paleta de comandos → \"Convert Indentation to Spaces\"."},
@@ -37,17 +42,23 @@ nao := 1       # certo` },
   {"h2": "`monitor` sem `handle` não engole o erro"},
   {"p": "Isso é intencional. Um `monitor:` seguido só de `ensure:` garante a limpeza mas **deixa o erro subir**. Se você quer silenciar, escreva o `handle` explicitamente."},
   {"h2": "Padrão de sequência não casa com vault"},
-  { code: `match {"k": 1}:
-    point [a]:          # NÃO casa — vault não é sequência
-        yield "lista"
-    point {"k": x}:     # casa
-        yield "vault"` },
+  { code: `action forma(v):
+    match v:
+        point [a]:          # NÃO casa — vault não é sequência
+            yield "lista"
+        point {"k": x}:     # casa
+            yield "vault"
+
+out forma({"k": 1})     # vault` },
   {"h2": "A ordem dos `point` importa"},
-  { code: `match n:
-    point x:            # captura tudo
-        yield "pegou tudo"
-    point 5:            # INALCANÇÁVEL
-        yield "nunca chega aqui"` },
+  { code: `action classificar(n):
+    match n:
+        point x:            # captura tudo
+            yield "pegou tudo"
+        point 5:            # INALCANÇÁVEL  # df: permitir point-inalcancavel
+            yield "nunca chega aqui"
+
+out classificar(5)      # pegou tudo` },
   {"p": "Ordene do específico ao geral. Uma captura no topo engole todos os casos abaixo — e nenhum erro aparece, só o comportamento errado."},
   {"h2": "String simples não cruza linhas"},
   { code: `sql := """SELECT nome, preco

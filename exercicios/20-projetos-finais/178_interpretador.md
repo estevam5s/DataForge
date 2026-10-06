@@ -31,12 +31,25 @@ Uma linguagem capaz de implementar outra linguagem é uma linguagem completa. Es
 Percorre o texto agrupando caracteres em tokens:
 
 ```dataforge
-given c.isdigit():
-    numero := ""
-    persist i smaller len(fonte) and (fonte[i].isdigit() or fonte[i] is "."):
-        numero += fonte[i]
+record Token:
+    tipo: String
+    valor: String
+
+fonte := "12.5 + 3"
+tokens := []
+i := 0
+persist i smaller len(fonte):
+    c := fonte[i]
+    given c.isdigit():
+        numero := ""
+        persist i smaller len(fonte) and (fonte[i].isdigit() or fonte[i] is "."):
+            numero += fonte[i]
+            i += 1
+        tokens.append(Token("numero", numero))
+    otherwise:
         i += 1
-    tokens.append(Token("numero", numero))
+
+out tokens >> morph t: t.valor      // ["12.5", "3"]
 ```
 
 Cada tipo de token tem seu laço interno que consome enquanto o caractere

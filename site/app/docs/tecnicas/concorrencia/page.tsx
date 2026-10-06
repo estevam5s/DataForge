@@ -126,9 +126,17 @@ out visitas.valor()         // 10000` },
   {"h2": "Regra prática"},
   {"table": {"head": ["Situação", "Seguro?"], "rows": [["threads só leem dados compartilhados", "sim"], ["cada thread escreve numa variável própria", "sim"], ["threads enviam por `channel`", "sim"], ["duas threads escrevem na mesma variável", "**não**"], ["`lista.append` de duas threads", "**não**"]]}},
   {"h2": "parallel"},
-  { code: `parallel:
+  { code: `action tarefa_a():
+    yield "a"
+
+action tarefa_b():
+    yield "b"
+
+saidas := []
+parallel:
     saidas.append(tarefa_a())
-    saidas.append(tarefa_b())` },
+    saidas.append(tarefa_b())
+out sorted(saidas)` },
   {"p": "**Cada instrução** do bloco vai para uma thread — não uma thread para o bloco inteiro. É uma limitação conhecida; enquanto isso, mantenha cada linha autossuficiente."},
   {"h2": "Vários núcleos, de verdade"},
   {"p": "Tudo acima acontece em **um núcleo**. `async`, `thread` e `parallel` usam threads do Python, e duas threads do Python nunca executam bytecode ao mesmo tempo — é o GIL. Para trabalho que **espera**, isso não importa: a thread solta o GIL enquanto espera, e dez downloads acontecem juntos. Para trabalho que **calcula**, oito threads levam o mesmo tempo que uma."},
@@ -176,6 +184,11 @@ out P.map_processos(com_imposto, pedidos)` },
   { code: `adopt Arcane.Concurrent as P
 adopt Arcane.Database as DB
 
+cycle nome in ["a.db", "b.db", "c.db"]:
+    b := DB.connect(nome)
+    DB.execute(b, "CREATE TABLE IF NOT EXISTS pedidos (id INTEGER)")
+    DB.execute(b, "INSERT INTO pedidos VALUES (1), (2)")
+
 // a conexao e aberta DENTRO da acao: cada processo abre a sua
 action contar(arquivo):
     banco := DB.connect(arquivo)
@@ -192,6 +205,13 @@ out P.map_processos(contar, ["a.db", "b.db", "c.db"])` },
   {"h3": "Um pool que sobrevive entre chamadas"},
   {"p": "`map_processos` abre um pool, usa e fecha. Iniciar um processo custa **mais de cem milissegundos** — aceitável uma vez num script, inaceitável por pedido num servidor web. `P.pool_processos()` paga esse custo uma vez:"},
   { code: `adopt Arcane.Concurrent as P
+
+action pesado(n):
+    yield sum([i * i cycle i in range(0, n)])
+
+blocos := [20000, 30000]
+outros := [40000]
+bloco := 10000
 
 pool := P.pool_processos()
 

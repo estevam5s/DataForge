@@ -12,9 +12,15 @@ const blocos: Bloco[] = [
   {"h2": "O que quebra"},
   {"h3": "`//` agora é comentário por padrão"},
   {"p": "Esta é a **única** mudança que pode alterar o comportamento de código existente:"},
-  { code: `x := a // b        # 3.x: divisão inteira · 4.0: COMENTÁRIO
+  { code: `a := 7
+b := 2
+total := 10
+xs := [1, 2, 3]
+
+x := a // b        # 3.x: divisão inteira · 4.0: COMENTÁRIO (x recebe só o a)
 x := 7 // 2        # 3.x e 4.0: divisão (dígito depois)
-x := total // len(xs)  # 3.x e 4.0: divisão (chamada depois)` },
+x := total // len(xs)  # 3.x e 4.0: divisão (chamada depois)
+out x              # 3` },
   {"p": "A correção é mecânica: troque por `~/` onde você quer divisão. O `dataforge fmt` já reimprime nessa grafia."},
   {"h3": "Três palavras deixaram de ser reservadas"},
   {"p": "`cluster`, `vault` e `range` viraram funções chamáveis. Isso **libera** nomes, não quebra nada."},
@@ -41,7 +47,12 @@ dataforge lint src/`, lang: 'bash' },
   {"p": "Na prática, a maioria dos projetos precisa apenas do passo 1 e de trocar alguns `//` por `~/`."},
   {"h2": "Aproveitando o novo"},
   {"p": "Nada obriga a reescrever. Mas alguns padrões ficam bem mais curtos:"},
-  { code: `# antes
+  { code: `nome := "Ana"
+idade := 30
+config := {"porta": 9000}
+nums := [1, 2, 3, 4]
+
+# antes
 out "Ola, " + nome + "! Voce tem " + str(idade) + " anos."
 # agora
 out $"Ola, {nome}! Voce tem {idade} anos."

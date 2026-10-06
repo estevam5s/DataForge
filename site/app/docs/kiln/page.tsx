@@ -58,7 +58,13 @@ ignite loja` },
   {"p": "`middleware` corta o pedido antes da rota — autenticação, limite de taxa. `after` recebe a resposta pronta e pode trocá-la — cabeçalhos, compressão, cache. Todas são **contextuais**: só valem dentro de um bloco `server`. Fora dali, `route`, `render` e `server` continuam sendo nomes livres — `render := 42` é uma variável perfeitamente válida, e nenhum programa escrito antes do Kiln parou de compilar por causa dele."},
   {"h2": "Declarar não é subir"},
   {"p": "`server` monta a aplicação e liga ao nome. Quem acende o forno é `ignite`. A separação parece pedante até você escrever o primeiro teste:"},
-  { code: `// executa a rota direto na aplicação, sem abrir socket
+  { code: `adopt Kiln
+
+server loja on 0:
+    route GET "/produtos/:id":
+        respond json {"id": params["id"], "nome": "Bigorna"}
+
+// executa a rota direto na aplicação, sem abrir socket
 r := Kiln.test(loja, "GET", "/produtos/2")
 out r["status"], r["body"]["nome"]    // 200 Bigorna` },
   {"p": "Testar uma rota fica tão barato quanto testar uma ação — que é o que faz alguém realmente escrever esses testes. O projeto [loja-web](/docs/projetos) tem 29 deles, e todos juntos rodam em 0,06 s."},

@@ -94,7 +94,13 @@ server api on 8080:
 Kiln.mount(api, "/admin", admin)` },
   {"p": "`mount` copia as rotas do outro server com o prefixo. Dentro de um bloco `server` a mesma coisa se escreve `mount admin at \"/admin\"`."},
   {"h2": "Ver as rotas registradas"},
-  { code: `cycle r in Kiln.routes(api):
+  { code: `adopt Kiln
+
+server api on 0:
+    route GET "/produtos/:id":
+        respond json {"id": params["id"]}
+
+cycle r in Kiln.routes(api):
     out r["method"], r["path"], r["params"]` },
 ];
 

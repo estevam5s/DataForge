@@ -147,17 +147,35 @@ out "  (pasta temporaria removida)"`, lang: 'df', title: `exercicios/20-projetos
     yield $"{round(n / 1048576, 2)} MB"`, lang: 'df' },
   {"p": "\"1.4 KB\" comunica; \"1433\" não. Numa ferramenta de terminal, esse detalhe é a diferença entre útil e irritante."},
   {"h3": "Colunas alinhadas"},
-  { code: `out $"  {a.nome.pad_end(14)}{a.extensao.pad_end(8)}{formatar_bytes(a.bytes).pad_start(10)}"`, lang: 'df' },
+  { code: `action formatar_bytes(n):
+    yield $"{n} B" given n smaller 1024 otherwise $"{round(n / 1024, 1)} KB"
+
+record Arquivo:
+    nome: String
+    extensao: String
+    bytes: Integer
+
+cycle a in [Arquivo("leia-me", ".md", 812), Arquivo("app", ".df", 4300)]:
+    out $"  {a.nome.pad_end(14)}{a.extensao.pad_end(8)}{formatar_bytes(a.bytes).pad_start(10)}"`, lang: 'df' },
   {"p": "`pad_end` para texto (alinha à esquerda), `pad_start` para número (alinha à direita). É como toda tabela de terminal se lê melhor."},
   {"h3": "Histograma proporcional"},
-  { code: `barra := "#".repeat(max(1, soma * 20 ~/ max(total_bytes, 1)))`, lang: 'df' },
+  { code: `total_bytes := 4300
+soma := 812
+barra := "#".repeat(max(1, soma * 20 ~/ max(total_bytes, 1)))
+out barra      // ### — 812 de 4300 bytes, numa barra de 20`, lang: 'df' },
   {"p": "Dois `max` protegem contra os casos de borda: barra de comprimento zero, e divisão por zero se a pasta estiver vazia. Vale escrever mesmo quando \"não vai acontecer\" — é uma linha, e evita um crash na única vez em que acontece."},
   {"h3": "Busca com número de linha"},
-  { code: `numero := 0
+  { code: `conteudo := "primeira linha\\nnada aqui\\núltima linha"
+nome := "notas.txt"
+achados := []
+
+numero := 0
 cycle l in conteudo.lines():
     numero += 1
     given "linha" in l.lower():
-        achados.append($"{nome}:{numero}: {l.trim()}")`, lang: 'df' },
+        achados.append($"{nome}:{numero}: {l.trim()}")
+
+out achados`, lang: 'df' },
   {"p": "O formato `arquivo:linha: texto` é o do `grep` — e o que editores reconhecem para saltar direto ao ponto."},
   {"h3": "Limpeza"},
   {"p": "A ferramenta apaga o que criou. Num programa real, isso iria num `defer` logo após o `mkdir`."},
@@ -338,7 +356,10 @@ An.iqr(valores)                 // Q3 - Q1
 An.outliers(valores)            // fora de 1.5 × IQR`, lang: 'df' },
   {"p": "O critério de 1,5 × IQR é o mesmo do boxplot. Um outlier não é necessariamente um erro — pode ser a venda excepcional que você quer entender."},
   {"h3": "Histograma proporcional"},
-  { code: `barra := "#".repeat(r["total"] * 30 ~/ max(sum(valores), 1))`, lang: 'df' },
+  { code: `valores := [120, 80]
+r := {"total": 120}
+barra := "#".repeat(r["total"] * 30 ~/ max(sum(valores), 1))
+out barra.length()      // 18`, lang: 'df' },
   {"p": "O `~/` (divisão inteira) dá o número de blocos; `max(..., 1)` evita divisão por zero. Trinta caracteres cabem em qualquer terminal."},
   {"h3": "Correlação e regressão"},
   { code: `An.correlation(meses, serie)          // -1 a 1
@@ -348,7 +369,9 @@ An.predict_linear(modelo, 5)          // extrapola`, lang: 'df' },
   {"table": {"head": ["R²", "Significa"], "rows": [["perto de 1", "a reta explica bem os dados"], ["perto de 0", "a reta não explica nada"]]}},
   {"p": "**Cuidado com extrapolação.** Prever o mês 5 a partir de 4 meses é razoável; prever o mês 50 não é. A reta descreve o passado observado, não garante o futuro."},
   {"h3": "Média móvel"},
-  { code: `An.moving_average(serie, 2)`, lang: 'df' },
+  { code: `adopt Arcane.Analytics as An
+
+An.moving_average(serie, 2)`, lang: 'df' },
   {"p": "Suaviza a variação de curto prazo. Numa série ruidosa, é o que deixa a tendência visível."},
   {"h3": "Saída esperada"},
   { code: `┌───────────────────┐
@@ -582,12 +605,25 @@ out "  a multiplicacao ficou mais funda na arvore — precedencia respeitada"`, 
         14.0`, lang: 'text' },
   {"h3": "Fase 1 — Lexer"},
   {"p": "Percorre o texto agrupando caracteres em tokens:"},
-  { code: `given c.isdigit():
-    numero := ""
-    persist i smaller len(fonte) and (fonte[i].isdigit() or fonte[i] is "."):
-        numero += fonte[i]
+  { code: `record Token:
+    tipo: String
+    valor: String
+
+fonte := "12.5 + 3"
+tokens := []
+i := 0
+persist i smaller len(fonte):
+    c := fonte[i]
+    given c.isdigit():
+        numero := ""
+        persist i smaller len(fonte) and (fonte[i].isdigit() or fonte[i] is "."):
+            numero += fonte[i]
+            i += 1
+        tokens.append(Token("numero", numero))
+    otherwise:
         i += 1
-    tokens.append(Token("numero", numero))`, lang: 'df' },
+
+out tokens >> morph t: t.valor      // ["12.5", "3"]`, lang: 'df' },
   {"p": "Cada tipo de token tem seu laço interno que consome enquanto o caractere pertencer àquele token. Um caractere desconhecido dispara erro com a posição — a informação que o usuário precisa."},
   {"h3": "Fase 2 — Parser de descida recursiva"},
   {"p": "A gramática vira funções, uma por nível de precedência:"},
@@ -853,7 +889,9 @@ steady MULTA_POR_DIA := 2.5`, lang: 'df' },
         yield {"ok": no, "erros": ["livro ja emprestado"]}`, lang: 'df' },
   {"p": "\"Um livro só pode estar emprestado uma vez\" depende do estado atual — não dá para validar sem consultar. Por isso essa checagem fica na camada de persistência, não em `validar_livro`."},
   {"h3": "Agrupar por expressão"},
-  { code: `Col.group_by(todos, lambda l: $"seculo {l.ano ~/ 100 + 1}")`, lang: 'df' },
+  { code: `adopt Arcane.Collections as Col
+
+Col.group_by(todos, lambda l: $"seculo {l.ano ~/ 100 + 1}")`, lang: 'df' },
   {"p": "`group_by` aceita o nome de um campo **ou** uma função. Aqui a chave é calculada: 1899 → século 19, 1956 → século 20."},
   {"h3": "Saída esperada"},
   { code: `┌────────────┐

@@ -21,10 +21,22 @@ produzirem qualquer coisa.
 ## `parallel`
 
 ```dataforge
+action tarefa_a():
+    yield "a"
+
+action tarefa_b():
+    yield "b"
+
+action tarefa_c():
+    yield "c"
+
+saidas := []
 parallel:
     saidas.append(tarefa_a())
     saidas.append(tarefa_b())
     saidas.append(tarefa_c())
+
+out sorted(saidas)      // ["a", "b", "c"] — a ordem de chegada varia
 ```
 
 **Cada instrução** do bloco vai para uma thread, e há um join de 30 segundos no
@@ -117,9 +129,14 @@ nesta execução, sem imprimir o número.
 Há duas respostas, e a primeira é a melhor: **não compartilhe**.
 
 ```dataforge
+action calcular():
+    yield 6 * 7
+
 channel resultados
 thread:
     resultados.send(calcular())
+
+out resultados.receive(void)      // 42 — espera o envio
 ```
 
 Cada thread envia o que produziu; a thread principal recebe e agrega. Ninguém

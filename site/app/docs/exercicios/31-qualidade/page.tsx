@@ -308,8 +308,17 @@ out "226 ok — instantaneo e isolamento"`, lang: 'df', title: `exercicios/31-qu
   {"p": "O problema: um teste que grava deixa a linha lá, e o teste seguinte a encontra. A suíte passa **na ordem em que foi escrita** e falha em qualquer outra — e `--aleatorio` expõe isso de um jeito que parece intermitente."},
   {"p": "`Crucible.banco(db)` abre uma transação e a desfaz no fim do trial, sempre. Apagar tudo entre testes seria a alternativa, e é mais lenta e mais frágil: ela precisa saber a ordem das chaves estrangeiras."},
   {"h3": "Teste instável"},
-  { code: `r := Crucible.flaky(consultar_a_api, 3, 0.5)
-Crucible.expect(r["ok"]).to_be(yes)`, lang: 'df' },
+  { code: `adopt Crucible
+
+tentativas := [0]
+action consultar_a_api():
+    tentativas[0] += 1
+    given tentativas[0] smaller 2:
+        trigger "a rede oscilou"
+    yield {"ok": yes}
+
+r := Crucible.flaky(consultar_a_api, 3, 0.5)
+out r`, lang: 'df' },
   {"p": "Existe para o que depende de rede, de relógio ou de escalonamento — e **não** para esconder um bug. Por isso ele devolve o número de tentativas: um teste que precisa de três toda vez não é instável, está quebrado, e o número é o que denuncia isso."},
   {"h3": "Armadilha"},
   {"p": "`Crucible.expect(…).to_raise()` **não** captura o que `flaky` levanta ao desistir: aquilo é a própria falha de expectativa do Crucible, que é o sinal de teste reprovado — não um erro a capturar. Use `monitor`/`handle` quando quiser conferir a desistência."},
@@ -492,11 +501,16 @@ handle Error as e:
   {"h3": "As duas linhas, e as duas estão certas"},
   {"p": "É a confusão mais comum ao ler uma pilha:"},
   {"table": {"head": ["Campo", "O que é"], "rows": [["`e.line`", "onde o erro **nasceu**"], ["`quadro[\"line\"]`", "onde a **chamada** foi feita"]]}},
-  { code: `monitor:
-    media([])            // ← quadro["line"] aponta para cá
+  { code: `action media(nums):
+    soma := 0
+    cycle n in nums:
+        soma := soma + n
+    yield soma / len(nums)     // a linha 5: é aqui que divide
+
+monitor:
+    media([])            // a chamada, na linha 8
 handle Error as e:
-    assert e.line is 22  // ← dentro de 'media', no 'yield'
-    assert e.pilha[0]["line"] bigger e.line`, lang: 'df' },
+    assert e.line is 5   // dentro de 'media', no 'yield' — e não na chamada`, lang: 'df' },
   {"p": "Números diferentes, de propósito. Para **consertar** você quer o primeiro; para entender **por que** aquela ação foi chamada com aquele argumento, o segundo."},
   {"p": "Um erro numa ação declarada num arquivo e chamada de outro já reportou a linha certa com o **nome do arquivo errado** — e o trecho desenhado embaixo da seta vinha do arquivo de quem chamou. Isso manda a pessoa depurar o arquivo errado, e é o pior tipo de mensagem de erro: confiante e errada."},
   {"h3": "`handle RuntimeError` não pega um `trigger`"},

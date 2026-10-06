@@ -13,6 +13,24 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Um agregado é a única porta de escrita de um grupo de objetos. Três cobranças sustentam isso, e cada uma evita um defeito diferente."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: o agregado Pedido, com dois itens, e o repositório dele."},
+  { code: `// O contexto dos exemplos desta página: o agregado Pedido, com dois
+// itens já acrescentados, e o repositório dele.
+adopt Arcane.Dominio as D
+
+pedido := D.agregado("Pedido", "PED-7", total := 0, itens := 0)
+pedido.invariante("o total nunca e negativo",
+    lambda p => p.ler("total", 0) bigger_eq 0)
+
+mark @pedido.comando("acrescentar")
+action acrescentar(p, nome, preco):
+    p.mudar(total := p.ler("total", 0) + preco, itens := p.ler("itens", 0) + 1)
+    p.aconteceu("ItemAcrescentado", {"item": nome, "preco": preco})
+
+pedido.acrescentar("cafe", 32)
+pedido.acrescentar("pao", 18)       // total 50, dois eventos
+
+pedidos := D.repositorio("Pedido")`, lang: 'df', title: `contexto desta página` },
   {"h2": "1. O estado só muda por comando"},
   { code: `pedido := D.agregado("Pedido", "PED-7", total := 0, itens := 0)
 pedido.invariante("o total nunca e negativo",

@@ -37,20 +37,26 @@ a := Dec.de("0.1")
 b := Dec.de("0.2")
 out a + b            # 0.3`, lang: 'df' },
   {"p": "`Decimal` guarda o número em base **dez**, do jeito que foi escrito. A aritmética é a da própria linguagem — `+`, `-`, `*`, `/`, `bigger`, `is` funcionam — porque o interpretador trata valor por protocolo, e não por tipo."},
-  { code: `preco := Dec.de("19.99")
+  { code: `adopt Arcane.Decimal as Dec
+
+preco := Dec.de("19.99")
 out preco * 3                 # 59.97
 out typeof(preco)             # Decimal
 out max([Dec.de("3.10"), Dec.de("1.05")])   # 3.10`, lang: 'df' },
 
   {"h2": "Arredondar é meio-para-cima"},
-  { code: `out Dec.arredondar(Dec.de("2.5"))    # 3
+  { code: `adopt Arcane.Decimal as Dec
+
+out Dec.arredondar(Dec.de("2.5"))    # 3
 out round(2.5)                       # 2.0`, lang: 'df' },
   {"p": "O `round` embutido faz arredondamento **bancário**: 0,5 vira 0 e 2,5 vira 2. É o certo para estatística, porque não enviesa uma série longa."},
   {"p": "Para dinheiro é errado: 2,5 centavos precisam virar 3, **sempre**, ou o cliente reclama do extrato. É a mesma decisão que o pacote `moeda` já tinha tomado."},
   {"p": "Os outros modos continuam à mão: `MEIO_PAR`, `MEIO_PARA_BAIXO`, `CIMA`, `BAIXO`, `TRUNCA`, `LONGE_DO_ZERO`."},
 
   {"h2": "Repartir sem perder centavo"},
-  { code: `partes := Dec.repartir(Dec.de("10.00"), 3)
+  { code: `adopt Arcane.Decimal as Dec
+
+partes := Dec.repartir(Dec.de("10.00"), 3)
 out partes                   # [3.34, 3.33, 3.33]
 out Dec.soma(partes)         # 10.00`, lang: 'df' },
   {"p": "Três vezes 3,33 são 9,99, e o décimo real sumiu. Dividir dinheiro em partes iguais quase nunca dá partes iguais — o resto é distribuído um centavo por parte, que é como uma conta é rateada de verdade."},

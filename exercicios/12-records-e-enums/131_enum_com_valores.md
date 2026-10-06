@@ -27,15 +27,28 @@ Dentro do seu programa você quer `Moeda.Real`. Mas o banco de dados guarda
 dois mundos:
 
 ```dataforge
+enum Moeda:
+    Real := "BRL"
+    Dolar := "USD"
+    Euro := "EUR"
+
 vinda_do_banco := "EUR"
 moeda := Moeda.from_value(vinda_do_banco)     // Moeda.Euro
+out moeda
 ```
 
 E `from_value` devolve `void` para um valor desconhecido, em vez de inventar um
 membro. Combinado com `??`, isso vira um padrão limpo:
 
 ```dataforge
+enum Moeda:
+    Real := "BRL"
+    Dolar := "USD"
+    Euro := "EUR"
+
+entrada := "XYZ"
 moeda := Moeda.from_value(entrada) ?? Moeda.Real
+out moeda      // Moeda.Real — o valor desconhecido caiu no padrão
 ```
 
 ## Valores numéricos como ordem

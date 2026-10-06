@@ -7,8 +7,11 @@ prática.
 """
 
 
-def cod(texto, lang="df"):
-    return {"code": texto.strip("\n"), "lang": lang}
+def cod(texto, lang="df", title=None):
+    bloco = {"code": texto.strip("\n"), "lang": lang}
+    if title:
+        bloco["title"] = title
+    return bloco
 
 
 def consulta(texto):
@@ -49,6 +52,8 @@ busca:
  {"h2": "O esquema nasce dos seus records"},
  {"p": "Esta é a decisão que define o módulo. **Não há uma segunda linguagem de esquema ao lado da linguagem:**"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 record Usuario:
     id: Integer
     nome: String
@@ -149,6 +154,8 @@ out r["dados"]
 
  {"h2": "Tipos, a partir de records"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 record Usuario:
     id: Integer
     nome: String
@@ -177,6 +184,8 @@ Lavra.tipo(esq, Usuario, esconder := ["senha_hash"])
 
  {"h2": "Campos calculados"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action pedidos_de(usuario, args, ctx):
     yield Banco.pedidos_do_usuario(usuario.id)
 
@@ -200,6 +209,8 @@ args := {
 
  {"h2": "Enums"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 enum Estado:
     Rascunho
     Publicado := "pub"
@@ -210,6 +221,8 @@ Lavra.enum(esq, "Estado", Estado)
 
  {"h2": "Entradas: o que uma mudança recebe"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 record NovoUsuario:
     nome: String
     email: String
@@ -227,6 +240,8 @@ Lavra.mudanca(esq, "criarUsuario", "Usuario!",
 
  {"h2": "Escalares próprios"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 adopt Arcane.Time as Time
 
 Lavra.escalar(esq, "Data",
@@ -239,6 +254,8 @@ Lavra.escalar(esq, "Data",
  {"h2": "Contratos"},
  {"p": "Um **contrato** são campos que vários tipos prometem ter. Quem consulta pede os campos do contrato e recebe de qualquer um dos que o cumprem."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
 Lavra.tipo(esq, Video, cumpre := ["Conteudo"])
 
@@ -262,6 +279,8 @@ busca:
  {"h2": "Uniões"},
  {"p": "Uma **união** é quando o campo devolve um de vários tipos que não têm nada em comum — o resultado de uma busca, por exemplo."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.uniao(esq, "Achado", ["Usuario", "Produto", "Artigo"],
     resolve_tipo := classificar)
 """),
@@ -277,10 +296,14 @@ busca:
  {"p": "A diferença para o contrato: uma união **não tem campos próprios**. Não dá para pedir `id` direto dela, porque não há promessa de que todos os membros tenham `id`."},
 
  {"h2": "Fechar o esquema"},
- cod("Lavra.conferir(esq)"),
+ cod("""adopt Arcane.Lavra as Lavra
+
+Lavra.conferir(esq)"""),
  {"p": "Confere que todo tipo citado existe, que todo contrato é cumprido, que toda união aponta para tipos reais, e que há ao menos uma busca. Roda na **montagem**: um esquema que não fecha derruba a subida, e não a consulta de alguém."},
  {"h2": "O esquema em texto"},
- cod("out Lavra.texto_do_esquema(esq)"),
+ cod("""adopt Arcane.Lavra as Lavra
+
+out Lavra.texto_do_esquema(esq)"""),
  {"p": "Serve para **versionar**. Um esquema em arquivo entra no diff, e uma mudança que quebra o cliente aparece na revisão em vez de na produção. É o mesmo texto que `GET /lavra` devolve."},
 ]},
 
@@ -379,6 +402,8 @@ busca Painel($id: Integer!, $limite: Integer := 3):
             numero
 """),
  cod("""
+adopt Arcane.Lavra as Lavra
+
 r := Lavra.executar(esq, consulta, variaveis := {"id": 7})
 """),
  {"table": {"head": ["Declaração", "O que acontece se não vier"], "rows": [
@@ -400,6 +425,8 @@ busca Talvez($detalhado: Boolean!):
  {"p": "`@incluir(se:)` põe o campo quando a condição é verdadeira; `@pular(se:)` tira. Servem para uma consulta só atender a duas telas — a compacta e a completa — sem duas versões dela para divergirem."},
  {"p": "Diretivas próprias entram no esquema:"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action so_admin(args, ctx):
     yield ctx["papel"] is "admin"
 
@@ -445,6 +472,8 @@ erro: 'Usuario' não tem o campo 'nomee'
 "blocos": [
  {"p": "Um **resolvedor** é a ação que responde por um campo. Ele recebe o objeto pai, os argumentos e o contexto — e devolve o valor."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action pedidos_de(usuario, args, ctx):
     yield Banco.pedidos(usuario.id, limite := args["limite"])
 
@@ -472,6 +501,8 @@ resposta: dados, erros, extensoes
  {"h2": "O contexto"},
  {"p": "O contexto é o que atravessa a consulta inteira: quem pediu, a conexão do banco, o rastro. Ele é montado **por pedido** e morre com ele."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action contexto_de(req):
     token := req["headers"]["authorization"] ?? ""
     yield {
@@ -573,6 +604,8 @@ busca:
  {"h2": "O lote, em uma frase"},
  {"p": "O resolvedor não **busca** — ele **pede**. Os pedidos feitos na mesma volta são juntados num só, e cada um recebe a sua parte."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action buscar_clientes(ids):
     yield Banco.varios(ctx["banco"], "clientes", ids)
 
@@ -582,6 +615,8 @@ action cliente_do_pedido(pedido, args, ctx):
 Lavra.campo(esq, "Pedido", "cliente", "Cliente!", resolve := cliente_do_pedido)
 """),
  cod("""
+adopt Arcane.Lavra as Lavra
+
 ctx := Lavra.contexto({"banco": conexao})
 _ := Lavra.lote(ctx, "clientes", buscar_clientes)
 
@@ -603,6 +638,8 @@ out r["extensoes"]["lotes"]
  {"h2": "Paginação por cursor"},
  {"p": "Paginar por posição (`pule 20, traga 20`) parece mais simples e quebra do jeito mais difícil de ver: se alguém insere uma linha entre a página 1 e a 2, **um item desaparece** — ele desceu para a posição que já foi lida."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action pedidos_de(usuario, args, ctx):
     todos := Banco.pedidos(usuario.id)
     yield Lavra.pagina(todos, primeiros := args["primeiros"],
@@ -640,13 +677,18 @@ busca:
  {"h2": "O custo de uma consulta"},
  {"p": "Nem toda consulta custa o mesmo, e o tamanho do texto não diz nada: três linhas pedindo uma lista de mil itens custam mais que trinta linhas de campos escalares."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.campo(esq, "Usuario", "relatorio", "Relatorio!",
     resolve := gerar_relatorio, custo := 50)
 
 Lavra.limites(esq, complexidade := 1000)
 """),
  {"p": "Um campo que devolve lista multiplica o custo do que vem dentro pelo argumento de limite — e, sem limite declarado, por dez. É o que faz `pedidos { itens { produto { … } } }` custar caro sem que ninguém precise contar à mão."},
- cod("""out r["extensoes"]""", "df"),
+ cod("""adopt Arcane.Lavra as Lavra
+
+r := Lavra.executar(esq, consulta)
+out r["extensoes"]""", "df"),
  cod("""{ms: 12.4, campos: 143, profundidade: 4, complexidade: 260,
  lotes: {clientes: {chamadas: 1, chaves: 50, economia: 49}}}""", "text"),
 ]},
@@ -669,6 +711,8 @@ given len(problemas) bigger 0:
 
  {"h2": "Os três limites"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.limites(esq,
     profundidade := 8,      // quantos níveis a consulta pode descer
     complexidade := 1000,   // o custo somado
@@ -695,6 +739,8 @@ Lavra.montar(api, esq, "/lavra")
 
  {"h2": "Introspecção em produção"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.introspeccao(esq, no)
 """),
  {"p": "Um esquema exposto é um mapa do que existe para quem for procurar: nomes de campos internos, o tipo que só aparece no fluxo de pagamento, o argumento que ninguém deveria descobrir. Quem precisa do esquema é o time, e ele pode lê-lo do repositório."},
@@ -787,6 +833,8 @@ ignite api
 
  {"h2": "O contexto vem do pedido"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action contexto_de(req):
     yield {
         "usuario": autenticar(req["headers"]["authorization"] ?? ""),
@@ -801,10 +849,14 @@ Lavra.montar(api, esq, "/lavra", contexto_de := contexto_de)
 
  {"h2": "Um servidor só para o esquema"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.servir(esq, porta := 8080, contexto_de := contexto_de)
 """),
  {"p": "Sobe e bloqueia. Para teste, `Lavra.em_segundo_plano` devolve `(app, porta)` e não bloqueia:"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 par := Lavra.em_segundo_plano(esq)
 app := par[0]
 porta := par[1]
@@ -815,6 +867,8 @@ defer:
  {"h2": "Assinaturas"},
  {"p": "Uma assinatura é o servidor **empurrando** cada novo valor. O transporte é WebSocket, e o formato de cada mensagem é o mesmo de uma resposta comum."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 novos := Lavra.fonte("pedidos")
 
 action pedido_criado(raiz, args, ctx):
@@ -848,33 +902,41 @@ assinatura:
 
  {"h2": "Consultar outro serviço"},
  cod("""
-c := Lavra.cliente("http://contas.interno/lavra",
+adopt Arcane.Lavra as Lavra
+
+// um servidor de verdade, numa porta livre — o mesmo que estaria em outra máquina
+par := Lavra.em_segundo_plano(esq)
+
+c := Lavra.cliente($"http://127.0.0.1:{par[1]}/lavra",
     cabecalhos := {"Authorization": $"Bearer {token}"})
 
 r := c.consultar(\"\"\"
 busca Um($id: Integer!):
     usuario(id: $id):
         nome
-\"\"\", {"id": 7})
+\"\"\", {"id": 1})
 
 out r["dados"]["usuario"]["nome"]
+Lavra.parar(par[0])
 """),
  {"p": "O cliente é fino de propósito: monta o corpo, chama a [Malha](/docs/tecnicas/microservicos) e lê a resposta. Retentativa com recuo, disjuntor, propagação de rastro e idempotência já estão resolvidos lá."},
  {"callout": {"tipo": "atencao", "titulo": "status 0 é o caso honesto",
               "texto": "Uma chamada de rede tem três desfechos, e o terceiro é **não se sabe**. O cliente devolve um erro de código `rede` nesse caso, em vez de dizer que falhou — colapsar os dois faria quem chama repetir uma cobrança."}},
 
  {"h2": "Testar sem socket"},
- cod('''
+ cod("""
+adopt Arcane.Lavra as Lavra
+
 c := Lavra.local(esq)
 
-dados := c.dados("""
+dados := c.dados(\"\"\"
 busca:
     usuario(id: 1):
         nome
-""")
+\"\"\")
 
 assert dados["usuario"]["nome"] is "Ana"
-'''),
+"""),
  {"p": "`Lavra.local` tem o **mesmo contrato** do cliente remoto, sem rede. É o que torna barato o teste de quem consome — e o que permite trocar um pelo outro sem mudar o código que usa."},
 ]},
 
@@ -902,6 +964,8 @@ Lavra.montar(api, portao.esquema, "/lavra")
  {"h2": "O campo que atravessa"},
  {"p": "`Usuario` é de contas; `Pedido` é de vendas. O campo `usuario.pedidos` não pertence a nenhum dos dois sozinho — ele é a fronteira, e é declarado como **extensão**:"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 action pedidos_do_usuario(usuario, args, ctx):
     yield Lavra.pedir(ctx, "pedidos_por_usuario", usuario["id"])
 
@@ -934,6 +998,8 @@ erro: 'Usuario' é declarado por 'contas' e por 'perfis'.
 
  {"h2": "De onde vem cada campo"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 out Lavra.mapa(portao)
 """),
  cod("""
@@ -1001,6 +1067,8 @@ Lavra.campo(esq, "Produto", "preco_final", "Float!",
 
  {"h2": "CRUD completo"},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 // ── ler ──
 Lavra.busca(esq, "produto", "Produto", args := {"id": "Integer!"},
     resolve := lambda r, a, ctx => Banco.achar(ctx["banco"], "produtos", a["id"]))
@@ -1079,16 +1147,26 @@ crucible "usuario":
    "**A consulta guardada ainda vale.** Valide cada arquivo de `consultas/` contra o esquema atual; é assim que uma mudança que quebra o cliente aparece na CI.",
  ]},
  cod("""
+adopt Arcane.IO as IO
+adopt Arcane.Lavra as Lavra
+
+// cada consulta que o app manda de verdade, guardada em consultas/
+IO.mkdir("consultas")
+IO.write("consultas/usuario.lavra", "busca:\\n    usuario(id: 1):\\n        nome\\n")
+
+// no projeto, o esquema vem de E.montar(); aqui, do contexto acima
 crucible "as consultas guardadas ainda valem":
     cycle arquivo in IO.list_dir("consultas"):
         trial arquivo:
-            problemas := Lavra.validar(E.montar(), IO.read($"consultas/{arquivo}"))
+            problemas := Lavra.validar(esq, IO.read($"consultas/{arquivo}"))
             assert len(problemas) is 0, $"{arquivo}: {problemas}"
 """),
 
  {"h2": "Documentação"},
  {"p": "A do esquema sai do esquema — `descricao` em cada campo, e `Lavra.descrever` ou `Lavra.texto_do_esquema` para lê-la. Uma página escrita à mão ao lado envelheceria em silêncio, que é o defeito que este projeto persegue em todo lugar."},
  cod("""
+adopt Arcane.Lavra as Lavra
+
 Lavra.campo(esq, "Produto", "preco_final", "Float!",
     args := {"cupom": "String"},
     resolve := preco_de,
@@ -1151,3 +1229,26 @@ dataforge devops ci
  ]},
 ]},
 ]
+
+# ══════════════════════════════════════════════════════════════
+#  O contexto das páginas de referência
+# ══════════════════════════════════════════════════════════════
+#
+# Cada bloco destas páginas mostra UMA chamada sobre um esquema montado
+# em outro lugar. Repetir a montagem em cada bloco enterraria a chamada
+# que ele explica; omiti-la deixava os blocos sem como rodar — e
+# `tools/executar_docs.py` roda todos. O contexto é um bloco VISÍVEL,
+# com título próprio, que o executor antepõe aos demais da página.
+
+CONTEXTO = '// O contexto dos exemplos desta página: a loja, os dados e o banco de\n// exemplo que os resolvedores consultam. Num projeto, cada parte mora no\n// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.\nadopt Kiln\nadopt Arcane.Lavra as Lavra\n\nrecord Usuario:\n    id: Integer\n    nome: String\n    email: String\n\nrecord Cliente:\n    id: Integer\n    nome: String\n\nrecord Pedido:\n    id: Integer\n    numero: Integer\n    total: Float\n    cliente_id: Integer\n\nrecord Produto:\n    id: Integer\n    nome: String\n    preco: Float\n\nrecord Relatorio:\n    linhas: Integer\n\nrecord Artigo:\n    id: Integer\n    titulo: String\n\nrecord Video:\n    id: Integer\n    titulo: String\n    minutos: Integer\n\nusuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]\npedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]\nprodutos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]\n\n// O banco de exemplo: as mesmas perguntas que um banco de verdade\n// responderia, sobre as listas acima.\nblueprint BancoDeExemplo:\n    action pedidos(usuario_id, limite := 10):\n        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]\n    action pedidos_do_usuario(usuario_id):\n        yield self.pedidos(usuario_id)\n    action varios(_conexao, _tabela, ids):\n        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]\n    action achar(_conexao, _tabela, id):\n        achados := [p cycle p in produtos given p.id is id]\n        yield achados[0] given len(achados) bigger 0 otherwise void\n    action inserir(_conexao, _tabela, dados):\n        yield dados\n\nBanco := spawn BancoDeExemplo()\nconexao := "banco-de-exemplo"\ntoken := "token-de-exemplo"\n\naction autenticar(_token):\n    yield {"id": 1, "papel": "admin"}\n\naction achar_usuario(raiz, args, ctx):\n    achados := [u cycle u in usuarios given u.id is args["id"]]\n    yield achados[0] given len(achados) bigger 0 otherwise void\n\naction criar(raiz, args, ctx):\n    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])\n\naction classificar(valor, ctx):\n    yield typeof(valor)\n\naction gerar_relatorio(usuario, args, ctx):\n    yield Relatorio(len(pedidos))\n\naction preco_de(produto, args, ctx):\n    yield produto.preco\n\naction buscar_clientes(ids):\n    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]\n\nesq := Lavra.esquema("loja")\nLavra.tipo(esq, Usuario)\nLavra.tipo(esq, Cliente)\nLavra.tipo(esq, Pedido)\nLavra.tipo(esq, Produto)\nLavra.tipo(esq, Relatorio)\nLavra.campo(esq, "Usuario", "nome", "String!")\nLavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)\n\nconsulta := """\nbusca Um($id: Integer!):\n    usuario(id: $id):\n        nome\n"""\n\nserver api on 0:\n    route GET "/saude":\n        respond json {"ok": yes}'
+
+#: O que só uma página usa fica fora da base.
+EXTRAS = {'/docs/lavra/federacao': '\n// A federação junta esquemas de serviços diferentes num portão só.\nportao := Lavra.portao()\nLavra.juntar(portao, "contas", esq)\n', '/docs/lavra/pratica': '\naction listar_produtos(raiz, args, ctx):\n    yield Lavra.pagina(produtos, primeiros := args["primeiros"], depois := args["depois"])\n\naction criar_produto(raiz, args, ctx):\n    yield Produto(len(produtos) + 1, args["dados"]["nome"], args["dados"]["preco"])\n\naction alterar_produto(raiz, args, ctx):\n    yield produtos[0]\n\naction apagar_produto(raiz, args, ctx):\n    yield yes\n', '/docs/lavra/desempenho': '\n// A consulta desta página: os pedidos, e o cliente de cada um.\nLavra.campo(esq, "Pedido", "numero", "Integer!")\nLavra.busca(esq, "pedidos", "[Pedido!]!",\n    args := {"limite": {"tipo": "Integer", "padrao": 20}},\n    resolve := lambda r, a, c => pedidos[0:a["limite"]])\n\nconsulta := """\nbusca:\n    pedidos(limite: 50):\n        numero\n        cliente:\n            nome\n"""\n'}
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href.startswith("/docs/lavra/"),
+    lambda href: CONTEXTO + EXTRAS.get(href, "").rstrip("\n"),
+    "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está.")

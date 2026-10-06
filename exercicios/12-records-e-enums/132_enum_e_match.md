@@ -10,15 +10,23 @@ estados onde só as transições declaradas são possíveis.
 Enum e `match` foram feitos um para o outro:
 
 ```dataforge
-match luz:
-    point Semaforo.Vermelho:
-        yield "frear"
-    point Semaforo.Amarelo:
-        yield "reduzir"
-    point Semaforo.Verde:
-        yield "acelerar"
-    default:
-        yield "estado desconhecido"
+enum Semaforo:
+    Vermelho
+    Amarelo
+    Verde
+
+action acao_para(luz):
+    match luz:
+        point Semaforo.Vermelho:
+            yield "frear"
+        point Semaforo.Amarelo:
+            yield "reduzir"
+        point Semaforo.Verde:
+            yield "acelerar"
+        default:
+            yield "estado desconhecido"
+
+out acao_para(Semaforo.Amarelo)    // reduzir
 ```
 
 `point Semaforo.Vermelho` é um **padrão de valor**: casa por igualdade com aquele

@@ -30,7 +30,9 @@ O `:id` é um **parâmetro de caminho**, disponível em `req["params"]["id"]` �
 texto, sempre. Converta antes de comparar:
 
 ```dataforge
+req := {"params": {"id": "42"}}
 id := cast req["params"]["id"] as Integer
+out id + 1      // 43
 ```
 
 ## O par requisição/resposta

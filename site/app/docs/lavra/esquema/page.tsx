@@ -13,8 +13,112 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "O esquema é **tudo o que a consulta pode pedir**, e quem responde por cada parte. Ele é montado uma vez, na subida, e conferido inteiro antes de a primeira consulta chegar."},
+  {"p": "Os exemplos desta página partem do contexto abaixo: a loja, os dados e um banco de exemplo. Num projeto, cada parte mora no seu arquivo; aqui ficam juntas para que todo bloco rode como está."},
+  { code: `// O contexto dos exemplos desta página: a loja, os dados e o banco de
+// exemplo que os resolvedores consultam. Num projeto, cada parte mora no
+// seu arquivo; aqui ficam juntas para que todo bloco abaixo rode.
+adopt Kiln
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+    email: String
+
+record Cliente:
+    id: Integer
+    nome: String
+
+record Pedido:
+    id: Integer
+    numero: Integer
+    total: Float
+    cliente_id: Integer
+
+record Produto:
+    id: Integer
+    nome: String
+    preco: Float
+
+record Relatorio:
+    linhas: Integer
+
+record Artigo:
+    id: Integer
+    titulo: String
+
+record Video:
+    id: Integer
+    titulo: String
+    minutos: Integer
+
+usuarios := [Usuario(1, "Ana", "ana@forja.co"), Usuario(2, "Bia", "bia@forja.co")]
+pedidos := [Pedido(1, 101, 80.0, 1), Pedido(2, 102, 35.5, 2), Pedido(3, 103, 12.0, 1)]
+produtos := [Produto(1, "Café", 18.0), Produto(2, "Leite", 6.5)]
+
+// O banco de exemplo: as mesmas perguntas que um banco de verdade
+// responderia, sobre as listas acima.
+blueprint BancoDeExemplo:
+    action pedidos(usuario_id, limite := 10):
+        yield [p cycle p in pedidos given p.cliente_id is usuario_id][0:limite]
+    action pedidos_do_usuario(usuario_id):
+        yield self.pedidos(usuario_id)
+    action varios(_conexao, _tabela, ids):
+        yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+    action achar(_conexao, _tabela, id):
+        achados := [p cycle p in produtos given p.id is id]
+        yield achados[0] given len(achados) bigger 0 otherwise void
+    action inserir(_conexao, _tabela, dados):
+        yield dados
+
+Banco := spawn BancoDeExemplo()
+conexao := "banco-de-exemplo"
+token := "token-de-exemplo"
+
+action autenticar(_token):
+    yield {"id": 1, "papel": "admin"}
+
+action achar_usuario(raiz, args, ctx):
+    achados := [u cycle u in usuarios given u.id is args["id"]]
+    yield achados[0] given len(achados) bigger 0 otherwise void
+
+action criar(raiz, args, ctx):
+    yield Usuario(len(usuarios) + 1, args["dados"]["nome"], args["dados"]["email"])
+
+action classificar(valor, ctx):
+    yield typeof(valor)
+
+action gerar_relatorio(usuario, args, ctx):
+    yield Relatorio(len(pedidos))
+
+action preco_de(produto, args, ctx):
+    yield produto.preco
+
+action buscar_clientes(ids):
+    yield [Cliente(u.id, u.nome) cycle u in usuarios given u.id in ids]
+
+esq := Lavra.esquema("loja")
+Lavra.tipo(esq, Usuario)
+Lavra.tipo(esq, Cliente)
+Lavra.tipo(esq, Pedido)
+Lavra.tipo(esq, Produto)
+Lavra.tipo(esq, Relatorio)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar_usuario)
+
+consulta := """
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+"""
+
+server api on 0:
+    route GET "/saude":
+        respond json {"ok": yes}`, lang: 'df', title: `contexto desta página` },
   {"h2": "Tipos, a partir de records"},
-  { code: `record Usuario:
+  { code: `adopt Arcane.Lavra as Lavra
+
+record Usuario:
     id: Integer
     nome: String
     email: String
@@ -30,7 +134,9 @@ Lavra.tipo(esq, Usuario, esconder := ["senha_hash"])`, lang: 'df' },
   {"p": "O `!` não é decoração: ele muda o que acontece quando o resolvedor falha. Um campo que admite `void` vira `void` e o resto da resposta segue; um `!` **sobe** o erro para o pai, e daí para cima, até achar alguém que admita `void`."},
   {"p": "É a única forma de a promessa do `!` valer alguma coisa. Se um `String!` pudesse voltar vazio, o cliente teria de conferir cada campo mesmo assim — e aí o `!` não diria nada."},
   {"h2": "Campos calculados"},
-  { code: `action pedidos_de(usuario, args, ctx):
+  { code: `adopt Arcane.Lavra as Lavra
+
+action pedidos_de(usuario, args, ctx):
     yield Banco.pedidos_do_usuario(usuario.id)
 
 Lavra.campo(esq, "Usuario", "pedidos", "[Pedido!]!",
@@ -46,14 +152,18 @@ Lavra.campo(esq, "Usuario", "pedidos", "[Pedido!]!",
 }`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "Sem padrão é diferente de padrão void", "texto": "Um argumento **sem** padrão é exigido quando o tipo é `!`. Um **com** padrão `void` já tem resposta. Os dois casos existem, e confundi-los faz um campo obrigatório passar despercebido."}},
   {"h2": "Enums"},
-  { code: `enum Estado:
+  { code: `adopt Arcane.Lavra as Lavra
+
+enum Estado:
     Rascunho
     Publicado := "pub"
 
 Lavra.enum(esq, "Estado", Estado)`, lang: 'df' },
   {"p": "O `enum` da linguagem entra direto. A consulta escreve o **nome** (`Publicado`), e o resolvedor recebe o **valor** (`\"pub\"`). A tradução é do esquema, e é o que permite trocar o valor guardado no banco sem quebrar quem consulta."},
   {"h2": "Entradas: o que uma mudança recebe"},
-  { code: `record NovoUsuario:
+  { code: `adopt Arcane.Lavra as Lavra
+
+record NovoUsuario:
     nome: String
     email: String
 
@@ -66,7 +176,9 @@ Lavra.mudanca(esq, "criarUsuario", "Usuario!",
   {"p": "Entrada e saída são tipos **diferentes**, de propósito. O `Usuario` que sai tem `id` e `criado_em`; o que entra não tem nem um nem outro. Usar o mesmo tipo nos dois lados obrigaria a marcar metade dos campos como opcionais — e aí nenhum deles seria conferido."},
   {"callout": {"tipo": "atencao", "titulo": "Campo desconhecido é recusado, não ignorado", "texto": "Uma entrada com `emial` falha, e diz quais campos existem. Ignorar o campo com o nome quase certo faria o dado **não chegar**, sem nada denunciando."}},
   {"h2": "Escalares próprios"},
-  { code: `adopt Arcane.Time as Time
+  { code: `adopt Arcane.Lavra as Lavra
+
+adopt Arcane.Time as Time
 
 Lavra.escalar(esq, "Data",
     serializa := lambda d => Time.format(d, "%Y-%m-%d"),
@@ -75,7 +187,9 @@ Lavra.escalar(esq, "Data",
   {"p": "Um escalar próprio é onde entra o que a linguagem não tem como primitivo: `Data`, `Dinheiro`, `Email`, `CPF`. A validação vive no `desserializa` e vale para **todo** campo daquele tipo, em vez de espalhada por cada resolvedor."},
   {"h2": "Contratos"},
   {"p": "Um **contrato** são campos que vários tipos prometem ter. Quem consulta pede os campos do contrato e recebe de qualquer um dos que o cumprem."},
-  { code: `Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.tipo(esq, Artigo, cumpre := ["Conteudo"])
 Lavra.tipo(esq, Video, cumpre := ["Conteudo"])
 
 action que_tipo(valor, ctx):
@@ -92,7 +206,9 @@ Lavra.contrato(esq, "Conteudo", {"id": "Integer", "titulo": "String"},
   {"callout": {"tipo": "dica", "titulo": "O contrato é conferido na montagem", "texto": "Um tipo que declara cumprir um contrato e não tem um dos campos dele **para o `Lavra.conferir`** — e não a primeira consulta que por acaso pedir aquele campo, meses depois, em produção."}},
   {"h2": "Uniões"},
   {"p": "Uma **união** é quando o campo devolve um de vários tipos que não têm nada em comum — o resultado de uma busca, por exemplo."},
-  { code: `Lavra.uniao(esq, "Achado", ["Usuario", "Produto", "Artigo"],
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.uniao(esq, "Achado", ["Usuario", "Produto", "Artigo"],
     resolve_tipo := classificar)`, lang: 'df' },
   { code: `busca:
     buscar(termo: "forja"):
@@ -103,10 +219,14 @@ Lavra.contrato(esq, "Conteudo", {"id": "Integer", "titulo": "String"},
             preco`, lang: 'lavra' },
   {"p": "A diferença para o contrato: uma união **não tem campos próprios**. Não dá para pedir `id` direto dela, porque não há promessa de que todos os membros tenham `id`."},
   {"h2": "Fechar o esquema"},
-  { code: `Lavra.conferir(esq)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+Lavra.conferir(esq)`, lang: 'df' },
   {"p": "Confere que todo tipo citado existe, que todo contrato é cumprido, que toda união aponta para tipos reais, e que há ao menos uma busca. Roda na **montagem**: um esquema que não fecha derruba a subida, e não a consulta de alguém."},
   {"h2": "O esquema em texto"},
-  { code: `out Lavra.texto_do_esquema(esq)`, lang: 'df' },
+  { code: `adopt Arcane.Lavra as Lavra
+
+out Lavra.texto_do_esquema(esq)`, lang: 'df' },
   {"p": "Serve para **versionar**. Um esquema em arquivo entra no diff, e uma mudança que quebra o cliente aparece na revisão em vez de na produção. É o mesmo texto que `GET /lavra` devolve."},
 ];
 

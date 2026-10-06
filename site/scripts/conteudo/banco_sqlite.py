@@ -74,7 +74,9 @@ Banco.query(db, $"SELECT * FROM produtos WHERE sku = '{sku}'")""", "lang": "df"}
 
  {"h2": "Escrita que não duplica"},
  {"p": "O catálogo que chega por CSV toda noite, o cliente que se cadastra duas vezes, o produto que dois caixas lançam ao mesmo tempo:"},
- {"code": """Banco.upsert(db, "produtos", dados, "sku")      // "inserido" ou "atualizado"
+ {"code": """adopt Arcane.Database as Banco
+
+Banco.upsert(db, "produtos", dados, "sku")      // "inserido" ou "atualizado"
 
 r := Banco.upsert_many(db, "produtos", lote, "sku")
 out $"{r["inseridos"]} novos, {r["atualizados"]} atualizados\"""", "lang": "df"},
@@ -156,7 +158,9 @@ Banco.vacuum(db)                  // devolve o espaço das linhas apagadas""", "
  {"p": "O que a trava **não** protege é a lógica de quem lê-e-depois-escreve. Para isso, `increment`, `upsert` e `transacao`."},
 
  {"h2": "Testar"},
- {"code": """db := Banco.memory()     // em memória, some ao terminar""", "lang": "df"},
+ {"code": """adopt Arcane.Database as Banco
+
+db := Banco.memory()     // em memória, some ao terminar""", "lang": "df"},
  {"p": "E, para que um teste que grava não seja visto pelo seguinte, [`Crucible.banco(db)`](/docs/tecnicas/instantaneos) abre uma transação e a desfaz no fim de cada trial."},
 ]},
 
@@ -493,7 +497,9 @@ action painel():
  {"p": "Num sistema em produção o banco tem dado dentro. Trocar o `create_table` no código não muda a tabela que já existe, e apagar e recriar perde tudo."},
 
  {"h2": "A lista, com ida e volta"},
- {"code": """steady MIGRACOES := [
+ {"code": """adopt Arcane.Database as Banco
+
+steady MIGRACOES := [
     {
         "version": 1,
         "description": "clientes",
@@ -534,7 +540,9 @@ V.subir(porta := 8501)""", "lang": "df"},
  {"callout": {"tipo": "atencao", "titulo": "Sem `down`, o rollback para com erro", "texto": "Pular em silêncio deixaria o banco num estado que **nenhuma versão descreve** — nem a anterior, nem a nova. Descobrir isso depois é pior que o erro agora."}},
 
  {"h2": "O dado sobrevive"},
- {"code": """Banco.insert(db, "clientes", {"nome": "Ana", "email": "ana@exemplo.br"})
+ {"code": """adopt Arcane.Database as Banco
+
+Banco.insert(db, "clientes", {"nome": "Ana", "email": "ana@exemplo.br"})
 
 steady MAIS := [...MIGRACOES, {
     "version": 3, "description": "telefone",
@@ -563,10 +571,37 @@ Banco.integrity(db)""", "lang": "df"},
  {"p": "E o SQLite não desfaz DDL dentro de transação de forma confiável em todas as versões: o backup é a rede de segurança real, não o `rollback`."},
 
  {"h2": "Comparar dois ambientes"},
- {"code": """// em produção
+ {"code": """adopt Arcane.IO as IO
+adopt Arcane.Database as Banco
+
+prod := Banco.connect("prod.db")    // a conexão de produção
+dev := Banco.connect("dev.db")      // a sua
+
+// em produção
 IO.write("schema-prod.sql", Banco.schema_sql(prod))
 // no seu
 IO.write("schema-dev.sql", Banco.schema_sql(dev))""", "lang": "df"},
  {"p": "Um `diff` entre os dois mostra o que falta migrar. É o jeito mais direto de descobrir que alguém alterou o banco à mão."},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+com_contexto(
+    PAGINAS, lambda href: href.startswith("/docs/tecnicas/banco-de-dados"), '''
+adopt Kiln
+adopt Arcane.Database as Banco
+
+// um banco em memória com as tabelas que os exemplos usam
+db := Banco.connect(":memory:")
+Banco.execute(db, "CREATE TABLE produtos (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)")
+Banco.execute(db, "CREATE TABLE vendas (vendedor TEXT, categoria TEXT, valor REAL, quando TEXT)")
+Banco.execute(db, "INSERT INTO vendas VALUES ('ana', 'cafe', 120.0, '2026-09-01'), ('rui', 'cha', 80.0, '2026-09-02'), ('ana', 'cafe', 45.0, '2026-09-03')")
+
+dados := {"sku": "CAF-1", "nome": "Café", "preco": 18.0}
+lote := [{"sku": "CAF-1", "nome": "Café", "preco": 19.0},
+         {"sku": "LEI-1", "nome": "Leite", "preco": 6.5}]
+
+app := Kiln.forge("livraria")
+''', "Os exemplos desta página usam o banco e o app abaixo.")

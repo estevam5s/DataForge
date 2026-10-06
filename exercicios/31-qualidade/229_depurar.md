@@ -60,11 +60,16 @@ Cada quadro é um vault com `name`, `line`, `column` e `file`. O `file`
 | `quadro["line"]` | onde a **chamada** foi feita |
 
 ```dataforge
+action media(nums):
+    soma := 0
+    cycle n in nums:
+        soma := soma + n
+    yield soma / len(nums)     // a linha 5: é aqui que divide
+
 monitor:
-    media([])            // ← quadro["line"] aponta para cá
+    media([])            // a chamada, na linha 8
 handle Error as e:
-    assert e.line is 22  // ← dentro de 'media', no 'yield'
-    assert e.pilha[0]["line"] bigger e.line
+    assert e.line is 5   // dentro de 'media', no 'yield' — e não na chamada
 ```
 
 Números diferentes, de propósito. Para **consertar** você quer o

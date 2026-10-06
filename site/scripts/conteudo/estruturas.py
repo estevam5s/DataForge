@@ -15,6 +15,7 @@ PAGINAS = [
    ["`Arcane.Estrutura`", "campos nomeados, alinhamento, janela, ponteiro", "não fala com o C — para isso é o `Arcane.C`"]]}},
  {"p": "Ler o cabeçalho de um PNG não deveria exigir `ctypes`."},
  {"code": """adopt Arcane.Estrutura as Est
+adopt Arcane.Bytes as Bytes
 
 steady Cabecalho := Est.definir("Cabecalho", [
     ["magia", "u32"],
@@ -22,15 +23,19 @@ steady Cabecalho := Est.definir("Cabecalho", [
     ["registros", "u16"]
 ], ordem := "rede")
 
+dados := Bytes.empacotar(">u32 u16 u16", 3405691582, 2, 40)   // os 8 bytes do começo de um arquivo
+
 c := Cabecalho.ler(dados)
-out c["versao"]""", "lang": "df"},
+out c["versao"]      // 2""", "lang": "df"},
 
  {"h2": "A ordem dos bytes é obrigatória"},
  {"callout": {"tipo": "atencao", "titulo": "Sem ela, o mesmo arquivo dá dois valores",
               "texto": "E nenhuma das duas máquinas falha. É a mesma cobrança do `Arcane.Bytes`, e pelo mesmo motivo. `\"rede\"` é big-endian — o de todo formato de arquivo e todo protocolo; `\"intel\"` é little-endian."}},
 
  {"h2": "O alinhamento é declarado, e conferido"},
- {"code": """Alinhado := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]])
+ {"code": """adopt Arcane.Estrutura as Est
+
+Alinhado := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]])
 Junto := Est.definir("Pacote", [["a", "u8"], ["b", "u32"]],
     empacotado := yes)
 
@@ -57,7 +62,9 @@ out Junto.tamanho                  // 5""", "lang": "df"},
 "description": "O bloco que sabe dizer quando acabou, e a janela que lê e escreve sem copiar.",
 "blocos": [
  {"h2": "O bloco"},
- {"code": """b := Est.bloco(64)          // 64 bytes zerados
+ {"code": """adopt Arcane.Estrutura as Est
+
+b := Est.bloco(64)          // 64 bytes zerados
 c := Est.de_bytes(dados)    // a partir do que já existe
 
 out len(b)
@@ -65,7 +72,9 @@ b.liberar()                 // marca o fim""", "lang": "df"},
  {"p": "`liberar()` não devolve memória ao sistema — quem faz isso é o CPython. O que ele faz é **marcar**: a partir dali, toda janela e todo ponteiro sobre este bloco levantam em vez de ler. É idempotente, como o `soltar` do `Arcane.Posse`: um `liberar` no `defer` e no caminho de erro não pode virar erro."},
 
  {"h2": "A janela não copia"},
- {"code": """j := Est.janela(arquivo, Registro, deslocamento := 8)
+ {"code": """adopt Arcane.Estrutura as Est
+
+j := Est.janela(arquivo, Registro, deslocamento := 8)
 
 out j.ler("preco")
 j.escrever("quantidade", 7)     // muda O BLOCO
@@ -74,7 +83,9 @@ j["ativo"] := yes               // o mesmo, por índice""", "lang": "df"},
               "texto": "Copiar um registro de 4 KB para ler um campo de 2 bytes é o que faz um parser de arquivo grande levar minutos. `j.vault()` existe para quando a cópia é o que se quer — e ela deixa de acompanhar o bloco a partir dali."}},
 
  {"h2": "Percorrer um arquivo de registros"},
- {"code": """linhas := Est.janelas(arquivo, Registro,
+ {"code": """adopt Arcane.Estrutura as Est
+
+linhas := Est.janelas(arquivo, Registro,
     deslocamento := Cabecalho.tamanho)
 
 cycle linha in linhas:
@@ -98,7 +109,9 @@ cycle linha in linhas:
 "description": "Aritmética por elemento, cast, distância — e as duas formas de um ponteiro não valer nada.",
 "blocos": [
  {"h2": "Andar por elemento, e não por byte"},
- {"code": """p := Est.ponteiro(numeros, "u32")
+ {"code": """adopt Arcane.Estrutura as Est
+
+p := Est.ponteiro(numeros, "u32")
 
 out p.ler()
 out p.mais(1).ler()          // o PRÓXIMO u32
@@ -107,20 +120,29 @@ out p.cluster(4)             // os quatro a partir daqui""", "lang": "df"},
  {"p": "`p + 1` num `u32*` do C anda quatro bytes. Andar um byte é um índice, não um ponteiro — e é a conta que quem escreve C faz o tempo todo. `p.distancia(q)` responde na mesma unidade, e é recusada entre tipos diferentes: a conta é em elementos, e dois tipos têm tamanhos diferentes."},
 
  {"h2": "O cast"},
- {"code": """p.como("u8").mais(3).ler()   // os mesmos bytes, outro tipo""", "lang": "df"},
+ {"code": """p := Est.ponteiro(numeros, "u32")
+p.como("u8").mais(3).ler()   // os mesmos bytes, outro tipo""", "lang": "df"},
 
  {"h2": "As duas formas de não valer nada"},
  {"table": {"head": ["", "O que é"], "rows": [
    ["`Est.nulo()`", "o endereço existe e vale **zero**; lê-lo seria a falha de segmentação clássica"],
    ["bloco liberado", "o endereço continua na mão de alguém, e o bloco declarou o fim"]]}},
- {"code": """p := Est.nulo()
+ {"code": """adopt Arcane.Estrutura as Est
+
+p := Est.nulo()
 out p.e_nulo()      // yes
-p.ler()             // NullPointerError
+monitor:
+    p.ler()
+handle Error as e:
+    out e.type      // NullPointerError
 
 morto := Est.bloco(8)
 q := Est.ponteiro(morto, "u32")
 morto.liberar()
-q.ler()             // DanglingPointerError""", "lang": "df"},
+monitor:
+    q.ler()
+handle Error as e:
+    out e.type      // DanglingPointerError""", "lang": "df"},
  {"p": "`NullPointerError` é diferente de `NullReferenceError`, que fala de um `void` da linguagem. Aqui o endereço existe."},
 
  {"h2": "O ponteiro segura o bloco — e isso é uma decisão"},
@@ -128,7 +150,9 @@ q.ler()             // DanglingPointerError""", "lang": "df"},
               "texto": "A primeira versão guardava uma referência fraca, para imitar o C. O efeito: `Est.ponteiro(Est.bloco(8), \"u32\")` nascia pendurado, porque o bloco temporário morria assim que a chamada voltava. Um ponteiro cuja validade depende de a expressão ter sido guardada numa variável aparece e some conforme a contagem de referências — que é a pior classe de defeito. Num mundo com coletor a memória nunca esteve em risco; o que se protege é o **protocolo**, e ele tem um ponto só: `liberar()`."}},
 
  {"h2": "União"},
- {"code": """Valor := Est.uniao("Valor", [
+ {"code": """adopt Arcane.Estrutura as Est
+
+Valor := Est.uniao("Valor", [
     ["inteiro", "u32"],
     ["flutuante", "f32"]
 ], ordem := "rede")
@@ -141,3 +165,11 @@ out Valor.ler(caixa)["inteiro"]     // 1065353216 — o IEEE 754 de 1.0""", "lan
  {"p": "`examples/estrutura_binaria.df` monta um arquivo com cabeçalho e três registros, percorre com janelas, escreve por ponteiro e demonstra as cinco recusas — com `assert` em cada afirmação."},
 ]},
 ]
+
+
+from ._contexto import com_contexto  # noqa: E402
+
+CONTEXTO = '// O contexto dos exemplos desta página: um arquivo binário pequeno — um\n// cabeçalho de 8 bytes e dois registros — e os moldes que o descrevem.\nadopt Arcane.Estrutura as Est\nadopt Arcane.Bytes as Bytes\n\nsteady Cabecalho := Est.definir("Cabecalho", [\n    ["magia", "u32"],\n    ["versao", "u16"],\n    ["registros", "u16"]\n], ordem := "rede")\n\nsteady Registro := Est.definir("Registro", [\n    ["id", "u32"],\n    ["preco", "f64"],\n    ["quantidade", "u16"],\n    ["ativo", "bool"]\n], ordem := "rede")\n\ndados := Bytes.empacotar(">u32 u16 u16", 3405691582, 2, 2)\narquivo := Est.de_bytes(Bytes.concatenar([dados,\n    Registro({"id": 1, "preco": 18.5, "quantidade": 3, "ativo": yes}).bytes(),\n    Registro({"id": 2, "preco": 6.25, "quantidade": 0, "ativo": no}).bytes()]))\n\nnumeros := Est.de_bytes(Bytes.empacotar("<u32 u32 u32 u32", 10, 20, 30, 40))\ncaixa := Est.bloco(4)'
+
+com_contexto(PAGINAS, lambda href: href.startswith("/docs/estruturas/"), CONTEXTO,
+             'Os exemplos desta página partem do contexto abaixo: um arquivo binário pequeno — um cabeçalho e dois registros — e os moldes que o descrevem.')

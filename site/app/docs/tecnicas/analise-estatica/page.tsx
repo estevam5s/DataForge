@@ -31,7 +31,10 @@ app.df:10:5: erro: Undefined action 'sommar'
   {"p": "Calibragem atual: **zero erros** em 259 arquivos conhecidamente bons (os 399 exercícios mais os 50 exemplos)."},
   {"h3": "O que ele não encontra"},
   { code: `divisor := 0
-out 10 / divisor      # o valor só é conhecido em tempo de execução` },
+monitor:
+    out 10 / divisor      # o valor só é conhecido em tempo de execução
+handle Error as e:
+    out e.message` },
   {"p": "Isso passa no `check` e falha ao rodar. Erros que dependem de dados não são detectáveis estaticamente."},
   {"h2": "Ele atravessa o `adopt`"},
   {"p": "É a checagem que mais importa em projeto grande: num arquivo de 40 linhas o erro aparece na primeira execução; num de 200 arquivos, a **maioria das chamadas atravessa módulo** — e todas elas eram invisíveis."},

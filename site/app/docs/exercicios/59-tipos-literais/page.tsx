@@ -224,7 +224,7 @@ out "ok — 399"`, lang: 'df', title: `exercicios/59-tipos-literais/399_metodo_e
   {"h3": "A medida que motivou isto"},
   {"p": "Quinze erros que **falham em execução**, conferidos contra o que o `dataforge check` pegava antes de rodar. Ele pegava oito. Dos sete silêncios, quatro eram o mesmo caso em tipos diferentes:"},
   { code: `nome := "ana"
-out nome.naoExiste()      // passava limpo, e estourava em execução`, lang: 'df' },
+out nome.naoExiste()      // passava limpo, e estourava em execução`, lang: 'df', title: `encerra com 1` },
   {"p": "O mesmo erro num `record` era acusado desde sempre, **com sugestão**. A forma mais comum de erro de digitação que existe numa linguagem era a que escapava."},
   {"h3": "A lista vem do interpretador"},
   {"p": "As tabelas de método de texto e de cluster moram em `dataforge/interpreter.py`, e o analisador as **lê de lá**. Uma segunda lista divergiria no primeiro método novo — e a divergência não daria erro: ela faria o analisador acusar um método que *funciona*, que é o falso alarme que ensina a desligar a verificação inteira."},

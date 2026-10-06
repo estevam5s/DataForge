@@ -46,7 +46,16 @@ assert len(com_pedidos[0]["pedidos"]) is 2
 assert len(com_pedidos[1]["pedidos"]) is 1`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "Duas, e há teste contando", "texto": "A suíte do Forge tem um teste que instrumenta a conexão e conta as consultas. Se alguém trocar a implementação por uma que faz N+1, ele falha."}},
   {"h2": "Os quatro tipos"},
-  { code: `// um usuário tem muitos pedidos
+  { code: `adopt Forge
+
+db := Forge.conectar(":memory:")
+Usuario := Forge.modelo("Usuario", {"id": {"tipo": "Serial"}}, {"conexao": db})
+Pedido := Forge.modelo("Pedido", {"id": {"tipo": "Serial"}, "usuario_id": {"tipo": "Inteiro"}}, {"conexao": db})
+Perfil := Forge.modelo("Perfil", {"id": {"tipo": "Serial"}, "usuario_id": {"tipo": "Inteiro"}}, {"conexao": db})
+Post := Forge.modelo("Post", {"id": {"tipo": "Serial"}}, {"conexao": db})
+Etiqueta := Forge.modelo("Etiqueta", {"id": {"tipo": "Serial"}}, {"conexao": db})
+
+// um usuário tem muitos pedidos
 Usuario.tem_muitos("pedidos", "Pedido")
 
 // um pedido pertence a um usuário

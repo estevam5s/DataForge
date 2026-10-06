@@ -150,9 +150,16 @@ const colorido = codigo.replace(palavras, '<b>$1</b>');`, lang: 'javascript' },
   {"p": "Ele é uma pasta com `index.json` e `pacotes/*.tar.gz`, servida por qualquer host: **não há servidor a manter**. Os detalhes em [Pacotes](/docs/pacotes/registro)."},
   {"h2": "E o OpenAPI, que é outra coisa"},
   {"p": "Esta página é a API **do site**. Se você quer o contrato de uma API que você escreveu em DataForge, o `Arcane.API` gera OpenAPI 3.1, coleção do Postman, do Insomnia, comandos `curl` e Markdown — tudo derivado das rotas registradas no seu servidor Kiln."},
-  { code: `adopt Arcane.API as API
+  { code: `adopt Kiln
+adopt Arcane.API as API
+adopt Arcane.Serialization as Serde
 
-doc := API.openapi(minha_api, {"titulo": "Loja", "versao": "2.0"})`, lang: 'df' },
+server minha_api on 0:
+    route GET "/produtos":
+        respond {"produtos": []}
+
+doc := API.openapi(minha_api, {"titulo": "Loja", "versao": "2.0"})   // o documento, em JSON
+out Serde.from_json(doc)["info"]["title"]      // Loja`, lang: 'df' },
   {"p": "Em [OpenAPI, Insomnia e Postman](/docs/tecnicas/api)."},
   {"h2": "Onde continuar"},
   {"cards": [{"href": "/docs/tecnicas/api", "title": "OpenAPI", "desc": "O contrato da SUA API, gerado das rotas do Kiln."}, {"href": "/docs/biblioteca", "title": "Biblioteca Arcane", "meta": "2353 símbolos", "desc": "O mesmo que /api/modulos.json, para ler."}, {"href": "/docs/erros", "title": "Códigos de erro", "meta": "219", "desc": "O mesmo que /api/erros.json."}, {"href": "/docs/pacotes/registro", "title": "O registro", "desc": "Como publicar um pacote, e por que ele é estático."}]},

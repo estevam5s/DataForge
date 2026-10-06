@@ -16,6 +16,10 @@ const blocos: Bloco[] = [
   {"h2": "Uso"},
   { code: `adopt estatistica as E
 
+vendas := [120.0, 90.0, 60.0, 45.0, 30.0]
+x := [1, 2, 3, 4]
+y := [2, 4, 5, 8]
+
 out E.media([1, 2, 3, 4])        // dá 2.5
 out E.resumo(vendas)             // média, mediana, desvio, quartis
 out E.correlacao(x, y)           // entre -1.0 e 1.0`, lang: 'df' },

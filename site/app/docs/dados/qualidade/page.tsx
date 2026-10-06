@@ -13,6 +13,15 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Um pipeline que termina sem erro **não** prova que os dados estão certos. Ele prova que nada estourou — e a diferença entre as duas coisas é onde vive o relatório errado que ninguém contesta."},
+  {"p": "Os exemplos desta página conferem as vendas abaixo."},
+  { code: `// as vendas que as regras conferem — uma com valor negativo, uma de
+// região desconhecida
+vendas := [
+    {"produto": "cafe",   "regiao": "sul",   "valor": 120.0, "qtd": 4},
+    {"produto": "cafe",   "regiao": "norte", "valor": 90.0,  "qtd": 3},
+    {"produto": "cha",    "regiao": "sul",   "valor": -60.0, "qtd": 2},
+    {"produto": "acucar", "regiao": "leste", "valor": 30.0,  "qtd": 5}
+]`, lang: 'df', title: `contexto desta página` },
   {"h2": "As seis perguntas"},
   {"table": {"head": ["Dimensão", "A pergunta", "Como se mede"], "rows": [["**completude**", "falta alguma coisa?", "quantos vazios por coluna"], ["**unicidade**", "há repetido?", "contagem de chaves distintas × total"], ["**validade**", "o valor faz sentido?", "faixa, formato, lista de valores aceitos"], ["**consistência**", "as partes concordam?", "o total bate com a soma das partes?"], ["**pontualidade**", "o dado é de hoje?", "a data mais recente × agora"], ["**volume**", "veio a quantidade esperada?", "linhas de hoje × a média dos últimos dias"]]}},
   {"callout": {"tipo": "dica", "titulo": "A última é a que mais pega", "texto": "Um arquivo que chegou com 3 linhas quando sempre tem 30 mil passa por todas as outras verificações — cada uma das 3 linhas está perfeita. Comparar o **volume** com o histórico é a regra mais barata e a que mais evita relatório errado."}},

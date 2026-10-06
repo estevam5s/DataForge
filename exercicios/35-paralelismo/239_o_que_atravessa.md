@@ -11,11 +11,17 @@ Um processo recebe o trabalho por **cópia**. O que atravessa não é a ação �
 nomes alcançam.
 
 ```dataforge
+adopt Arcane.Concurrent as P
+
 steady TAXA := 0.08
 
 record Pedido:
     cliente: String
     valor: Float
+
+record Nota:
+    cliente: String
+    total: Float
 
 action imposto(v):
     yield v * TAXA
@@ -23,7 +29,8 @@ action imposto(v):
 action emitir(p):
     yield Nota(p.cliente, p.valor + imposto(p.valor))
 
-P.map_processos(emitir, pedidos)
+pedidos := [Pedido("ana", 100.0), Pedido("bia", 250.0)]
+out P.map_processos(emitir, pedidos) >> morph n: n.total     // [108.0, 270.0]
 ```
 
 Atravessam junto, sem que nada disso precise ser dito:
@@ -79,6 +86,8 @@ ser copiada.
 Um recurso que a ação não usa não atrapalha:
 
 ```dataforge
+adopt Arcane.Concurrent as P
+
 _trava := P.mutex()
 _canal := P.canal()
 

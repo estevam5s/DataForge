@@ -234,11 +234,19 @@ assert classificar(Retangulo(2, 2)) is "quadrado", "pattern com guarda"`, lang: 
   {"p": "Sem ele, `out r` mostraria `Retangulo(largura: 3, altura: 4)`. Com ele, `3x4`."},
   {"h3": "Records em pattern matching"},
   {"p": "Records se desmontam em padrões, e é aí que o desenho todo se paga:"},
-  { code: `match fig:
-    point Retangulo(l, a) when l is a:
-        yield "quadrado"
-    point Retangulo:
-        yield "retangulo"`, lang: 'df' },
+  { code: `record Retangulo:
+    largura: Integer
+    altura: Integer
+
+action forma(fig):
+    match fig:
+        point Retangulo(l, a) when l is a:
+            yield "quadrado"
+        point Retangulo:
+            yield "retangulo"
+
+out forma(Retangulo(3, 3))   // quadrado
+out forma(Retangulo(3, 5))   // retangulo`, lang: 'df' },
   {"p": "`point Retangulo(l, a)` faz três coisas de uma vez: verifica o tipo, extrai os campos por posição e liga cada um a um nome. O `when` acrescenta uma condição."},
   {"h3": "Saída esperada"},
   { code: `3x4
@@ -386,10 +394,23 @@ assert nivel(Prioridade.Critica) is "largar tudo", "critica"`, lang: 'df', title
   {"p": "Sem `:=`, o valor é o próprio nome. Com `:=`, é o que você escrever — número, texto, qualquer coisa."},
   {"h3": "Por que isso importa: a fronteira do sistema"},
   {"p": "Dentro do seu programa você quer `Moeda.Real`. Mas o banco de dados guarda `\"BRL\"`, a API devolve `\"BRL\"`, o CSV tem `\"BRL\"`. O valor é a **ponte** entre os dois mundos:"},
-  { code: `vinda_do_banco := "EUR"
-moeda := Moeda.from_value(vinda_do_banco)     // Moeda.Euro`, lang: 'df' },
+  { code: `enum Moeda:
+    Real := "BRL"
+    Dolar := "USD"
+    Euro := "EUR"
+
+vinda_do_banco := "EUR"
+moeda := Moeda.from_value(vinda_do_banco)     // Moeda.Euro
+out moeda`, lang: 'df' },
   {"p": "E `from_value` devolve `void` para um valor desconhecido, em vez de inventar um membro. Combinado com `??`, isso vira um padrão limpo:"},
-  { code: `moeda := Moeda.from_value(entrada) ?? Moeda.Real`, lang: 'df' },
+  { code: `enum Moeda:
+    Real := "BRL"
+    Dolar := "USD"
+    Euro := "EUR"
+
+entrada := "XYZ"
+moeda := Moeda.from_value(entrada) ?? Moeda.Real
+out moeda      // Moeda.Real — o valor desconhecido caiu no padrão`, lang: 'df' },
   {"h3": "Valores numéricos como ordem"},
   {"p": "Quando o valor é um número, ele carrega significado de ordenação:"},
   { code: `sorted(tarefas >> morph t: t["prio"].value)     // [1, 5, 100]`, lang: 'df' },
@@ -468,15 +489,23 @@ assert pode_ir(Pedido.Novo, Pedido.Pago) is yes, "transicao valida"
 assert pode_ir(Pedido.Novo, Pedido.Entregue) is no, "transicao invalida"`, lang: 'df', title: `exercicios/12-records-e-enums/132_enum_e_match.df` },
   {"h3": "Conceitos"},
   {"p": "Enum e `match` foram feitos um para o outro:"},
-  { code: `match luz:
-    point Semaforo.Vermelho:
-        yield "frear"
-    point Semaforo.Amarelo:
-        yield "reduzir"
-    point Semaforo.Verde:
-        yield "acelerar"
-    default:
-        yield "estado desconhecido"`, lang: 'df' },
+  { code: `enum Semaforo:
+    Vermelho
+    Amarelo
+    Verde
+
+action acao_para(luz):
+    match luz:
+        point Semaforo.Vermelho:
+            yield "frear"
+        point Semaforo.Amarelo:
+            yield "reduzir"
+        point Semaforo.Verde:
+            yield "acelerar"
+        default:
+            yield "estado desconhecido"
+
+out acao_para(Semaforo.Amarelo)    // reduzir`, lang: 'df' },
   {"p": "`point Semaforo.Vermelho` é um **padrão de valor**: casa por igualdade com aquele membro específico."},
   {"h3": "Por que manter o `default`"},
   {"p": "DataForge 4.0 ainda não verifica exaustividade (avisar quando um membro ficou de fora está no roadmap). Enquanto isso, o `default` é sua rede: se amanhã alguém adicionar `Semaforo.Piscante`, o programa não silencia — cai num ramo que você controla."},
