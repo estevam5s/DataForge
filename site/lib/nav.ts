@@ -21,7 +21,7 @@ export type NavSection = {
   /** Começa aberta na primeira visita. */
 };
 
-export const nav: NavSection[] = [
+const secoes: NavSection[] = [
   {
     title: 'Introdução',
     standalone: true,
@@ -1102,8 +1102,97 @@ export const nav: NavSection[] = [
   },
 ];
 
+/**
+ * Os grupos da barra lateral.
+ *
+ * Eram 43 seções no mesmo nível, todas com o mesmo peso — a barra lia
+ * como uma parede de títulos em caixa alta, e "onde mora concorrência?"
+ * exigia ler as 43. Um grupo responde a pergunta que vem antes:
+ * "isto é da linguagem, de uma aplicação, do sistema ou de referência?".
+ *
+ * A ordem dos grupos É a ordem de leitura: `allRoutes` (anterior e
+ * próximo, busca, sitemap) sai daqui. Dentro de cada seção nada mudou.
+ *
+ * Toda seção precisa estar em exatamente um grupo. Uma seção esquecida
+ * aqui sumiria da barra sem erro nenhum — por isso a conferência abaixo
+ * LEVANTA, e quebra o build em vez de esconder páginas.
+ */
+export type NavGroup = { title: string; sections: NavSection[] };
+
+const ORDEM_DOS_GRUPOS: { title: string; secoes: string[] }[] = [
+  { title: 'Começar', secoes: ['Introdução', 'Visão geral'] },
+  {
+    title: 'Linguagem',
+    secoes: ['Fundamentos', 'Orientação a objetos', 'Módulos e empacotamento', 'Bibliotecas'],
+  },
+  {
+    title: 'Aplicações',
+    secoes: [
+      'Kiln — framework web',
+      'Vitrine — dashboards',
+      'Lavra — consulta',
+      'Telegram — bots',
+      'Aplicações de mesa',
+      'Aplicativos móveis',
+      'IoT e Arduino',
+    ],
+  },
+  { title: 'Dados', secoes: ['Banco de dados', 'Dados, ETL e SQLite'] },
+  {
+    title: 'Engenharia',
+    secoes: ['Crucible — testes', 'Técnicas', 'Complexidade', 'Domínio e DDD', 'Reativo'],
+  },
+  {
+    title: 'Sistemas',
+    secoes: [
+      'Concorrência avançada',
+      'Memória e recursos',
+      'Estruturas e ponteiros',
+      'FFI e nativo',
+      'Runtime e laço de eventos',
+      'Observabilidade e memória',
+      'Partida e segurança',
+      'Dentro do compilador',
+      'Superfície e alvos',
+      'Ecossistema e design',
+    ],
+  },
+  {
+    title: 'Produção',
+    secoes: ['CLI', 'Pacotes', 'DevOps e produção', 'Segurança da informação'],
+  },
+  {
+    title: 'Referência',
+    secoes: ['Biblioteca Arcane', 'Referência', 'Receitas', 'Exercícios', 'Projetos', 'FAQ'],
+  },
+  { title: 'Projeto', secoes: ['Versões', 'Roadmap', 'Contribuir'] },
+];
+
+export const navGroups: NavGroup[] = ORDEM_DOS_GRUPOS.map((g) => ({
+  title: g.title,
+  sections: g.secoes.map((titulo) => {
+    const secao = secoes.find((s) => s.title === titulo);
+    if (!secao) throw new Error(`nav.ts: o grupo '${g.title}' cita a seção '${titulo}', que não existe`);
+    return secao;
+  }),
+}));
+
+{
+  const agrupadas = new Set(ORDEM_DOS_GRUPOS.flatMap((g) => g.secoes));
+  const soltas = secoes.filter((s) => !agrupadas.has(s.title)).map((s) => s.title);
+  if (soltas.length) throw new Error(`nav.ts: seção sem grupo (sumiria da barra): ${soltas.join(', ')}`);
+}
+
+/** As seções na ordem de leitura — a dos grupos. */
+export const nav: NavSection[] = navGroups.flatMap((g) => g.sections);
+
 /** Todas as rotas, achatadas — usado pelo "anterior/próximo" e pela busca. */
 export const allRoutes: NavItem[] = nav.flatMap((s) => s.items);
+
+/** O grupo a que uma rota pertence. */
+export function groupOf(href: string): NavGroup | undefined {
+  return navGroups.find((g) => g.sections.some((s) => s.items.some((i) => i.href === href)));
+}
 
 /** Descobre a seção a que uma rota pertence. */
 export function sectionOf(href: string): NavSection | undefined {
