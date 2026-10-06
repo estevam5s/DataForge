@@ -24,6 +24,7 @@ python3 -m pytest tests/ -q                          # mais de 2700 testes
 python3 exercicios/run_all.py                        # 399 exercícios
 python3 trilha/run_all.py                            # 18 capítulos da trilha
 python3 tools/verificar_docs.py                      # os códigos do site compilam
+python3 tools/executar_docs.py                       # e RODAM: cada bloco, com 'dataforge run'
 for f in examples/*.df; do python3 -m dataforge run "$f" >/dev/null || echo "FALHOU $f"; done
 for d in examples exercicios projetos packages trilha; do dataforge check "$d"; done
 ```
@@ -337,7 +338,10 @@ Estas são as que mais custam tempo:
 
 2. **Divisão inteira: use `~/`.** `//` é **comentário por padrão** desde o 4.0.
    Só vira divisão quando seguido de dígito, `(`, ou chamada/índice/membro.
-   `x // 2` é divisão; `x // nota` é comentário.
+   `x // 2` é divisão; `x // nota` é comentário. **Dois ou mais espaços
+   antes do `//` fazem dele comentário**, qualquer que seja o resto:
+   `out fib(12)     // 144` imprime 144. As nove regras, na ordem em que
+   o lexer decide, estão na REFERENCIA §2.5.
 
 3. **Só espaços na indentação.** Tab é `SyncError`. 4 espaços por nível.
 
@@ -3381,6 +3385,62 @@ expôs, e que viraram linguagem:
 `assert xs >> morph x: x is 1` é **sempre verdadeiro** (o `is` fica no
 corpo do `morph`), e o `check` avisa (`assert-sempre-verdadeiro`). Achado
 porque um bloco da doc passava sem conferir nada.
+
+## Todo bloco do site RODA — `tools/executar_docs.py`
+
+Compilar não bastava: `verificar_docs.py` aprovava 2.474 blocos, e
+executá-los com `dataforge run` (como quem lê) achou **456 que falhavam**
+— 20% da documentação. Hoje são zero, e o executor está no
+`verificar_tudo.sh` e num passo próprio da CI.
+
+Cada bloco roda num processo e numa pasta só dele, com `HOME` próprio.
+Um bloco que falha é tentado de novo com contexto, e o relatório separa
+`ok` de `ok-com-contexto` — nunca os mistura. As convenções que o
+executor lê, e que quem escreve documentação precisa conhecer:
+
+| Na página | O executor |
+|---|---|
+| bloco com título `contexto desta página` | antepõe aos demais blocos da página (`conteudo/_contexto.py` insere) |
+| título `encerra com N` (em qualquer posição: `main.df · encerra com 1`) | cobra esse código de saída |
+| título `precisa de …` / `tests/…` | não executa; lista como externo |
+| título `trecho …` (`trecho de regras.df`) | não executa: é uma linha de outro arquivo |
+| título que é nome de arquivo (`geometria.df`) | grava ao lado de cada bloco da página; se outro bloco o adota, é módulo e não programa |
+| `adopt validador` (pacote de `packages/`) | instala em `forge_modules/`, com as dependências |
+| página de exercício | copia os `.df` da pasta, e tenta o trecho no fim de cada um |
+| corpo de página da Vitrine (`V.titulo(…)` solto) | embrulha numa `action` e roda pela sonda (`V.testar`) |
+| `ignite`, `V.rodar`, `Lavra.servir`, `Rede.servir`… | não executa: sobe e espera |
+
+Na `.md` de exercício, o título vai na cerca: `` ```dataforge encerra com 1 ``.
+
+### O que executar a documentação achou NA LINGUAGEM
+
+Travas em `tests/test_achados_executando_a_doc.py`:
+
+- **`//` lido como divisão, calado.** `out fib(12)     // 144` imprimia
+  1; `out a // 2, a // 3` imprimia só 7. O lexer ganhou quatro sinais
+  (REFERENCIA §2.5): **dois ou mais espaços antes do `//` é comentário
+  alinhado** (medido: 44 de 44 casos assim no repositório eram
+  comentários), delimitador que a linha fecha é divisão, data/hora/dois
+  números é prosa, e `, nome operador` depois da vírgula é código.
+- **`parallel` publica o nome que UMA tarefa criou** (`vendas :=
+  baixar(…)` vale depois do bloco). Criado por duas, continua local. A
+  regra mora no interpretador (`_publicar_nomes_das_tarefas`) e no
+  analisador (`st_ParallelBlock`), e os dois a cobram igual.
+- **`cycle chave, valor in vault`** percorre os pares
+  (`_itens_do_laco`, usado pelo interpretador e pelo compilador).
+- `v.remove(k)` e `v.pop(k)` existiam só como função para vault.
+- `Lavra.cliente` **nunca tinha funcionado pela rede** (três defeitos
+  em fila; os testes só usavam `Lavra.local`).
+- `Database.migrate` sem `version` executava o SQL da segunda migração e
+  só então estourava — hoje recusa a lista antes de tocar no banco.
+- `Data.group_by` não aceitava nome de campo; `Bytes.tamanho` não media
+  um bloco; o Cortex recusava '50' do CSV que o `frame` já lia como número.
+- Mensagens: `DFEnumMember` vazava; `.capitalize()` fazia "A string";
+  indexar texto por chave dizia que String aceita `[ ]`; o lint e o
+  `check` de aridade saíam em inglês; o `test` mostrava "(linha 0)".
+
+A home lê `site/lib/trechos-landing.json`, que **sai da execução**
+(`site/scripts/gerar_trechos_landing.py`, com `--check`).
 
 ## O que é gerado — não edite à mão
 
