@@ -2511,7 +2511,22 @@ class TypeChecker:
 
     def st_ParallelBlock(self, node, escopo):
         self._avisar_escrita_compartilhada(node.blocks, escopo, "parallel")
-        self.visit_block(node.blocks, Scope(escopo))
+        # Cada tarefa no SEU escopo, como na execução. O nome que só uma
+        # delas criou vale depois do bloco ('_publicar_nomes_das_tarefas'
+        # no interpretador); o criado por duas fica local a cada uma.
+        # As duas metades leem a mesma regra — o 'check' aprovar o que a
+        # execução recusa é o pior desacordo possível.
+        criadores = {}
+        for tarefa in node.blocks:
+            interno = Scope(escopo)
+            self.visit_block([tarefa], interno)
+            for nome in interno.names:
+                criadores.setdefault(nome, []).append(interno)
+        for nome, donos in criadores.items():
+            if len(donos) == 1 and nome not in escopo.names:
+                linha, coluna = donos[0].declared_at.get(nome, (node.line, node.column))
+                escopo.declare(nome, UNKNOWN, linha, coluna)
+                escopo.used.add(nome)
         return False
 
     #: O que uma escrita concorrente perde, em silencio.

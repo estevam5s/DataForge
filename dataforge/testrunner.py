@@ -383,7 +383,11 @@ def executar(alvo=".", verboso=False, filtro="", cor=True,
                 if r.erro is not None and getattr(r.erro, 'line', 0):
                     print(f"      em {cabecalho}:{r.erro.line}")
                     for quadro in reversed(getattr(r.erro, 'stack', []) or []):
-                        print(f"        via {quadro.name} (linha {quadro.line})")
+                        # O quadro sem linha é a chamada que o PRÓPRIO
+                        # corredor faz à ação de teste, de dentro do
+                        # Python: "(linha 0)" não aponta lugar nenhum.
+                        if quadro.line:
+                            print(f"        via {quadro.name} (linha {quadro.line})")
                 if verboso and r.saida.strip():
                     for linha in r.saida.strip().splitlines():
                         print(f"      {CINZA if cor else ''}| {linha}{RESET if cor else ''}")

@@ -746,3 +746,55 @@ def test_validar_relata_o_obsoleto_sem_reprovar():
     problemas = L["validar"](_esquema_com_obsoleto(), "busca:\n    antigo")
     assert len(problemas) == 1
     assert problemas[0]["aviso"] is True
+
+
+# ── O cliente REMOTO, contra um servidor de verdade ──────────
+#
+# `Lavra.cliente` nunca tinha funcionado pela rede: `_enviar` chamava
+# `_cliente("lavra", base=url)` — dois valores para 'base' —, depois um
+# `ArcaneMalha._post` que não existe, e lia o corpo em 'corpo' quando a
+# Malha o devolve em 'body'. Três defeitos em fila, invisíveis porque
+# todo teste usava `Lavra.local`, que não abre socket. Achado ao
+# EXECUTAR o exemplo de /docs/lavra/servidor.
+
+def test_o_cliente_remoto_consulta_um_servidor_de_verdade(tmp_path):
+    import subprocess
+    fonte = '''
+adopt Arcane.Lavra as Lavra
+
+record Usuario:
+    id: Integer
+    nome: String
+
+usuarios := [Usuario(7, "Ana")]
+
+action achar(raiz, args, ctx):
+    yield [u cycle u in usuarios given u.id is args["id"]][0]
+
+esq := Lavra.esquema("contas")
+Lavra.tipo(esq, Usuario)
+Lavra.campo(esq, "Usuario", "nome", "String!")
+Lavra.busca(esq, "usuario", "Usuario", args := {"id": "Integer!"}, resolve := achar)
+
+par := Lavra.em_segundo_plano(esq)
+c := Lavra.cliente($"http://127.0.0.1:{par[1]}/lavra",
+    cabecalhos := {"Authorization": "Bearer x"})
+
+r := c.consultar("""
+busca Um($id: Integer!):
+    usuario(id: $id):
+        nome
+""", {"id": 7})
+out r["dados"]["usuario"]["nome"]
+out c.dados("busca:\\n    usuario(id: 7):\\n        nome\\n")["usuario"]["nome"]
+Lavra.parar(par[0])
+'''
+    arq = tmp_path / "cliente.df"
+    arq.write_text(fonte, encoding="utf-8")
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([sys.executable, "-m", "dataforge", "run", str(arq)],
+                       capture_output=True, text=True, encoding="utf-8",
+                       env=dict(os.environ, PYTHONPATH=raiz, NO_COLOR="1"),
+                       timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.split() == ["Ana", "Ana"]

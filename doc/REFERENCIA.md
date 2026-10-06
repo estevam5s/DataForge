@@ -24,7 +24,10 @@ Arquivos `.df` são UTF-8. O fim de linha encerra uma instrução; não existe `
 
 `//` é comentário **exceto** quando seguido de dígito, `(`, ou de uma
 chamada/índice/membro: ali ele é divisão inteira. `x // 2` divide;
-`x // nota` é comentário. Para dividir sem ambiguidade, `~/`.
+`x // nota` é comentário. **Dois ou mais espaços antes do `//` fazem dele
+um comentário alinhado**: `out fib(12)     // 144` imprime 144. As regras
+completas estão no [§2.5](#25-a-ambiguidade-de-). Para dividir sem
+ambiguidade, `~/`.
 
 #### Silenciar uma regra do analisador
 
@@ -301,18 +304,35 @@ out Dec.texto(Dec.arredondar(Dec.de("2.5"), 0))   # "3"
 
 ### 2.5 A ambiguidade de `//`
 
-`//` abre comentário **e** é divisão inteira. O lexer decide pelo contexto:
+`//` abre comentário **e** é divisão inteira. O lexer decide nesta ordem,
+e a primeira regra que vale encerra a decisão:
 
-É divisão inteira quando **todas** valerem:
-1. o token anterior pode terminar uma expressão (valor, `)`, `]`, `}`);
-2. há no máximo 2 espaços antes do `//`;
-3. o que vem depois começa como operando (dígito, `(`, `-`, `_` ou letra);
-4. o restante da linha não é prosa (duas palavras seguidas sem operador = prosa).
+| # | Situação | Lê como |
+|---|---|---|
+| 1 | o token anterior **não** termina uma expressão (`:=`, `,`, início de linha) | comentário |
+| 2 | dentro de `(`, `[` ou `{` que a **própria linha** fecha | divisão — um comentário engoliria o fechamento: `xs[n // 2:fim]` |
+| 3 | **dois ou mais espaços** antes do `//` | comentário alinhado: `out fib(12)     // 144` |
+| 4 | depois vem um número e, colado nele, `/` + dígito (`07/09/2026`, `3/4`) ou `:` + dígito (`08:30`, fora de colchetes) | comentário |
+| 5 | depois vem um número e, em seguida, **outro número** (`00 00 00 01`) | comentário |
+| 6 | depois vem um número seguido de letra, travessão, aspas, ou de vírgula + palavra | comentário — `// 404, nao achei` |
+| 7 | depois da vírgula vem um **nome, um espaço e um operador** | divisão — `out a // 2, a // 3` |
+| 8 | depois vem um número, `(`, `-` + número, ou uma chamada/índice/membro que termina a expressão | divisão |
+| 9 | qualquer outra coisa (`// nota`, `// TODO`) | comentário |
 
 ```dataforge
-x := 7 // 2                     // divisão → 3
-x := 3  // marcar como caminho  // comentário
+a := 7
+x := 7 // 2                      // divisão → 3
+y := a // 2, a // 3              // divisão nas duas: [3, 2]
+z := 3  // marcar como caminho   // comentário — dois espaços antes
+out 10     // 07/09/2026         // comentário — imprime 10
 ```
+
+A regra 3 saiu de uma medida, e não de gosto: no repositório inteiro (os
+arquivos `.df` e os blocos do site) havia 44 `//` com dois ou mais espaços
+antes, e os 44 eram comentários com o valor esperado — lidos como
+divisão, imprimiam outra coisa sem erro nenhum. Quando um `//` lido como
+divisão não fecha a conta, a mensagem de erro diz que ele pode ter sido
+um comentário.
 
 **Recomendação: use `~/`.** É inequívoco e não depende de heurística.
 
@@ -656,6 +676,17 @@ perform ":" bloco persist <condição>
 ```
 
 O `to` de `cycle from` é **inclusivo**. O `step` padrão é `1` e pode ser negativo.
+
+Com **dois nomes** sobre um `Vault`, o laço percorre os pares chave/valor;
+com um nome, as chaves:
+
+```dataforge
+contagem := {"records": 3, "enums": 2}
+cycle nome, quantos in contagem:
+    out nome, quantos          // records 3, depois enums 2
+cycle nome in contagem:
+    out nome                   // só as chaves
+```
 
 ### 5.4 Interrupção
 
@@ -1584,6 +1615,7 @@ Um falso alarme é pior que um silêncio.
 | `thread: bloco` | roda o bloco em uma thread daemon |
 | `parallel: bloco` | roda cada **tarefa** numa thread e **espera todas**; um erro volta na linha do bloco |
 | `thread:` dentro de `parallel` | agrupa instruções numa tarefa só, que roda em ordem |
+| nome criado **numa** tarefa do `parallel` | vale depois do bloco: `parallel:` com `vendas := baixar("vendas")` deixa `vendas` pronto para a linha seguinte. Um nome criado por **duas** tarefas continua local a cada uma |
 | `channel nome` | cria uma fila FIFO com trava |
 | `nome.send(v)` / `nome.receive()` | escreve / lê — devolve `void` **na hora** se vazio |
 | `nome.receive(ms)` | espera até `ms` milissegundos pelo próximo item; expirado, `void` |
@@ -1697,7 +1729,8 @@ assert v is {}
 devolver `void` calado esconderia a diferença entre "a chave valia `void`" e
 "a chave não estava lá". `remove` não devolve valor, e aí já não importa.
 
-O método `v.delete("a")` faz o mesmo que `remove(v, "a")`. `omit(v, "a")`
+Os métodos `v.remove("a")` e `v.pop("b")` são as mesmas operações, com o
+mesmo sentido. O método `v.delete("a")` faz o mesmo que `remove(v, "a")`. `omit(v, "a")`
 devolve uma **cópia** sem a chave, e não mexe no original.
 
 ### 11.5.5 Spread e rest

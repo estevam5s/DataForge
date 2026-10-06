@@ -656,6 +656,7 @@ class ArcaneDatabase:
         """
         migrations: list of {version: int, up: str(SQL), description: str}
         """
+        ArcaneDatabase._conferir_migracoes(migrations)
         ArcaneDatabase._create_table(db, "_migrations", {
             "version": "INTEGER PRIMARY KEY",
             "description": "TEXT",
@@ -676,6 +677,44 @@ class ArcaneDatabase:
                 })
                 count += 1
         return count
+
+    #: As chaves de uma migração. Outra qualquer é recusada.
+    _CHAVES_DE_MIGRACAO = {"version", "up", "down", "description"}
+
+    @staticmethod
+    def _conferir_migracoes(migrations):
+        """Recusa a lista ANTES de tocar no banco.
+
+        `m.get("version", 0)` dava versão 0 a toda migração sem a chave —
+        a documentação escrevia "nome" —, e o conjunto do que já estava
+        aplicado era lido antes do laço: a segunda migração tinha o SQL
+        EXECUTADO e só então o registro estourava em "UNIQUE constraint
+        failed". O banco ficava migrado pela metade.
+        """
+        vistas = {}
+        for posicao, m in enumerate(migrations, 1):
+            if not isinstance(m, dict):
+                raise ValueError(
+                    f"a migração {posicao} não é um vault: cada uma é "
+                    f'{{"version": 1, "up": "CREATE TABLE …", "down": "…"}}')
+            estranhas = sorted(set(m) - ArcaneDatabase._CHAVES_DE_MIGRACAO)
+            if estranhas:
+                raise ValueError(
+                    f"a migração {posicao} tem chave(s) que migrate não conhece: "
+                    f"{', '.join(estranhas)}. As chaves são version (um número), "
+                    f"up, down e description — o nome vai em 'description'.")
+            versao = m.get("version")
+            if not isinstance(versao, int) or isinstance(versao, bool):
+                raise ValueError(
+                    f"a migração {posicao} precisa de 'version', um número inteiro: "
+                    f"é ele que diz o que já foi aplicado")
+            if "up" not in m:
+                raise ValueError(f"a migração {versao} não tem 'up' — o SQL que ela aplica")
+            if versao in vistas:
+                raise ValueError(
+                    f"duas migrações com 'version' {versao} (a {vistas[versao]}ª e "
+                    f"a {posicao}ª): cada versão aparece uma vez")
+            vistas[versao] = posicao
 
     @staticmethod
     def _rollback_migration(db, migrations, ate=None):

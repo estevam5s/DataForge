@@ -434,7 +434,7 @@ class Lexer:
     _EXPR_END_TYPES = None
 
     @staticmethod
-    def _numero_e_operando(depois: str) -> bool:
+    def _numero_e_operando(depois: str, profundidade: int = 0) -> bool:
         """O numero logo apos '//' e um operando, ou o inicio de prosa?
 
         '7 // 2' e divisao. '// 200, application/json' e comentario.
@@ -448,10 +448,29 @@ class Lexer:
         i = 0
         while i < len(depois) and (depois[i].isdigit() or depois[i] == '.'):
             i += 1
+        colado = depois[i:i + 2]
         resto = depois[i:].lstrip()
 
         if not resto:
             return True                     # '7 // 2'
+
+        # Data e fração: '// 07/09/2026', '// 3/4 do total'. A barra
+        # COLADA entre dois números não aparece depois de um operando de
+        # divisão — 'x // 7/9' não é código que alguém escreva —, e sem
+        # esta linha 'out 10  // 07/09/2026' imprimia 5.48e-05, calado.
+        if len(colado) == 2 and colado[0] == '/' and colado[1].isdigit():
+            return False
+
+        # Hora: '// 08:30 abre'. Só fora de colchetes — dentro deles,
+        # 'xs[6 // 2:5]' é uma fatia, e o ':' é dela.
+        if (profundidade == 0 and len(colado) == 2
+                and colado[0] == ':' and colado[1].isdigit()):
+            return False
+
+        # Dois números lado a lado nunca formam expressão:
+        # '// 00 00 00 01   ordem de rede'.
+        if resto[0].isdigit():
+            return False
 
         # Uma letra logo depois do numero e prosa: '// 200 OK'.
         # (Um espaco ja foi consumido pelo lstrip.)
@@ -469,6 +488,14 @@ class Lexer:
         # Dois pontos e virgula seguidos de palavra tambem: '// 404, nao achei'
         if resto[0] in ',:' :
             seguinte = resto[1:].lstrip()
+            # Mas 'out a // 2, a // 3' é código: depois da vírgula vem um
+            # NOME seguido de espaço e operador, e a prosa continua com
+            # outra palavra. Sem isto o ', a // 3' virava comentário e o
+            # programa imprimia só o primeiro valor — calado.
+            # A exigência do espaço é o que mantém '// 200,
+            # application/json' como comentário: ali a barra vem colada.
+            if resto[0] == ',' and Lexer._nome_e_operador(seguinte):
+                return True
             # 'seguinte and ...' antes do 'in': em Python, uma string
             # VAZIA e subcadeia de qualquer outra, e sem a guarda
             # 'cycle i from 1 to n // 20:' — onde nada segue os dois
@@ -477,6 +504,47 @@ class Lexer:
                      or (seguinte and seguinte[0] in '—–'))
             return not prosa
         return True
+
+    #: Operadores que, depois de um nome e de um espaço, só aparecem em
+    #: código. O hífen fica de fora: em prosa ele é travessão ou "a - b".
+    _OPERADORES_DE_CODIGO = ('//', '~/', '**', ':=', '+', '*', '/', '%',
+                             '==', '!=', '<=', '>=', '<', '>')
+
+    @staticmethod
+    def _nome_e_operador(texto: str) -> bool:
+        """'a // 3' — um nome, espaço e um operador?"""
+        i = 0
+        while i < len(texto) and (texto[i].isalnum() or texto[i] == '_'):
+            i += 1
+        if i == 0 or i >= len(texto) or texto[i] not in ' \t':
+            return False
+        depois = texto[i:].lstrip()
+        return any(depois.startswith(op) and depois[len(op):len(op) + 1] in (' ', '\t')
+                   for op in Lexer._OPERADORES_DE_CODIGO)
+
+    @staticmethod
+    def _fecha_delimitador(resto: str) -> bool:
+        """O resto da linha fecha um ( [ { aberto ANTES do '//'?
+
+        Se fecha, um comentário ali engoliria o fechamento: a única
+        leitura possível é código. 'xs[n // 2:fim]' quebrava assim.
+        """
+        nivel = 0
+        aspas = None
+        for ch in resto:
+            if aspas:
+                if ch == aspas:
+                    aspas = None
+                continue
+            if ch in '"\'':
+                aspas = ch
+            elif ch in '([{':
+                nivel += 1
+            elif ch in ')]}':
+                nivel -= 1
+                if nivel < 0:
+                    return True
+        return False
 
     def _looks_like_floor_div(self) -> bool:
         """Decide se o '//' na posicao atual e divisao inteira ou comentario.
@@ -516,6 +584,25 @@ class Lexer:
             return False
 
         primeiro = depois[0]
+        # Dentro de um delimitador que a própria linha fecha, o '//' só
+        # pode ser divisão — o comentário levaria o fechamento junto.
+        if (self.bracket_depth > 0 and (primeiro.isalnum() or primeiro in '(_-')
+                and self._fecha_delimitador(depois)):
+            return True
+
+        # Comentário ALINHADO: dois ou mais espaços antes do '//'.
+        #
+        #     out fib(12)     // 144
+        #     m := Moeda.from_value(x)     // Moeda.Euro
+        #
+        # Medido no repositório inteiro, .df e blocos do site: 44 '//'
+        # com dois ou mais espaços antes eram lidos como divisão, e os 44
+        # eram comentários com o valor esperado. Nenhuma divisão real é
+        # escrita assim. O primeiro imprimia 1 em vez de 144, calado.
+        antes = self.source[max(0, self.pos - 2):self.pos]
+        if len(antes) == 2 and antes[0] in ' \t' and antes[1] in ' \t':
+            return False
+
         if primeiro.isdigit() or primeiro == '(':
             # Um numero depois de '//' quase sempre e divisao — mas
             # '// 200, application/json' e '// 302, temporario' sao
@@ -524,7 +611,7 @@ class Lexer:
             # DEPOIS do numero: uma divisao termina a expressao ali,
             # enquanto a prosa continua com virgula, letra ou dois
             # pontos.
-            if not self._numero_e_operando(depois):
+            if not self._numero_e_operando(depois, self.bracket_depth):
                 return False
             return True
         if primeiro == '-' and len(depois) > 1 and (depois[1].isdigit() or depois[1] == '('):

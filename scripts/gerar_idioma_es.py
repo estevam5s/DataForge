@@ -28,6 +28,10 @@ INTEIRAS = [
     "'{n}' fue leído antes de recibir un valor.",
     'La clave "{k}" no está en este vault.',
     "El índice {i} está fuera del alcance de un cluster de {n} elemento(s).",
+    'Un {t} se indexa por posición, y llegó la clave "{k}".',
+    "[ ] en un {t} recibe un Integer: {ex}",
+    "si el texto es JSON, léalo antes:  {ex}",
+    "para encontrar un valor por nombre, use un Vault",
     "Un {t} no acepta índice.",
     "Un {t} no acepta índice.",
     "No se puede recorrer un {t}: se esperaba Cluster, Vault o String",
@@ -79,6 +83,11 @@ INTEIRAS = [
     "'{p}' no puede salir de un bloque '{b}'.",
     "{n} thread(s) fallaron. El error está dibujado arriba.",
     "'{n}' recibe {e} argumento(s), y recibió {d}",
+    "La acción '{n}' no sigue snake_case",
+    "{r} '{n}' no sigue PascalCase",
+    "Renómbrela a '{n}'",
+    "El parámetro '{p}' de la acción '{n}' nunca se usa",
+    "Quítelo, o renómbrelo a '{n}'",
 ]
 
 PEDACOS = [

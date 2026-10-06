@@ -135,9 +135,17 @@ def desempacotar(formato, dados):
     return list(struct.unpack(molde, dados))
 
 
-def tamanho(formato):
-    """Quantos bytes este formato ocupa."""
-    return struct.calcsize(_traduzir(formato))
+def tamanho(formato_ou_bytes):
+    """Quantos bytes: os que um FORMATO ocupa, ou os que um bloco TEM.
+
+    Recebia só o formato, e `Bytes.tamanho(corpo)` — a pergunta mais
+    óbvia que o nome sugere — respondia que "o formato b'olá' não diz a
+    ordem dos bytes", com o repr do Python no meio. Não há ambiguidade:
+    um formato é texto, um bloco é Bytes.
+    """
+    if isinstance(formato_ou_bytes, (bytes, bytearray, memoryview)):
+        return len(formato_ou_bytes)
+    return struct.calcsize(_traduzir(formato_ou_bytes))
 
 
 def _como_bytes(valor):

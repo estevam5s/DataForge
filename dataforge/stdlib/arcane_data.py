@@ -156,7 +156,18 @@ class ArcaneData:
 
     @staticmethod
     def _group_by(data, key_func):
-        """Group data by a key function."""
+        """Agrupa por uma ação OU pelo nome de um campo.
+
+        Só aceitava ação: `Data.group_by(registros, "setor")` — a forma
+        que a documentação mostrava, e a que `Collections.group_by` e
+        `Analytics.group_by` aceitam — morria com "'String' object is not
+        callable". A mesma operação respondia diferente conforme o
+        módulo adotado.
+        """
+        if not callable(key_func):
+            from .arcane_collections import _campo_de
+            campo = key_func
+            key_func = lambda item: _campo_de(item, campo)  # noqa: E731
         groups = {}
         for item in data:
             key = key_func(item)

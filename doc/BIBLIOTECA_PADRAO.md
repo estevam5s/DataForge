@@ -2679,7 +2679,7 @@ adopt Arcane.Bytes as Bytes
 | `ou_exclusivo(a, b)` |
 | `para_texto(dados, codificacao='utf-8', estrito=False)` |
 | `preencher(dados, tamanho_final, com=b'\x00', a_esquerda=False)` |
-| `tamanho(formato)` |
+| `tamanho(formato_ou_bytes)` |
 | `tipos()` |
 
 

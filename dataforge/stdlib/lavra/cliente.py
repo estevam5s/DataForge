@@ -53,7 +53,7 @@ class Cliente:
                                or "não deu para saber se a consulta chegou",
                                "caminho": [], "codigo": "rede"}],
                     "extensoes": {"status": 0}}
-        conteudo = resposta.get("corpo")
+        conteudo = resposta.get("body")
         if isinstance(conteudo, (str, bytes)):
             try:
                 conteudo = json.loads(conteudo)
@@ -69,11 +69,23 @@ class Cliente:
         return conteudo
 
     def _enviar(self, corpo, cabecalhos):
-        M = _malha()
+        """Um POST pela Malha: prazo, disjuntor e o vault honesto de rede.
+
+        Usa a API PÚBLICA do cliente da Malha. A versão anterior chamava
+        `_cliente("lavra", base=…)` (dois valores para 'base'), um
+        `ArcaneMalha._post` que nunca existiu, e lia o corpo em 'corpo'
+        — a Malha o devolve em 'body'. Nenhuma consulta remota chegava a
+        sair, e nenhum teste via: todos usavam `Lavra.local`.
+
+        POST não é repetido (a Malha só repete o que é seguro): uma
+        mudança repetida às cegas faria o efeito duas vezes.
+        """
         if self.malha is None:
-            self.malha = M._cliente("lavra", base=self.url)
-        return M._post(self.malha, "", corpo=corpo, cabecalhos=cabecalhos,
-                       tempo_limite=self.tempo_limite)
+            from ..arcane_malha import Cliente as ClienteDaMalha
+            self.malha = ClienteDaMalha(self.url, {"prazo": self.tempo_limite,
+                                                   "nome": "lavra"})
+        return self.malha.post("", corpo=corpo, cabecalhos=cabecalhos,
+                               prazo=self.tempo_limite)
 
     # ── Açúcar ─────────────────────────────────────────────
 

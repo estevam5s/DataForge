@@ -500,3 +500,34 @@ def test_um_operador_desconhecido_e_recusado(B, db):
         B["increment"](db, "produtos", "estoque", 1,
                        {"preco": {"aproximadamente": 10}})
     assert "operador de condicao" in str(erro.value)
+
+
+# ── A migração sem 'version' ─────────────────────────────────
+#
+# `/docs/sqlite` escrevia as migrações com "nome" em vez de "version".
+# `m.get("version", 0)` dava versão 0 às duas, e o conjunto do que já
+# estava aplicado só era lido ANTES do laço: a segunda migração tinha o
+# SQL executado e só então o registro estourava em
+# "UNIQUE constraint failed: _migrations.version". O banco ficava
+# migrado pela metade, com uma mensagem do SQLite.
+
+def test_migracao_sem_version_e_recusada_antes_de_tocar_no_banco(B, db):
+    migracoes = [
+        {"nome": "001", "up": "CREATE TABLE a (x INTEGER)"},
+        {"nome": "002", "up": "CREATE TABLE b (y INTEGER)"},
+    ]
+    with pytest.raises(Exception) as erro:
+        B["migrate"](db, migracoes)
+    assert "version" in str(erro.value)
+    assert "nome" in str(erro.value)
+    # nada foi aplicado: nem a primeira
+    assert not B["table_exists"](db, "a")
+
+
+def test_migracao_com_version_repetida_e_recusada(B, db):
+    migracoes = [{"version": 1, "up": "CREATE TABLE a (x INTEGER)"},
+                 {"version": 1, "up": "CREATE TABLE b (y INTEGER)"}]
+    with pytest.raises(Exception) as erro:
+        B["migrate"](db, migracoes)
+    assert "1" in str(erro.value)
+    assert not B["table_exists"](db, "a")

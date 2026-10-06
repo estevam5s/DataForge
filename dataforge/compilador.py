@@ -453,6 +453,7 @@ def _cycle_em(interp, no):
     nomes = getattr(no, "vars", None) or []
     escopo_de_laco = interp._escopo_de_laco
     espalhar = interp._espalhar_no_laco
+    itens_do_laco = interp._itens_do_laco
     percorrer = interp._percorrer
     tipo_de = interp._type_of
 
@@ -467,7 +468,7 @@ def _cycle_em(interp, no):
                 no.line, no.column)
 
         reusavel = escopo_de_laco(no, env, "<cycle>")
-        for item in colecao:
+        for item in itens_do_laco(colecao, nomes):
             if reusavel is None:
                 loop_env = env.child("<cycle>")
             else:

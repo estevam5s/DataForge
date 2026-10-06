@@ -169,6 +169,13 @@ def _dict_set(d, key, val):
     d[key] = val
     return d
 
+def _dict_pop(obj, key):
+    """Tira e devolve o valor da chave; sem ela, levanta (como indexar)."""
+    if key not in obj:
+        raise KeyError(key)
+    return obj.pop(key)
+
+
 def _dict_delete(d, key):
     """Delete key from dict and return value."""
     return d.pop(key, None)
@@ -234,6 +241,13 @@ _METODOS_DE_VAULT = {
     'get': lambda obj, key, default=None: obj.get(key, default),
     'set': lambda obj, key, val: _dict_set(obj, key, val),
     'delete': lambda obj, key: _dict_delete(obj, key),
+    # 'remove' e 'pop' existiam como FUNÇÃO para vault — remove(v, "k") —
+    # e não como método: v.remove("k") respondia "this vault has no
+    # 'remove'", enquanto o cluster tinha as duas formas. Mesmo sentido
+    # das funções (armadilha 25): remove apaga no lugar e é silencioso;
+    # pop devolve o valor e levanta quando a chave não está lá.
+    'remove': lambda obj, key: (obj.pop(key, None), obj)[-1],
+    'pop': lambda obj, key: _dict_pop(obj, key),
     'length': lambda obj: len(obj),
     'merge': lambda obj, other: {**obj, **other},
     'update': lambda obj, other: (obj.update(other), obj)[-1],
@@ -3009,10 +3023,18 @@ class Interpreter:
             # diz o que se tentou somar, no vocabulario da linguagem.
             esquerda = self._nome_do_tipo(left)
             direita = self._nome_do_tipo(right)
+            # A nota vem do texto do Python, que nomeia a CLASSE de cada
+            # lado ('DFEnumMember', 'DFRecordInstance'). Cada uma é
+            # trocada pelo que 'typeof' diria do valor.
+            nota = str(e)
+            for lado in (left, right):
+                nome_py = type(lado).__name__
+                if nome_py.startswith("DF"):
+                    nota = nota.replace(f"'{nome_py}'", f"'{self._type_of(lado)}'")
             raise TypeError_(
                 f"'{op}' between {esquerda} and {direita} is not defined.",
                 node.line, node.column,
-                nota=_traduzir_tipos(str(e)),
+                nota=_traduzir_tipos(nota),
                 dica=self._dica_de_operacao(left, right, op),
                 doc="operadores") from None
 
@@ -3022,6 +3044,15 @@ class Interpreter:
         Uma dica errada e pior que nenhuma, entao so fala nos casos em
         que a intencao e obvia — e sao justamente os que mais aparecem.
         """
+        # '//' que nao fecha conta quase sempre era um COMENTARIO lido
+        # como divisao: 'out data  // 07/09' — a armadilha 2. A mensagem
+        # sobre tipos manda procurar o erro nos operandos, e o erro e a
+        # barra dupla.
+        if op == "//":
+            return ("se isto era um comentário: '//' seguido de número ou de "
+                    "chamada é lido como divisão inteira.\n"
+                    "    comece o comentário com uma palavra, ou use  #\n"
+                    "    para dividir, prefira  ~/  — ele não tem essa ambiguidade")
         if op == "+" and isinstance(left, (list, tuple)) != isinstance(
                 right, (list, tuple)):
             return ("to put an item into a cluster, use  [...xs, item]  "
@@ -3659,8 +3690,28 @@ class Interpreter:
                     doc="colecoes")
             if isinstance(obj, DFTarefa):
                 raise self._erro_de_tarefa(obj, node)
+            if isinstance(obj, (str, list, tuple)) and isinstance(index, str):
+                # Texto e cluster são indexados por POSIÇÃO. A mensagem
+                # genérica dizia "um String não aceita índice" e, na nota,
+                # que String aceita [ ] — as duas frases verdadeiras pela
+                # metade. O caso que traz alguém aqui é quase sempre um
+                # JSON que chegou como texto (API.openapi, um corpo HTTP).
+                tipo = "String" if isinstance(obj, str) else "Cluster"
+                raise TypeError_(
+                    f"A {tipo} is indexed by position, and got the key "
+                    f"\"{index}\".",
+                    node.line, node.column,
+                    nota=f"[ ] on a {tipo} takes an Integer: xs[0], xs[-1], xs[1:3]",
+                    dica=("if the text is JSON, read it first:  "
+                          "Serde.from_json(texto)[\"chave\"]"
+                          if tipo == "String" else
+                          "to look a value up by name, use a Vault"),
+                    doc="colecoes")
+            nome = self._nome_do_tipo(obj)
             raise TypeError_(
-                f"{self._nome_do_tipo(obj).capitalize()} cannot be indexed.",
+                # 'capitalize()' do Python minúscula o RESTO: "a String"
+                # virava "A string", fora do vocabulário da linguagem.
+                f"{nome[:1].upper()}{nome[1:]} cannot be indexed.",
                 node.line, node.column,
                 nota="Only Cluster, Vault, String and record accept [ ].",
                 doc="colecoes")
@@ -5665,7 +5716,7 @@ class Interpreter:
         reusavel = self._escopo_de_laco(node, env, "<cycle>")
         corpo = node.body
         nomes = getattr(node, "vars", None) or []
-        for item in collection:
+        for item in self._itens_do_laco(collection, nomes):
             if reusavel is None:
                 loop_env = env.child("<cycle>")
             else:
@@ -5681,6 +5732,22 @@ class Interpreter:
                 break
             except SkipSignal:
                 continue
+
+    @staticmethod
+    def _itens_do_laco(colecao, nomes):
+        """'cycle chave, valor in vault' percorre os PARES.
+
+        Percorrer um vault dá as chaves, e com dois nomes cada chave era
+        repartida — um texto não se reparte, e o laço morria com "cannot
+        split a String across 2 names". A forma é a que se escreve sem
+        pensar (é a do Go e a do 'for…of Object.entries' do JavaScript),
+        e a documentação a usava; o único caminho era '.items()'.
+
+        Com UM nome nada muda: 'cycle k in vault' continua dando chaves.
+        """
+        if len(nomes) == 2 and isinstance(colecao, dict):
+            return colecao.items()
+        return colecao
 
     def _espalhar_no_laco(self, nomes, item, escopo, node):
         """'cycle i, item in …' — reparte cada item pelos nomes.
@@ -8520,15 +8587,21 @@ class Interpreter:
             else:
                 self.execute(stmt, escopo)
 
+        escopos = []
         for ordem, stmt in enumerate(node.blocks):
+            escopo = env.child("<parallel>")
+            escopos.append(escopo)
             t = threading.Thread(
-                target=rodar, args=(stmt, env.child("<parallel>"), ordem),
+                target=rodar, args=(stmt, escopo, ordem),
                 daemon=True)
             threads.append(t)
             t.start()
 
         for t in threads:
             t.join()
+
+        if not falhas:
+            self._publicar_nomes_das_tarefas(escopos, env)
 
         if falhas:
             # A ordem das INSTRUCOES, e nao a de termino: qual thread
@@ -8539,6 +8612,33 @@ class Interpreter:
             primeiro.outros = list(getattr(primeiro, "outros", [])) + [
                 erro for _, erro in falhas[1:]]
             raise primeiro
+
+    @staticmethod
+    def _publicar_nomes_das_tarefas(escopos, env):
+        """Os nomes que UMA tarefa criou passam a valer depois do bloco.
+
+            parallel:
+                vendas := baixar("vendas")
+                clientes := baixar("clientes")
+            limpar(vendas)
+
+        'vendas' morria com a tarefa, e a documentação de ETL ensinava
+        exatamente essa forma. O 'parallel' espera TODAS antes de seguir,
+        então publicar aqui não tem corrida: cada nome tem um escritor só,
+        e a leitura vem depois do fim de todos.
+
+        Um nome criado por DUAS tarefas não é publicado — não há valor
+        certo a escolher, e o docstring de 'exec_ParallelBlock' mostra
+        exatamente isso: um 'dados' em cada 'thread:', cada um local à
+        sua tarefa. Nada que funcionava deixa de funcionar.
+        """
+        criadores = {}
+        for escopo in escopos:
+            for nome in escopo.variables:
+                criadores.setdefault(nome, []).append(escopo)
+        for nome, donos in criadores.items():
+            if len(donos) == 1:
+                env.set_local(nome, donos[0].variables[nome])
 
     # ═══════════════════════════════════════════════════════
     #  INTERNAL HELPERS
@@ -8585,6 +8685,11 @@ class Interpreter:
             return f"a '{valor.record.name}' record"
         if isinstance(valor, DFEnum):
             return f"the enum '{valor.name}'"
+        if isinstance(valor, DFEnumMember):
+            # O nome que 'typeof' devolve. Caía no último recurso, e a
+            # mensagem dizia "'//' entre DFEnumMember e DFEnumMember" — a
+            # classe do Python, que ninguém que escreve DataForge conhece.
+            return f"a {valor.enum_name}"
         if isinstance(valor, DFAction):
             return f"the action '{valor.name}'"
         if isinstance(valor, BuiltinFunction):

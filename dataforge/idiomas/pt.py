@@ -37,6 +37,14 @@ INTEIRAS = (
      'A chave "{k}" não está neste vault.'),
     (r"Index (?P<i>-?\d+) is out of range for a cluster of (?P<n>\d+) items?\.",
      "O índice {i} está fora do alcance de um cluster de {n} item(ns)."),
+    (r"A (?P<t>\w+) is indexed by position, and got the key \"(?P<k>.*)\"\.",
+     'Um {t} é indexado por posição, e veio a chave "{k}".'),
+    (r"\[ \] on a (?P<t>\w+) takes an Integer: (?P<ex>.*)",
+     "[ ] num {t} recebe um Integer: {ex}"),
+    (r"if the text is JSON, read it first:  (?P<ex>.*)",
+     "se o texto é JSON, leia-o antes:  {ex}"),
+    (r"to look a value up by name, use a Vault",
+     "para achar um valor pelo nome, use um Vault"),
     (r"A (?P<t>\w+) cannot be indexed\.",
      "Um {t} não aceita índice."),
     (r"An (?P<t>\w+) cannot be indexed\.",
@@ -65,12 +73,12 @@ INTEIRAS = (
      "Não se multiplica {a} por {b}"),
 
     # ── Acoes ──
-    (r"action '(?P<n>.+)' is missing argument\(s\): (?P<q>.+)",
+    (r"[Aa]ction '(?P<n>.+)' is missing argument\(s\): (?P<q>.+)",
      "a ação '{n}' está sem o(s) argumento(s): {q}"),
-    (r"action '(?P<n>.+)' takes (?P<e>\d+) argument\(s\) but "
+    (r"[Aa]ction '(?P<n>.+)' takes (?P<e>\d+) argument\(s\) but "
      r"(?P<d>\d+) (?:was|were) given",
      "a ação '{n}' recebe {e} argumento(s), e foram passados {d}"),
-    (r"action '(?P<n>.+)' got an unexpected argument '(?P<a>.+)'",
+    (r"[Aa]ction '(?P<n>.+)' got an unexpected argument '(?P<a>.+)'",
      "a ação '{n}' recebeu um argumento que não conhece: '{a}'"),
     (r"Call stack exceeded (?P<n>\d+) frames in '(?P<f>.+)'\.",
      "A pilha de chamadas passou de {n} quadros em '{f}'."),
@@ -177,6 +185,18 @@ INTEIRAS = (
     # mais aparece num sistema de verdade.
     (r"'(?P<n>.+)' takes (?P<e>\d+) argument\(s\), got (?P<d>\d+)",
      "'{n}' recebe {e} argumento(s), e recebeu {d}"),
+
+    # ── O lint (o analisador de estilo) ──
+    (r"[Aa]ction '(?P<n>.+)' does not follow snake_case",
+     "A ação '{n}' não segue snake_case"),
+    (r"(?P<r>\w+) '(?P<n>.+)' does not follow PascalCase",
+     "{r} '{n}' não segue PascalCase"),
+    (r"Rename it to '(?P<n>.+)'",
+     "Renomeie para '{n}'"),
+    (r"Parameter '(?P<p>.+)' of action '(?P<n>.+)' is never used",
+     "O parâmetro '{p}' da ação '{n}' nunca é usado"),
+    (r"Remove it, or rename it to '(?P<n>.+)'",
+     "Remova-o, ou renomeie para '{n}'"),
 )
 
 #: Trechos, para as mensagens compostas e para nota/dica.

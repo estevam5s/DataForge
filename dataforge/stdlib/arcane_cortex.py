@@ -62,19 +62,43 @@ def _campo(linha, nome):
     return getattr(linha, nome, None)
 
 
+def _numero_de_texto(valor):
+    """'50' e '3.5' viram número; qualquer outro texto continua texto.
+
+    Dado de CSV chega SEMPRE como texto. `frame registros` já tratava
+    '50' como número no `describe()`, e o treino recusava a mesma coluna
+    — o fluxo `read_csv` → `frame` → `train` que a documentação ensina
+    não fechava. Só o texto que é INTEIRO um número passa: 'sp' e '12a'
+    continuam recusados, e para eles a resposta é `ML.categorico`.
+    """
+    if not isinstance(valor, str):
+        return valor
+    texto = valor.strip()
+    try:
+        return int(texto)
+    except ValueError:
+        pass
+    try:
+        numero = float(texto)
+    except ValueError:
+        return valor
+    return numero if math.isfinite(numero) else valor
+
+
 def _matriz_de(linhas, colunas):
     """As linhas como matriz de números, recusando o que não é número."""
     saida = []
     for i, linha in enumerate(linhas):
         vetor = []
         for coluna in colunas:
-            valor = _campo(linha, coluna)
+            valor = _numero_de_texto(_campo(linha, coluna))
             if isinstance(valor, bool):
                 valor = int(valor)
             if not isinstance(valor, (int, float)):
+                visto = "void" if valor is None else repr(valor)
                 raise ValueError_(
                     f"a coluna '{coluna}' da linha {i} não é número: "
-                    f"{valor!r}.",
+                    f"{visto}.",
                     dica="use 'ML.categorico()' para transformar texto em "
                          "número antes de treinar",
                     doc="tecnicas/ml")
