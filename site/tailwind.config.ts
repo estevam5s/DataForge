@@ -20,9 +20,21 @@ const config: Config = {
         line: 'rgb(var(--line) / <alpha-value>)',
         strong: 'rgb(var(--strong) / <alpha-value>)',
         body: 'rgb(var(--body) / <alpha-value>)',
+        // `text-body` também é um TAMANHO (fontSize.body, 15px), e a
+        // classe aplica os dois: um `text-[13px] text-body` sai com 15px.
+        // `text-texto` é a mesma cor, sem o tamanho.
+        texto: 'rgb(var(--body) / <alpha-value>)',
         muted: 'rgb(var(--muted) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
         'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
+        ok: 'rgb(var(--ok) / <alpha-value>)',
+        info: 'rgb(var(--info) / <alpha-value>)',
+        warn: 'rgb(var(--warn) / <alpha-value>)',
+        danger: 'rgb(var(--danger) / <alpha-value>)',
+      },
+      // Elevação: só o que flutua tem sombra (menu, busca, gaveta).
+      boxShadow: {
+        pop: '0 12px 32px -12px rgb(var(--shadow) / 0.55), 0 2px 6px -2px rgb(var(--shadow) / 0.3)',
       },
       fontFamily: {
         sans: ['Manrope', 'Helvetica Neue', 'system-ui', 'sans-serif'],

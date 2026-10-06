@@ -23,6 +23,11 @@
     --accent: 242 53 81;
     --accent-soft: 241 69 95;
     --shadow: 0 0 0;
+    /* Cores com significado — só em aviso, nunca como enfeite. */
+    --ok: 74 196 128;
+    --info: 108 170 232;
+    --warn: 232 170 62;
+    --danger: 242 53 81;
     color-scheme: dark;
   }
 
@@ -37,12 +42,16 @@
     --accent: 214 32 60;
     --accent-soft: 194 24 51;
     --shadow: 120 110 112;
+    --ok: 22 128 72;
+    --info: 30 104 184;
+    --warn: 160 98 0;
+    --danger: 196 26 52;
     color-scheme: light;
   }
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 96px;
+    scroll-padding-top: 76px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -96,7 +105,21 @@
      Daí o 'whitespace-nowrap': o rótulo de seção é um nome, e nome
      não se parte no meio. */
   .nav-label {
-    @apply whitespace-nowrap text-[12px] font-bold uppercase leading-[16px] tracking-[0.06em];
+    @apply whitespace-nowrap text-[11px] font-semibold uppercase leading-[16px] tracking-[0.08em];
+  }
+
+  /* ── Rótulo de GRUPO da barra lateral ──────────────────────────
+     A barra tinha 43 títulos em caixa alta e negrito, e por isso
+     nenhum se destacava: quando tudo grita, nada é lido. Hoje a caixa
+     alta é só dos nove grupos — pequena e apagada, como o cabeçalho de
+     uma coluna — e a seção é texto normal. */
+  .nav-grupo {
+    @apply px-2.5 text-[10.5px] font-semibold uppercase leading-[16px] tracking-[0.09em] text-muted/80;
+  }
+
+  /* Tecla de atalho */
+  .kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-line bg-base px-1 font-sans text-[10.5px] font-medium leading-none text-muted;
   }
 
   /* ── Conteúdo em prosa ─────────────────────────────────────────── */
@@ -104,10 +127,10 @@
     @apply text-body;
   }
   .prose-df h1 {
-    @apply text-[40px] font-extrabold leading-[1.12] tracking-[-0.9px] text-strong mb-6;
+    @apply text-[30px] font-bold leading-[1.15] tracking-[-0.6px] text-strong mb-3 sm:text-[34px];
   }
   .prose-df h2 {
-    @apply text-[26px] font-bold leading-[1.25] tracking-[-0.4px] text-strong mt-14 mb-4 scroll-mt-24;
+    @apply text-[23px] font-bold leading-[1.3] tracking-[-0.3px] text-strong mt-14 mb-4 scroll-mt-24;
   }
   .prose-df h3 {
     @apply text-[18px] font-semibold leading-[25px] tracking-[-0.18px] text-strong mt-10 mb-3 scroll-mt-24;
@@ -115,6 +138,9 @@
   .prose-df h4 {
     @apply text-[15px] font-semibold text-strong mt-8 mb-2 scroll-mt-24;
   }
+  /* O primeiro título do texto não precisa do respiro de seção: a
+     linha que separa o cabeçalho da página já faz esse papel. */
+  .prose-df > h2:first-child, .prose-df > h3:first-child { @apply mt-0; }
   .prose-df p { @apply my-4 leading-[27px]; }
   .prose-df a {
     @apply text-accent no-underline transition-colors;
@@ -132,7 +158,7 @@
   }
   .prose-df ul > li::before {
     content: '';
-    @apply absolute left-0 top-[11px] h-[5px] w-[5px] rounded-full bg-accent/70;
+    @apply absolute left-[3px] top-[12px] h-[5px] w-[5px] rounded-full bg-muted/60;
   }
   .prose-df li > ul, .prose-df li > ol { @apply mt-2 mb-0; }
 
@@ -154,7 +180,7 @@
     @apply my-6 w-full border-collapse text-[14px];
   }
   .prose-df thead th {
-    @apply border-b border-line px-3 py-2.5 text-left font-semibold text-strong;
+    @apply border-b border-line bg-raised/40 px-3 py-2 text-left text-[12.5px] font-semibold text-strong;
   }
   .prose-df tbody td {
     @apply border-b border-line/60 px-3 py-2.5 align-top;
@@ -176,6 +202,7 @@
      NestJS: codigo colorido sobre branco obriga a escurecer cada
      cor, e ai as duas paletas deixam de ser a mesma. */
   .code-surface   { background: #151112; }
+  .code-texto     { color: #f7f7f7; }
 
   .tk-keyword     { color: #93d7f1; }
   .tk-declaration { color: #93d7f1; font-weight: 600; }
@@ -198,20 +225,10 @@
   }
 }
 
-/* Fundo com o brilho sutil do topo, como no original */
-.page-glow::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 420px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    ellipse 80% 100% at 50% -20%,
-    rgb(var(--accent) / 0.11),
-    transparent 70%
-  );
-}
+/* `.page-glow` desenhava um brilho vermelho radial atrás do topo.
+   Saiu: um degradê que não informa nada é o primeiro sinal de página
+   gerada, e o vermelho da marca já tem lugar — o link ativo. A classe
+   continua existindo, sem efeito, para as páginas que a citam. */
 
 /* ═══════════════════════════════════════════════════════════
    Landing institucional (/) — escopo .lp
@@ -409,23 +426,14 @@
   animation: subir 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Link do cabeçalho: o sublinhado cresce do centro. */
+/* Link do cabeçalho: muda de cor no hover, e a página atual fica
+   marcada (aria-current) — é a única coisa que ele precisa dizer. */
 .link-topo {
-  @apply relative rounded-xl px-3 py-2 text-[13.5px] font-semibold text-body transition-colors hover:text-strong;
+  @apply relative rounded-md px-2.5 py-1.5 text-[13.5px] font-medium text-muted transition-colors duration-150 hover:bg-raised hover:text-strong;
 }
-.link-topo::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  height: 2px;
-  width: 0;
-  border-radius: 2px;
-  background: rgb(var(--accent));
-  transform: translateX(-50%);
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+.link-topo[aria-current='page'] {
+  @apply text-strong;
 }
-.link-topo:hover::after { width: calc(100% - 24px); }
 
 /* A barra lateral rola muito: uma barra fina que só aparece no hover
    evita que ela dispute atenção com o conteúdo. */
@@ -447,7 +455,6 @@ aside:hover ::-webkit-scrollbar-thumb {
   [class*='animate-'] {
     animation: none !important;
   }
-  .link-topo::after { transition: none; }
 }
 
 /* ── Links da barra da landing ─────────────────────────────────
