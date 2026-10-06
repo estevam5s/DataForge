@@ -70,7 +70,7 @@ export function SidebarRolagem({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={caixa}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-4 [scrollbar-width:thin]"
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 [scrollbar-width:thin]"
     >
       {children}
     </div>

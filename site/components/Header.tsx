@@ -3,23 +3,32 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTemSessao } from '@/lib/supabase/sessao-leve';
-import { useEffect, useState } from 'react';
+import dados from '@/lib/dados-gerados.json';
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import { Search } from './Search';
 import { ThemeToggle } from './ThemeToggle';
 import { Sidebar } from './Sidebar';
-import { Redes } from './Redes';
+import { IconeRede, REDES } from './Redes';
+import { Icone } from './IconesDocs';
 
 /**
- * Cabeçalho flutuante.
+ * O cabeçalho.
  *
- * É um cartão com margem, não uma barra colada no topo: o fundo aparece
- * em volta e a página inteira lê como uma superfície sobre outra. Ao
- * rolar, ganha sombra e o fundo fecha — a única mudança, porque um
- * cabeçalho que muda de tamanho faz o conteúdo pular.
+ * Era um cartão flutuante — borda arredondada, desfoque, sombra que
+ * acendia ao rolar — com seis ícones de rede enfileirados e um botão
+ * vermelho com brilho. Cada peça sozinha é defensável; juntas, elas
+ * disputavam com o título da página pelo olho de quem chega.
  *
- * A marca aparece sozinha, sem o nome ao lado: uma marca reconhecível
- * não precisa se apresentar em toda página.
+ * Hoje é uma barra de 56 px colada no topo, com uma linha embaixo, e
+ * cada coisa tem um peso só:
+ *
+ * | Peça | Por quê |
+ * |---|---|
+ * | marca + nome + versão | a marca sozinha não diz em que documentação se está, nem de qual versão |
+ * | a busca à esquerda, larga | é a ação mais frequente numa documentação de 460 páginas |
+ * | GitHub visível, o resto em "Comunidade" | é o único destino que quem lê a doc procura daqui; os outros cinco ícones eram ruído em toda página |
+ * | a rota atual marcada | "Download" e "Roadmap" agora dizem quando você está neles |
  */
 export function Header() {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -29,21 +38,13 @@ export function Header() {
   //
   // "Começar", "Exercícios", "Kiln" e "Biblioteca" são quatro das 190
   // rotas que a barra lateral já lista — e a barra lateral está ali,
-  // aberta, a dois centímetros. Repetir quatro delas no topo não
-  // ajuda a achar nada e gasta a largura que o campo de busca usa.
-  //
-  // Fora da documentação eles continuam: na home e na página de
-  // download não há barra lateral, e ali eles são a única porta.
+  // aberta, a dois centímetros. Fora da documentação eles continuam: na
+  // home e na página de download não há barra lateral, e ali eles são a
+  // única porta.
   const caminho = usePathname() ?? '';
   const naDocumentacao = caminho.startsWith('/docs');
-  const [rolou, setRolou] = useState(false);
-
-  useEffect(() => {
-    const aoRolar = () => setRolou(window.scrollY > 8);
-    aoRolar();
-    window.addEventListener('scroll', aoRolar, { passive: true });
-    return () => window.removeEventListener('scroll', aoRolar);
-  }, []);
+  const atual = (href: string) =>
+    caminho === href || caminho.startsWith(`${href}/`) ? ('page' as const) : undefined;
 
   // Com o menu do celular aberto, a página atrás não deve rolar.
   useEffect(() => {
@@ -53,53 +54,50 @@ export function Header() {
     };
   }, [menuAberto]);
 
+  const github = REDES.find((r) => r.nome === 'GitHub');
+
   return (
     <>
-      <div className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-4">
-        <header
-          className={`mx-auto flex h-[64px] max-w-[1620px] items-center gap-3 rounded-2xl border px-3 transition-all duration-300 sm:px-4 ${
-            rolou
-              ? 'border-line bg-surface/90 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.5)] backdrop-blur-xl'
-              : 'border-line/60 bg-surface/60 backdrop-blur-lg'
-          }`}
-        >
+      <header className="sticky top-0 z-40 h-14 border-b border-line bg-base">
+        <div className="mx-auto flex h-full max-w-[1600px] items-center gap-2 px-3 sm:px-4">
           <button
             onClick={() => setMenuAberto(true)}
-            className="rounded-xl p-2 text-muted transition-colors hover:bg-raised hover:text-strong lg:hidden"
+            className="-ml-1 rounded-md p-2 text-muted transition-colors hover:bg-raised hover:text-strong lg:hidden"
             aria-label="Abrir navegação"
           >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M3 5.5h14M3 10h14M3 14.5h14"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icone nome="menu" tamanho={18} />
           </button>
 
           <Link
             href="/docs"
-            className="group flex shrink-0 items-center rounded-xl p-1 transition-transform duration-300 hover:scale-105"
+            className="flex shrink-0 items-center gap-2 rounded-md py-1 pr-1"
             aria-label="DataForge — início da documentação"
           >
-            <Logo size={44} className="transition-opacity group-hover:opacity-90" />
+            <Logo size={28} />
+            <span className="text-[15px] font-bold tracking-[-0.2px] text-strong">DataForge</span>
+          </Link>
+          <Link
+            href="/docs/versoes"
+            className="hidden rounded border border-line px-1.5 py-px font-mono text-[11px] text-muted transition-colors hover:border-muted/50 hover:text-strong sm:block"
+            title="Notas de versão"
+          >
+            v{dados.versaoDaLinguagem}
           </Link>
 
-          {/* A busca mora AO LADO dos links do topo, e não no meio do
-              cabeçalho: centralizada, ela ficava isolada entre a marca e
-              a navegação, longe de onde o olho já está quando procura
-              "Download" ou "Roadmap". */}
-          <nav className="ml-auto flex items-center gap-0.5">
-            <div className="mr-2 hidden md:block md:w-[190px] lg:w-[240px] xl:w-[280px]">
-              <Search />
-            </div>
+          {/* A busca fica à esquerda, logo depois da marca, e larga: é
+              a ação mais frequente aqui, e no meio do cabeçalho ela
+              ficava isolada entre a marca e os links. */}
+          <div className="ml-3 hidden md:block md:w-[200px] lg:ml-5 lg:w-[220px] xl:w-[320px]">
+            <Search />
+          </div>
+
+          <nav aria-label="Principal" className="ml-auto flex items-center gap-0.5">
             {!naDocumentacao && (
               <>
                 <Link href="/docs/primeiros-passos" className="link-topo hidden lg:block">
                   Começar
                 </Link>
-                <Link href="/docs/exercicios" className="link-topo hidden lg:block">
+                <Link href="/docs/exercicios" className="link-topo hidden xl:block">
                   Exercícios
                 </Link>
                 <Link href="/docs/kiln" className="link-topo hidden xl:block">
@@ -110,90 +108,107 @@ export function Header() {
                 </Link>
               </>
             )}
-            <Link href="/download" className="link-topo hidden lg:block">
+            {naDocumentacao && (
+              <Link href="/docs" aria-current={caminho.startsWith('/docs') ? 'page' : undefined} className="link-topo hidden xl:block">
+                Documentação
+              </Link>
+            )}
+            <Link href="/download" aria-current={atual('/download')} className="link-topo hidden lg:block">
               Download
             </Link>
-            <Link href="/roadmap" className="link-topo hidden lg:block">
+            <Link href="/roadmap" aria-current={atual('/roadmap')} className="link-topo hidden lg:block">
               Roadmap
             </Link>
+
+            <span className="mx-2 hidden h-5 w-px bg-line lg:block" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('df:buscar', { detail: '' }))}
+              className="rounded-md p-2 text-muted transition-colors hover:bg-raised hover:text-strong md:hidden"
+              aria-label="Buscar na documentação"
+            >
+              <Icone nome="busca" tamanho={17} />
+            </button>
+
+            {github && (
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="Código no GitHub"
+                className="hidden rounded-md p-2 text-muted transition-colors hover:bg-raised hover:text-strong sm:block"
+              >
+                <IconeRede rede={github} tamanho={17} />
+              </a>
+            )}
+            <Comunidade />
+            <ThemeToggle />
 
             {/* Quem já entrou vê o painel; quem não entrou vê as duas
                 portas. `temSessao` é `null` enquanto a resposta não
                 chega, e nesse intervalo NADA é desenhado: mostrar
                 "Entrar" e trocar por "Painel" um instante depois é o
-                pulo que faz a página parecer quebrada para quem já
-                está autenticado. */}
+                pulo que faz a página parecer quebrada. */}
             {temSessao === true && (
               <Link
                 href="/painel"
-                className="ml-2 hidden rounded-xl bg-accent px-4 py-2 text-[13.5px] font-semibold text-white shadow-[0_4px_16px_-6px_rgb(var(--accent))] transition-all hover:bg-accent-soft hover:shadow-[0_6px_20px_-6px_rgb(var(--accent))] sm:block"
+                className="ml-2 hidden h-8 items-center rounded-md bg-accent px-3 text-[13px] font-semibold text-white transition-colors hover:bg-accent-soft sm:inline-flex"
               >
                 Painel
               </Link>
             )}
             {temSessao === false && (
-              <span className="ml-2 hidden items-center gap-1.5 sm:flex">
+              <span className="ml-2 hidden items-center gap-1 sm:flex">
                 <Link
                   href="/painel"
-                  className="whitespace-nowrap rounded-xl border border-line px-3 py-2 text-[13.5px] font-semibold text-strong transition-colors hover:bg-raised"
+                  className="inline-flex h-8 items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-texto transition-colors hover:bg-raised hover:text-strong"
                 >
                   Entrar
                 </Link>
                 <Link
                   href="/painel?criar=1"
-                  className="whitespace-nowrap rounded-xl bg-accent px-3.5 py-2 text-[13.5px] font-semibold text-white shadow-[0_4px_16px_-6px_rgb(var(--accent))] transition-all hover:bg-accent-soft hover:shadow-[0_6px_20px_-6px_rgb(var(--accent))]"
+                  className="inline-flex h-8 items-center whitespace-nowrap rounded-md bg-accent px-3 text-[13px] font-semibold text-white transition-colors hover:bg-accent-soft"
                 >
                   Criar conta
                 </Link>
               </span>
             )}
-
-            <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-
-            <Redes tamanho={17} gap="gap-0.5" className="hidden sm:flex" />
-
-            <ThemeToggle />
           </nav>
-        </header>
-      </div>
+        </div>
+      </header>
 
       {/* Navegação do celular */}
       {menuAberto && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navegação">
           <button
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-[fade_.2s_ease]"
+            className="absolute inset-0 bg-black/55 animate-[fade_.16s_ease]"
             onClick={() => setMenuAberto(false)}
             aria-label="Fechar navegação"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[330px] flex-col border-r border-line bg-surface shadow-2xl animate-[entrar-lado_.24s_cubic-bezier(.22,1,.36,1)]">
-            <div className="flex h-[64px] shrink-0 items-center justify-between border-b border-line px-4">
-              <Logo size={34} />
+          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[340px] flex-col border-r border-line bg-base shadow-pop animate-[entrar-lado_.2s_ease-out]">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+              <span className="flex items-center gap-2">
+                <Logo size={26} />
+                <span className="text-[15px] font-bold text-strong">DataForge</span>
+                <span className="font-mono text-[11px] text-muted">v{dados.versaoDaLinguagem}</span>
+              </span>
               <button
                 onClick={() => setMenuAberto(false)}
-                className="rounded-xl p-2 text-muted transition-colors hover:bg-raised hover:text-strong"
+                className="rounded-md p-2 text-muted transition-colors hover:bg-raised hover:text-strong"
                 aria-label="Fechar"
               >
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 4l10 10M14 4L4 14"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <Icone nome="fechar" tamanho={17} />
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-              <div className="mb-4 md:hidden">
-                <Search />
-              </div>
-
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-3">
               {/* As rotas de TOPO, que no celular ficam escondidas
                   (`hidden lg:block`). Sem esta fila, '/roadmap' e
-                  '/download' seriam inalcancaveis no telefone: o menu
+                  '/download' seriam inalcançáveis no telefone: o menu
                   do celular mostra a barra lateral, e nenhuma das duas
-                  esta nela — a do roadmap de proposito. */}
-              <div className="mb-4 flex flex-wrap gap-1.5 border-b border-line pb-4 lg:hidden">
+                  está nela — a do roadmap de propósito. */}
+              <div className="mb-4 grid grid-cols-2 gap-1.5 border-b border-line pb-4 lg:hidden">
                 {[
                   { href: '/roadmap', rotulo: 'Roadmap' },
                   { href: '/download', rotulo: 'Download' },
@@ -210,7 +225,7 @@ export function Header() {
                     key={l.href}
                     href={l.href}
                     onClick={() => setMenuAberto(false)}
-                    className="rounded-lg border border-line bg-raised/50 px-3 py-1.5 text-[13px] font-medium text-strong transition-colors hover:bg-raised"
+                    className="rounded-md border border-line px-3 py-2 text-center text-[13px] font-medium text-strong transition-colors hover:bg-raised"
                   >
                     {l.rotulo}
                   </Link>
@@ -223,5 +238,75 @@ export function Header() {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * As redes que não são o GitHub, num menu.
+ *
+ * Elas ficavam numa fileira de seis ícones sem rótulo em toda página: o
+ * leitor via um pássaro, uma baleia e um cubo e tinha de passar o mouse
+ * para saber o que era cada um. Aqui cada uma vem com o nome.
+ */
+function Comunidade() {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const outras = REDES.filter((r) => r.nome !== 'GitHub' && r.nome !== 'Site');
+
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: PointerEvent) => {
+      if (caixa.current && !caixa.current.contains(e.target as Node)) setAberto(false);
+    };
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', tecla);
+    return () => {
+      document.removeEventListener('pointerdown', fora);
+      document.removeEventListener('keydown', tecla);
+    };
+  }, [aberto]);
+
+  return (
+    <div ref={caixa} className="relative hidden sm:block">
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        aria-haspopup="menu"
+        aria-label="Comunidade e canais"
+        title="Comunidade"
+        className={`rounded-md p-2 transition-colors hover:bg-raised hover:text-strong ${
+          aberto ? 'bg-raised text-strong' : 'text-muted'
+        }`}
+      >
+        <Icone nome="pessoas" tamanho={17} />
+      </button>
+      {aberto && (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+6px)] w-[220px] rounded-lg border border-line bg-surface p-1 shadow-pop animate-[fade_.12s_ease]"
+        >
+          <p className="nav-grupo px-2 pb-1 pt-1.5">Comunidade</p>
+          {outras.map((rede) => (
+            <a
+              key={rede.nome}
+              role="menuitem"
+              href={rede.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setAberto(false)}
+              className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-texto transition-colors hover:bg-raised hover:text-strong"
+            >
+              <span className="text-muted">
+                <IconeRede rede={rede} tamanho={15} />
+              </span>
+              <span className="flex-1">{rede.nome}</span>
+              <Icone nome="externo" tamanho={11} className="text-muted" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

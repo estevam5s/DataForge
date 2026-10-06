@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { neighbours, sectionOf } from '@/lib/nav';
-import { Toc, type Heading } from './Toc';
+import { groupOf, neighbours, sectionOf } from '@/lib/nav';
+import { IndiceCompacto, Toc, type Heading } from './Toc';
+import { AcoesDaPagina } from './AcoesDaPagina';
+import { Icone, type NomeDoIcone } from './IconesDocs';
 import { Redimensionavel } from './Redimensionavel';
 import { Inline } from './Inline';
 
@@ -23,7 +25,7 @@ export function H2({ children }: { children: string }) {
     <h2 id={id} className="group">
       <a href={`#${id}`} className="!no-underline !text-strong">
         {children}
-        <span className="ml-2 text-accent opacity-0 transition-opacity group-hover:opacity-100">#</span>
+        <span className="ml-2 font-normal text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">#</span>
       </a>
     </h2>
   );
@@ -35,7 +37,7 @@ export function H3({ children }: { children: string }) {
     <h3 id={id} className="group">
       <a href={`#${id}`} className="!no-underline !text-strong">
         {children}
-        <span className="ml-2 text-accent opacity-0 transition-opacity group-hover:opacity-100">#</span>
+        <span className="ml-2 font-normal text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">#</span>
       </a>
     </h3>
   );
@@ -51,17 +53,25 @@ export function Callout({
   titulo?: string;
   children: ReactNode;
 }) {
-  const estilos = {
-    dica: { borda: 'border-l-emerald-400/70', rotulo: 'text-emerald-400', padrao: 'Dica' },
-    nota: { borda: 'border-l-sky-400/70', rotulo: 'text-sky-400', padrao: 'Nota' },
-    atencao: { borda: 'border-l-amber-400/70', rotulo: 'text-amber-400', padrao: 'Atenção' },
-    perigo: { borda: 'border-l-accent', rotulo: 'text-accent', padrao: 'Cuidado' },
-  }[tipo];
+  // As cores vêm dos tokens semânticos (`ok`, `info`, `warn`,
+  // `danger`), e cada tipo tem um ícone: cor sozinha não distingue
+  // "dica" de "atenção" para quem não enxerga a diferença entre verde e
+  // âmbar, e o rótulo em caixa alta colorida gritava mais que o texto.
+  const estilos: Record<string, { caixa: string; cor: string; icone: NomeDoIcone; padrao: string }> = {
+    dica: { caixa: 'border-ok/25 bg-ok/[0.05]', cor: 'text-ok', icone: 'lampada', padrao: 'Dica' },
+    nota: { caixa: 'border-info/25 bg-info/[0.05]', cor: 'text-info', icone: 'info', padrao: 'Nota' },
+    atencao: { caixa: 'border-warn/30 bg-warn/[0.06]', cor: 'text-warn', icone: 'aviso', padrao: 'Atenção' },
+    perigo: { caixa: 'border-danger/30 bg-danger/[0.05]', cor: 'text-danger', icone: 'perigo', padrao: 'Cuidado' },
+  };
+  const estilo = estilos[tipo];
 
   return (
-    <aside className={`my-6 rounded-r-lg border-l-2 bg-raised/45 px-5 py-4 ${estilos.borda}`}>
-      <p className={`nav-label mb-1.5 ${estilos.rotulo}`}>{titulo ?? estilos.padrao}</p>
-      <div className="[&>p:first-child]:mt-0 [&>p:last-child]:mb-0 text-[14.5px]">{children}</div>
+    <aside className={`my-6 rounded-lg border px-4 py-3.5 ${estilo.caixa}`}>
+      <p className={`mb-1 flex items-center gap-2 text-[13.5px] font-semibold ${estilo.cor}`}>
+        <Icone nome={estilo.icone} tamanho={15} />
+        {titulo ?? estilo.padrao}
+      </p>
+      <div className="pl-[23px] text-[14.5px] [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">{children}</div>
     </aside>
   );
 }
@@ -85,19 +95,23 @@ export function Card({
   return (
     <Link
       href={href}
-      className="group surface-card block p-5 transition-colors hover:border-accent/45 hover:bg-raised/70"
+      className="group block rounded-lg border border-line bg-surface p-4 !no-underline transition-colors hover:border-muted/45 hover:bg-raised/50"
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="font-semibold text-strong transition-colors group-hover:text-accent">
-          {title}
-        </p>
-        {meta && (
-          <span className="shrink-0 rounded-md border border-line px-1.5 py-px font-mono text-[11px] text-muted">
+        <p className="!my-0 font-semibold text-strong">{title}</p>
+        {meta ? (
+          <span className="shrink-0 rounded border border-line px-1.5 py-px font-mono text-[11px] text-muted">
             {meta}
           </span>
+        ) : (
+          <Icone
+            nome="chevron"
+            tamanho={13}
+            className="mt-1 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-strong"
+          />
         )}
       </div>
-      {children && <p className="mt-1.5 text-[13.5px] leading-[21px] text-muted">{children}</p>}
+      {children && <p className="!mb-0 !mt-1 text-[13.5px] leading-[21px] text-muted">{children}</p>}
     </Link>
   );
 }
@@ -127,8 +141,8 @@ export function Table({
 }
 
 /**
- * Moldura de uma página de documentação: título, conteúdo, índice lateral
- * e a navegação anterior/próxima no rodapé.
+ * Moldura de uma página de documentação: o caminho, o título, as ações,
+ * o conteúdo, o índice lateral e a navegação anterior/próxima.
  */
 export function DocPage({
   title,
@@ -145,6 +159,17 @@ export function DocPage({
 }) {
   const { prev, next } = neighbours(href);
   const secao = sectionOf(href);
+  const grupo = groupOf(href);
+
+  // O caminho substitui o rótulo vermelho em caixa alta que ficava em
+  // cima do título. Ele dizia a seção e não levava a lugar nenhum; o
+  // caminho diz o grupo e a seção, e cada parte é um link.
+  const migalhas: { rotulo: string; href?: string }[] = [{ rotulo: 'Docs', href: '/docs' }];
+  if (href !== '/docs' && grupo) migalhas.push({ rotulo: grupo.title });
+  if (secao && !secao.standalone) {
+    const abertura = secao.items[0].href;
+    migalhas.push({ rotulo: secao.title, href: abertura === href ? undefined : abertura });
+  }
 
   return (
     /* O RODAPÉ FICA DENTRO DESTA LINHA, na coluna do texto.
@@ -154,55 +179,97 @@ export function DocPage({
      * terminava onde o artigo terminava — e o "Nesta página"
      * desgrudava na última tela, que é justamente onde quem leu tudo
      * ainda quer pular para outra seção.
-     *
-     * É a mesma correção que a barra ESQUERDA já tinha recebido (ver o
-     * comentário em `app/docs/layout.tsx`); a da direita ficou de fora.
      */
-    <div className="flex w-full min-w-0 items-stretch gap-10">
+    <div className="flex w-full min-w-0 items-stretch gap-8 xl:gap-12">
       <div className="min-w-0 flex-1">
-      <article className="entra-conteudo min-w-0 px-1 py-8 sm:px-2 lg:py-10">
-        <div className="max-w-content">
-          {secao && !secao.standalone && (
-            <p className="nav-label mb-3 text-accent">{secao.title}</p>
-          )}
-          <div className="prose-df animate-fade-up">
-            <h1>{title}</h1>
-            {description && (
-              <p className="!mt-0 !mb-8 text-[17px] leading-[28px] text-muted">
-                <Inline texto={description} />
-              </p>
-            )}
-            {children}
-          </div>
+        <article className="entra-conteudo min-w-0 px-4 pb-16 pt-6 sm:px-8 lg:px-12 lg:pt-8">
+          <div className="mx-auto max-w-content xl:mx-0">
+            <nav aria-label="Caminho" className="mb-4">
+              <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-muted">
+                {migalhas.map((m, i) => (
+                  <li key={i} className="flex items-center gap-1.5">
+                    {i > 0 && <Icone nome="chevron" tamanho={11} className="text-muted/60" />}
+                    {m.href ? (
+                      <Link href={m.href} className="transition-colors hover:text-strong">
+                        {m.rotulo}
+                      </Link>
+                    ) : (
+                      <span>{m.rotulo}</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
 
-          <nav className="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
-            {prev ? (
-              <Link
-                href={prev.href}
-                className="surface-card group p-4 transition-colors hover:border-accent/45"
-              >
-                <p className="mb-1 text-[12px] text-muted">Anterior</p>
-                <p className="font-semibold text-strong transition-colors group-hover:text-accent">
-                  ← {prev.title}
+            <div className="prose-df">
+              <h1>{title}</h1>
+              {description && (
+                <p className="!mb-5 !mt-0 text-[16.5px] leading-[27px] text-muted">
+                  <Inline texto={description} />
                 </p>
-              </Link>
-            ) : (
-              <span />
+              )}
+            </div>
+
+            {/* Em tela larga as ações moram na coluna do índice; aqui
+                elas só aparecem quando essa coluna não existe — duas
+                cópias dos mesmos botões na mesma tela é ruído. */}
+            <div className="mb-8 border-b border-line pb-5 xl:pb-2">
+              <div className="xl:hidden">
+                <AcoesDaPagina titulo={title} href={href} />
+              </div>
+            </div>
+
+            {headings.length > 1 && (
+              <div className="mb-8 xl:hidden">
+                <IndiceCompacto headings={headings} />
+              </div>
             )}
-            {next && (
-              <Link
-                href={next.href}
-                className="surface-card group p-4 text-right transition-colors hover:border-accent/45 sm:col-start-2"
-              >
-                <p className="mb-1 text-[12px] text-muted">Próximo</p>
-                <p className="font-semibold text-strong transition-colors group-hover:text-accent">
-                  {next.title} →
-                </p>
-              </Link>
-            )}
-          </nav>
-        </div>
-      </article>
+
+            <div className="prose-df">{children}</div>
+
+            <nav aria-label="Páginas vizinhas" className="mt-16 grid gap-3 sm:grid-cols-2">
+              {prev ? (
+                <Link
+                  href={prev.href}
+                  className="group flex items-center gap-3 rounded-lg border border-line px-4 py-3.5 transition-colors hover:border-muted/45 hover:bg-raised/40"
+                >
+                  <Icone
+                    nome="chevron"
+                    tamanho={14}
+                    className="rotate-180 text-muted transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-strong"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[12px] text-muted">Anterior</span>
+                    <span className="block truncate text-[14px] font-semibold text-strong">{prev.title}</span>
+                  </span>
+                </Link>
+              ) : (
+                <span className="hidden sm:block" />
+              )}
+              {next && (
+                <Link
+                  href={next.href}
+                  className="group flex items-center justify-end gap-3 rounded-lg border border-line px-4 py-3.5 text-right transition-colors hover:border-muted/45 hover:bg-raised/40 sm:col-start-2"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[12px] text-muted">
+                      Próximo
+                      {sectionOf(next.href) !== secao && sectionOf(next.href) && (
+                        <> · {sectionOf(next.href)!.title}</>
+                      )}
+                    </span>
+                    <span className="block truncate text-[14px] font-semibold text-strong">{next.title}</span>
+                  </span>
+                  <Icone
+                    nome="chevron"
+                    tamanho={14}
+                    className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-strong"
+                  />
+                </Link>
+              )}
+            </nav>
+          </div>
+        </article>
       </div>
 
       {/* O índice também é redimensionável, e pelo lado de dentro: um
@@ -211,11 +278,11 @@ export function DocPage({
       <Redimensionavel
         id="docs-indice"
         lado="direita"
-        padrao={220}
-        minimo={170}
+        padrao={232}
+        minimo={180}
         maximo={420}
         rotulo="Largura do índice desta página"
-        className="hidden xl:block"
+        className="hidden pr-4 xl:block"
       >
         {/* `data-toc-rolagem`: é este contêiner que o índice rola
             para acompanhar o título ativo, e só ele. Sem a marca, o
@@ -223,9 +290,12 @@ export function DocPage({
             para a janela, puxando a página junto. */}
         <div
           data-toc-rolagem
-          className="sticky top-[100px] max-h-[calc(100vh-130px)] overflow-y-auto py-10"
+          className="sticky top-14 max-h-[calc(100vh-56px)] overflow-y-auto pb-8 pt-8 [scrollbar-width:thin]"
         >
           <Toc headings={headings} />
+          <div className={headings.length > 0 ? 'mt-6 border-t border-line pt-4' : ''}>
+            <AcoesDaPagina titulo={title} href={href} compacto />
+          </div>
         </div>
       </Redimensionavel>
     </div>

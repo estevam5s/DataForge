@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { nav, allRoutes, sectionOf } from '@/lib/nav';
+import { allRoutes, groupOf, sectionOf } from '@/lib/nav';
+import { Icone } from './IconesDocs';
 
 /**
  * Busca por título de página, aberta com ⌘K / Ctrl+K.
@@ -64,6 +65,20 @@ export function Search() {
     if (aberto) setTimeout(() => campo.current?.focus(), 30);
   }, [aberto]);
 
+  // Outras partes da casca pedem a busca por evento: o filtro da barra
+  // lateral, quando não acha nada ("buscar isto no site"), e a lupa do
+  // celular, onde o campo não cabe no topo. Um contexto React só para
+  // isso amarraria três componentes que hoje não se conhecem.
+  useEffect(() => {
+    const pedido = (e: Event) => {
+      const termo = (e as CustomEvent<string>).detail ?? '';
+      setTermo(termo);
+      setAberto(true);
+    };
+    window.addEventListener('df:buscar', pedido);
+    return () => window.removeEventListener('df:buscar', pedido);
+  }, []);
+
   useEffect(() => setSelecionado(0), [termo]);
 
   const navegarComTeclado = (e: React.KeyboardEvent) => {
@@ -84,52 +99,54 @@ export function Search() {
     <>
       <button
         onClick={() => setAberto(true)}
-        className="flex w-full max-w-[300px] items-center gap-2.5 rounded-xl border border-line bg-raised/60 px-3.5 py-2 text-left text-[13.5px] text-muted transition-colors hover:border-line hover:bg-raised"
+        className="flex h-8 w-full items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-left text-[13px] text-muted transition-colors hover:border-muted/40 hover:text-texto"
         aria-label="Buscar na documentação"
       >
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="7" cy="7" r="4.6" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-        <span className="flex-1">Buscar</span>
-        <kbd className="hidden rounded border border-line bg-base px-1.5 py-px font-sans text-[11px] text-muted sm:block">
-          ⌘K
-        </kbd>
+        <Icone nome="busca" tamanho={14} />
+        <span className="flex-1 truncate">Buscar na documentação</span>
+        <kbd className="kbd">⌘K</kbd>
       </button>
 
       {aberto && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-3 pt-[10vh] animate-[fade_.12s_ease]"
           onClick={fechar}
           role="dialog"
           aria-modal="true"
           aria-label="Busca"
         >
           <div
-            className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
+            className="w-full max-w-[600px] overflow-hidden rounded-xl border border-line bg-surface shadow-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-muted" aria-hidden="true">
-                <circle cx="7" cy="7" r="4.6" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+              <Icone nome="busca" tamanho={16} className="text-muted" />
               <input
                 ref={campo}
                 value={termo}
                 onChange={(e) => setTermo(e.target.value)}
                 onKeyDown={navegarComTeclado}
                 placeholder="Buscar páginas, módulos, exercícios…"
-                className="flex-1 bg-transparent py-3.5 text-[15px] text-strong outline-none placeholder:text-muted"
+                className="flex-1 bg-transparent py-3.5 text-[15px] text-strong placeholder:text-muted focus:outline-none focus-visible:outline-none"
                 aria-label="Termo de busca"
               />
-              <kbd className="rounded border border-line px-1.5 py-px text-[11px] text-muted">esc</kbd>
+              <kbd className="kbd">esc</kbd>
             </div>
 
             <ul className="max-h-[52vh] overflow-y-auto p-2">
+              {!termo.trim() && (
+                <li className="nav-grupo px-3 pb-1 pt-1.5">Começar por</li>
+              )}
               {resultados.length === 0 && (
-                <li className="px-3 py-8 text-center text-[14px] text-muted">
-                  Nada encontrado para <span className="text-strong">{termo}</span>.
+                <li className="px-3 py-8 text-[14px] text-muted">
+                  <p>
+                    Nenhum título com <span className="text-strong">&ldquo;{termo}&rdquo;</span>.
+                  </p>
+                  <p className="mt-1 text-[13px]">
+                    A busca olha títulos e caminhos das páginas. Tente o nome do módulo
+                    (<code className="font-mono text-[12px]">Arcane.Regex</code>) ou da palavra
+                    da linguagem (<code className="font-mono text-[12px]">match</code>).
+                  </p>
                 </li>
               )}
               {resultados.map((r, i) => (
@@ -138,23 +155,30 @@ export function Search() {
                     href={r.href}
                     onClick={fechar}
                     onMouseEnter={() => setSelecionado(i)}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-[14px] transition-colors ${
-                      i === selecionado ? 'bg-accent/12 text-strong' : 'text-body hover:bg-raised'
+                    className={`flex items-center gap-3 rounded-md px-3 py-2 text-[14px] transition-colors ${
+                      i === selecionado ? 'bg-raised text-strong' : 'text-texto'
                     }`}
                   >
-                    <span>{r.title}</span>
-                    <span className="ml-3 shrink-0 text-[12px] text-muted">
-                      {sectionOf(r.href)?.title}
+                    <span className="min-w-0 flex-1 truncate">{r.title}</span>
+                    <span className="hidden shrink-0 truncate text-[12px] text-muted sm:block">
+                      {[groupOf(r.href)?.title, sectionOf(r.href)?.title]
+                        .filter((t, k, l) => t && l.indexOf(t) === k)
+                        .join(' › ')}
                     </span>
+                    <Icone
+                      nome="chevron"
+                      tamanho={12}
+                      className={i === selecionado ? 'text-accent' : 'text-transparent'}
+                    />
                   </Link>
                 </li>
               ))}
             </ul>
 
             <div className="flex items-center gap-4 border-t border-line px-4 py-2 text-[11.5px] text-muted">
-              <span><kbd className="font-sans">↑↓</kbd> navegar</span>
-              <span><kbd className="font-sans">↵</kbd> abrir</span>
-              <span><kbd className="font-sans">esc</kbd> fechar</span>
+              <span className="flex items-center gap-1"><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> navegar</span>
+              <span className="flex items-center gap-1"><kbd className="kbd">↵</kbd> abrir</span>
+              <span className="hidden items-center gap-1 sm:flex"><kbd className="kbd">esc</kbd> fechar</span>
               <span className="ml-auto">{allRoutes.length} páginas</span>
             </div>
           </div>

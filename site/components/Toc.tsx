@@ -37,7 +37,7 @@ export function Toc({ headings }: { headings: Heading[] }) {
         if (visiveis[0]) setAtivo(visiveis[0].target.id);
       },
       // A faixa estreita no topo evita que o último título "ganhe" a disputa
-      { rootMargin: '-88px 0px -70% 0px', threshold: 0 },
+      { rootMargin: '-72px 0px -70% 0px', threshold: 0 },
     );
 
     const alvos = headings
@@ -89,9 +89,9 @@ export function Toc({ headings }: { headings: Heading[] }) {
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="Nesta página" className="text-[13.5px]">
-      <p className="nav-label mb-3 text-muted">Nesta página</p>
-      <ul ref={lista} className="space-y-px border-l border-line">
+    <nav aria-label="Nesta página" className="text-[13px]">
+      <p className="nav-grupo mb-2.5 !px-0">Nesta página</p>
+      <ul ref={lista} className="border-l border-line">
         {headings.map((h) => {
           const ativoAqui = ativo === h.id;
           return (
@@ -99,11 +99,11 @@ export function Toc({ headings }: { headings: Heading[] }) {
               <a
                 href={`#${h.id}`}
                 aria-current={ativoAqui ? 'location' : undefined}
-                className={`-ml-px block border-l-2 py-1.5 transition-colors ${
-                  h.level === 3 ? 'pl-7' : 'pl-4'
+                className={`-ml-px block border-l py-[5px] leading-[18px] transition-colors duration-150 ${
+                  h.level === 3 ? 'pl-6' : 'pl-3'
                 } ${
                   ativoAqui
-                    ? 'border-accent font-medium text-accent'
+                    ? 'border-accent text-strong'
                     : 'border-transparent text-muted hover:text-strong'
                 }`}
               >
@@ -135,5 +135,56 @@ function ComCodigo({ texto }: { texto: string }) {
         ),
       )}
     </>
+  );
+}
+
+/**
+ * O índice da página quando não há coluna para ele (abaixo de 1280 px).
+ *
+ * Antes ele simplesmente sumia: no celular e no notebook pequeno, uma
+ * página com vinte títulos não tinha sumário nenhum, e a única forma de
+ * achar a seção era rolar. `<details>` abre e fecha sem JavaScript, e
+ * escolher um título fecha a caixa — senão ela cobriria o texto para o
+ * qual a pessoa acabou de pular.
+ */
+export function IndiceCompacto({ headings }: { headings: Heading[] }) {
+  const caixa = useRef<HTMLDetailsElement>(null);
+  return (
+    <details ref={caixa} className="group rounded-lg border border-line bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium text-strong [&::-webkit-details-marker]:hidden">
+        <span>
+          Nesta página <span className="font-normal text-muted">· {headings.length} títulos</span>
+        </span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-muted transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        >
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </summary>
+      <ul className="border-t border-line px-4 py-2 text-[13.5px]">
+        {headings.map((h) => (
+          <li key={h.id}>
+            <a
+              href={`#${h.id}`}
+              onClick={() => caixa.current?.removeAttribute('open')}
+              className={`block py-1.5 text-muted !no-underline transition-colors hover:text-strong ${
+                h.level === 3 ? 'pl-4' : ''
+              }`}
+            >
+              <ComCodigo texto={h.text} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

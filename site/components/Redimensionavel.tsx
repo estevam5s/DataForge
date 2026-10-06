@@ -171,7 +171,7 @@ export function Redimensionavel({
   }, [arrastando]);
 
   const naBorda =
-    lado === 'esquerda' ? '-right-3 justify-start' : '-left-3 justify-end';
+    lado === 'esquerda' ? '-right-3' : '-left-3';
 
   return (
     <aside
@@ -186,6 +186,11 @@ export function Redimensionavel({
     >
       {children}
 
+      {/* O trilho tem a altura inteira da coluna, e o puxador GRUDA
+          dentro dele: absoluto no topo, ele rolava junto com a página e
+          sumia depois da primeira tela — redimensionar só funcionava
+          para quem ainda não tinha lido nada. */}
+      <div className={`pointer-events-none absolute inset-y-0 z-20 hidden w-6 ${naBorda} lg:block`}>
       <div
         role="separator"
         aria-orientation="vertical"
@@ -200,7 +205,7 @@ export function Redimensionavel({
         onDoubleClick={() => fixar(padrao)}
         data-arrastando={arrastando ? 'sim' : undefined}
         title="Arraste para redimensionar · duplo clique volta ao padrão"
-        className={`group absolute top-[84px] z-20 hidden h-[calc(100vh-140px)] w-6 cursor-col-resize touch-none select-none items-center ${naBorda} lg:flex`}
+        className="group pointer-events-auto sticky top-14 flex h-[calc(100vh-56px)] w-6 cursor-col-resize touch-none select-none items-center"
       >
         {/* A linha fica discreta e acende no hover, no foco e durante o
             arrasto — um traço sempre aceso a mais na tela concorre com
@@ -217,6 +222,7 @@ export function Redimensionavel({
           <i className="h-[3px] w-[3px] rounded-full bg-muted" />
           <i className="h-[3px] w-[3px] rounded-full bg-muted" />
         </span>
+      </div>
       </div>
     </aside>
   );

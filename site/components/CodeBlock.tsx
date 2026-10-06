@@ -180,20 +180,25 @@ export function CodeBlock({ code, lang = 'df', title }: Props) {
       : realceSimples(fonte, lang);
 
   return (
-    <figure className="code-surface group my-6 overflow-hidden rounded-xl border border-line">
-      <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2">
-        <span className="font-mono text-[11.5px] uppercase tracking-[0.9px] text-white/40">
+    <figure className="code-surface group my-6 overflow-hidden rounded-lg border border-line">
+      <div className="flex h-9 items-center justify-between border-b border-white/[0.07] pl-4 pr-1.5">
+        <span className="font-mono text-[12px] text-white/45">
           {title ?? (lang === 'df' ? 'dataforge' : lang === 'lavra' ? 'consulta lavra' : lang)}
         </span>
         <button
           onClick={copiar}
-          className="rounded-md px-2 py-1 text-[11.5px] font-medium text-white/40 transition-colors hover:bg-white/10 hover:text-white/80"
-          aria-label="Copiar código"
+          className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors hover:bg-white/10 ${
+            copiado ? 'text-white/85' : 'text-white/45 hover:text-white/85'
+          }`}
+          aria-label={copiado ? 'Código copiado' : 'Copiar código'}
         >
-          {copiado ? 'copiado' : 'copiar'}
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {copiado ? <path d="M3 8.5l3 3 7-7" /> : <path d="M5.5 5.5V3h7.5v7.5h-2.5M3 5.5h7.5V13H3z" />}
+          </svg>
+          {copiado ? 'Copiado' : 'Copiar'}
         </button>
       </div>
-      <pre className="overflow-x-auto px-4 py-4 text-[13.5px] leading-[22px] text-[#f7f7f7]">
+      <pre className="code-texto overflow-x-auto px-4 py-3.5 text-[13.5px] leading-[22px]">
         <code className="font-mono">{conteudo}</code>
       </pre>
     </figure>
