@@ -1,110 +1,111 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
+import { dataCurta, formatar, useMundo } from '@/lib/numeros';
 
 /**
- * O comando de instalação, grande, com um holofote que segue o mouse.
+ * Instalar — o próximo passo de quem rolou até aqui.
  *
- * O texto fica apagado e só o que está sob o cursor acende. É feito com
- * `background-clip: text` e um gradiente radial posicionado por duas
- * variáveis CSS — nada de JavaScript pintando caractere por caractere.
+ * Eram dois comandos gigantes com um "holofote" que acendia sob o cursor
+ * e deixava o resto do texto apagado: bonito, e ilegível no celular (onde
+ * não há cursor) e para quem pediu menos movimento. Agora é o comando do
+ * SEU sistema, com o botão de copiar, e o primeiro comando depois dele.
  *
- * Quatro cuidados:
- *
- * 1. **A posição vai por variável CSS, não por estado do React.** Mover
- *    o mouse dispara dezenas de eventos por segundo; re-renderizar a
- *    árvore em cada um deixa o efeito travado. Aqui o React não
- *    re-renderiza: o handler escreve `--x`/`--y` no nó.
- * 2. **Sem mouse, o texto fica LEGÍVEL.** Num celular não há cursor, e
- *    um texto que só acende sob o ponteiro seria invisível. O estado
- *    inicial é o holofote no centro, e `@media (hover: none)` acende
- *    tudo.
- * 3. **`prefers-reduced-motion` acende tudo também.**
- * 4. **Clicar copia.** É o que a linha embaixo promete, e uma promessa
- *    dessas precisa funcionar no primeiro clique.
+ * Os comandos são os mesmos da página /download — o PowerShell com a
+ * linha que liga o TLS 1.2, que é o que faz o 'irm' funcionar num
+ * Windows antigo.
  */
-
-const COMANDOS = [
-  'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
-  'dataforge new minha-api --modelo=api',
+const SISTEMAS = [
+  { nome: 'macOS e Linux', comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh' },
+  {
+    nome: 'Windows',
+    comando:
+      '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex',
+  },
+  { nome: 'pip', comando: 'pip install dataforge-lang' },
+  { nome: 'Docker', comando: 'docker run --rm -it estevan5s/dataforge repl' },
 ];
 
+const DEPOIS = 'dataforge new minha-api --modelo=api';
+
+function Linha({ comando, rotulo }: { comando: string; rotulo: string }) {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <div className="flex items-start gap-3 rounded-lg border border-[var(--lp-line)] bg-[var(--lp-surface)] py-3 pl-4 pr-2">
+      <code className="lp-mono min-w-0 flex-1 break-all text-[13px] leading-[21px] text-white/85">
+        <span className="select-none text-white/30">$ </span>
+        {comando}
+      </code>
+      <button
+        type="button"
+        aria-label={`Copiar: ${rotulo}`}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(comando);
+            setCopiado(true);
+            window.setTimeout(() => setCopiado(false), 1600);
+          } catch {
+            /* sem área de transferência: o comando continua selecionável */
+          }
+        }}
+        className="shrink-0 rounded-md px-2.5 py-1 text-[12.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        {copiado ? 'Copiado' : 'Copiar'}
+      </button>
+    </div>
+  );
+}
+
 export function Instalar() {
-  const caixa = useRef<HTMLDivElement>(null);
-  const [copiado, setCopiado] = useState<number | null>(null);
-
-  const aoMover = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const el = caixa.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`);
-    el.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`);
-  }, []);
-
-  const aoSair = useCallback(() => {
-    const el = caixa.current;
-    if (!el) return;
-    el.style.setProperty('--x', '50%');
-    el.style.setProperty('--y', '50%');
-  }, []);
-
-  useEffect(() => {
-    if (copiado === null) return;
-    const t = setTimeout(() => setCopiado(null), 1600);
-    return () => clearTimeout(t);
-  }, [copiado]);
-
-  async function copiar(texto: string, i: number) {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiado(i);
-    } catch {
-      // Área de transferência negada (http, permissão): selecionar o
-      // texto é o melhor que dá para fazer, e é melhor que nada
-      // acontecer.
-      const alvo = document.getElementById(`cmd-${i}`);
-      if (alvo) {
-        const faixa = document.createRange();
-        faixa.selectNodeContents(alvo);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(faixa);
-      }
-    }
-  }
+  const [i, setI] = useState(0);
+  const mundo = useMundo();
 
   return (
-    <section className="relative border-t border-[var(--lp-line)] px-4 py-24 sm:px-10 sm:py-32">
-      <div
-        ref={caixa}
-        onMouseMove={aoMover}
-        onMouseLeave={aoSair}
-        className="lp-holofote mx-auto max-w-[1280px] py-6 sm:py-10"
-        style={{ ['--x' as string]: '50%', ['--y' as string]: '50%' }}
-      >
-        {COMANDOS.map((cmd, i) => (
-          <button
-            key={cmd}
-            type="button"
-            onClick={() => copiar(cmd, i)}
-            className="block w-full cursor-pointer text-left"
-            aria-label={`Copiar: ${cmd}`}
-          >
-            <span
-              id={`cmd-${i}`}
-              className="lp-holofote-linha block truncate py-2 text-[clamp(1.05rem,3.4vw,2.9rem)] font-medium leading-[1.3] tracking-tight"
-            >
-              <span aria-hidden className="text-[0.85em] opacity-70">$ </span>
-              {cmd}
-            </span>
-          </button>
-        ))}
+    <section className="border-b border-[var(--lp-line)]">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:py-28">
+        <div>
+          <h2 className="lp-h2 max-w-[16ch]">Instale em um minuto.</h2>
+          <p className="mt-6 max-w-[48ch] text-[16px] leading-[27px] text-white/70">
+            Os instaladores criam um ambiente próprio em{' '}
+            <code className="lp-codigo">~/.dataforge</code>: não mexem no Python do
+            sistema e não pedem administrador.
+          </p>
+          {mundo.versao && (
+            <p className="lp-mono mt-6 text-[12.5px] leading-[21px] text-white/45">
+              Último release: {mundo.versao}, {dataCurta(mundo.publicado)}
+              {mundo.baixados ? `, ${formatar(mundo.baixados)} downloads` : ''}
+            </p>
+          )}
+          <Link href="/download" className="lp-seta mt-6">
+            Executáveis, .deb, Scoop e o diagnóstico do Windows
+          </Link>
+        </div>
 
-        <p className="lp-mono mt-10 text-center text-[11px] tracking-[2px] text-white/30">
-          {copiado === null
-            ? '{ CLIQUE. COPIE. CONSTRUA. }'
-            : '{ COPIADO }'}
-        </p>
+        <div>
+          <div role="tablist" aria-label="Sistema" className="flex flex-wrap gap-1 border-b border-[var(--lp-line)]">
+            {SISTEMAS.map((s, n) => (
+              <button
+                key={s.nome}
+                role="tab"
+                aria-selected={n === i}
+                onClick={() => setI(n)}
+                className={`-mb-px border-b-2 px-3 py-2.5 text-[14px] font-medium transition-colors ${
+                  n === i ? 'border-[var(--lp-accent)] text-white' : 'border-transparent text-white/50 hover:text-white/85'
+                }`}
+              >
+                {s.nome}
+              </button>
+            ))}
+          </div>
+          <div className="mt-5">
+            <Linha comando={SISTEMAS[i].comando} rotulo={SISTEMAS[i].nome} />
+          </div>
+          <p className="mt-8 text-[14px] text-white/55">Depois, um projeto que já passa nos próprios testes:</p>
+          <div className="mt-3">
+            <Linha comando={DEPOIS} rotulo="criar um projeto" />
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,83 +1,72 @@
-'use client';
-
 import Link from 'next/link';
-import { useState } from 'react';
-import { tokenize, classePorTipo } from '@/lib/highlight';
-import trechos from '@/lib/trechos-landing.json';
-import { Rotulo, Sobe } from './Primitivos';
 
-/** Realce pelo mesmo tokenizador da documentação — inclusive a regra do '//'. */
-function Codigo({ fonte }: { fonte: string }) {
-  return (
-    <code>
-      {tokenize(fonte).map((t, i) => (
-        <span key={i} className={classePorTipo[t.kind]}>
-          {t.text}
-        </span>
-      ))}
-    </code>
-  );
-}
+/**
+ * O vocabulário — o argumento da linguagem, e a tabela que o prova.
+ *
+ * Esta parte da página era três coisas: um leque de cartas inclinadas
+ * ("passe o cursor sobre uma carta"), um texto que se desfazia em
+ * desfoque conforme a rolagem e uma frase de manifesto sobre fundo
+ * estrelado. As três diziam o mesmo, e nenhuma mostrava a linguagem.
+ * A tabela mostra: quem vem de Python ou JavaScript lê a coluna da
+ * esquerda e entende a da direita em dez segundos.
+ */
+const TRADUCAO: [string, string][] = [
+  ['if / elif / else', 'given / orif / otherwise'],
+  ['for x in xs', 'cycle x in xs'],
+  ['for i in range(1, 6)', 'cycle i from 1 to 5'],
+  ['while', 'persist'],
+  ['def / return', 'action / yield'],
+  ['class / new', 'blueprint / spawn'],
+  ['@dataclass(frozen=True)', 'record'],
+  ['try / catch / finally', 'monitor / handle / ensure'],
+  ['throw', 'trigger'],
+  ['import / export', 'adopt / relay'],
+  ['true / false / null', 'yes / no / void'],
+  ['filter / map / reduce', '>> sift / >> morph / >> distill'],
+];
 
 export function Sintaxe() {
-  const [i, setI] = useState(0);
-  const atual = trechos[i];
-
   return (
-    <section className="relative overflow-hidden px-4 py-24 sm:px-10 sm:py-32">
-      {/* brilho vermelho vazando por baixo do painel, como na captura */}
-      <div className="lp-bleed left-[-6%] top-1/3 h-[380px] w-[520px]" aria-hidden />
-
-      <div className="relative mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+    <section className="border-b border-[var(--lp-line)]">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-28">
         <div>
-          <Rotulo texto="SINTAXE" />
-          <h2 className="lp-h2 mt-5 max-w-[16ch]">
-            Escreva com o vocabulário da intenção.
-          </h2>
-          <p className="lp-mono mt-7 max-w-[46ch] text-[13px] leading-[24px] text-white/60">
-            Todo trecho aqui é um arquivo <span className="text-white/85">.df</span> que
-            roda: o código e a saída foram capturados da execução, não escritos à mão.
+          <h2 className="lp-h2 max-w-[18ch]">Palavras que dizem a intenção, e não a mecânica.</h2>
+          <p className="mt-6 max-w-[52ch] text-[16px] leading-[27px] text-white/70">
+            Onde outras linguagens dizem <code className="lp-codigo">if</code>,{' '}
+            <code className="lp-codigo">for</code>, <code className="lp-codigo">class</code> e{' '}
+            <code className="lp-codigo">try</code>, o DataForge diz{' '}
+            <code className="lp-codigo">given</code>, <code className="lp-codigo">cycle</code>,{' '}
+            <code className="lp-codigo">blueprint</code> e <code className="lp-codigo">monitor</code>.
+            Não é troca de nome: cada palavra descreve o que a pessoa quer fazer.
           </p>
-          <Link href="/docs/referencia/gramatica" className="lp-btn mt-9 !bg-[var(--lp-raised)] !text-white">
-            Referência da linguagem
+          <p className="mt-4 max-w-[52ch] text-[16px] leading-[27px] text-white/70">
+            O resto veio junto, porque uma linguagem sem ferramenta é só uma
+            gramática: analisador, formatador, linter, testes, depurador e o
+            gerador de documentação estão no mesmo comando.
+          </p>
+          <Link href="/docs/referencia/gramatica" className="lp-seta mt-8">
+            A referência completa da linguagem
           </Link>
         </div>
 
-        <Sobe>
-          <div className="lp-card overflow-hidden rounded-[20px]">
-            <div className="flex gap-1 overflow-x-auto border-b border-[var(--lp-line)] px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {trechos.map((t, n) => (
-                <button
-                  key={t.titulo}
-                  onClick={() => setI(n)}
-                  className="shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors"
-                  style={{
-                    color: n === i ? '#fff' : 'rgba(255,255,255,.4)',
-                    background: n === i ? 'rgba(255,255,255,.09)' : 'transparent',
-                  }}
-                  aria-current={n === i}
-                >
-                  {t.titulo}
-                </button>
+        <div className="overflow-hidden rounded-xl border border-[var(--lp-line)]">
+          <table className="lp-mono w-full text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-[var(--lp-line)] bg-[var(--lp-surface)] text-[11.5px] uppercase tracking-[0.08em] text-white/45">
+                <th className="px-5 py-3 font-medium">Em Python ou JavaScript</th>
+                <th className="px-5 py-3 font-medium">Em DataForge</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TRADUCAO.map(([de, para]) => (
+                <tr key={de} className="border-b border-[var(--lp-line)] last:border-b-0">
+                  <td className="px-5 py-2.5 text-white/55">{de}</td>
+                  <td className="px-5 py-2.5 text-white">{para}</td>
+                </tr>
               ))}
-            </div>
-
-            <div className="overflow-x-auto px-4 py-5 sm:px-6">
-              <pre className="lp-mono text-[12.5px] leading-[22px] sm:text-[13px] sm:leading-[23px]">
-                <Codigo fonte={atual.codigo} />
-              </pre>
-            </div>
-
-            <div className="border-t border-[var(--lp-line)] bg-black/35 px-4 py-4 sm:px-6">
-              <p className="lp-label mb-2">SAÍDA</p>
-              <pre className="lp-mono overflow-x-auto text-[12.5px] leading-[22px] text-[#4ec9a4]">
-                {atual.saida}
-              </pre>
-            </div>
-          </div>
-
-          <p className="lp-mono mt-4 text-[12px] text-white/35">{atual.desc}</p>
-        </Sobe>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

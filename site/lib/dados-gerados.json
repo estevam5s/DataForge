@@ -1227,7 +1227,7 @@
     },
     {
      "nome": "tamanho",
-     "sig": "(formato)",
+     "sig": "(formato_ou_bytes)",
      "tipo": "funcao"
     },
     {
@@ -14561,7 +14561,7 @@
     "enunciado": "",
     "arquivo": "261_ssa_e_otimizacao.df",
     "temDoc": true,
-    "codigo": "// Exercicio 261 — SSA, o no phi, e a otimizacao que foi MEDIDA\n//\n// A parte 8 de uma referencia Deep Tech e sobre backend LLVM. Aqui a\n// resposta honesta e em boa medida \"nao se aplica\": o DataForge e\n// interpretado, e nao ha codigo de maquina. O que transfere e teoria de\n// compilador, nao de LLVM — e e o que este exercicio exercita.\n\nadopt Arcane.Compilador as K\n\n// ── as fases, agora oito ──\nassert K.fases() is [\"lexer\", \"parser\", \"hir\", \"mir\", \"analises\",\n    \"ssa\", \"otimizado\", \"lir\"]\n\n// ── SSA: uma definicao por nome ──\ndiamante := \"given c:\\n    x := 1\\notherwise:\\n    x := 2\\nout x\\n\"\nforma := K.ssa(diamante)[0]\n\n// onde os dois caminhos se juntam aparece um phi, dizendo de onde vem\nfis := [f cycle b in forma[\"blocos\"] cycle f in b[\"fis\"]]\nassert len(fis) is 1\nassert fis[0][\"nome\"] is \"x\"\nassert len(fis[0][\"fontes\"]) is 2\n\n// um nome com uma definicao so nao precisa de phi\nassert K.ssa(\"x := 1\\nout x\\n\")[0][\"blocos\"][0][\"fis\"] is []\n\n// o laco tem phi na cabeca: o nome volta pela aresta de tras\ncomLaco := K.ssa(\"t := 0\\ncycle i in [1, 2]:\\n    t := t + i\\nout t\\n\")[0]\ncabeca := [b cycle b in comLaco[\"blocos\"] given b[\"rotulo\"] is \"condicao\"][0]\nassert len([f cycle f in cabeca[\"fis\"] given f[\"nome\"] is \"t\"]) is 1\n\n// cada leitura diz QUAL versao esta lendo — e e essa a pergunta que o\n// MIR sozinho nao responde\nsequencia := K.ssa(\"x := 1\\nx := 2\\nout x\\n\")[0]\nescritas := [i[\"escreve\"][\"versao\"] cycle b in sequencia[\"blocos\"]\n    cycle i in b[\"instrucoes\"] given i[\"escreve\"] isnt void]\nlidas := [i[\"le\"][\"x\"] cycle b in sequencia[\"blocos\"]\n    cycle i in b[\"instrucoes\"] given \"x\" in i[\"le\"]]\nassert escritas is [1, 2]\nassert lidas is [2]  // o 'out' le a segunda\n\n// ── por que SSA paga: a propagacao fica CONDICIONAL ──\nmorto := \"x := 1\\n\" +\n\"given x bigger 5:\\n\" +\n'    y := \"nunca\"\\n' +\n\"otherwise:\\n\" +\n'    y := \"sempre\"\\n' +\n\"out y\\n\"\n\n// o ramo que nunca roda e nomeado, com o bloco e o rotulo\nmortos := K.ramos_mortos(morto)\nassert len(mortos) is 1\nassert mortos[0][\"rotulo\"] is \"sim\"\n\n// e por isso o valor de 'y' SE CONCLUI: a juncao tem um caminho vivo so\nassert \"sempre\" in values(K.provadas(morto, \"(programa)\"))\n\n// uma condicao que nao se prova nao mata nada — e esse e o caso de\n// quase todo codigo, e o silencio certo\nassert K.ramos_mortos(\"given entrada:\\n    y := 1\\notherwise:\\n    y := 2\\n\") is []\n\n// 'persist yes:' com 'halt' e o laco infinito legitimo: a saida fica\n// \"morta\" no grafo e nao ha nada de errado nisso\ninfinito := \"n := 0\\npersist yes:\\n    n += 1\\n    given n bigger 2:\\n        halt\\n\"\nassert len([m cycle m in K.ramos_mortos(infinito) given m[\"rotulo\"] is \"corpo\"]) is 0\n\n// ── os passes de otimizacao ──\nassert len(keys(K.passes())) is 3\nassert \"ramo-morto\" in K.passes()\nassert \"inalcancavel\" in K.passes()\n\n// duas dobras: '3 * 4' vira 12, e depois '2 + 12' vira 14\nassert K.otimizar(\"x := 2 + 3 * 4\\n\")[\"dobra-de-constante\"] is 2\nassert K.otimizar(morto)[\"ramo-morto\"] bigger 0\n\n// o que vem depois de um 'yield' sai do corpo\ndepois_do_yield := 'action f():\\n    yield 1\\n    out \"nunca\"\\n'\nassert K.otimizar(depois_do_yield)[\"inalcancavel\"] bigger 0\n\n// ── nada que possa falhar e dobrado ──\n// '1 / 0' dobrado moveria o erro para a CARGA, longe da linha que o\n// causa. Sem dobrar, ele estoura onde esta escrito:\nmonitor:\n    _x := 1 / 0  // df: permitir division-by-zero\n    assert no\nhandle Error as e:\n    assert e.type is \"DivisionByZeroError\"\n    assert e.line is 84\n\n// e texto com numero nao dobra: mudaria a mensagem de erro\nassert K.otimizar('x := \"a\" + 1\\n')[\"dobra-de-constante\"] is 0\n\n// ── LIR: o que o backend REALMENTE compila ──\n// Nao ha codigo de maquina. O backend e compilador.py, e a descida dele\n// e PARCIAL: o que nao esta nas tabelas recua para a arvore.\ninventario := K.lir(morto)\nassert inventario[\"total\"] is inventario[\"compiladas\"] + inventario[\"recuadas\"]\nassert inventario[\"proporcao\"] bigger 50\n\n// ── a fase que nao existe, e que muita gente tenta primeiro ──\nmonitor:\n    K.texto(morto, \"llvm\")\n    assert no\nhandle RuntimeError as e:\n    assert \"llvm\" in e.message\n    assert \"backend\" in e.message\n\nout \"261 ok\"\n"
+    "codigo": "// Exercicio 261 — SSA, o no phi, e a otimizacao que foi MEDIDA\n//\n// A parte 8 de uma referencia Deep Tech e sobre backend LLVM. Aqui a\n// resposta honesta e em boa medida \"nao se aplica\": o DataForge e\n// interpretado, e nao ha codigo de maquina. O que transfere e teoria de\n// compilador, nao de LLVM — e e o que este exercicio exercita.\n\nadopt Arcane.Compilador as K\n\n// ── as fases, agora oito ──\nassert K.fases() is [\"lexer\", \"parser\", \"hir\", \"mir\", \"analises\",\n    \"ssa\", \"otimizado\", \"lir\"]\n\n// ── SSA: uma definicao por nome ──\ndiamante := \"given c:\\n    x := 1\\notherwise:\\n    x := 2\\nout x\\n\"\nforma := K.ssa(diamante)[0]\n\n// onde os dois caminhos se juntam aparece um phi, dizendo de onde vem\nfis := [f cycle b in forma[\"blocos\"] cycle f in b[\"fis\"]]\nassert len(fis) is 1\nassert fis[0][\"nome\"] is \"x\"\nassert len(fis[0][\"fontes\"]) is 2\n\n// um nome com uma definicao so nao precisa de phi\nassert K.ssa(\"x := 1\\nout x\\n\")[0][\"blocos\"][0][\"fis\"] is []\n\n// o laco tem phi na cabeca: o nome volta pela aresta de tras\ncomLaco := K.ssa(\"t := 0\\ncycle i in [1, 2]:\\n    t := t + i\\nout t\\n\")[0]\ncabeca := [b cycle b in comLaco[\"blocos\"] given b[\"rotulo\"] is \"condicao\"][0]\nassert len([f cycle f in cabeca[\"fis\"] given f[\"nome\"] is \"t\"]) is 1\n\n// cada leitura diz QUAL versao esta lendo — e e essa a pergunta que o\n// MIR sozinho nao responde\nsequencia := K.ssa(\"x := 1\\nx := 2\\nout x\\n\")[0]\nescritas := [i[\"escreve\"][\"versao\"] cycle b in sequencia[\"blocos\"]\n    cycle i in b[\"instrucoes\"] given i[\"escreve\"] isnt void]\nlidas := [i[\"le\"][\"x\"] cycle b in sequencia[\"blocos\"]\n    cycle i in b[\"instrucoes\"] given \"x\" in i[\"le\"]]\nassert escritas is [1, 2]\nassert lidas is [2]  // o 'out' le a segunda\n\n// ── por que SSA paga: a propagacao fica CONDICIONAL ──\nmorto := \"x := 1\\n\" +\n\"given x bigger 5:\\n\" +\n'    y := \"nunca\"\\n' +\n\"otherwise:\\n\" +\n'    y := \"sempre\"\\n' +\n\"out y\\n\"\n\n// o ramo que nunca roda e nomeado, com o bloco e o rotulo\nmortos := K.ramos_mortos(morto)\nassert len(mortos) is 1\nassert mortos[0][\"rotulo\"] is \"sim\"\n\n// e por isso o valor de 'y' SE CONCLUI: a juncao tem um caminho vivo so\nassert \"sempre\" in values(K.provadas(morto, \"(programa)\"))\n\n// uma condicao que nao se prova nao mata nada — e esse e o caso de\n// quase todo codigo, e o silencio certo\nassert K.ramos_mortos(\"given entrada:\\n    y := 1\\notherwise:\\n    y := 2\\n\") is []\n\n// 'persist yes:' com 'halt' e o laco infinito legitimo: a saida fica\n// \"morta\" no grafo e nao ha nada de errado nisso\ninfinito := \"n := 0\\npersist yes:\\n    n += 1\\n    given n bigger 2:\\n        halt\\n\"\nassert len([m cycle m in K.ramos_mortos(infinito) given m[\"rotulo\"] is \"corpo\"]) is 0\n\n// ── os passes de otimizacao ──\nassert len(keys(K.passes())) is 3\nassert \"ramo-morto\" in K.passes()\nassert \"inalcancavel\" in K.passes()\n\n// duas dobras: '3 * 4' vira 12, e depois '2 + 12' vira 14\nassert K.otimizar(\"x := 2 + 3 * 4\\n\")[\"dobra-de-constante\"] is 2\nassert K.otimizar(morto)[\"ramo-morto\"] bigger 0\n\n// o que vem depois de um 'yield' sai do corpo\ndepois_do_yield := 'action f():\\n    yield 1\\n    out \"nunca\"\\n'\nassert K.otimizar(depois_do_yield)[\"inalcancavel\"] bigger 0\n\n// ── nada que possa falhar e dobrado ──\n// '1 / 0' dobrado moveria o erro para a CARGA, longe da linha que o\n// causa. Sem dobrar, ele estoura onde esta escrito:\nmonitor:\n    _x := 1 / 0  // df: permitir division-by-zero\n    assert no\nhandle Error as e:\n    assert e.type is \"DivisionByZeroError\"\n    divisao := e.line\n\n// A linha e conferida contra uma REFERENCIA, e nao contra um numero:\n// a pagina do site mostra este arquivo sem o cabecalho, e um numero\n// absoluto so valeria aqui. O 'trigger' fica onze linhas abaixo da\n// divisao — se ela tivesse sido dobrada, o erro viria da carga.\nmonitor:\n    trigger \"referencia\"\nhandle Error as referencia:\n    assert referencia.line - divisao is 11\n\n// e texto com numero nao dobra: mudaria a mensagem de erro\nassert K.otimizar('x := \"a\" + 1\\n')[\"dobra-de-constante\"] is 0\n\n// ── LIR: o que o backend REALMENTE compila ──\n// Nao ha codigo de maquina. O backend e compilador.py, e a descida dele\n// e PARCIAL: o que nao esta nas tabelas recua para a arvore.\ninventario := K.lir(morto)\nassert inventario[\"total\"] is inventario[\"compiladas\"] + inventario[\"recuadas\"]\nassert inventario[\"proporcao\"] bigger 50\n\n// ── a fase que nao existe, e que muita gente tenta primeiro ──\nmonitor:\n    K.texto(morto, \"llvm\")\n    assert no\nhandle RuntimeError as e:\n    assert \"llvm\" in e.message\n    assert \"backend\" in e.message\n\nout \"261 ok\"\n"
    }
   ],
   "44-runtime": [
@@ -15701,6 +15701,67 @@
    }
   ]
  },
+ "titulosDosExercicios": {
+  "01-fundamentos": "Fundamentos",
+  "02-controle-fluxo": "Controle de fluxo",
+  "03-colecoes": "Coleções",
+  "04-strings": "Textos",
+  "05-acoes": "Ações",
+  "06-blueprints": "Blueprints",
+  "07-erros": "Erros",
+  "08-pipelines": "Pipelines",
+  "09-modulos": "Módulos",
+  "10-avancado": "Avançado",
+  "11-tipos-e-checagem": "Tipos e checagem",
+  "12-records-e-enums": "Records e enums",
+  "13-desestruturacao": "Desestruturação",
+  "14-pattern-matching": "Pattern matching",
+  "15-streams-e-generators": "Streams",
+  "16-modulos-e-projetos": "Módulos e projetos",
+  "17-tempo-e-sistema": "Tempo e sistema",
+  "18-dados-e-persistencia": "Persistência",
+  "19-concorrencia": "Concorrência",
+  "20-projetos-finais": "Projetos finais",
+  "21-oop-avancado": "OOP avançado",
+  "22-web-kiln": "Web com Kiln",
+  "23-dados-e-planilhas": "Dados e planilhas",
+  "24-banco-de-dados": "Banco de dados",
+  "25-testes-crucible": "Testes com Crucible",
+  "26-complexidade": "Complexidade",
+  "27-ponte-python": "Ponte para o Python",
+  "28-vitrine": "Vitrine",
+  "29-banco-e-crud": "Banco e CRUD",
+  "30-tempo-real": "Tempo real",
+  "31-qualidade": "Qualidade",
+  "32-microservicos": "Microserviços",
+  "33-lavra": "Lavra",
+  "34-binario-e-rede": "Binário e rede",
+  "35-paralelismo": "Paralelismo",
+  "36-quadro-e-dados": "Quadro e dados",
+  "37-oop-sistema": "OOP como sistema",
+  "38-tipos": "Sistema de tipos",
+  "39-concorrencia-avancada": "Concorrência avançada",
+  "40-metaprogramacao": "Metaprogramação",
+  "41-ffi-nativo": "FFI e nativo",
+  "42-compilador": "Dentro do compilador",
+  "43-backend": "Backend e otimização",
+  "44-runtime": "Runtime e laço de eventos",
+  "45-observabilidade": "Observabilidade e memória",
+  "46-partida": "Partida, pilha e capacidade",
+  "47-abi-e-alvos": "Superfície e alvos",
+  "48-ecossistema": "Ecossistema e design",
+  "49-decimal-e-padroes": "Decimal exato e padrões",
+  "50-dominio": "Domínio e DDD",
+  "51-reativo": "Programação reativa",
+  "52-estruturas": "Estruturas e ponteiros",
+  "53-regex-avancado": "Regex avançado",
+  "54-erros": "Erros e famílias",
+  "55-oop-magicos": "Métodos mágicos",
+  "56-telegram": "Bots de Telegram",
+  "57-vitrine-painel": "Vitrine — o painel",
+  "58-iot": "IoT e Arduino",
+  "59-tipos-literais": "Tipos literais"
+ },
  "palavras": [
   "action",
   "adopt",
@@ -16047,7 +16108,7 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4016,
+  "testes": 4027,
   "exemplos": 50,
   "arquivosDf": 515
  },
@@ -16055,8 +16116,8 @@
   "estrelas": 0,
   "versao": "v1.0.0",
   "publicado": "2026-09-12",
-  "baixados": 43,
-  "instalacoes": 4
+  "baixados": 48,
+  "instalacoes": 6
  },
  "versaoDaLinguagem": "1.1.1"
 }

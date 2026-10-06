@@ -2028,8 +2028,24 @@ def test_os_trechos_da_home_compilam():
     if not os.path.isfile(arquivo):
         pytest.skip("o site não está neste checkout")
 
-    for trecho in json.load(open(arquivo, encoding="utf-8")):
+    for trecho in json.load(open(arquivo, encoding="utf-8"))["trechos"]:
         parse(tokenize(trecho["codigo"], trecho["titulo"]), trecho["titulo"])
+
+
+def test_os_trechos_da_home_rodam_e_a_saida_e_a_da_execucao():
+    """A home diz que código e saída foram CAPTURADOS da execução.
+
+    Era um JSON escrito à mão: dois trechos nem rodavam, e as saídas das
+    ferramentas estavam em inglês, de uma versão antiga. Hoje o gerador
+    executa cada um, e o --check reprova quando o gravado diverge.
+    """
+    import subprocess
+
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run(
+        [sys.executable, os.path.join(raiz, "site", "scripts", "gerar_trechos_landing.py"), "--check"],
+        capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert r.returncode == 0, r.stdout + r.stderr
 
 
 def test_o_formatador_nao_separa_o_menos_unario():

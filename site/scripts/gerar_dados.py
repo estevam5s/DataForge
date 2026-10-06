@@ -295,12 +295,25 @@ def numeros_do_mundo():
     return saida
 
 
+def titulos_dos_exercicios():
+    """O nome de cada módulo de exercício, com acento.
+
+    A página inicial derivava o nome da pasta ('03-colecoes' virava
+    "Colecoes"). O nome certo já mora no conteúdo das páginas de
+    exercício, e é de lá que ele sai — uma segunda lista divergiria.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from conteudo.exercicios import TITULOS
+    return dict(TITULOS)
+
+
 def main():
     modulos = coletar_modulos()
     builtins = coletar_builtins()
     dados = {
         "modulos": modulos,
         "exercicios": coletar_exercicios(),
+        "titulosDosExercicios": titulos_dos_exercicios(),
         "palavras": sorted(KEYWORDS),
         "builtins": builtins,
         "totalBuiltins": sum(len(v) for v in builtins.values()),

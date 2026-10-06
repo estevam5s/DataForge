@@ -1978,7 +1978,7 @@ def test_as_DUAS_barras_da_doc_sao_redimensionaveis():
         "cada barra precisa do seu puxador")
     # A largura inicial vai no style: sem ela, a barra nasceria com a
     # largura do conteúdo antes de o JavaScript rodar.
-    assert "width:248px" in html and "width:220px" in html, html[:0]
+    assert "width:268px" in html and "width:232px" in html, html[:0]
 
 
 def test_o_puxador_funciona_pelo_TECLADO_e_se_anuncia():

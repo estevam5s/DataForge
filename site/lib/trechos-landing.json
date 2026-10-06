@@ -1,36 +1,92 @@
-[
- {
-  "titulo": "Fundamentos",
-  "desc": "steady, action com tipos, cycle e given.",
-  "codigo": "steady TAXA := 0.1\n\naction total(itens: Cluster) -> Float:\n    soma := 0.0\n    cycle item in itens:\n        soma += item\n    yield soma * (1 + TAXA)\n\ncarrinho := [29.9, 15.5, 62.0]\nout $\"total com taxa: {round(total(carrinho), 2)}\"\n\ngiven total(carrinho) bigger 100:\n    out \"frete gratis\"\notherwise:\n    out \"frete cobrado\"",
-  "saida": "total com taxa: 118.14\nfrete gratis"
- },
- {
-  "titulo": "Records",
-  "desc": "Imutáveis, com igualdade estrutural e cópia por with.",
-  "codigo": "record Pedido:\n    cliente: String\n    total: Float\n    action com_desconto(taxa):\n        yield self.total * (1 - taxa)\n\np := Pedido(\"Ana\", 250.0)\npromocional := p with {\"total\": 200.0}\n\nout p.cliente, p.total\nout promocional.total\nout round(p.com_desconto(0.2), 2)\nout p is Pedido(\"Ana\", 250.0)",
-  "saida": "Ana 250.0\n200.0\n200.0\nyes"
- },
- {
-  "titulo": "Pattern matching",
-  "desc": "match estrutural sobre tipo, sequência, mapa e enum.",
-  "codigo": "enum Status:\n    Ativo\n    Suspenso := \"off\"\n\naction descrever(v):\n    match v:\n        point Integer as n when n bigger 100:\n            yield $\"inteiro grande: {n}\"\n        point [primeiro, ...resto]:\n            yield $\"lista de {len(resto) + 1}\"\n        point {\"tipo\": t}:\n            yield $\"vault do tipo {t}\"\n        point Status.Ativo:\n            yield \"ligado\"\n        default:\n            yield \"outro\"\n\nout descrever(500)\nout descrever([1, 2, 3])\nout descrever({\"tipo\": \"json\"})\nout descrever(Status.Ativo)",
-  "saida": "inteiro grande: 500\nlista de 3\nvault do tipo json\nligado"
- },
- {
-  "titulo": "Pipelines",
-  "desc": "sift, morph e distill encadeados; generator preguiçoso.",
-  "codigo": "vendas := [120, 45, 300, 80, 500, 15, 250]\n\ntotal := vendas\n    >> sift v: v bigger_eq 100\n    >> morph v: v * 1.1\n    >> distill acc, v: acc + v 0\n\nout $\"vendas grandes, com 10%: {round(total, 2)}\"\n\nstream action fib():\n    a := 0\n    b := 1\n    persist yes:\n        emit a\n        a, b := b, a + b\n\nout fib().take(8)",
-  "saida": "vendas grandes, com 10%: 1287.0\n[0, 1, 1, 2, 3, 5, 8, 13]"
- },
- {
-  "titulo": "Servidor web",
-  "desc": "Kiln: rotas, middleware, CSRF, paginação — sem instalar nada.",
-  "codigo": "adopt Kiln\n\nserver api on 8080:\n    middleware Kiln.csrf(SEGREDO)\n    after Kiln.cabecalhos_seguros()\n    after Kiln.comprimir()\n\n    route GET \"/produtos\":\n        achados := Kiln.buscar(produtos, req, [\"nome\"])\n        respond Kiln.paginar(Kiln.ordenar(achados, req, [\"preco\"]), req)\n\n    route POST \"/produtos\":\n        respond 201 {\"criado\": body[\"nome\"]}\n"
- },
- {
-  "titulo": "Pipeline de dados",
-  "desc": "DAG com dependências, retry e carga incremental.",
-  "codigo": "adopt Arcane.Pipeline as P\nadopt Arcane.Qualidade as Q\n\nfluxo := P.fluxo(\"vendas\", \"estado.json\")\n\nP.etapa(fluxo, \"extrair\", extrair)\nP.etapa(fluxo, \"limpar\", limpar, [\"extrair\"])\nP.etapa(fluxo, \"carregar\", carregar, [\"limpar\"], 3, 2)\n\naction limpar(ctx):\n    yield Q.so_validas(Q.sem_duplicadas(ctx[\"extrair\"], [\"id\"]), REGRAS)\n\nr := P.rodar(fluxo)\nout $\"{r[\"resumo\"][\"ok\"]}/{r[\"resumo\"][\"total\"]} etapas em {r[\"duracao\"]}s\"\n"
- }
-]
+{
+ "trechos": [
+  {
+   "titulo": "Fundamentos",
+   "desc": "steady, ação com tipos, cycle e given.",
+   "codigo": "steady TAXA := 0.1\n\naction total(itens: Cluster) -> Float:\n    soma := 0.0\n    cycle item in itens:\n        soma += item\n    yield soma * (1 + TAXA)\n\ncarrinho := [29.9, 15.5, 62.0]\nout $\"total com taxa: {round(total(carrinho), 2)}\"\n\ngiven total(carrinho) bigger 100:\n    out \"frete gratis\"\notherwise:\n    out \"frete cobrado\"",
+   "saida": "total com taxa: 118.14\nfrete gratis"
+  },
+  {
+   "titulo": "Records",
+   "desc": "Imutáveis, com igualdade estrutural e cópia por with.",
+   "codigo": "record Pedido:\n    cliente: String\n    total: Float\n    action com_desconto(taxa):\n        yield self.total * (1 - taxa)\n\np := Pedido(\"Ana\", 250.0)\npromocional := p with {\"total\": 200.0}\n\nout p.cliente, p.total\nout promocional.total\nout round(p.com_desconto(0.2), 2)\nout p is Pedido(\"Ana\", 250.0)",
+   "saida": "Ana 250.0\n200.0\n200.0\nyes"
+  },
+  {
+   "titulo": "Pattern matching",
+   "desc": "match estrutural sobre tipo, sequência, vault e enum.",
+   "codigo": "enum Status:\n    Ativo\n    Suspenso := \"off\"\n\naction descrever(v):\n    match v:\n        point Integer as n when n bigger 100:\n            yield $\"inteiro grande: {n}\"\n        point [primeiro, ...resto]:\n            yield $\"lista de {len(resto) + 1}\"\n        point {\"tipo\": t}:\n            yield $\"vault do tipo {t}\"\n        point Status.Ativo:\n            yield \"ligado\"\n        default:\n            yield \"outro\"\n\nout descrever(500)\nout descrever([1, 2, 3])\nout descrever({\"tipo\": \"json\"})\nout descrever(Status.Ativo)",
+   "saida": "inteiro grande: 500\nlista de 3\nvault do tipo json\nligado"
+  },
+  {
+   "titulo": "Pipelines",
+   "desc": "sift, morph e distill encadeados; generator preguiçoso.",
+   "codigo": "vendas := [120, 45, 300, 80, 500, 15, 250]\n\ntotal := vendas\n    >> sift v: v bigger_eq 100\n    >> morph v: v * 1.1\n    >> distill acc, v: acc + v 0\n\nout $\"vendas grandes, com 10%: {round(total, 2)}\"\n\nstream action fib():\n    a := 0\n    b := 1\n    persist yes:\n        emit a\n        a, b := b, a + b\n\nout fib().take(8)",
+   "saida": "vendas grandes, com 10%: 1287.0\n[0, 1, 1, 2, 3, 5, 8, 13]"
+  },
+  {
+   "titulo": "Servidor web",
+   "desc": "Kiln: rotas, paginação e o teste da rota sem abrir socket.",
+   "codigo": "adopt Kiln\n\nprodutos := [{\"nome\": \"café\", \"preco\": 18.0}, {\"nome\": \"chá\", \"preco\": 9.5},\n             {\"nome\": \"pão\", \"preco\": 0.8}]\n\nserver api on 8080:\n    after Kiln.cabecalhos_seguros()\n\n    route GET \"/produtos\":\n        respond Kiln.paginar(Kiln.ordenar(produtos, req, [\"preco\"]), req)\n\n    route POST \"/produtos\":\n        respond 201 {\"criado\": body[\"nome\"]}\n\nr := Kiln.test(api, \"GET\", \"/produtos?ordem=preco&por_pagina=2\")\nout r[\"status\"], len(r[\"body\"][\"itens\"])\nout Kiln.test(api, \"POST\", \"/produtos\", {\"nome\": \"mel\"})[\"body\"]",
+   "saida": "200 2\n{criado: mel}"
+  },
+  {
+   "titulo": "Pipeline de dados",
+   "desc": "Etapas com dependência, limpeza e retry.",
+   "codigo": "adopt Arcane.Pipeline as P\nadopt Arcane.Qualidade as Q\n\naction extrair(ctx):\n    yield [{\"id\": 1, \"valor\": 10.0}, {\"id\": 1, \"valor\": 10.0}, {\"id\": 2, \"valor\": 7.5}]\n\naction limpar(ctx):\n    yield Q.sem_duplicadas(ctx[\"extrair\"], [\"id\"])\n\naction carregar(ctx):\n    yield len(ctx[\"limpar\"])\n\nfluxo := P.fluxo(\"vendas\")\nP.etapa(fluxo, \"extrair\", extrair)\nP.etapa(fluxo, \"limpar\", limpar, [\"extrair\"])\nP.etapa(fluxo, \"carregar\", carregar, [\"limpar\"], 3, 0)\n\nr := P.rodar(fluxo)\nout $\"{r[\"resumo\"][\"ok\"]}/{r[\"resumo\"][\"total\"]} etapas\"",
+   "saida": "3/3 etapas"
+  }
+ ],
+ "ferramentas": [
+  {
+   "nome": "check",
+   "titulo": "Erros com sugestão, antes de rodar",
+   "texto": "Nomes, campos, aridade e tipos — atravessando arquivos. Quando não consegue provar que algo está errado, fica calado.",
+   "comando": "dataforge check pedido.df",
+   "arquivo": "pedido.df",
+   "entrada": "record Pedido:\n    cliente: String\n    total: Float\n\naction desconto(p: Pedido, taxa: Float) -> Float:\n    yield p.total * taxa\n\np := Pedido(\"Ana\", 250.0)\nout desconto(p)\nout p.totall",
+   "saida": "pedido.df:9:5: erro: a ação 'desconto' está sem o(s) argumento(s): taxa\n    sugestão: Chame como desconto(p, taxa)\npedido.df:10:5: erro: O record 'Pedido' não tem o campo 'totall'\n    sugestão: Você quis dizer 'total'?\n\n✗ 2 erro(s), 0 aviso(s)",
+   "codigo_de_saida": 1
+  },
+  {
+   "nome": "run",
+   "titulo": "O erro diz onde, e o que fazer",
+   "texto": "Arquivo, linha, coluna, a linha do código desenhada, a pilha de chamadas e uma dica — em português.",
+   "comando": "dataforge run relatorio.df",
+   "arquivo": "relatorio.df",
+   "entrada": "action media(itens):\n    soma := 0\n    cycle n in itens:\n        soma += n\n    yield soma / len(itens)\n\naction resumo(vendas):\n    yield media(vendas)\n\nout resumo([])",
+   "saida": "\nerro[DF0202]: Divisão por zero.\n  ┌─ relatorio.df:5:11\n  │\n3 │     cycle n in itens:\n4 │         soma += n\n5 │     yield soma / len(itens)\n  │           ^\n6 │ \n7 │ action resumo(vendas):\n  │\n  = nota: o lado direito resultou em 0\n  = dica: proteja o divisor antes:\n  =           given divisor isnt 0:\n  =               out a / divisor\n  = doc: https://dataforge-lang.vercel.app/docs/operadores\n\n  pilha de chamadas (mais recente primeiro):\n    em media                          relatorio.df:8\n    em resumo                         relatorio.df:10",
+   "codigo_de_saida": 1
+  },
+  {
+   "nome": "test",
+   "titulo": "Testes que dizem qual falhou",
+   "texto": "Descobre as ações test_, roda cada uma isolada e, com --cobertura, diz quais linhas nenhum teste tocou.",
+   "comando": "dataforge test soma_test.df",
+   "arquivo": "soma_test.df",
+   "entrada": "action somar(a, b):\n    yield a + b\n\naction test_soma_simples():\n    assert somar(2, 3) is 5\n\naction test_soma_negativa():\n    assert somar(-2, -3) is -5\n\naction test_falha_de_proposito():\n    assert somar(2, 2) is 5, \"2 + 2 deveria ser 5?\"",
+   "saida": "✗ soma_test.df (2/3)\n    FALHOU test_falha_de_proposito\n      2 + 2 deveria ser 5?\n      em soma_test.df:11\n\n2 passaram, 1 falharam em 1 arquivo(s) — 0.06s",
+   "codigo_de_saida": 1
+  },
+  {
+   "nome": "lint",
+   "titulo": "Higiene, como aviso",
+   "texto": "Nome fora do padrão, variável escrita e nunca lida, ramo redundante. Avisos, não erros: a decisão continua sua.",
+   "comando": "dataforge lint sujo.df",
+   "arquivo": "sujo.df",
+   "entrada": "action Calcular(x):\n    naoUsada := 1\n    yield x * 2\n\nout Calcular(4)",
+   "saida": "sujo.df:1:1: aviso: A ação 'Calcular' não segue snake_case\n    sugestão: Renomeie para 'calcular'\nsujo.df:2:5: aviso: A variável 'naoUsada' recebe valor e nunca é lida\n    sugestão: Remova-a, ou renomeie para '_naoUsada' para dizer que é de propósito\n\n2 aviso(s) em 1 arquivo(s)",
+   "codigo_de_saida": 0
+  },
+  {
+   "nome": "big-o",
+   "titulo": "A complexidade de cada ação",
+   "texto": "Lê a árvore e diz a classe de tempo e espaço. Confere algoritmos conhecidos — busca binária, merge sort, fibonacci memoizado.",
+   "comando": "dataforge big-o algoritmos.df",
+   "arquivo": "algoritmos.df",
+   "entrada": "action buscar(xs, alvo):\n    baixo := 0\n    alto := len(xs) - 1\n    persist baixo smaller_eq alto:\n        meio := (baixo + alto) ~/ 2\n        given xs[meio] is alvo:\n            yield meio\n        orif xs[meio] smaller alvo:\n            baixo := meio + 1\n        otherwise:\n            alto := meio - 1\n    yield -1\n\naction cruzar(a, b):\n    pares := []\n    cycle x in a:\n        cycle y in b:\n            pares.append([x, y])\n    yield pares\n\naction fib(n):\n    given n smaller 2:\n        yield n\n    yield fib(n - 1) + fib(n - 2)",
+   "saida": "\n  algoritmos.df\n    ● buscar                     O(log n)               tempo   O(1) espaco\n    ▲ cruzar                     O(n^2)                 tempo   O(n) espaco\n    ■ fib                        O(2^n)                 tempo   O(n) espaco\n\n  2 acao(oes) acima de O(n log n):\n    O(2^n)       fib\n    O(n^2)       cruzar\n\n  dataforge big-o <arquivo> -v   mostra o porque e o que fazer",
+   "codigo_de_saida": 0
+  }
+ ]
+}

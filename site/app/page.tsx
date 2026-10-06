@@ -1,16 +1,12 @@
 import type { Metadata } from 'next';
 import { NavSite } from '@/components/landing/NavSite';
 import { Heroi } from '@/components/landing/Heroi';
-import { Tecnologias } from '@/components/landing/Tecnologias';
-import { Pilares } from '@/components/landing/Pilares';
-import { Manifesto } from '@/components/landing/Manifesto';
-import { Ferramentas } from '@/components/landing/Ferramentas';
 import { Sintaxe } from '@/components/landing/Sintaxe';
+import { Ferramentas } from '@/components/landing/Ferramentas';
 import { Arcane } from '@/components/landing/Arcane';
 import { Aprender } from '@/components/landing/Aprender';
-import { Autor } from '@/components/landing/Autor';
-import { Numeros } from '@/components/landing/Numeros';
 import { Extensao } from '@/components/landing/Extensao';
+import { Autor } from '@/components/landing/Autor';
 import { Instalar } from '@/components/landing/Instalar';
 import { RodapeSite } from '@/components/landing/RodapeSite';
 
@@ -28,20 +24,17 @@ export default function Landing() {
           da caixa do pai, e dentro do <Heroi> ele parava no fim do
           hero. Aqui o pai e a pagina inteira. */}
       <NavSite />
+      {/* A ordem é a de quem chega: o que é e como fica o código; o
+          vocabulário; as ferramentas; a biblioteca; por onde aprender;
+          o editor; quem fez; e o comando que instala, logo acima do
+          rodapé — quem rolou até aqui decidiu. */}
       <Heroi />
-      <Tecnologias />
-      <Pilares />
-      <Manifesto />
-      <Ferramentas />
       <Sintaxe />
+      <Ferramentas />
       <Arcane />
       <Aprender />
       <Extensao />
-      <Numeros />
       <Autor />
-      {/* O comando de instalacao fecha a pagina, logo acima do rodape:
-          quem rolou ate aqui decidiu, e o proximo passo tem de estar
-          embaixo do dedo. */}
       <Instalar />
       <RodapeSite />
     </div>

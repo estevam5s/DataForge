@@ -1,67 +1,77 @@
 import Link from 'next/link';
 import dados from '@/lib/dados-gerados.json';
-import { Rotulo, Sobe } from './Primitivos';
 
-const modulos = Object.entries(dados.exercicios as Record<string, unknown[]>);
+type Exercicio = { num: string; titulo: string };
+const modulos = Object.entries(dados.exercicios as Record<string, Exercicio[]>);
 const total = modulos.reduce((n, [, l]) => n + l.length, 0);
 
+/* O nome de cada módulo vem do conteúdo das páginas de exercício, por
+ * 'gerar_dados.py'. Derivado da pasta, '03-colecoes' virava "Colecoes". */
+const titulos = (dados as unknown as { titulosDosExercicios: Record<string, string> })
+  .titulosDosExercicios;
+
+function rotulo(chave: string) {
+  return titulos[chave] ?? chave.replace(/^\d+-/, '').replace(/-/g, ' ');
+}
+
+/**
+ * Aprender fazendo.
+ *
+ * Era um título gigante centralizado sobre um brilho vermelho e quatro
+ * números numa grade. O que convence alguém a começar é ver por onde se
+ * começa: a lista dos primeiros módulos, cada um com quantos exercícios
+ * tem, levando à página dele. Os números saem de 'gerar_dados.py', que
+ * conta o repositório — nenhum é escrito aqui.
+ */
 export function Aprender() {
   return (
-    <section className="relative overflow-hidden px-4 py-28 text-center sm:px-10 sm:py-40">
-      <div className="lp-bleed left-1/2 top-[62%] h-[300px] w-[min(880px,88vw)] -translate-x-1/2" aria-hidden />
-
-      <div className="relative mx-auto max-w-[1280px]">
-        <Sobe>
-          <Rotulo texto="APRENDER FAZENDO" className="justify-center" />
-        </Sobe>
-
-        <h2 className="lp-h1 mx-auto mt-6 max-w-[14ch] font-medium">
-          {total} exercícios que rodam
-        </h2>
-
-        <Sobe atraso={80}>
-          <p className="lp-mono mx-auto mt-8 max-w-[60ch] text-[14px] leading-[26px] text-white/65">
-            Divididos em {modulos.length} módulos, do primeiro <span className="text-white">out</span> até
-            escrever um interpretador. Cada um termina com um{' '}
-            <span className="text-white">assert</span> — e a suíte inteira roda a cada
-            mudança na linguagem, então nenhum deles pode apodrecer.
+    <section className="border-b border-[var(--lp-line)]">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:py-28">
+        <div>
+          <h2 className="lp-h2 max-w-[18ch]">
+            {total} exercícios que conferem o próprio resultado.
+          </h2>
+          <p className="mt-6 max-w-[52ch] text-[16px] leading-[27px] text-white/70">
+            São {modulos.length} módulos, do primeiro <code className="lp-codigo">out</code> até
+            escrever um interpretador. Cada exercício termina com um{' '}
+            <code className="lp-codigo">assert</code>, e a suíte inteira roda a cada
+            mudança na linguagem: um exercício que deixa de funcionar reprova a versão.
           </p>
-        </Sobe>
-
-        <Sobe atraso={140}>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+          <p className="mt-4 max-w-[52ch] text-[16px] leading-[27px] text-white/70">
+            A documentação passa pela mesma régua: cada bloco de código do site roda
+            com <code className="lp-codigo">dataforge run</code> antes de ser publicado.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/docs/exercicios" className="lp-btn">
-              Ver os exercícios
+              Começar pelos exercícios
             </Link>
             <Link href="/docs/receitas/interpretador" className="lp-btn-ghost">
               Receita: um interpretador
             </Link>
           </div>
-        </Sobe>
+        </div>
 
-        <Sobe atraso={200}>
-          <div className="lp-mono mx-auto mt-16 grid max-w-[760px] grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--lp-line)] bg-[var(--lp-line)] sm:grid-cols-4">
-            {[
-              [String(dados.contagem.testes), 'funções de teste'],
-              [String(total), 'exercícios'],
-              [String(dados.contagem.exemplos), 'exemplos'],
-              [String(dados.contagem.arquivosDf), 'arquivos .df'],
-            ].map(([n, r]) => (
-              <div key={r} className="bg-[var(--lp-bg)] px-4 py-7">
-                <p className="text-[26px] font-medium text-white sm:text-[30px]">{n}</p>
-                <p className="mt-1 text-[11px] tracking-[1.2px] text-white/40">{r}</p>
-              </div>
+        <div>
+          <ol className="border-t border-[var(--lp-line)]">
+            {modulos.slice(0, 10).map(([chave, lista]) => (
+              <li key={chave} className="border-b border-[var(--lp-line)]">
+                <Link
+                  href={`/docs/exercicios/${chave}`}
+                  className="group flex items-baseline gap-4 py-3 transition-colors hover:bg-white/[0.03]"
+                >
+                  <span className="lp-mono w-8 shrink-0 text-[12.5px] text-white/35">{chave.slice(0, 2)}</span>
+                  <span className="flex-1 text-[15px] text-white/85 group-hover:text-white">{rotulo(chave)}</span>
+                  <span className="lp-mono text-[12.5px] tabular-nums text-white/40">
+                    {lista.length} exercícios
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
-          {/* Os quatro numeros estavam escritos A MAO aqui — '378
-              testes', '190 exercicios' — sob esta legenda, que afirma
-              verificacao. Nenhum era verdade: a suite tinha 2368 casos
-              e os exercicios eram 231. Agora saem de
-              'site/scripts/gerar_dados.py', que conta o repositorio. */}
-          <p className="lp-mono mt-4 text-[11.5px] text-white/30">
-            contados no repositório por <span className="text-white/45">gerar_dados.py</span>
-          </p>
-        </Sobe>
+          </ol>
+          <Link href="/docs/exercicios" className="lp-seta mt-5">
+            Os {modulos.length} módulos
+          </Link>
+        </div>
       </div>
     </section>
   );

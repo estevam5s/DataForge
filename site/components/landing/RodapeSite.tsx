@@ -1,20 +1,16 @@
-'use client';
-
 import Link from 'next/link';
-import { useState } from 'react';
+import dados from '@/lib/dados-gerados.json';
 import { Logo } from '@/components/Logo';
-import { Rotulo } from './Primitivos';
-
-const REPO = 'https://github.com/estevam5s/DataForge';
+import { REPO } from '@/components/Redes';
 
 const colunas = [
   {
-    t: 'Documentação',
+    t: 'Começar',
     l: [
       { t: 'Introdução', h: '/docs' },
       { t: 'Primeiros passos', h: '/docs/primeiros-passos' },
       { t: 'Instalação', h: '/docs/instalacao' },
-      { t: 'Tutorial completo', h: '/docs/fundamentos/anotacoes-de-tipo' },
+      { t: 'Exercícios', h: '/docs/exercicios' },
     ],
   },
   {
@@ -32,145 +28,73 @@ const colunas = [
       { t: 'CLI', h: '/docs/cli' },
       { t: 'Análise estática', h: '/docs/tecnicas/analise-estatica' },
       { t: 'Testes', h: '/docs/tecnicas/testes' },
-      { t: 'forge.toml', h: '/docs/cli/forge-toml' },
+      { t: 'Extensão do editor', h: '/docs/editor' },
     ],
   },
   {
     t: 'Projeto',
     l: [
-      { t: 'Roadmap', h: '/docs/roadmap' },
+      { t: 'Download', h: '/download' },
+      { t: 'Roadmap', h: '/roadmap' },
+      { t: 'API pública', h: '/api' },
       { t: 'Contribuir', h: '/docs/contribuir' },
-      { t: 'FAQ', h: '/docs/faq' },
-      { t: 'Exercícios', h: '/docs/exercicios' },
     ],
   },
 ];
 
-/** Linhas onduladas do painel — desenhadas, não uma imagem da captura. */
-function Ondas() {
-  return (
-    <svg
-      viewBox="0 0 420 520"
-      className="pointer-events-none absolute bottom-0 right-0 h-full w-auto opacity-[.22]"
-      fill="none"
-      aria-hidden
-    >
-      {Array.from({ length: 26 }, (_, i) => (
-        <path
-          key={i}
-          d={`M${-40 + i * 9} 520 C ${60 + i * 11} ${400 - i * 6}, ${150 + i * 5} ${300 - i * 4}, ${420} ${150 - i * 5}`}
-          stroke="#fff"
-          strokeWidth="0.7"
-          strokeOpacity={0.16 + (i % 5) * 0.1}
-        />
-      ))}
-    </svg>
-  );
-}
-
+/**
+ * O rodapé — só para lugares que existem.
+ *
+ * Havia um formulário "Inscrever" com campo de e-mail, e o texto logo
+ * abaixo admitia que não havia lista nenhuma. Um formulário que não leva
+ * a lugar algum é o sinal mais claro de página montada por molde. O que
+ * existe de verdade é o GitHub, e é para lá que o rodapé aponta.
+ */
 export function RodapeSite() {
-  const [email, setEmail] = useState('');
-  const [enviado, setEnviado] = useState(false);
-
   return (
-    <footer className="relative overflow-hidden p-4 sm:p-10">
-      {/* o brilho vermelho sangra por trás do painel, como no original */}
-      <div className="lp-bleed left-[-10%] top-[30%] h-[420px] w-[460px]" aria-hidden />
-      <div className="lp-bleed right-[-10%] top-[30%] h-[420px] w-[460px]" aria-hidden />
-
-      <div className="relative overflow-hidden rounded-[28px] border border-[var(--lp-line)] bg-[var(--lp-surface)] sm:rounded-[40px]">
-        <div className="grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          {/* Painel do boletim */}
-          <div className="relative overflow-hidden border-b border-[var(--lp-line)] px-8 py-12 sm:px-12 sm:py-16 lg:border-b-0 lg:border-r">
-            <Ondas />
-            <div className="relative">
-              <h2 className="text-[24px] font-semibold sm:text-[26px]">Quer acompanhar?</h2>
-              <p className="lp-mono mt-4 max-w-[34ch] text-[13px] leading-[24px] text-white/60">
-                A linguagem é aberta e o desenvolvimento acontece no GitHub.
-                Acompanhe os lançamentos por lá.
-              </p>
-
-              <form
-                className="mt-8 flex max-w-[340px] items-center rounded-full border border-white/12 bg-white/[.04] p-1.5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setEnviado(true);
-                }}
-              >
-                <label htmlFor="lp-email" className="sr-only">
-                  Seu e-mail
-                </label>
-                <input
-                  id="lp-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="SEU E-MAIL"
-                  className="lp-mono min-w-0 flex-1 bg-transparent px-4 text-[12px] tracking-[1px] text-white placeholder:text-white/35 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-full bg-white/10 px-5 py-2.5 text-[13.5px] font-semibold transition-colors hover:bg-white/20"
-                >
-                  Inscrever
-                </button>
-              </form>
-
-              <p className="lp-mono mt-3 text-[11.5px] text-white/40" role="status">
-                {enviado
-                  ? 'Ainda não há lista de e-mails — acompanhe pelo GitHub.'
-                  : 'Sem lista ainda: os avisos saem nos releases do repositório.'}
-              </p>
-            </div>
+    <footer>
+      <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div>
+            <Link href="/" className="flex items-center gap-2.5">
+              <Logo size={26} />
+              <span className="text-[16px] font-bold tracking-tight text-white">DataForge</span>
+              <span className="lp-mono text-[11.5px] text-white/40">v{dados.versaoDaLinguagem}</span>
+            </Link>
+            <p className="mt-5 max-w-[40ch] text-[14.5px] leading-[24px] text-white/55">
+              Uma linguagem de programação em português, de código aberto. Os
+              lançamentos e o desenvolvimento acontecem no{' '}
+              <a href={REPO} target="_blank" rel="noreferrer noopener" className="lp-link-texto">
+                GitHub
+              </a>
+              .
+            </p>
           </div>
 
-          {/* Colunas de links */}
-          <div className="px-8 py-12 sm:px-12 sm:py-16">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
-              {colunas.map((c) => (
-                <div key={c.t}>
-                  <p className="lp-label mb-6">{c.t.toUpperCase()}</p>
-                  <ul className="space-y-4">
-                    {c.l.map((l) => (
-                      <li key={l.h}>
-                        <Link
-                          href={l.h}
-                          className="text-[14.5px] text-white/85 transition-colors hover:text-[var(--lp-warm)]"
-                        >
-                          {l.t}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-16 flex flex-col gap-6 border-t border-[var(--lp-line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
-              <Link href="/" className="flex items-center gap-2.5">
-                <Logo size={24} />
-                <span className="font-extrabold tracking-tight">DataForge</span>
-                <span className="lp-mono text-[11px] text-white/40">v1.0.0</span>
-              </Link>
-
-              <p className="lp-mono text-[11px] leading-[20px] tracking-[.6px] text-white/40">
-                SOB LICENÇA MIT{'  /  '}
-                <a href={REPO} target="_blank" rel="noreferrer noopener" className="underline hover:text-white">
-                  GITHUB
-                </a>
-                {'  /  '}DOCUMENTAÇÃO EM{' '}
-                <Link href="/docs" className="underline hover:text-white">
-                  PORTUGUÊS
-                </Link>
-              </p>
-            </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+            {colunas.map((c) => (
+              <div key={c.t}>
+                <p className="text-[13px] font-semibold text-white/85">{c.t}</p>
+                <ul className="mt-4 space-y-2.5">
+                  {c.l.map((l) => (
+                    <li key={l.h}>
+                      <Link href={l.h} className="text-[14px] text-white/55 transition-colors hover:text-white">
+                        {l.t}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      <div className="relative mt-8 flex justify-center">
-        <Rotulo texto="ESCREVA. VERIFIQUE. RODE." />
+        <div className="mt-14 flex flex-col gap-3 border-t border-[var(--lp-line)] pt-6 text-[13px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
+          <p>Licença MIT. Documentação em português.</p>
+          <a href={REPO} target="_blank" rel="noreferrer noopener" className="lp-mono transition-colors hover:text-white">
+            github.com/estevam5s/DataForge
+          </a>
+        </div>
       </div>
     </footer>
   );

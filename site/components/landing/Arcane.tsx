@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import dados from '@/lib/dados-gerados.json';
-import { Rotulo, TextoRevelado, Sobe } from './Primitivos';
 
 type Modulo = { nome: string; desc: string; funcoes: { nome: string }[] };
 const modulos = Object.entries(dados.modulos as Record<string, Modulo>);
@@ -53,68 +52,95 @@ const todosOsGrupos = sobrando.length
   ? [...grupos, { rotulo: 'Outros', modulos: sobrando }]
   : grupos;
 
+/** A primeira frase da descrição: o resto é para a página do módulo. */
+function primeiraFrase(texto: string) {
+  const fim = texto.search(/[.:;](\s|$)/);
+  return fim > 0 ? texto.slice(0, fim) : texto;
+}
+
+/**
+ * A biblioteca, como ÍNDICE.
+ *
+ * Eram 89 cartões, um por módulo, com a descrição inteira — quase metade
+ * da altura da página inicial, e ninguém lê 89 cartões. Os frameworks
+ * são o que alguém procura primeiro, e aparecem com uma frase; o resto
+ * é um índice por grupo, e cada nome leva à página do módulo, onde a
+ * descrição e as assinaturas moram.
+ */
 export function Arcane() {
+  const frameworks = todosOsGrupos.find((g) => g.rotulo === 'Frameworks')!;
+  const demais = todosOsGrupos.filter((g) => g !== frameworks);
+  const linha = (chave: string) => modulos.find(([k]) => k === chave);
+
   return (
-    <section className="relative px-4 py-24 sm:px-10 sm:py-32">
-      <div className="mx-auto max-w-[1280px]">
-        <TextoRevelado
-          texto="A biblioteca Arcane vem junto, e é feita só com a biblioteca padrão do Python."
-          className="lp-h2 max-w-[24ch]"
-        />
-        <Sobe>
-          <p className="lp-mono mt-7 max-w-[56ch] text-[13px] leading-[24px] text-white/60">
-            {modulos.length} módulos, {total} símbolos, nenhum pacote a instalar
-            e nenhuma dependência em tempo de execução. Cada nome abaixo tem
-            página própria na documentação, com a assinatura extraída do
-            código-fonte — e os mesmos dados estão em{' '}
-            <Link href="/api" className="text-white/75 underline-offset-2 hover:underline">
-              /api/modulos.json
-            </Link>
-            , se você quiser gerar algo a partir deles.
-          </p>
-        </Sobe>
+    <section className="border-b border-[var(--lp-line)]">
+      <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 lg:py-28">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <h2 className="lp-h2 max-w-[22ch]">A biblioteca vem junto, e não pede nada para instalar.</h2>
+            <p className="mt-5 max-w-[60ch] text-[16px] leading-[27px] text-white/70">
+              {modulos.length} módulos e {total} símbolos, escritos só com a
+              biblioteca padrão do Python. Cada nome abaixo tem página própria,
+              com a assinatura extraída do código; os mesmos dados estão em{' '}
+              <Link href="/api" className="lp-link-texto">/api/modulos.json</Link>.
+            </p>
+          </div>
+          <Link href="/docs/biblioteca" className="lp-seta">
+            Toda a biblioteca
+          </Link>
+        </div>
 
-        <div className="mt-16 space-y-14">
-          {todosOsGrupos.map((g) => {
-            const doGrupo = g.modulos
-              .map((c) => modulos.find(([k]) => k === c))
-              .filter(Boolean) as [string, Modulo][];
-
+        <h3 className="lp-rotulo mt-14">Frameworks</h3>
+        <ul className="mt-4 grid border-t border-[var(--lp-line)] sm:grid-cols-2">
+          {frameworks.modulos.map((chave) => {
+            const m = linha(chave);
+            if (!m) return null;
             return (
-              <div key={g.rotulo} className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-                <div className="lg:pt-6">
-                  <Rotulo texto={String(doGrupo.length)} fecha />
-                  <h3 className="mt-2 text-[19px] font-semibold sm:text-[20px]">{g.rotulo}</h3>
-                </div>
+              <li key={chave} className="border-b border-[var(--lp-line)] sm:odd:border-r">
+                <Link
+                  href={`/docs/biblioteca/${chave}`}
+                  className="group flex h-full items-baseline gap-4 px-1 py-4 transition-colors hover:bg-white/[0.03] sm:px-4"
+                >
+                  <span className="lp-mono w-[150px] shrink-0 text-[13.5px] font-medium text-white group-hover:text-[var(--lp-warm)]">
+                    {m[1].nome.replace('Arcane.', '')}
+                  </span>
+                  <span className="text-[14px] leading-[22px] text-white/55">{primeiraFrase(m[1].desc)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-                {/* grade de fio de cabelo, como a grade de patrocinadores do original */}
-                <div className="grid grid-cols-2 border-l border-t border-[var(--lp-line)] sm:grid-cols-3">
-                  {doGrupo.map(([chave, m]) => (
+        <h3 className="lp-rotulo mt-14">Por assunto</h3>
+        {/* Duas colunas em tela larga: são mais de vinte grupos, muitos
+            com um módulo só, e numa coluna a lista ocupava três telas. */}
+        <dl className="mt-4 border-t border-[var(--lp-line)] lg:columns-2 lg:gap-x-12">
+          {demais.map((g) => (
+            <div
+              key={g.rotulo}
+              className="grid break-inside-avoid gap-2 border-b border-[var(--lp-line)] py-3.5 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-5"
+            >
+              <dt className="text-[14px] font-medium text-white/80">
+                {g.rotulo} <span className="lp-mono text-[12px] text-white/35">{g.modulos.length}</span>
+              </dt>
+              <dd className="lp-mono flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
+                {g.modulos.map((chave) => {
+                  const m = linha(chave);
+                  return m ? (
                     <Link
                       key={chave}
                       href={`/docs/biblioteca/${chave}`}
-                      className="group border-b border-r border-[var(--lp-line)] p-5 transition-colors hover:bg-white/[.035]"
+                      title={primeiraFrase(m[1].desc)}
+                      className="text-white/60 transition-colors hover:text-white"
                     >
-                      <p className="lp-mono text-[13px] font-medium text-white transition-colors group-hover:text-[var(--lp-warm)]">
-                        {m.nome}
-                      </p>
-                      <p className="mt-2 text-[12.5px] leading-[19px] text-white/45">{m.desc}</p>
-                      <p className="lp-mono mt-3 text-[11px] text-white/30">
-                        {m.funcoes.length} símbolos
-                      </p>
+                      {m[1].nome.replace('Arcane.', '')}
                     </Link>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <Sobe className="mt-14">
-          <Link href="/docs/biblioteca" className="lp-btn">
-            Ver a biblioteca
-          </Link>
-        </Sobe>
+                  ) : null;
+                })}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
