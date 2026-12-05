@@ -236,8 +236,11 @@ export default function Pagina() {{
 
 
 def main():
+    # Montar ANTES de abrir: 'open(..., "w")' trunca, e a conferencia
+    # de cobertura levanta dentro de 'construir()' — a pagina ficaria vazia.
+    texto = construir()
     with open(DESTINO, "w", encoding="utf-8") as f:
-        f.write(construir())
+        f.write(texto)
     modulos = levantar()
     print(f"pagina gerada: {os.path.relpath(DESTINO, RAIZ)}")
     print(f"  {len(modulos)} modulos, "

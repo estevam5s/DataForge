@@ -979,6 +979,9 @@ def _links_de(texto):
     # docstring acima diz que ela existe para evitar.
     texto = re.sub(r'"code":\s*\'\'\'.*?\'\'\'', "", texto, flags=re.S)
     texto = re.sub(r'"code":\s*"""".*?""""', "", texto, flags=re.S)
+    # E o atalho 'cod("""…""")', que alguns modulos usam no lugar do
+    # vault: o mesmo bloco de codigo, com outra grafia.
+    texto = re.sub(r'cod\(\s*(?:\w+\s*=\s*)?("""|\'\'\').*?\1', "", texto, flags=re.S)
     achados = set(re.findall(r"\]\((/[a-z0-9/_.-]+)\)", texto))
     achados |= set(re.findall(r'"href":\s*"(/[a-z0-9/_.-]+)"', texto))
     achados |= set(re.findall(r"href=\{?[\"'](/[a-z0-9/_.-]+)[\"']", texto))

@@ -62,35 +62,15 @@ $PY -m pytest tests/ -q > /tmp/df_pytest.txt 2>&1 || true
 tail -1 /tmp/df_pytest.txt
 grep -q "failed\|error" /tmp/df_pytest.txt && registrar 1 "pytest" || registrar 0 "pytest"
 
-passo "os exercicios"
-$PY exercicios/run_all.py > /tmp/df_ex.txt 2>&1
-registrar $? "exercicios"
-tail -2 /tmp/df_ex.txt | head -1
-
-passo "os exemplos"
-erros=0
-for f in examples/*.df; do
-    $PY -m dataforge run "$f" > /dev/null 2>&1 || { vermelho "   $f"; erros=1; }
-done
-registrar $erros "exemplos"
-
-passo "os projetos"
-erros=0
-for p in projetos/*/; do
-    (cd "$p" && $PY -m dataforge test > /dev/null 2>&1) || { vermelho "   $p"; erros=1; }
-done
-registrar $erros "projetos"
-
-passo "os pacotes"
-erros=0
-for p in packages/*/; do
-    [ -d "$p/tests" ] || continue
-    # Um pacote com dependencia declarada precisa de 'install' antes;
-    # a CI nao roda estes, e aqui eles sao informativos.
-    (cd "$p" && $PY -m dataforge test > /dev/null 2>&1) || erros=$((erros + 1))
-done
-[ "$erros" -le 1 ] && registrar 0 "pacotes ($erros precisa(m) de install)" \
-                   || registrar 1 "pacotes: $erros falharam"
+passo "os programas: exercicios, exemplos, trilha, projetos e pacotes"
+# Um corredor so (tools/rodar_programas.py), em paralelo. Eram quatro
+# lacos aqui, a trilha nao entrava em nenhum, e um pacote com
+# dependencia era tolerado como falha porque ninguem rodava o
+# 'install' — o corredor instala do registro local, numa copia.
+$PY tools/rodar_programas.py > /tmp/df_programas.txt 2>&1
+registrar $? "programas"
+tail -1 /tmp/df_programas.txt
+grep "FALHA" /tmp/df_programas.txt | head -10
 
 passo "as proprias ferramentas"
 # 'projetos/' ficava de fora, e era o unico lugar com import

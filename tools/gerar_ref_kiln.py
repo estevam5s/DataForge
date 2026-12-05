@@ -50,12 +50,21 @@ GRUPOS = [
     ("Views", ["templates", "render", "render_string", "static", "escape"]),
     ("Upload", ["upload", "uploads", "salvar_upload"]),
     ("Tempo real", ["sse", "evento", "stream", "ws", "sala", "Sala"]),
+    ("API HTTP", ["problema", "negociar", "etiqueta", "precondicao",
+                  "cursor", "ler_cursor", "links"]),
     ("Ciclo de vida", ["listen", "serve", "stop", "test"]),
 ]
 
 #: O que cada funcao faz, em uma linha. A docstring do Python e escrita
 #: para quem le o runtime; isto e para quem escreve DataForge.
 RESUMOS = {
+    "problema": "Um erro em `application/problem+json` (RFC 9457): tipo, título, status e detalhe.",
+    "negociar": "O tipo que o cliente mais quer (cabeçalho `Accept`), entre os que você oferece.",
+    "etiqueta": "Uma ETag forte para um valor — a versão, o `atualizado_em`.",
+    "precondicao": "`void` quando o pedido pode seguir; senão, a resposta 304 ou 412 pronta.",
+    "cursor": "Um cursor opaco de paginação. Com `segredo`, à prova de adulteração.",
+    "ler_cursor": "O vault de um cursor, ou `void` se ele é inválido ou foi adulterado.",
+    "links": "O cabeçalho `Link` com first, prev, next e last.",
     "forge": "Cria uma aplicação. `Kiln.app` é o mesmo.",
     "app": "Apelido de `forge`.",
     "config": "Ajusta uma opção: `debug`, `limite_corpo`.",
@@ -288,9 +297,14 @@ export default function Page() {{
 
 
 def main():
+    # Montar ANTES de abrir: 'open(..., "w")' trunca o arquivo, e a
+    # conferencia de cobertura levanta dentro de 'construir()'. A ordem
+    # antiga deixava a pagina com ZERO bytes sempre que uma funcao nova
+    # do Kiln ficava fora de GRUPOS — e uma pagina vazia vai ao ar calada.
+    texto = construir()
     os.makedirs(os.path.dirname(DESTINO), exist_ok=True)
     with open(DESTINO, "w", encoding="utf-8") as f:
-        f.write(construir())
+        f.write(texto)
     modulo = get_module("Kiln")
     print(f"referencia gerada: {os.path.relpath(DESTINO, RAIZ)}")
     print(f"  {len(modulo) - 1} funcoes em {len(GRUPOS)} grupos")

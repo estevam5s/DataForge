@@ -486,8 +486,11 @@ export default function Page() {{
 
 def main():
     os.makedirs(os.path.dirname(DESTINO), exist_ok=True)
+    # Montar ANTES de abrir: 'open(..., "w")' trunca, e a conferencia
+    # de cobertura levanta dentro de 'construir()' — a pagina ficaria vazia.
+    texto = construir()
     with open(DESTINO, "w", encoding="utf-8") as f:
-        f.write(construir())
+        f.write(texto)
     modulo = get_module("Arcane.Vitrine")
     print(f"referencia gerada: {os.path.relpath(DESTINO, RAIZ)}")
     print(f"  {len(modulo) - 1} simbolos em {len(GRUPOS)} grupos")
