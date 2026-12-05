@@ -35,10 +35,46 @@ cycle nome in produtos:
     out $"{nome}: R$ {produtos[nome]}"
     total += produtos[nome]
 assert total is 30.7`, lang: 'df' },
+  {"h2": "Mexer numa lista"},
+  { code: `compras := ["pao", "leite"]
+compras.append("cafe")          // acrescenta no fim
+compras.insert(0, "manteiga")   // acrescenta na posicao 0
+compras.remove("leite")         // tira pelo valor
+assert compras is ["manteiga", "pao", "cafe"]
+assert len(compras) is 3
+assert compras[0] is "manteiga"
+assert compras[-1] is "cafe"     // -1 e o ultimo`, lang: 'df' },
+  {"h2": "Pegar um pedaço"},
+  { code: `nums := [10, 20, 30, 40, 50]
+assert nums[1:3] is [20, 30]      // do 1 ate antes do 3
+assert nums[:2] is [10, 20]       // os dois primeiros
+assert nums[::-1] is [50, 40, 30, 20, 10]`, lang: 'df' },
+  {"h2": "Transformar e filtrar"},
+  {"p": "Montar uma lista nova a partir de outra cabe numa linha — a **compreensão**:"},
+  { code: `precos := [12, 45, 8, 30]
+com_desconto := [p * 0.9 cycle p in precos]
+caros := [p cycle p in precos given p bigger 20]
+assert caros is [45, 30]
+assert precos.sorted() is [8, 12, 30, 45]`, lang: 'df' },
+  {"h2": "Perguntas sobre uma lista de registros"},
+  {"p": "Com uma lista de vaults, os métodos `_by` respondem perguntas devolvendo o **item** inteiro:"},
+  { code: `pedidos := [
+    {"cliente": "Ana", "valor": 120},
+    {"cliente": "Bia", "valor": 340},
+    {"cliente": "Ana", "valor": 80},
+]
+maior := pedidos.max_by(lambda p: p["valor"])
+assert maior["cliente"] is "Bia"
+assert pedidos.count_by(lambda p: p["cliente"]) is {"Ana": 2, "Bia": 1}`, lang: 'df' },
+  {"h2": "Conjunto: sem repetidos"},
+  { code: `visitantes := {"ana", "bia", "ana", "caio"}
+assert len(visitantes) is 3
+assert "bia" in visitantes`, lang: 'df' },
+  {"p": "A lista completa de métodos está em [Coleções](/docs/colecoes)."},
   {"p": "Próximo: [Ações](/docs/primeiros-passos/acoes)."},
 ];
 
-const headings = [{ id: 'percorrer', text: "Percorrer", level: 2 as const }];
+const headings = [{ id: 'percorrer', text: "Percorrer", level: 2 as const }, { id: 'mexer-numa-lista', text: "Mexer numa lista", level: 2 as const }, { id: 'pegar-um-pedaco', text: "Pegar um pedaço", level: 2 as const }, { id: 'transformar-e-filtrar', text: "Transformar e filtrar", level: 2 as const }, { id: 'perguntas-sobre-uma-lista-de-registros', text: "Perguntas sobre uma lista de registros", level: 2 as const }, { id: 'conjunto-sem-repetidos', text: "Conjunto: sem repetidos", level: 2 as const }];
 
 export default function Pagina() {
   return (

@@ -59,10 +59,32 @@ persist resposta isnt "acertou":
     otherwise:
         out $"O numero e {resposta}."`, lang: 'text', title: `jogo.df (junto de regras.df)` },
   {"callout": {"tipo": "dica", "titulo": "Por que separar", "texto": "A regra se testa em milissegundos, sem ninguém digitar nada, e os três `assert` provam que ela está certa. A conversa é fina o bastante para errar pouco. É a mesma separação que um sistema grande faz entre regra de negócio e tela — ver [os tipos de projeto](/docs/projetos)."}},
+  {"h2": "Crescendo: um relatório no fim"},
+  {"p": "Com a regra separada da conversa, acrescentar um relatório não mexe em nada do que já funciona — é mais uma ação que recebe os dados:"},
+  { code: `action relatorio(gastos):
+    total := sum(gastos.map(lambda g: g["valor"]))
+    maior := gastos.max_by(lambda g: g["valor"])
+    por_categoria := gastos.count_by(lambda g: g["categoria"])
+    yield {"total": total, "maior": maior["descricao"], "por_categoria": por_categoria}
+
+gastos := [
+    {"descricao": "mercado", "categoria": "casa", "valor": 320},
+    {"descricao": "luz", "categoria": "casa", "valor": 140},
+    {"descricao": "cinema", "categoria": "lazer", "valor": 60},
+]
+r := relatorio(gastos)
+out $"total: {r["total"]}, maior gasto: {r["maior"]}"
+assert r["total"] is 520
+assert r["maior"] is "mercado"
+assert r["por_categoria"] is {"casa": 2, "lazer": 1}`, lang: 'df' },
+  {"h2": "Teste a regra num arquivo próprio"},
+  {"p": "Uma ação que só recebe dados e devolve resultado pode ser testada sem ninguém digitar nada. Ponha os `assert` num arquivo que termina em `_test.df`, e `dataforge test` roda todos de uma vez:"},
+  { code: `dataforge test            # procura *_test.df e a pasta tests/
+dataforge check .         # confere nomes e tipos antes de rodar`, lang: 'bash' },
   {"p": "Próximo: [Ler um erro](/docs/primeiros-passos/erros-comuns)."},
 ];
 
-const headings: never[] = [];
+const headings = [{ id: 'crescendo-um-relatorio-no-fim', text: "Crescendo: um relatório no fim", level: 2 as const }, { id: 'teste-a-regra-num-arquivo-proprio', text: "Teste a regra num arquivo próprio", level: 2 as const }];
 
 export default function Pagina() {
   return (

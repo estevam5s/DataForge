@@ -77,9 +77,54 @@ out dia(1), dia(3), dia(9)` },
   {"p": "Todo o resto é verdadeiro. Ainda assim, comparar explicitamente costuma ler melhor:"},
   { code: `given len(itens) is 0:        # claro
 given not itens:              # funciona, mas menos explícito` },
+  {"h2": "Corpo na mesma linha"},
+  {"p": "Um ramo de uma instrução pode ficar na mesma linha do `:` — é a mesma árvore de um bloco recuado. Bom para guardas curtas:"},
+  { code: `action frete(peso):
+    given peso smaller_eq 0: yield 0
+    orif peso smaller_eq 1: yield 15
+    orif peso smaller_eq 5: yield 25
+    otherwise: yield 25 + (peso - 5) * 4
+
+assert [frete(0), frete(1), frete(3), frete(7)] is [0, 15, 25, 33]` },
+  {"p": "Continuar com uma linha recuada logo abaixo de um corpo na mesma linha é erro: não há como saber se ela está dentro ou fora."},
+  {"h2": "Retornar cedo em vez de aninhar"},
+  {"p": "Três `given` aninhados viram três guardas no topo da ação, cada uma saindo com `yield`. O caminho principal fica sem recuo:"},
+  { code: `action pode_comprar(usuario, valor):
+    given not usuario["ativo"]: yield "conta inativa"
+    given valor bigger usuario["limite"]: yield "acima do limite"
+    given usuario["bloqueado"]: yield "bloqueado"
+    yield "ok"
+
+ana := {"ativo": yes, "limite": 500, "bloqueado": no}
+assert pode_comprar(ana, 100) is "ok"
+assert pode_comprar(ana, 900) is "acima do limite"` },
+  {"h2": "Padrões no `match`"},
+  {"p": "O `match` casa a **forma** do valor, não só a igualdade, e captura as partes num nome:"},
+  { code: `action descrever(v):
+    match v:
+        point []:
+            yield "lista vazia"
+        point [x]:
+            yield $"um item: {x}"
+        point [x, ...resto]:
+            yield $"{x} e mais {len(resto)}"
+        point {"tipo": "erro", "msg": m}:
+            yield $"erro: {m}"
+        point Integer as n when n bigger 100:
+            yield "numero grande"
+        default:
+            yield "outra coisa"
+
+assert descrever([]) is "lista vazia"
+assert descrever([7]) is "um item: 7"
+assert descrever([1, 2, 3]) is "1 e mais 2"
+assert descrever({"tipo": "erro", "msg": "sem rede"}) is "erro: sem rede"
+assert descrever(500) is "numero grande"
+assert descrever("oi") is "outra coisa"` },
+  {"callout": {"tipo": "dica", "titulo": "Do específico ao geral", "texto": "Os `point` são tentados em ordem. Uma captura solta (`point n`) no topo engole tudo, e o `check` acusa os de baixo como inalcançáveis (`point-inalcancavel`)."}},
 ];
 
-const headings = [{ id: 'given-orif-otherwise', text: "given / orif / otherwise", level: 2 as const }, { id: 'a-ordem-importa', text: "A ordem importa", level: 3 as const }, { id: 'o-ternario', text: "O ternário", level: 2 as const }, { id: 'match-selecao-multipla', text: "match — seleção múltipla", level: 2 as const }, { id: 'alternativas-com-or', text: "Alternativas com or", level: 3 as const }, { id: 'verdadeiro-e-falso', text: "Verdadeiro e falso", level: 2 as const }];
+const headings = [{ id: 'given-orif-otherwise', text: "given / orif / otherwise", level: 2 as const }, { id: 'a-ordem-importa', text: "A ordem importa", level: 3 as const }, { id: 'o-ternario', text: "O ternário", level: 2 as const }, { id: 'match-selecao-multipla', text: "match — seleção múltipla", level: 2 as const }, { id: 'alternativas-com-or', text: "Alternativas com or", level: 3 as const }, { id: 'verdadeiro-e-falso', text: "Verdadeiro e falso", level: 2 as const }, { id: 'corpo-na-mesma-linha', text: "Corpo na mesma linha", level: 2 as const }, { id: 'retornar-cedo-em-vez-de-aninhar', text: "Retornar cedo em vez de aninhar", level: 2 as const }, { id: 'padroes-no-match', text: "Padrões no `match`", level: 2 as const }];
 
 export default function Pagina() {
   return (

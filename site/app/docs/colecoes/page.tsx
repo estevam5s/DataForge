@@ -28,12 +28,20 @@ out l[::-1]     # [5, 4, 3, 2, 1]
 out "DataForge"[0:4]   # Data` },
   {"p": "A forma é `[inicio:fim:passo]`, com `fim` **exclusivo**. Funciona em `Cluster` e em `String`."},
   {"h3": "Métodos"},
-  {"table": {"head": ["Grupo", "Métodos"], "rows": [["adicionar", "`append(x)` `insert(i, x)` `extend(outra)`"], ["remover", "`remove(x)` `pop()` `pop(i)` `clear()`"], ["ordenar", "`sort()` `reverse()` `reversed()`"], ["consultar", "`contains(x)` `index(x)` `count(x)` `first()` `last()`"], ["fatiar", "`take(n)` `drop(n)` `slice(a, b)` `chunk(n)` `rotate(n)`"], ["transformar", "`map(f)` `filter(f)` `reduce(f, ini)` `flatten()` `unique()`"], ["testar", "`every(f)` `some(f)` `find(f)`"], ["agregar", "`sum()` `min()` `max()` `mean()` `frequencies()`"], ["converter", "`join(sep)` `copy()`"]]}},
+  {"table": {"head": ["Grupo", "Métodos"], "rows": [["adicionar", "`append(x)` `insert(i, x)` `extend(outra)`"], ["remover", "`remove(x)` `pop()` `pop(i)` `clear()`"], ["ordenar", "`sort()` `reverse()` `reversed()`"], ["consultar", "`contains(x)` `index(x)` `count(x)` `first()` `last()`"], ["fatiar", "`take(n)` `drop(n)` `slice(a, b)` `chunk(n)` `rotate(n)`"], ["transformar", "`map(f)` `filter(f)` `reduce(f, ini)` `flatten()` `unique()`"], ["testar", "`every(f)` `some(f)` `find(f)`"], ["agregar", "`sum()` `min()` `max()` `mean()` `frequencies()`"], ["por chave", "`min_by(f)` `max_by(f)` `count_by(f)` `distinct_by(f)` `index_by(f)` `group_by(f)`"], ["acumular e cortar", "`scan(f, ini)` `take_while(f)` `drop_while(f)` `flat_map(f)`"], ["converter", "`join(sep)` `copy()`"]]}},
   { code: `pilha := [3, 1, 2]
 pilha.append(4)          # [3, 1, 2, 4]
 pilha.sort()             # [1, 2, 3, 4]
 out pilha.take(2)        # [1, 2]
 out pilha.join(" - ")    # 1 - 2 - 3 - 4` },
+  {"h3": "Por chave e acumulados"},
+  {"p": "Os métodos `_by` devolvem o **item**, e não o valor da chave — `xs.map(f).max()` perde de quem era o máximo. `index_by` recusa chave repetida (para várias, `group_by`), e uma coleção vazia em `min_by`/`max_by` é `EmptyCollectionError`."},
+  { code: `vendas := [{"loja": "Centro", "v": 120}, {"loja": "Norte", "v": 340}, {"loja": "Centro", "v": 80}]
+out vendas.max_by(lambda x: x["v"])["loja"]        # Norte
+out vendas.count_by(lambda x: x["loja"])           # {Centro: 2, Norte: 1}
+out [100, -30, -90].scan(lambda a, b: a + b, 0)    # [0, 100, 70, -20]
+out [0, 100, 70, -20].take_while(lambda s: s bigger_eq 0)
+assert vendas.min_by(lambda x: x["v"])["v"] is 80` },
   {"h3": "Agregações globais"},
   { code: `v := [120, 340, 90, 500, 210]
 out sum(v), min(v), max(v)
@@ -66,7 +74,7 @@ cycle par in estoque.items():
   {"table": {"head": ["Precisa de…", "Use"], "rows": [["ordem e índice", "`Cluster`"], ["acesso por chave", "`Vault`"], ["dados nomeados e tipados", "[`record`](/docs/fundamentos/records)"], ["conjunto fechado de valores", "[`enum`](/docs/fundamentos/enums)"], ["pilha, fila, grafo, heap", "[`Arcane.Collections`](/docs/biblioteca/collections)"]]}},
 ];
 
-const headings = [{ id: 'clusters-listas', text: "Clusters — listas", level: 2 as const }, { id: 'fatiamento', text: "Fatiamento", level: 3 as const }, { id: 'metodos', text: "Métodos", level: 3 as const }, { id: 'agregacoes-globais', text: "Agregações globais", level: 3 as const }, { id: 'vaults-dicionarios', text: "Vaults — dicionários", level: 2 as const }, { id: 'metodos', text: "Métodos", level: 3 as const }, { id: 'percorrendo', text: "Percorrendo", level: 3 as const }, { id: 'escolhendo-a-estrutura', text: "Escolhendo a estrutura", level: 2 as const }];
+const headings = [{ id: 'clusters-listas', text: "Clusters — listas", level: 2 as const }, { id: 'fatiamento', text: "Fatiamento", level: 3 as const }, { id: 'metodos', text: "Métodos", level: 3 as const }, { id: 'por-chave-e-acumulados', text: "Por chave e acumulados", level: 3 as const }, { id: 'agregacoes-globais', text: "Agregações globais", level: 3 as const }, { id: 'vaults-dicionarios', text: "Vaults — dicionários", level: 2 as const }, { id: 'metodos', text: "Métodos", level: 3 as const }, { id: 'percorrendo', text: "Percorrendo", level: 3 as const }, { id: 'escolhendo-a-estrutura', text: "Escolhendo a estrutura", level: 2 as const }];
 
 export default function Pagina() {
   return (

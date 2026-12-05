@@ -911,6 +911,7 @@ const secoes: NavSection[] = [
       { title: 'Vitrine — o painel', href: '/docs/exercicios/57-vitrine-painel' },
       { title: 'IoT e Arduino', href: '/docs/exercicios/58-iot' },
       { title: 'Tipos literais', href: '/docs/exercicios/59-tipos-literais' },
+      { title: 'Fluxo e coleções', href: '/docs/exercicios/60-fluxo-e-colecoes' },
     ],
   },
   {

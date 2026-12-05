@@ -73,9 +73,49 @@ config: Vault := {"tema": "escuro"}
             yield $"lista com {len(c)} itens"
         default:
             yield "outro"` },
+  {"h2": "Decimal: dinheiro sem erro de arredondamento"},
+  {"p": "`19.99` é um `Float`, guardado em binário — e `0.1 + 0.2` não dá exatamente `0.3`. Com o sufixo `d`, o número é construído a partir do **texto** e fica exato:"},
+  { code: `assert 0.1 + 0.2 isnt 0.3
+assert 0.1d + 0.2d is 0.3d
+assert typeof(19.99d) is "Decimal"
+
+total: Decimal := 0d
+cycle preco in [19.90d, 5.10d, 0.99d]:
+    total += preco
+assert total is 25.99d` },
+  {"p": "Misturar `Decimal` com `Float` numa conta é **recusado**: o resultado seria aproximado, com cara de exato. Por isso `Decimal` não é um `Number`."},
+  {"h2": "Tupla e conjunto"},
+  {"table": {"head": ["Tipo", "Literal", "É"], "rows": [["`Tuple`", "`(1, \"a\")`", "uma forma fixa, com um tipo por posição; não muda"], ["`Set`", "`{1, 2, 3}`", "sem repetidos e sem ordem; `{}` continua sendo vault vazio, e o conjunto vazio é `set()`"], ["`Frozen`", "`freeze([1, 2])`", "uma lista que não muda"]]}},
+  { code: `ponto := (3, "norte")
+assert typeof(ponto) is "Tuple"
+assert ponto[1] is "norte"
+
+tags := {"novo", "promo", "novo"}
+assert typeof(tags) is "Set"
+assert len(tags) is 2
+assert typeof(set()) is "Set"
+assert typeof({}) is "Vault"` },
+  {"h2": "Tipos com nome: `type`"},
+  {"p": "`type` dá nome a um tipo — um apelido, uma união, uma lista fechada de valores ou uma regra. O tipo é cobrado em toda fronteira: declaração, parâmetro, retorno e campo."},
+  { code: `type Estado := "ativo" | "inativo" | "suspenso"
+type Positivo := Integer where valor bigger 0
+
+action mudar(e: Estado) -> String: yield e
+assert mudar("ativo") is "ativo"
+
+recusado := no
+monitor:
+    mudar("apagado")
+handle TypeError:
+    recusado := yes
+assert recusado
+
+estoque: Positivo := 5
+assert estoque is 5` },
+  {"p": "Os detalhes estão em [Tipos literais](/docs/tipos/literais), [Tuplas](/docs/tipos/tuplas), [Genéricos](/docs/tipos/genericos) e na [referência de tipos](/docs/referencia/tipos)."},
 ];
 
-const headings = [{ id: 'os-tipos-primitivos', text: "Os tipos primitivos", level: 2 as const }, { id: 'typeof', text: "typeof", level: 2 as const }, { id: 'conversao', text: "Conversão", level: 2 as const }, { id: 'anotacoes-de-tipo', text: "Anotações de tipo", level: 2 as const }, { id: 'a-regra-de-alargamento', text: "A regra de alargamento", level: 3 as const }, { id: 'tipagem-gradual-com-any', text: "Tipagem gradual com Any", level: 2 as const }];
+const headings = [{ id: 'os-tipos-primitivos', text: "Os tipos primitivos", level: 2 as const }, { id: 'typeof', text: "typeof", level: 2 as const }, { id: 'conversao', text: "Conversão", level: 2 as const }, { id: 'anotacoes-de-tipo', text: "Anotações de tipo", level: 2 as const }, { id: 'a-regra-de-alargamento', text: "A regra de alargamento", level: 3 as const }, { id: 'tipagem-gradual-com-any', text: "Tipagem gradual com Any", level: 2 as const }, { id: 'decimal-dinheiro-sem-erro-de-arredondamento', text: "Decimal: dinheiro sem erro de arredondamento", level: 2 as const }, { id: 'tupla-e-conjunto', text: "Tupla e conjunto", level: 2 as const }, { id: 'tipos-com-nome-type', text: "Tipos com nome: `type`", level: 2 as const }];
 
 export default function Pagina() {
   return (

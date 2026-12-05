@@ -21,7 +21,7 @@ analisador estático e interpretador de árvore próprios.
 
 ```bash
 python3 -m pytest tests/ -q                          # mais de 2700 testes
-python3 exercicios/run_all.py                        # 399 exercícios
+python3 exercicios/run_all.py                        # 405 exercícios
 python3 trilha/run_all.py                            # 18 capítulos da trilha
 python3 tools/verificar_docs.py                      # os códigos do site compilam
 python3 tools/executar_docs.py                       # e RODAM: cada bloco, com 'dataforge run'
@@ -155,7 +155,7 @@ dataforge/
 doc/               INSTALACAO, TUTORIAL, REFERENCIA, BIBLIOTECA_PADRAO,
                    KILN, ANALISE_E_ROADMAP (todos em pt-BR)
 examples/          44 programas de demonstração
-exercicios/        399 exercícios em 59 módulos + run_all.py
+exercicios/        405 exercícios em 60 módulos + run_all.py
                    (os módulos 11-23 têm um .md explicativo por exercício)
 projetos/          4 programas completos com forge.toml e testes
 tools/             gerar_doc_stdlib, gerar_gramatica, gerar_ref_kiln
@@ -3442,6 +3442,36 @@ Travas em `tests/test_achados_executando_a_doc.py`:
 A home lê `site/lib/trechos-landing.json`, que **sai da execução**
 (`site/scripts/gerar_trechos_landing.py`, com `--check`).
 
+## Corpo na linha, `defer` de uma linha, laço com rótulo
+
+Três formas de fluxo e nove métodos de cluster; exercícios 400–405
+(`exercicios/60-fluxo-e-colecoes/`), travas em `tests/test_fluxo_e_colecoes.py`.
+
+| Recurso | Onde mora, e o cuidado |
+|---|---|
+| `given ok: out 1` | `parse_block` → `_bloco_na_mesma_linha`: a MESMA árvore de um bloco de uma instrução, por isso nada abaixo do parser mudou. Linha recuada depois disso é erro, não escolha |
+| `defer fechar(x)` | `parse_defer` aceita instrução; o resto é o `defer` de sempre |
+| `cycle … as fora:` + `halt fora`/`skip fora` | o corpo vira `[RotuloDeLaco]`; `HaltRotulado`/`SkipRotulado` **não** derivam de `HaltSignal`, então os laços de dentro os deixam passar e só o nomeado os converte. Cinco lugares mais `compilador.py`, `_lazy_stmt` (stream), `mir.py` e `gramatica.py` |
+
+**Um salto não atravessa a ação.** `halt` numa ação chamada de dentro de um
+laço quebrava o laço de quem chamou, calado. `_corpo_da_acao` e
+`_corpo_com_salto` convertem o sinal em erro; o `check` zera
+`_loop_depth`/`_rotulos` ao entrar numa ação.
+
+`min_by`/`max_by` devolvem o ITEM (empate: o primeiro; vazio:
+`EmptyCollectionError`), `index_by` recusa chave repetida apontando
+`group_by`, `scan`/`flat_map` delegam às embutidas. A compreensão com
+dois nomes sobre vault percorre os pares (`_itens_do_laco`), como o laço.
+
+**Todos os programas de uma vez:** `tools/rodar_programas.py` (exercícios,
+exemplos, trilha, projetos, pacotes — 498 em ~20 s), usado pelo
+`verificar_tudo.sh`. Pacotes com dependência são instalados numa cópia,
+do registro local.
+
+**Gerador que trunca antes de validar** apagava a página: `gerar_ref_kiln`,
+`gerar_ref_vitrine` e `gerar_pagina_biblioteca` agora montam o texto e só
+então abrem o arquivo.
+
 ## O que é gerado — não edite à mão
 
 | Arquivo | Gerador | Guardado por |
@@ -3743,7 +3773,7 @@ python3 scripts/gerar_tarball.py
 | `tests/test_regex_extra.py` | `pytest` | grupos nomeados, ancoramento nas duas pontas, troca que calcula, a explicação e os quatro desenhos de risco |
 | `tests/test_iot.py` | `pytest` | a placa: a serial contra um **PTY de verdade**, o Firmata contra o simulador, o MQTT contra um broker falado no proprio teste, os sketches contra o **arduino-cli** — e um teste de hardware que so roda com `DATAFORGE_ARDUINO` apontando uma placa |
 | `tests/test_ffi_c.py` | `pytest` | `Arcane.C`: a libm e a libc de verdade, o layout de uma struct conferido contra a ABI, aritmética de ponteiro, o nulo recusado, e o **`qsort` do C chamando uma ação DataForge** |
-| `exercicios/run_all.py` | script | 399 exercícios em 59 módulos, cada um com `assert` |
+| `exercicios/run_all.py` | script | 405 exercícios em 60 módulos, cada um com `assert` |
 | `projetos/*/tests/` | `dataforge test` | 61 testes nos 4 projetos completos |
 | `examples/*.df` | manual | 44 programas maiores |
 

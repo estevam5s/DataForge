@@ -42,10 +42,52 @@ cycle n in [7, 3, 8, 5, 10]:
     halt
 assert primeiro_par is 8`, lang: 'df' },
   {"callout": {"tipo": "atencao", "titulo": "O laço que nunca termina", "texto": "Um `persist` cuja condição nunca fica falsa roda para sempre — o programa parece travado. Confira que alguma coisa **dentro** do laço muda a condição. Ctrl+C interrompe."}},
+  {"h2": "Contar para trás, e de dois em dois"},
+  { code: `regressiva := []
+cycle i from 5 to 1 step -1:
+    regressiva.append(i)
+assert regressiva is [5, 4, 3, 2, 1]
+
+pares := []
+cycle i from 0 to 10 step 2: pares.append(i)
+assert pares is [0, 2, 4, 6, 8, 10]`, lang: 'df' },
+  {"p": "Quando o corpo do laço é uma instrução só, ela pode ficar na mesma linha do `:`, como no segundo laço."},
+  {"h2": "Os três padrões que mais aparecem"},
+  {"p": "Quase todo laço faz uma destas três coisas: **somar**, **contar** ou **achar o maior**. Repare que a variável nasce **antes** do laço:"},
+  { code: `vendas := [120, 340, 90, 500, 210]
+
+total := 0
+acima_de_200 := 0
+maior := vendas[0]
+cycle v in vendas:
+    total += v
+    given v bigger 200: acima_de_200 += 1
+    given v bigger maior: maior := v
+
+assert total is 1260
+assert acima_de_200 is 3
+assert maior is 500`, lang: 'df' },
+  {"h2": "Laço dentro de laço"},
+  { code: `tabela := []
+cycle linha from 1 to 3:
+    cycle coluna from 1 to 3:
+        tabela.append(linha * coluna)
+assert tabela is [1, 2, 3, 2, 4, 6, 3, 6, 9]`, lang: 'df' },
+  {"h2": "Sair dos dois laços de uma vez"},
+  {"p": "`halt` sai só do laço **mais de dentro**. Para sair do de fora, dê um nome a ele com `as` e escreva o nome depois do `halt`:"},
+  { code: `matriz := [[3, 8, 1], [9, 4, 7], [2, 6, 5]]
+achado := void
+cycle linha in matriz as linhas:
+    cycle numero in linha:
+        given numero bigger 8:
+            achado := numero
+            halt linhas
+assert achado is 9`, lang: 'df' },
+  {"p": "O mesmo vale para `skip linhas`, que abandona a linha inteira e passa para a próxima. Veja mais em [Laços](/docs/lacos)."},
   {"p": "Próximo: [Listas e vaults](/docs/primeiros-passos/colecoes)."},
 ];
 
-const headings = [{ id: 'parar-antes-ou-pular', text: "Parar antes, ou pular", level: 2 as const }];
+const headings = [{ id: 'parar-antes-ou-pular', text: "Parar antes, ou pular", level: 2 as const }, { id: 'contar-para-tras-e-de-dois-em-dois', text: "Contar para trás, e de dois em dois", level: 2 as const }, { id: 'os-tres-padroes-que-mais-aparecem', text: "Os três padrões que mais aparecem", level: 2 as const }, { id: 'laco-dentro-de-laco', text: "Laço dentro de laço", level: 2 as const }, { id: 'sair-dos-dois-lacos-de-uma-vez', text: "Sair dos dois laços de uma vez", level: 2 as const }];
 
 export default function Pagina() {
   return (

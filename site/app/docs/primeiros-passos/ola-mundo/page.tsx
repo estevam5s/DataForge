@@ -24,10 +24,36 @@ out "o dobro de", 21, "e", 21 * 2`, lang: 'df', title: `ola.df` },
   { code: `// Tudo depois de // e comentario: o computador ignora.
 // Serve para quem LE o codigo — inclusive voce, daqui a um mes.
 out "so esta linha roda"   // e aqui tambem pode`, lang: 'df' },
+  {"h2": "Juntar texto e valor"},
+  {"p": "Um texto que começa com `$` pode carregar contas entre chaves. É a forma de montar uma frase com números sem emendar pedaços com vírgula:"},
+  { code: `nome := "Ana"
+pontos := 42
+out $"{nome} fez {pontos} pontos, o dobro seria {pontos * 2}"
+out $"com duas casas: {pontos / 7:.2f}"
+
+frase := $"{nome}: {pontos}"
+assert frase is "Ana: 42"`, lang: 'df' },
+  {"table": {"head": ["Forma", "Sai", "Para quê"], "rows": [["`$\"total {t}\"`", "`total 30`", "o valor entra no meio do texto"], ["`$\"{v:.2f}\"`", "`6.00`", "número com duas casas depois da vírgula"], ["`\"a\" + \"b\"`", "`ab`", "juntar dois textos"], ["`\"-\" * 5`", "`-----`", "repetir um texto"]]}},
+  {"h2": "Texto de várias linhas"},
+  {"p": "Aspas simples não cruzam a linha. Para um bloco de texto — uma mensagem longa, um menu —, use três aspas:"},
+  { code: `menu := """1 - Cadastrar
+2 - Listar
+3 - Sair"""
+out menu
+assert len(menu.split("\\n")) is 3`, lang: 'df' },
+  {"h2": "Pratique"},
+  {"p": "Escreva um programa que mostre um recibo de três linhas: o nome do produto, a quantidade e o total. Compare com este:"},
+  { code: `produto := "Cafe"
+quantidade := 3
+preco := 18.5
+out $"Produto: {produto}"
+out $"Quantidade: {quantidade}"
+out $"Total: R$ {quantidade * preco:.2f}"
+assert $"{quantidade * preco:.2f}" is "55.50"`, lang: 'df', title: `recibo.df` },
   {"p": "Próximo: [Variáveis e contas](/docs/primeiros-passos/variaveis-e-contas)."},
 ];
 
-const headings = [{ id: 'comentarios', text: "Comentários", level: 2 as const }];
+const headings = [{ id: 'comentarios', text: "Comentários", level: 2 as const }, { id: 'juntar-texto-e-valor', text: "Juntar texto e valor", level: 2 as const }, { id: 'texto-de-varias-linhas', text: "Texto de várias linhas", level: 2 as const }, { id: 'pratique', text: "Pratique", level: 2 as const }];
 
 export default function Pagina() {
   return (

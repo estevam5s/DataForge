@@ -70,7 +70,35 @@ cycle i from 1 to 3:
 
 cycle l in matriz:
     out l` },
-  {"p": "`halt` e `skip` afetam apenas o laço **mais interno** em que aparecem."},
+  {"p": "`halt` e `skip` afetam apenas o laço **mais interno** em que aparecem — a menos que você dê um **rótulo** ao laço de fora."},
+  {"h2": "Laços com rótulo"},
+  {"p": "`as nome` antes do `:` dá nome ao laço. `halt nome` sai dele de qualquer profundidade, e `skip nome` vai para a próxima volta dele — sem a variável-bandeira que sair de dois laços exigia. Vale em `cycle … in`, `cycle … from … to`, `persist` e `perform`."},
+  { code: `matriz := [[3, 8, 1], [9, 4, 7], [2, 6, 5]]
+achado := void
+cycle linha in matriz as linhas:
+    cycle v in linha:
+        given v bigger 8:
+            achado := v
+            halt linhas
+
+somas := []
+cycle linha in matriz as linhas:
+    soma := 0
+    cycle v in linha:
+        given v is 4: skip linhas     # abandona a linha inteira
+        soma += v
+    somas.append(soma)
+
+assert achado is 9
+assert somas is [12, 13]` },
+  {"p": "O `check` acusa o rótulo que não existe (`rotulo-desconhecido`, com \"você quis dizer?\"), avisa quando dois laços aninhados usam o mesmo nome, e recusa um `halt` numa ação chamada de dentro do laço: um salto não atravessa a ação em que foi escrito."},
+  {"h2": "Corpo na mesma linha"},
+  {"p": "Um corpo de **uma** instrução pode ficar na mesma linha do `:`. É a mesma árvore de um bloco com uma instrução."},
+  { code: `total := 0
+cycle v in [10, 20, 30]: total += v
+n := 0
+persist n smaller 3: n += 1
+assert total is 60 and n is 3` },
   {"h2": "Quando não usar laço"},
   {"p": "Para transformar ou filtrar uma coleção, [compreensões](/docs/fundamentos/compreensoes) e [pipelines](/docs/pipelines) dizem melhor o que você quer:"},
   { code: `nums := [3, -1, 4]
@@ -89,7 +117,7 @@ out total      # 25` },
   {"p": "O laço continua sendo a escolha certa quando há lógica com vários passos, efeitos colaterais ou saída antecipada."},
 ];
 
-const headings = [{ id: 'cycle-intervalo-numerico', text: "cycle — intervalo numérico", level: 2 as const }, { id: 'cycle-sobre-uma-colecao', text: "cycle — sobre uma coleção", level: 2 as const }, { id: 'persist-enquanto-while', text: "persist — enquanto (while)", level: 2 as const }, { id: 'perform-faca-enquanto-do-while', text: "perform — faça-enquanto (do-while)", level: 2 as const }, { id: 'halt-e-skip', text: "halt e skip", level: 2 as const }, { id: 'lacos-aninhados', text: "Laços aninhados", level: 2 as const }, { id: 'quando-nao-usar-laco', text: "Quando não usar laço", level: 2 as const }];
+const headings = [{ id: 'cycle-intervalo-numerico', text: "cycle — intervalo numérico", level: 2 as const }, { id: 'cycle-sobre-uma-colecao', text: "cycle — sobre uma coleção", level: 2 as const }, { id: 'persist-enquanto-while', text: "persist — enquanto (while)", level: 2 as const }, { id: 'perform-faca-enquanto-do-while', text: "perform — faça-enquanto (do-while)", level: 2 as const }, { id: 'halt-e-skip', text: "halt e skip", level: 2 as const }, { id: 'lacos-aninhados', text: "Laços aninhados", level: 2 as const }, { id: 'lacos-com-rotulo', text: "Laços com rótulo", level: 2 as const }, { id: 'corpo-na-mesma-linha', text: "Corpo na mesma linha", level: 2 as const }, { id: 'quando-nao-usar-laco', text: "Quando não usar laço", level: 2 as const }];
 
 export default function Pagina() {
   return (

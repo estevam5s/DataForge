@@ -112,9 +112,25 @@ acima de 1000: [Ana, Carla]`, lang: 'text', title: `saída` },
 
 primeiros := naturais().take(20)
 out primeiros >> sift n: n % 3 is 0` },
+  {"h2": "Métodos que completam o pipeline"},
+  {"p": "`sift`, `morph` e `distill` filtram, transformam e reduzem. Para as perguntas que vêm depois — o maior por uma chave, a contagem por categoria, o acumulado passo a passo —, os métodos de cluster encaixam no fim:"},
+  { code: `vendas := [
+    {"loja": "Centro", "valor": 120},
+    {"loja": "Norte", "valor": 340},
+    {"loja": "Centro", "valor": 80},
+    {"loja": "Sul", "valor": 15},
+]
+
+relevantes := vendas >> sift v: v["valor"] bigger 50
+assert relevantes.count_by(lambda v: v["loja"]) is {"Centro": 2, "Norte": 1}
+assert relevantes.max_by(lambda v: v["valor"])["loja"] is "Norte"
+
+acumulado := (vendas >> morph v: v["valor"]).scan(lambda a, b: a + b, 0)
+assert acumulado is [0, 120, 460, 540, 555]` },
+  {"table": {"head": ["Método", "Devolve"], "rows": [["`max_by(f)` · `min_by(f)`", "o **item** do extremo"], ["`count_by(f)`", "`{chave: quantos}`"], ["`distinct_by(f)`", "o primeiro item de cada chave"], ["`index_by(f)`", "`{chave: item}` — recusa chave repetida"], ["`scan(f, inicial)`", "todos os acumulados pelo caminho"], ["`take_while(f)` · `drop_while(f)`", "corta no primeiro que falha"], ["`flat_map(f)`", "um item vira vários, numa lista só"]]}},
 ];
 
-const headings = [{ id: 'o-operador', text: "O operador >>", level: 2 as const }, { id: 'sift-filtrar', text: "sift — filtrar", level: 2 as const }, { id: 'morph-transformar', text: "morph — transformar", level: 2 as const }, { id: 'distill-reduzir', text: "distill — reduzir", level: 2 as const }, { id: 'encadeando', text: "Encadeando", level: 2 as const }, { id: 'com-acoes-nomeadas', text: "Com ações nomeadas", level: 2 as const }, { id: 'pipeline-compreensao-ou-laco', text: "Pipeline, compreensão ou laço?", level: 2 as const }, { id: 'um-relatorio-completo', text: "Um relatório completo", level: 2 as const }, { id: 'duas-coisas-que-pegam', text: "Duas coisas que pegam", level: 2 as const }, { id: 'com-streams', text: "Com streams", level: 2 as const }];
+const headings = [{ id: 'o-operador', text: "O operador >>", level: 2 as const }, { id: 'sift-filtrar', text: "sift — filtrar", level: 2 as const }, { id: 'morph-transformar', text: "morph — transformar", level: 2 as const }, { id: 'distill-reduzir', text: "distill — reduzir", level: 2 as const }, { id: 'encadeando', text: "Encadeando", level: 2 as const }, { id: 'com-acoes-nomeadas', text: "Com ações nomeadas", level: 2 as const }, { id: 'pipeline-compreensao-ou-laco', text: "Pipeline, compreensão ou laço?", level: 2 as const }, { id: 'um-relatorio-completo', text: "Um relatório completo", level: 2 as const }, { id: 'duas-coisas-que-pegam', text: "Duas coisas que pegam", level: 2 as const }, { id: 'com-streams', text: "Com streams", level: 2 as const }, { id: 'metodos-que-completam-o-pipeline', text: "Métodos que completam o pipeline", level: 2 as const }];
 
 export default function Pagina() {
   return (

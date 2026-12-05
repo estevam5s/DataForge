@@ -25,9 +25,22 @@ cycle n from 1 to 100:
         soma += n
 assert soma is 2550
 out "voce terminou os primeiros passos"`, lang: 'df' },
+  {"h2": "Um roteiro pela documentação"},
+  {"table": {"head": ["Quero", "Leia"], "rows": [["entender cada tipo de valor", "[Tipos](/docs/tipos) · [Operadores](/docs/operadores)"], ["dominar decisões e laços", "[Condicionais](/docs/condicionais) · [Laços](/docs/lacos)"], ["trabalhar com listas e vaults", "[Coleções](/docs/colecoes) · [Pipelines](/docs/pipelines)"], ["organizar o código", "[Ações](/docs/acoes) · [Blueprints](/docs/blueprints)"], ["tratar falhas", "[Erros](/docs/erros)"], ["praticar com correção automática", "[Exercícios](/docs/exercicios)"]]}},
+  {"h2": "Um desafio para fechar"},
+  {"p": "Junte o que viu: dada uma lista de notas, diga a média, quantas passaram (nota 7 ou mais) e qual a maior. Tente antes de ler a solução."},
+  { code: `action resumo(notas):
+    media := sum(notas) / len(notas)
+    aprovadas := [n cycle n in notas given n bigger_eq 7]
+    yield {"media": round(media, 1), "aprovadas": len(aprovadas), "maior": max(notas)}
+
+r := resumo([6.5, 8, 9.5, 5, 7])
+assert r["media"] is 7.2
+assert r["aprovadas"] is 3
+assert r["maior"] is 9.5`, lang: 'df', title: `desafio.df` },
 ];
 
-const headings = [{ id: 'praticar', text: "Praticar", level: 2 as const }];
+const headings = [{ id: 'praticar', text: "Praticar", level: 2 as const }, { id: 'um-roteiro-pela-documentacao', text: "Um roteiro pela documentação", level: 2 as const }, { id: 'um-desafio-para-fechar', text: "Um desafio para fechar", level: 2 as const }];
 
 export default function Pagina() {
   return (

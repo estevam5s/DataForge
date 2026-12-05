@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Antes do parser, o lexer corta o texto em tokens. É aqui que moram as decisões que mais enganam: o `//` que é comentário, o `d` que faz um decimal, a indentação que vira `INDENT`/`DEDENT`."},
-  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`inteiro`", "`IntegerLiteral`"], ["`decimal`", "`DecimalLiteral`"], ["`texto`", "`StringLiteral`"], ["`interpolacao`", "`InterpolatedString`"], ["`comentario`", "`Assignment`"], ["`indentacao`", "`GivenBlock`"]]}},
+  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`inteiro`", "`IntegerLiteral`"], ["`decimal`", "`DecimalLiteral`"], ["`texto`", "`StringLiteral`"], ["`interpolacao`", "`InterpolatedString`"], ["`comentario`", "`Assignment`"], ["`indentacao`", "`GivenBlock`, `ActionDeclaration`"]]}},
   {"h2": "inteiro"},
   { code: `inteiro       = digito { digito | "_" } ;`, lang: 'text' },
   { code: `x := 1_000_000`, lang: 'df' },
@@ -38,10 +38,13 @@ out $"n vale {n * 2}"`, lang: 'df' },
 y := x ~/ 2`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "`//` é comentário por padrão. Só vira divisão inteira seguido de dígito, `(` ou chamada/índice/membro — use `~/`, que não é ambíguo."}},
   {"h2": "indentacao"},
-  { code: `bloco         = ":" NEWLINE INDENT { instrucao } DEDENT ;`, lang: 'text' },
+  { code: `bloco         = ":" NEWLINE INDENT { instrucao } DEDENT
+              | ":" instrucao NEWLINE ;`, lang: 'text' },
   { code: `given yes:
-    out 1`, lang: 'df' },
-  {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "Só espaços, quatro por nível. Um tab é `SyncError`."}},
+    out 1
+given no: out 2
+action dobro(x): yield x * 2`, lang: 'df' },
+  {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "Só espaços, quatro por nível. Um tab é `SyncError`. Um corpo de UMA instrução pode ficar na mesma linha do `:` — e aí não continua recuado abaixo."}},
   {"p": "Estas produções saem de `dataforge/gramatica.py`. No terminal: `dataforge gramatica lexico`. Volte para [a gramática](/docs/referencia/gramatica)."},
 ];
 

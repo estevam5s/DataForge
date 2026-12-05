@@ -98,9 +98,48 @@ handle e:
     em main                   calculadora.df:45`, lang: 'text' },
   {"h2": "Onde tratar"},
   {"p": "**Trate o erro onde você pode fazer algo a respeito.** Nas camadas intermediárias, registre e repasse. No topo, decida: mostrar ao usuário, tentar de novo, ou abortar."},
+  {"h2": "Erro com dados: `trigger` de um record"},
+  {"p": "Um texto diz o que aconteceu; um `record` diz também **com quê**. O valor levantado fica em `e.value`, e o `handle` pode filtrar pelo nome do record:"},
+  { code: `record SaldoInsuficiente:
+    saldo: Float
+    pedido: Float
+
+action sacar(saldo, valor):
+    given valor bigger saldo: trigger SaldoInsuficiente(saldo, valor)
+    yield saldo - valor
+
+falta := 0.0
+monitor:
+    sacar(10.0, 30.0)
+handle SaldoInsuficiente as e:
+    falta := e.value.pedido - e.value.saldo
+assert falta is 20.0` },
+  {"h2": "`halt`, `skip` e `yield` passam pelo `monitor`"},
+  {"p": "São controle de fluxo, não erros: um `handle Error` não os captura, e um `halt` dentro de um `monitor` sai do laço normalmente."},
+  { code: `vistos := []
+cycle n in [1, 2, 3, 4]:
+    monitor:
+        given n is 3: halt
+        vistos.append(n)
+    handle Error:
+        vistos.append("erro")
+assert vistos is [1, 2]` },
+  {"h2": "Erros de várias tarefas"},
+  {"p": "Quando várias coisas falham juntas — dois `defer`, várias tarefas de um `parallel` —, o primeiro erro viaja e os demais vão em `e.outros`. Nenhum é descartado:"},
+  { code: `action fechar_tudo():
+    defer trigger "falhou ao fechar A"
+    defer trigger "falhou ao fechar B"
+
+mensagens := []
+monitor:
+    fechar_tudo()
+handle Error as e:
+    mensagens.append(e.message)
+    cycle o in e.outros: mensagens.append(o.message)
+assert len(mensagens) is 2` },
 ];
 
-const headings = [{ id: 'monitor-handle-ensure', text: "monitor / handle / ensure", level: 2 as const }, { id: 'o-objeto-de-erro', text: "O objeto de erro", level: 2 as const }, { id: 'handle-tipado', text: "handle tipado", level: 3 as const }, { id: 'varios-handle', text: "Vários handle", level: 3 as const }, { id: 'lancar', text: "Lançar", level: 2 as const }, { id: 'retry', text: "retry", level: 2 as const }, { id: 'propagate-registrar-e-repassar', text: "propagate — registrar e repassar", level: 2 as const }, { id: 'defer-limpeza-garantida', text: "defer — limpeza garantida", level: 2 as const }, { id: 'defer-ou-ensure', text: "defer ou ensure?", level: 3 as const }, { id: 'stack-traces', text: "Stack traces", level: 2 as const }, { id: 'onde-tratar', text: "Onde tratar", level: 2 as const }];
+const headings = [{ id: 'monitor-handle-ensure', text: "monitor / handle / ensure", level: 2 as const }, { id: 'o-objeto-de-erro', text: "O objeto de erro", level: 2 as const }, { id: 'handle-tipado', text: "handle tipado", level: 3 as const }, { id: 'varios-handle', text: "Vários handle", level: 3 as const }, { id: 'lancar', text: "Lançar", level: 2 as const }, { id: 'retry', text: "retry", level: 2 as const }, { id: 'propagate-registrar-e-repassar', text: "propagate — registrar e repassar", level: 2 as const }, { id: 'defer-limpeza-garantida', text: "defer — limpeza garantida", level: 2 as const }, { id: 'defer-ou-ensure', text: "defer ou ensure?", level: 3 as const }, { id: 'stack-traces', text: "Stack traces", level: 2 as const }, { id: 'onde-tratar', text: "Onde tratar", level: 2 as const }, { id: 'erro-com-dados-trigger-de-um-record', text: "Erro com dados: `trigger` de um record", level: 2 as const }, { id: 'halt-skip-e-yield-passam-pelo-monitor', text: "`halt`, `skip` e `yield` passam pelo `monitor`", level: 2 as const }, { id: 'erros-de-varias-tarefas', text: "Erros de várias tarefas", level: 2 as const }];
 
 export default function Pagina() {
   return (

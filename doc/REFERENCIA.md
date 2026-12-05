@@ -49,6 +49,10 @@ ninguém pediu para esconder, e por isso não existe.
 - Dentro de `(`, `[`, `{` a indentação é ignorada.
 - Uma linha começando com `.` continua o encadeamento de métodos anterior.
 - Uma linha começando com `>>` continua o pipeline anterior.
+- Um corpo de **uma** instrução pode ficar na mesma linha do `:` —
+  `action dobro(x): yield x * 2`, `given n is 0: yield "zero"`. A árvore é
+  a mesma de um bloco com uma instrução. Continuar com linhas recuadas
+  abaixo é erro: a primeira instrução estaria dentro ou fora?
 
 ### 1.4 Identificadores
 
@@ -669,10 +673,10 @@ Compara por igualdade; não há fall-through.
 ### 5.3 Laços
 
 ```
-cycle <var> from <início> to <fim> [ step <passo> ] ":" bloco
-cycle <var> in <coleção> ":" bloco
-persist <condição> ":" bloco
-perform ":" bloco persist <condição>
+cycle <var> from <início> to <fim> [ step <passo> ] [ as <rótulo> ] ":" bloco
+cycle <var> in <coleção> [ as <rótulo> ] ":" bloco
+persist <condição> [ as <rótulo> ] ":" bloco
+perform [ as <rótulo> ] ":" bloco persist <condição>
 ```
 
 O `to` de `cycle from` é **inclusivo**. O `step` padrão é `1` e pode ser negativo.
@@ -694,9 +698,23 @@ cycle nome in contagem:
 |---------|--------|
 | `halt` | sai do laço |
 | `skip` | vai para a próxima iteração |
+| `halt <rótulo>` | sai do laço nomeado com `as <rótulo>`, atravessando os de dentro |
+| `skip <rótulo>` | vai para a próxima iteração do laço nomeado |
 
 `halt` e `skip` atravessam blocos `monitor` sem serem capturados: são controle de
 fluxo, não erros.
+
+```dataforge
+cycle linha in [[3, 8], [9, 4]] as linhas:
+    cycle v in linha:
+        given v bigger 8: halt linhas
+```
+
+Um salto **não atravessa a ação** em que foi escrito: um `halt` numa ação
+chamada de dentro de um laço é erro, e não quebra o laço de quem chamou. O
+`check` cobra as duas coisas antes de rodar — `halt-outside-loop` e
+`rotulo-desconhecido` (com "você quis dizer?") — e avisa
+(`rotulo-repetido`) quando dois laços aninhados usam o mesmo rótulo.
 
 ---
 
@@ -776,7 +794,11 @@ Uma ação expõe dois membros, e só esses dois:
 ```ebnf
 defer:
     bloco
+defer instrucao
 ```
+
+A forma de uma linha — `defer arquivo.fechar()` — é a de Go e Zig: o
+fechamento fica logo abaixo de quem abriu o recurso.
 
 Agenda o bloco para rodar na saída da ação, em ordem LIFO — inclusive quando a
 ação sai por erro, que é o ponto de um `defer`.

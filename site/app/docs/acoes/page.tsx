@@ -113,9 +113,52 @@ out triplo(5)` },
     processar()
     yield "pronto"` },
   {"p": "Vários `defer` rodam em ordem inversa (LIFO), que é a ordem correta para desmontar recursos dependentes. Detalhes em [Tratamento de erros](/docs/erros)."},
+  {"h2": "Ação de uma linha"},
+  {"p": "Quando o corpo é uma instrução só, ela fica na linha da declaração:"},
+  { code: `action quadrado(x): yield x * x
+action saudacao(nome): yield $"Ola, {nome}!"
+assert quadrado(9) is 81
+assert saudacao("Ana") is "Ola, Ana!"` },
+  {"h2": "Devolver vários valores"},
+  { code: `action minmax(xs):
+    yield [min(xs), max(xs)]
+
+menor, maior := minmax([4, 9, 1, 7])
+assert menor is 1 and maior is 9` },
+  {"h2": "`defer` de uma linha"},
+  {"p": "O fechamento fica logo abaixo de quem abriu, e roda na saída da ação — do último ao primeiro, inclusive quando a ação falha:"},
+  { code: `passos := []
+action copiar():
+    passos.append("abre origem")
+    defer passos.append("fecha origem")
+    passos.append("abre destino")
+    defer passos.append("fecha destino")
+    trigger "disco cheio"
+
+monitor:
+    copiar()
+handle Error:
+    passos.append("tratou")
+assert passos is ["abre origem", "abre destino", "fecha destino", "fecha origem", "tratou"]` },
+  {"h2": "Um salto não atravessa a ação"},
+  {"p": "`halt` e `skip` valem para o laço **da própria ação**. Uma ação chamada de dentro de um laço não pode pará-lo com `halt` — isso é erro, na execução e no `check`. Para parar o laço de quem chamou, devolva um valor e deixe quem chamou decidir:"},
+  { code: `action deve_parar(n): yield n bigger 3
+
+vistos := []
+cycle n in [1, 2, 3, 4, 5]:
+    given deve_parar(n): halt
+    vistos.append(n)
+assert vistos is [1, 2, 3]` },
+  {"h2": "Recursão sem teto: `yield f(...)`"},
+  {"p": "Quando a chamada recursiva é o retorno **inteiro** (`yield f(...)`), a linguagem reusa o quadro, e a recursão deixa de ter o teto de mil chamadas:"},
+  { code: `action somar_ate(n, acc := 0):
+    given n is 0: yield acc
+    yield somar_ate(n - 1, acc + n)
+
+assert somar_ate(50000) is 1250025000` },
 ];
 
-const headings = [{ id: 'declarar', text: "Declarar", level: 2 as const }, { id: 'parametros', text: "Parâmetros", level: 2 as const }, { id: 'valores-padrao', text: "Valores padrão", level: 3 as const }, { id: 'argumentos-nomeados', text: "Argumentos nomeados", level: 3 as const }, { id: 'tipos', text: "Tipos", level: 3 as const }, { id: 'aridade-verificada', text: "Aridade verificada", level: 2 as const }, { id: 'recursao', text: "Recursão", level: 2 as const }, { id: 'acoes-de-alta-ordem-e-closures', text: "Ações de alta ordem e closures", level: 2 as const }, { id: 'lambdas', text: "Lambdas", level: 2 as const }, { id: 'recursao-o-teto-e-mil-quadros', text: "Recursão: o teto é mil quadros", level: 2 as const }, { id: 'decoradores', text: "Decoradores", level: 2 as const }, { id: 'defer', text: "defer", level: 2 as const }];
+const headings = [{ id: 'declarar', text: "Declarar", level: 2 as const }, { id: 'parametros', text: "Parâmetros", level: 2 as const }, { id: 'valores-padrao', text: "Valores padrão", level: 3 as const }, { id: 'argumentos-nomeados', text: "Argumentos nomeados", level: 3 as const }, { id: 'tipos', text: "Tipos", level: 3 as const }, { id: 'aridade-verificada', text: "Aridade verificada", level: 2 as const }, { id: 'recursao', text: "Recursão", level: 2 as const }, { id: 'acoes-de-alta-ordem-e-closures', text: "Ações de alta ordem e closures", level: 2 as const }, { id: 'lambdas', text: "Lambdas", level: 2 as const }, { id: 'recursao-o-teto-e-mil-quadros', text: "Recursão: o teto é mil quadros", level: 2 as const }, { id: 'decoradores', text: "Decoradores", level: 2 as const }, { id: 'defer', text: "defer", level: 2 as const }, { id: 'acao-de-uma-linha', text: "Ação de uma linha", level: 2 as const }, { id: 'devolver-varios-valores', text: "Devolver vários valores", level: 2 as const }, { id: 'defer-de-uma-linha', text: "`defer` de uma linha", level: 2 as const }, { id: 'um-salto-nao-atravessa-a-acao', text: "Um salto não atravessa a ação", level: 2 as const }, { id: 'recursao-sem-teto-yield-f', text: "Recursão sem teto: `yield f(...)`", level: 2 as const }];
 
 export default function Pagina() {
   return (

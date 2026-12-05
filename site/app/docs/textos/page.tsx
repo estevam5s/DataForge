@@ -69,9 +69,35 @@ Mouse          15      80.0
 Teclado         3     200.0`, lang: 'text', title: `saída` },
   {"h2": "Além do básico"},
   {"p": "Para caixas, tabelas desenhadas, slug, remoção de acentos e distância entre textos, veja [Arcane.Text](/docs/biblioteca/text). Para validação e extração por padrão, [Arcane.Regex](/docs/biblioteca/regex)."},
+  {"h2": "Limpar, trocar e cortar"},
+  {"table": {"head": ["Método", "Exemplo", "Dá"], "rows": [["`strip()`", "`\"  oi  \".strip()`", "`\"oi\"`"], ["`lower()` · `upper()`", "`\"Ana\".lower()`", "`\"ana\"`"], ["`replace(a, b)`", "`\"a-b\".replace(\"-\", \"/\")`", "`\"a/b\"`"], ["`split(sep)`", "`\"a,b\".split(\",\")`", "`[\"a\", \"b\"]`"], ["`sep.join(xs)`", "`\", \".join([\"x\", \"y\"])`", "`\"x, y\"`"], ["`startswith` · `endswith`", "`\"foto.png\".endswith(\".png\")`", "`yes`"]]}},
+  { code: `bruto := "  Maria,  Joao ,Ana  "
+nomes := bruto.split(",").map(lambda n: n.strip())
+assert nomes is ["Maria", "Joao", "Ana"]
+assert ", ".join(nomes) is "Maria, Joao, Ana"
+assert "foto.PNG".lower().endswith(".png")` },
+  {"h2": "Percorrer e fatiar"},
+  {"p": "Um texto é uma sequência de caracteres: dá para percorrer com `cycle` e fatiar como uma lista."},
+  { code: `palavra := "dataforge"
+assert palavra[0:4] is "data"
+assert palavra[-5:] is "forge"
+assert palavra[::-1] is "egrofatad"
+
+vogais := 0
+cycle letra in palavra:
+    given letra in "aeiou": vogais += 1
+assert vogais is 4` },
+  {"h2": "Contar palavras"},
+  { code: `texto := "o rato roeu a roupa do rei de roma o rato"
+contagem := texto.split(" ").count_by(lambda p: p)
+assert contagem["rato"] is 2
+assert contagem["o"] is 2
+mais := texto.split(" ").max_by(lambda p: contagem[p])
+assert contagem[mais] is 2` },
+  {"p": "Para padrões — e-mail, CPF, datas no meio do texto —, veja `Arcane.Regex` na [Biblioteca](/docs/biblioteca)."},
 ];
 
-const headings = [{ id: 'criar', text: "Criar", level: 2 as const }, { id: 'acessar', text: "Acessar", level: 2 as const }, { id: 'metodos', text: "Métodos", level: 2 as const }, { id: 'interpolacao', text: "Interpolação", level: 2 as const }, { id: 'concatenacao', text: "Concatenação", level: 2 as const }, { id: 'formatar-uma-tabela', text: "Formatar uma tabela", level: 2 as const }, { id: 'alem-do-basico', text: "Além do básico", level: 2 as const }];
+const headings = [{ id: 'criar', text: "Criar", level: 2 as const }, { id: 'acessar', text: "Acessar", level: 2 as const }, { id: 'metodos', text: "Métodos", level: 2 as const }, { id: 'interpolacao', text: "Interpolação", level: 2 as const }, { id: 'concatenacao', text: "Concatenação", level: 2 as const }, { id: 'formatar-uma-tabela', text: "Formatar uma tabela", level: 2 as const }, { id: 'alem-do-basico', text: "Além do básico", level: 2 as const }, { id: 'limpar-trocar-e-cortar', text: "Limpar, trocar e cortar", level: 2 as const }, { id: 'percorrer-e-fatiar', text: "Percorrer e fatiar", level: 2 as const }, { id: 'contar-palavras', text: "Contar palavras", level: 2 as const }];
 
 export default function Pagina() {
   return (

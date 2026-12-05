@@ -29,10 +29,11 @@ ensure:
   { code: `action g():
     trigger "falhou"`, lang: 'df' },
   {"h2": "defer"},
-  { code: `adiar         = "defer" bloco ;`, lang: 'text' },
+  { code: `adiar         = "defer" ( bloco | instrucao ) ;`, lang: 'text' },
   { code: `action f():
     defer:
         out 1
+    defer out 3
     yield 2`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "Roda na saída da **ação**, onde quer que esteja escrito."}},
   {"h2": "assert"},

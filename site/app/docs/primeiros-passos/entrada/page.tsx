@@ -42,10 +42,38 @@ persist linha isnt void:
 out $"soma: {total}"`, lang: 'df', title: `soma.df` },
   { code: `$ printf '10\\n20\\n12\\n' | dataforge run soma.df
 soma: 42`, lang: 'text' },
+  {"h2": "Vários números numa linha só"},
+  {"p": "Quando a pessoa digita `10 20 12` numa linha, `input` devolve esse texto inteiro. `split` corta nos espaços, e cada pedaço vira número:"},
+  { code: `linha := "10 20 12"      // o que input() teria devolvido
+numeros := linha.split(" ").map(lambda t: int(t))
+assert numeros is [10, 20, 12]
+assert sum(numeros) is 42`, lang: 'df' },
+  {"h2": "Conferir antes de aceitar"},
+  {"p": "Separe a **pergunta** da **regra**. A regra é uma ação que recebe o texto e diz se ele serve — e uma ação assim pode ser testada sem ninguém digitar nada:"},
+  { code: `action idade_valida(texto):
+    monitor:
+        n := int(texto)
+    handle Error:
+        yield void
+    given n smaller 0 or n bigger 130: yield void
+    yield n
+
+assert idade_valida("30") is 30
+assert idade_valida("-2") is void
+assert idade_valida("trinta") is void
+assert idade_valida("200") is void`, lang: 'df' },
+  {"p": "No programa de verdade, a pergunta repete até a regra aceitar:"},
+  { code: `idade := void
+persist idade is void:
+    resposta := input("Idade: ")
+    given resposta is void: halt          // a entrada acabou
+    idade := idade_valida(resposta)
+    given idade is void: out "Digite um numero entre 0 e 130."
+out $"ok: {idade}"`, lang: 'df', title: `trecho de pergunta.df` },
   {"p": "Próximo: [Decidir](/docs/primeiros-passos/decisoes)."},
 ];
 
-const headings = [{ id: 'quando-a-pessoa-digita-algo-que-nao-e-numero', text: "Quando a pessoa digita algo que não é número", level: 2 as const }, { id: 'ler-ate-acabar', text: "Ler até acabar", level: 2 as const }];
+const headings = [{ id: 'quando-a-pessoa-digita-algo-que-nao-e-numero', text: "Quando a pessoa digita algo que não é número", level: 2 as const }, { id: 'ler-ate-acabar', text: "Ler até acabar", level: 2 as const }, { id: 'varios-numeros-numa-linha-so', text: "Vários números numa linha só", level: 2 as const }, { id: 'conferir-antes-de-aceitar', text: "Conferir antes de aceitar", level: 2 as const }];
 
 export default function Pagina() {
   return (

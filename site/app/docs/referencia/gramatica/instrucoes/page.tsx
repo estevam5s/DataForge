@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Uma instrução faz algo e não produz valor. As que abrem bloco terminam em `:` e o corpo vem indentado."},
-  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`atribuicao`", "`Assignment`"], ["`constante`", "`SteadyDeclaration`"], ["`desestruturacao`", "`DestructuringAssignment`"], ["`saida`", "`OutStatement`"], ["`given`", "`GivenBlock`"], ["`cycle`", "`CycleFromTo`, `CycleIn`"], ["`persist`", "`PersistBlock`, `PerformBlock`"], ["`halt_skip`", "`HaltStatement`, `SkipStatement`"], ["`instrucoes_de_vault`", "`DeleteStatement`, `InspectStatement`"], ["`guard`", "`GuardStatement`"], ["`observe`", "`ObserveBlock`"]]}},
+  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`atribuicao`", "`Assignment`"], ["`constante`", "`SteadyDeclaration`"], ["`desestruturacao`", "`DestructuringAssignment`"], ["`saida`", "`OutStatement`"], ["`given`", "`GivenBlock`"], ["`cycle`", "`CycleFromTo`, `CycleIn`"], ["`persist`", "`PersistBlock`, `PerformBlock`"], ["`halt_skip`", "`HaltStatement`, `SkipStatement`, `RotuloDeLaco`"], ["`instrucoes_de_vault`", "`DeleteStatement`, `InspectStatement`"], ["`guard`", "`GuardStatement`"], ["`observe`", "`ObserveBlock`"]]}},
   {"h2": "atribuicao"},
   { code: `atribuicao    = alvo [ ":" tipo ] ":=" expressao
               | alvo ( "+=" | "-=" | "*=" | "/=" | "%=" ) expressao ;`, lang: 'text' },
@@ -42,16 +42,18 @@ otherwise:
     out -1`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "Um nome atribuído num ramo existe depois do bloco; o corpo de um `cycle` tem escopo próprio."}},
   {"h2": "cycle"},
-  { code: `laco_faixa    = "cycle" nome "from" expressao "to" expressao [ "step" expressao ] bloco ;
-laco_itens    = "cycle" nome "in" expressao bloco ;`, lang: 'text' },
+  { code: `laco_faixa    = "cycle" nome "from" expressao "to" expressao [ "step" expressao ]
+                [ rotulo ] bloco ;
+laco_itens    = "cycle" nome { "," nome } "in" expressao [ rotulo ] bloco ;
+rotulo        = "as" nome ;`, lang: 'text' },
   { code: `cycle i from 1 to 5 step 2:
     out i
 cycle v in [1, 2]:
     out v`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "`from … to` é inclusivo nos dois extremos."}},
   {"h2": "persist"},
-  { code: `enquanto      = "persist" expressao bloco ;
-repita        = "perform" bloco "persist" expressao ;`, lang: 'text' },
+  { code: `enquanto      = "persist" expressao [ rotulo ] bloco ;
+repita        = "perform" [ rotulo ] bloco "persist" expressao ;`, lang: 'text' },
   { code: `n := 3
 persist n bigger 0:
     n -= 1
@@ -59,13 +61,19 @@ perform:
     n += 1
 persist n smaller 3`, lang: 'df' },
   {"h2": "halt_skip"},
-  { code: `interromper   = "halt" ;
-continuar     = "skip" ;`, lang: 'text' },
+  { code: `interromper   = "halt" [ nome ] ;
+continuar     = "skip" [ nome ] ;`, lang: 'text' },
   { code: `cycle i in [1, 2, 3]:
     given i is 2:
         skip
     given i is 3:
-        halt`, lang: 'df' },
+        halt
+cycle i in [1, 2] as fora:
+    cycle j in [1, 2]:
+        given j is 2:
+            skip fora
+        given i is 2:
+            halt fora`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "`halt`, `skip` e `yield` atravessam `monitor`: são sinais de controle, não erros."}},
   {"h2": "instrucoes_de_vault"},
   { code: `apagar        = "delete" alvo_de_indice ;

@@ -73,9 +73,34 @@ x %= 4      # 2.0` },
 out -2 ** 2        # -4, e não 4 — o sinal aplica depois
 out 2 + 3 * 4      # 14` },
   {"p": "A tabela completa está na [Referência de precedência](/docs/referencia/precedencia)."},
+  {"h2": "Divisão inteira e o `//`"},
+  {"p": "A divisão inteira é `~/`. Ela arredonda **para baixo**, inclusive com negativos, e o resto `%` acompanha o sinal do divisor — a mesma regra do Python:"},
+  { code: `assert 17 ~/ 5 is 3
+assert -7 ~/ 2 is -4
+assert 17 % 5 is 2
+assert 7 % -3 is -2
+// a identidade que vale sempre:
+assert (17 ~/ 5) * 5 + 17 % 5 is 17` },
+  {"callout": {"tipo": "atencao", "titulo": "`//` é comentário", "texto": "`//` só divide quando o que vem depois é número, `(` ou uma chamada — e nunca com dois ou mais espaços antes. `out total     // soma` é um comentário. Na dúvida, `~/`."}},
+  {"h2": "Operadores sobre coleções e texto"},
+  {"table": {"head": ["Escreva", "Dá", "Faz"], "rows": [["`[1, 2] + [3]`", "`[1, 2, 3]`", "junta duas listas numa nova"], ["`[0] * 3`", "`[0, 0, 0]`", "repete a lista"], ["`\"ab\" * 2`", "`\"abab\"`", "repete o texto"], ["`[...xs, 4]`", "`[1, 2, 3, 4]`", "espalha uma lista dentro de outra"], ["`{...v, \"k\": 1}`", "um vault novo", "copia e acrescenta (ou troca) a chave"]]}},
+  { code: `xs := [1, 2, 3]
+assert xs + [4] is [1, 2, 3, 4]
+assert [0] * 3 is [0, 0, 0]
+assert [...xs, 4] is [1, 2, 3, 4]
+assert xs is [1, 2, 3]            // nenhum deles mexe no original
+
+base := {"tema": "claro", "fonte": 14}
+meu := {...base, "tema": "escuro"}
+assert meu["tema"] is "escuro" and base["tema"] is "claro"` },
+  {"h2": "`??` tem a precedência mais baixa"},
+  {"p": "`x ?? 0 bigger 5` lê-se `x ?? (0 bigger 5)`. Numa condição, ponha parênteses — o `check` avisa quando o lado direito do `??` é uma comparação sem eles (`coalescencia-engole-comparacao`)."},
+  { code: `pontos := {"ana": 12}
+assert (pontos["bia"] ?? 0) is 0
+assert (pontos["ana"] ?? 0) bigger 5` },
 ];
 
-const headings = [{ id: 'aritmeticos', text: "Aritméticos", level: 2 as const }, { id: 'comparacao', text: "Comparação", level: 2 as const }, { id: 'comparacoes-encadeadas', text: "Comparações encadeadas", level: 3 as const }, { id: 'logicos', text: "Lógicos", level: 2 as const }, { id: 'coalescencia-e-acesso-seguro', text: "Coalescência e acesso seguro", level: 2 as const }, { id: 'pertinencia', text: "Pertinência", level: 2 as const }, { id: 'atribuicao-composta', text: "Atribuição composta", level: 2 as const }, { id: 'precedencia', text: "Precedência", level: 2 as const }];
+const headings = [{ id: 'aritmeticos', text: "Aritméticos", level: 2 as const }, { id: 'comparacao', text: "Comparação", level: 2 as const }, { id: 'comparacoes-encadeadas', text: "Comparações encadeadas", level: 3 as const }, { id: 'logicos', text: "Lógicos", level: 2 as const }, { id: 'coalescencia-e-acesso-seguro', text: "Coalescência e acesso seguro", level: 2 as const }, { id: 'pertinencia', text: "Pertinência", level: 2 as const }, { id: 'atribuicao-composta', text: "Atribuição composta", level: 2 as const }, { id: 'precedencia', text: "Precedência", level: 2 as const }, { id: 'divisao-inteira-e-o', text: "Divisão inteira e o `//`", level: 2 as const }, { id: 'operadores-sobre-colecoes-e-texto', text: "Operadores sobre coleções e texto", level: 2 as const }, { id: 'tem-a-precedencia-mais-baixa', text: "`??` tem a precedência mais baixa", level: 2 as const }];
 
 export default function Pagina() {
   return (

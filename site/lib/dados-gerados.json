@@ -15699,6 +15699,56 @@
     "temDoc": true,
     "codigo": "// Exercicio 399 — O metodo que nao existe, acusado antes de rodar\n//\n// Enunciado: rode o proprio 'check' sobre arquivos que voce escreve e\n// veja o que ele acusa num texto e num cluster — e onde ele CALA, que\n// e a metade que custa mais.\n\nadopt Arcane.IO as IO\nadopt Arcane.OS as OS\nadopt Arcane.Process as Proc\n\npasta := $\"{OS.temp_dir()}/df-399-{randint(100000, 999999)}\"\nIO.mkdir(pasta)\ndefer:\n    IO.remove_tree(pasta)\n\naction conferir(codigo):\n    caminho := $\"{pasta}/prova.df\"\n    IO.write(caminho, codigo)\n    r := Proc.run([\"dataforge\", \"check\", caminho])\n    yield r[\"stdout\"] + r[\"stderr\"]\n\nout \"== 1. o que existe continua funcionando ==\"\n\nnome := \"ana\"\nassert nome.upper() is \"ANA\"\nassert nome.length() is 3\n\nxs := [1, 2, 3]\nxs.append(4)\nassert len(xs) is 4\nout \"   upper, length e append: normais\"\n\nout \"\"\nout \"== 2. o erro de digitacao vira erro do analisador ==\"\n\nsaida := conferir(\"\"\"nome := \"ana\"\nout nome.uppper()\n\"\"\")\nassert \"uppper\" in saida\nassert \"upper\" in saida\nout \"   'uppper' acusado, com 'upper' na sugestao\"\n\nsaida := conferir(\"\"\"xs := [1, 2, 3]\nout xs.apend(4)\n\"\"\")\nassert \"apend\" in saida\nassert \"append\" in saida\nout \"   'apend' acusado, com 'append' na sugestao\"\n\nout \"\"\nout \"== 3. e a forma SEM chamar tambem ==\"\n\n// Ler o metodo sem chamar e legitimo ('f := xs.append'), entao o erro\n// aqui e o mesmo: o nome nao existe naquele tipo.\nsaida := conferir(\"\"\"nome := \"ana\"\nf := nome.uppper\nout f\n\"\"\")\nassert \"uppper\" in saida\nout \"   'f := nome.uppper' tambem\"\n\nout \"\"\nout \"== 4. onde ele CALA, e por que ==\"\n\n// Um Vault fica de FORA: 'v.cidade' cai na CHAVE quando ela existe, e\n// acusar exigiria saber as chaves — que um vault montado em execucao\n// nao tem.\nsaida := conferir(\"\"\"v := {\"cidade\": \"Floripa\"}\nv[\"uf\"] := \"SC\"\nout v.uf\n\"\"\")\nassert \"sem erros\" in saida\nout \"   vault: o membro pode ser uma chave, entao ele cala\"\n\n// E 'length' nao mora na tabela — ele e tratado a parte no\n// interpretador. Sem essa linha, a forma que a propria doc ensina\n// viraria um falso alarme.\nsaida := conferir(\"\"\"nome := \"ana\"\nout nome.length()\n\"\"\")\nassert \"sem erros\" in saida\nout \"   'length' continua valendo\"\n\n// Um nome comecando com '_' e combinado entre quem escreveu, nao um\n// engano.\nsaida := conferir(\"\"\"nome := \"ana\"\nout nome._interno\n\"\"\")\nassert \"sem erros\" in saida\nout \"   nome com '_' na frente: combinado, nao engano\"\n\nout \"\"\nout \"ok — 399\"\n"
    }
+  ],
+  "60-fluxo-e-colecoes": [
+   {
+    "num": "400",
+    "titulo": "O corpo na mesma linha do ':'",
+    "enunciado": "escreva uma acao de uma linha, uma guarda curta e um laco",
+    "arquivo": "400_corpo_na_mesma_linha.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 400 — O corpo na mesma linha do ':'\n//\n// Enunciado: escreva uma acao de uma linha, uma guarda curta e um laco\n// de uma instrucao sem abrir bloco recuado — e prove que a arvore e a\n// mesma de um bloco com uma instrucao.\n\nout \"== 1. acao de uma linha ==\"\n\naction dobro(x): yield x * 2\naction eh_par(n): yield n % 2 is 0\n\nassert dobro(21) is 42\nassert eh_par(4) and not eh_par(7)\nout \"   dobro(21) = 42\"\n\nout \"\"\nout \"== 2. guardas curtas ==\"\n\naction classificar(n):\n    given n smaller 0: yield \"negativo\"\n    orif n is 0: yield \"zero\"\n    otherwise: yield \"positivo\"\n\nassert [classificar(-3), classificar(0), classificar(9)] is [\"negativo\", \"zero\", \"positivo\"]\nout \"   -3, 0, 9 → negativo, zero, positivo\"\n\nout \"\"\nout \"== 3. laco e monitor de uma instrucao ==\"\n\ntotal := 0\ncycle v in [10, 20, 30]: total += v\nassert total is 60\n\nmensagem := \"\"\nmonitor: trigger \"estourou\"\nhandle Error as e: mensagem := e.message\nassert mensagem is \"estourou\"\nout $\"   total {total}, erro capturado: {mensagem}\"\n\nout \"\"\nout \"== 4. a mesma arvore ==\"\n\nadopt Arcane.Compilador as C\n\n// A posicao (linha, coluna) muda — o 'out' esta noutra linha. A FORMA nao.\naction forma(nodo):\n    given typeof(nodo) is \"Vault\":\n        yield {k: forma(v) cycle k, v in nodo given k is not \"linha\" and k is not \"coluna\"}\n    given typeof(nodo) is \"Cluster\": yield [forma(x) cycle x in nodo]\n    yield nodo\n\ncurta := forma(C.hir(\"given yes: out 1\\n\"))\nlonga := forma(C.hir(\"given yes:\\n    out 1\\n\"))\nassert curta is longa\nout \"   'given yes: out 1' e o bloco de uma instrucao produzem o mesmo HIR\"\n"
+   },
+   {
+    "num": "401",
+    "titulo": "defer de uma linha",
+    "enunciado": "feche cada recurso na linha seguinte a que o abriu, com",
+    "arquivo": "401_defer_de_uma_linha.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 401 — defer de uma linha\n//\n// Enunciado: feche cada recurso na linha seguinte a que o abriu, com\n// 'defer acao()', e prove a ordem: o ultimo adiado roda primeiro, e\n// roda mesmo quando a acao falha no meio.\n\nlog := []\n\naction abrir(nome):\n    log.append($\"abre {nome}\")\n    yield nome\n\naction fechar(nome):\n    log.append($\"fecha {nome}\")\n\naction copiar(falhar):\n    origem := abrir(\"origem\")\n    defer fechar(origem)\n    destino := abrir(\"destino\")\n    defer fechar(destino)\n    given falhar: trigger \"disco cheio\"\n    log.append(\"copia\")\n\nout \"== 1. caminho feliz ==\"\ncopiar(no)\nout \"   \" + log.join(\" → \")\nassert log is [\"abre origem\", \"abre destino\", \"copia\", \"fecha destino\", \"fecha origem\"]\n\nout \"\"\nout \"== 2. a acao falha no meio ==\"\nlog := []\nmonitor:\n    copiar(yes)\nhandle Error as e:\n    log.append($\"erro: {e.message}\")\nout \"   \" + log.join(\" → \")\nassert log is [\"abre origem\", \"abre destino\", \"fecha destino\", \"fecha origem\", \"erro: disco cheio\"]\n\nout \"\"\nout \"== 3. num laco, roda ao fim da ACAO, de tras para frente ==\"\naction voltas():\n    marcas := []\n    cycle i in [1, 2, 3]:\n        defer marcas.append(i)\n    marcas.append(\"corpo\")\n    yield marcas\nresultado := voltas()\nout $\"   {resultado}\"\nassert resultado is [\"corpo\", 3, 2, 1]\n"
+   },
+   {
+    "num": "402",
+    "titulo": "Laco com rotulo: 'halt fora' e 'skip fora'",
+    "enunciado": "procure numa matriz sem variavel-bandeira. Nomeie o laco",
+    "arquivo": "402_laco_com_rotulo.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 402 — Laco com rotulo: 'halt fora' e 'skip fora'\n//\n// Enunciado: procure numa matriz sem variavel-bandeira. Nomeie o laco\n// de fora com 'as' e saia dele (ou pule a volta dele) de dentro do\n// laco interno.\n\nmatriz := [\n    [3, 8, 1],\n    [9, 4, 7],\n    [2, 6, 5],\n]\n\nout \"== 1. halt fora: para no primeiro achado ==\"\nachado := void\nvisitados := 0\ncycle linha in matriz as linhas:\n    cycle valor in linha:\n        visitados += 1\n        given valor bigger 8:\n            achado := valor\n            halt linhas\nout $\"   achou {achado} depois de visitar {visitados} celulas\"\nassert achado is 9 and visitados is 4\n\nout \"\"\nout \"== 2. skip fora: abandona a linha, segue na proxima ==\"\nsomas := []\ncycle linha in matriz as linhas:\n    soma := 0\n    cycle valor in linha:\n        given valor is 4: skip linhas\n        soma += valor\n    somas.append(soma)\nout $\"   somas das linhas sem o 4: {somas}\"\nassert somas is [12, 13]\n\nout \"\"\nout \"== 3. funciona em persist, from/to e perform ==\"\nn := 0\npersist yes as sempre:\n    cycle passo from 1 to 3:\n        n += passo\n        given n bigger 10: halt sempre\nassert n is 12\n\ncontagem := 0\nperform as externo:\n    contagem += 1\n    cycle k in [1]:\n        given contagem is 3: halt externo\npersist contagem smaller 100\nassert contagem is 3\nout $\"   persist parou em {n}, perform em {contagem}\"\n\nout \"\"\nout \"== 4. o check acusa o rotulo que nao existe ==\"\nadopt Arcane.OS as OS\nadopt Arcane.IO as IO\nadopt Arcane.Process as Proc\npasta := $\"{OS.temp_dir()}/df-402-{randint(100000, 999999)}\"\nIO.mkdir(pasta)\nIO.write($\"{pasta}/errado.df\", \"cycle i in [1] as linhas:\\n    halt linha\\n\")\nr := Proc.run([\"dataforge\", \"check\", $\"{pasta}/errado.df\", \"--no-color\"])\nIO.remove_tree(pasta)\nassert \"linha\" in r[\"stdout\"] and \"linhas\" in r[\"stdout\"]\nout \"   'halt linha' → \\\"No loop labelled 'linha'\\\" — e sugere 'linhas'\"\n"
+   },
+   {
+    "num": "403",
+    "titulo": "Rotulo dentro de um 'stream action'",
+    "enunciado": "gere pares (linha, coluna) de forma preguicosa, abandonando",
+    "arquivo": "403_rotulo_em_stream.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 403 — Rotulo dentro de um 'stream action'\n//\n// Enunciado: gere pares (linha, coluna) de forma preguicosa, abandonando\n// uma linha inteira por 'skip fora' — e prove que o 'emit' continua\n// suspendendo: so o que e pedido e calculado.\n\ncalculados := []\n\nstream action celulas(linhas, colunas):\n    cycle l from 1 to linhas as linha:\n        cycle c from 1 to colunas:\n            calculados.append([l, c])\n            given c bigger l: skip linha\n            emit [l, c]\n\nout \"== 1. o triangulo inferior, sem bandeira ==\"\ntri := celulas(3, 3).to_cluster()\nout $\"   {tri}\"\nassert tri is [[1, 1], [2, 1], [2, 2], [3, 1], [3, 2], [3, 3]]\n\nout \"\"\nout \"== 2. preguicoso: take(2) calcula so o necessario ==\"\ncalculados := []\ndois := celulas(1000, 1000).take(2)\nout $\"   {dois} — {len(calculados)} celulas calculadas de um milhao\"\nassert dois is [[1, 1], [2, 1]]\nassert len(calculados) smaller 10\n"
+   },
+   {
+    "num": "404",
+    "titulo": "Colecoes por chave: min_by, max_by, count_by,",
+    "enunciado": "responda perguntas sobre uma lista de vendas devolvendo o",
+    "arquivo": "404_colecoes_por_chave.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 404 — Colecoes por chave: min_by, max_by, count_by,\n// distinct_by e index_by\n//\n// Enunciado: responda perguntas sobre uma lista de vendas devolvendo o\n// ITEM (e nao so o numero), e indexe por id sem varrer a lista.\n\nrecord Venda:\n    id: Integer\n    loja: String\n    valor: Integer\n\nvendas := [\n    Venda(1, \"Centro\", 120),\n    Venda(2, \"Norte\", 340),\n    Venda(3, \"Centro\", 80),\n    Venda(4, \"Sul\", 340),\n    Venda(5, \"Norte\", 60),\n]\n\nout \"== 1. o ITEM do extremo, nao so o valor ==\"\nmaior := vendas.max_by(lambda v: v.valor)\nmenor := vendas.min_by(lambda v: v.valor)\nout $\"   maior: venda {maior.id} ({maior.loja}), menor: venda {menor.id}\"\n// no empate (2 e 4 valem 340) fica o PRIMEIRO\nassert maior.id is 2\nassert menor.id is 5\n// a forma antiga perde de quem era o maximo:\nassert vendas.map(lambda v: v.valor).max() is 340\n\nout \"\"\nout \"== 2. contar e deduplicar por uma pergunta ==\"\npor_loja := vendas.count_by(lambda v: v.loja)\nout $\"   {por_loja}\"\nassert por_loja is {\"Centro\": 2, \"Norte\": 2, \"Sul\": 1}\numa_por_loja := vendas.distinct_by(lambda v: v.loja).map(lambda v: v.id)\nassert uma_por_loja is [1, 2, 4]\n\nout \"\"\nout \"== 3. index_by: a busca por id vira O(1) ==\"\npor_id := vendas.index_by(lambda v: v.id)\nassert por_id[4].loja is \"Sul\"\nout $\"   venda 4 e da loja {por_id[4].loja}\"\n\nout \"\"\nout \"== 4. index_by recusa chave repetida — group_by guarda todas ==\"\nmonitor:\n    vendas.index_by(lambda v: v.loja)\n    assert no, \"devia ter recusado\"\nhandle ValueError as e:\n    out \"   recusou: a loja 'Centro' aparece duas vezes\"\n    assert \"group_by\" in e.message\ngrupos := vendas.group_by(lambda v: v.loja)\nassert len(grupos[\"Centro\"]) is 2\n\nout \"\"\nout \"== 5. colecao vazia e erro, nao void calado ==\"\nmonitor:\n    [].max_by(lambda v: v)\nhandle EmptyCollectionError:\n    out \"   [].max_by(...) → EmptyCollectionError\"\n"
+   },
+   {
+    "num": "405",
+    "titulo": "Acumular e cortar: scan, take_while, drop_while,",
+    "enunciado": "calcule o saldo acumulado de um extrato, corte no primeiro",
+    "arquivo": "405_acumular_e_cortar.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 405 — Acumular e cortar: scan, take_while, drop_while,\n// flat_map — e a compreensao que percorre um vault em pares\n//\n// Enunciado: calcule o saldo acumulado de um extrato, corte no primeiro\n// saldo negativo, e filtre um vault de precos numa linha.\n\nextrato := [100, -30, -50, 40, -90, 20]\n\nout \"== 1. scan: o acumulado de cada passo ==\"\nsaldos := extrato.scan(lambda a, b: a + b, 0)\nout $\"   {saldos}\"\nassert saldos is [0, 100, 70, 20, 60, -30, -10]\n// sem valor inicial, o primeiro item e o ponto de partida\nassert [2, 3, 4].scan(lambda a, b: a * b) is [2, 6, 24]\nassert [].scan(lambda a, b: a + b) is []\n\nout \"\"\nout \"== 2. take_while e drop_while: cortar no primeiro que falha ==\"\nate_negativar := saldos.take_while(lambda s: s bigger_eq 0)\ndepois := saldos.drop_while(lambda s: s bigger_eq 0)\nout $\"   antes: {ate_negativar}  a partir de: {depois}\"\nassert ate_negativar is [0, 100, 70, 20, 60]\nassert depois is [-30, -10]\n// nao e filter: um positivo DEPOIS do corte nao volta\nassert [1, -1, 1].take_while(lambda x: x bigger 0) is [1]\n\nout \"\"\nout \"== 3. flat_map: um item vira varios ==\"\npedidos := [{\"itens\": [\"pao\", \"leite\"]}, {\"itens\": [\"cafe\"]}]\ntodos := pedidos.flat_map(lambda p: p[\"itens\"])\nassert todos is [\"pao\", \"leite\", \"cafe\"]\nout $\"   {todos}\"\n\nout \"\"\nout \"== 4. compreensao sobre vault: dois nomes percorrem os PARES ==\"\nprecos := {\"pao\": 8, \"leite\": 6, \"cafe\": 32}\ncaros := {nome: valor cycle nome, valor in precos given valor bigger 7}\nout $\"   {caros}\"\nassert caros is {\"pao\": 8, \"cafe\": 32}\n// um nome so continua dando as chaves\nassert [k cycle k in precos] is [\"pao\", \"leite\", \"cafe\"]\n"
+   }
   ]
  },
  "titulosDosExercicios": {
@@ -15760,7 +15810,8 @@
   "56-telegram": "Bots de Telegram",
   "57-vitrine-painel": "Vitrine — o painel",
   "58-iot": "IoT e Arduino",
-  "59-tipos-literais": "Tipos literais"
+  "59-tipos-literais": "Tipos literais",
+  "60-fluxo-e-colecoes": "Fluxo e coleções"
  },
  "palavras": [
   "action",
@@ -16108,16 +16159,16 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4027,
+  "testes": 4054,
   "exemplos": 50,
-  "arquivosDf": 515
+  "arquivosDf": 521
  },
  "mundo": {
   "estrelas": 0,
   "versao": "v1.0.0",
   "publicado": "2026-09-12",
-  "baixados": 48,
-  "instalacoes": 6
+  "baixados": 64,
+  "instalacoes": 12
  },
  "versaoDaLinguagem": "1.1.1"
 }

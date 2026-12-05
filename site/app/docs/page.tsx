@@ -4,7 +4,7 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { Callout, Card, CardGrid, DocPage, H2, H3, Table } from '@/components/Doc';
 
 const DESCRICAO =
-  'A documentação do DataForge: mais de 460 páginas, 399 exercícios que ' +
+  'A documentação do DataForge: mais de 460 páginas, 405 exercícios que ' +
   'verificam o próprio resultado com assert, e cada trecho de código ' +
   'compilado a cada mudança. Linguagem, biblioteca, frameworks e ferramentas.';
 
@@ -185,9 +185,9 @@ export default function Home() {
       <H3>Verificável</H3>
       <p>
         Cada afirmação desta documentação corresponde a código que roda. São{' '}
-        <strong>5878 testes</strong>, 399 exercícios que verificam o próprio
+        <strong>6193 testes</strong>, 405 exercícios que verificam o próprio
         resultado com <code>assert</code>, e 44 programas de exemplo. Os
-        trechos desta documentação são compilados a cada mudança — 2357 deles.
+        trechos desta documentação são compilados a cada mudança — 2483 deles.
       </p>
 
       <H2>De onde você vem</H2>
@@ -351,7 +351,7 @@ dataforge version`}
         <Card href="/docs/variaveis" title="Visão geral" meta="13 páginas">
           A linguagem do zero, na ordem em que é usada.
         </Card>
-        <Card href="/docs/exercicios" title="399 exercícios" meta="58 áreas">
+        <Card href="/docs/exercicios" title="405 exercícios" meta="60 áreas">
           Cada um se verifica com <code>assert</code>. Vinte e dois módulos têm
           um <code>.md</code> explicativo ao lado de cada exercício.
         </Card>
