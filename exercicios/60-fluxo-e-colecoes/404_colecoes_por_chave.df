@@ -1,0 +1,60 @@
+// Exercicio 404 — Colecoes por chave: min_by, max_by, count_by,
+// distinct_by e index_by
+//
+// Enunciado: responda perguntas sobre uma lista de vendas devolvendo o
+// ITEM (e nao so o numero), e indexe por id sem varrer a lista.
+
+record Venda:
+    id: Integer
+    loja: String
+    valor: Integer
+
+vendas := [
+    Venda(1, "Centro", 120),
+    Venda(2, "Norte", 340),
+    Venda(3, "Centro", 80),
+    Venda(4, "Sul", 340),
+    Venda(5, "Norte", 60),
+]
+
+out "== 1. o ITEM do extremo, nao so o valor =="
+maior := vendas.max_by(lambda v: v.valor)
+menor := vendas.min_by(lambda v: v.valor)
+out $"   maior: venda {maior.id} ({maior.loja}), menor: venda {menor.id}"
+// no empate (2 e 4 valem 340) fica o PRIMEIRO
+assert maior.id is 2
+assert menor.id is 5
+// a forma antiga perde de quem era o maximo:
+assert vendas.map(lambda v: v.valor).max() is 340
+
+out ""
+out "== 2. contar e deduplicar por uma pergunta =="
+por_loja := vendas.count_by(lambda v: v.loja)
+out $"   {por_loja}"
+assert por_loja is {"Centro": 2, "Norte": 2, "Sul": 1}
+uma_por_loja := vendas.distinct_by(lambda v: v.loja).map(lambda v: v.id)
+assert uma_por_loja is [1, 2, 4]
+
+out ""
+out "== 3. index_by: a busca por id vira O(1) =="
+por_id := vendas.index_by(lambda v: v.id)
+assert por_id[4].loja is "Sul"
+out $"   venda 4 e da loja {por_id[4].loja}"
+
+out ""
+out "== 4. index_by recusa chave repetida — group_by guarda todas =="
+monitor:
+    vendas.index_by(lambda v: v.loja)
+    assert no, "devia ter recusado"
+handle ValueError as e:
+    out "   recusou: a loja 'Centro' aparece duas vezes"
+    assert "group_by" in e.message
+grupos := vendas.group_by(lambda v: v.loja)
+assert len(grupos["Centro"]) is 2
+
+out ""
+out "== 5. colecao vazia e erro, nao void calado =="
+monitor:
+    [].max_by(lambda v: v)
+handle EmptyCollectionError:
+    out "   [].max_by(...) → EmptyCollectionError"

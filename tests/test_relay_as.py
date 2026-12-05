@@ -20,7 +20,10 @@ LIB_V2 = ("action total_com_imposto(v):\n    yield v * 2\n\n"
 def _df(*args, cwd):
     return subprocess.run([sys.executable, "-m", "dataforge", *args], cwd=cwd,
                           capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", env=dict(os.environ, NO_COLOR="1"))
+                          errors="replace", env=dict(os.environ, NO_COLOR="1",
+                                   # a pasta é temporária: sem isto, só passa
+                                   # onde o pacote está instalado NESTE Python
+                                   PYTHONPATH=RAIZ))
 
 
 def test_os_dois_nomes_saem_e_sao_o_mesmo_objeto(tmp_path):

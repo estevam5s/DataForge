@@ -409,13 +409,59 @@ class ControlSignal(BaseException):
 
 
 class HaltSignal(ControlSignal):
-    """Internal signal for 'halt' (break)."""
-    pass
+    """Internal signal for 'halt' (break).
+
+    'line'/'column' sao de CLASSE (zero): o laco que o captura nao paga
+    nada, e so o 'halt' escrito no codigo preenche a posicao — e o que
+    faz um 'halt' fora de laco apontar para a linha dele, e nao '0:0'.
+    """
+    line = 0
+    column = 0
+
+    def __init__(self, line=0, column=0):
+        if line:
+            self.line = line
+            self.column = column
+        super().__init__()
 
 
 class SkipSignal(ControlSignal):
     """Internal signal for 'skip' (continue)."""
-    pass
+    line = 0
+    column = 0
+
+    def __init__(self, line=0, column=0):
+        if line:
+            self.line = line
+            self.column = column
+        super().__init__()
+
+
+class HaltRotulado(ControlSignal):
+    """'halt fora' — sai do laço chamado 'fora', atravessando os de dentro.
+
+    NÃO deriva de 'HaltSignal', e é isso que o faz funcionar: os laços de
+    dentro capturam 'HaltSignal' e deixam este passar. Quem o converte é
+    o 'RotuloDeLaco' do laço nomeado, que levanta o 'HaltSignal' comum —
+    e o próprio laço o trata como sempre tratou. Nenhum dos treze pontos
+    que capturam 'halt' precisou mudar.
+    """
+
+    def __init__(self, rotulo, line=0, column=0):
+        self.rotulo = rotulo
+        self.line = line
+        self.column = column
+        super().__init__()
+
+
+class SkipRotulado(ControlSignal):
+    """'skip fora' — vai para a próxima volta do laço chamado 'fora'."""
+
+    def __init__(self, rotulo, line=0, column=0):
+        self.rotulo = rotulo
+        self.line = line
+        self.column = column
+        super().__init__()
 
 
 class YieldSignal(ControlSignal):

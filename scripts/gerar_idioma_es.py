@@ -36,7 +36,11 @@ INTEIRAS = [
     "Un {t} no acepta índice.",
     "No se puede recorrer un {t}: se esperaba Cluster, Vault o String",
     "El {t} está vacío.",
+    "Un {t} se indexa por posición entera, y llegó {i}.",
+    "Esta colección está vacía.",
+    "Este elemento no está en la colección.",
     "División por cero.",
+    "Resto de división por cero.",
     "No se suma Void a un texto.",
     "'{op}' entre {a} y {b} no está definido.",
     "'{op}' entre {a} y {b} no tiene respuesta.",
@@ -60,7 +64,12 @@ INTEIRAS = [
     "No se llama a '{n}': el valor es void.",
     "No se llama al método '{n}' en {t}.",
     "{t} no es invocable.",
+    "Llegó {t} después de una instrucción completa, en la misma línea. {d}.",
+    "Se esperaba un valor, y llegó {t}.",
     "Token inesperado: {t} ({v})",
+    "Se esperaba {q} aquí, pero llegó {a}.",
+    "Un cuerpo escrito en la misma línea que ':' no puede continuar en las "
+    "líneas sangradas de abajo.",
     "Se esperaba {q} después de {onde}",
     "Se esperaba {q}",
     "La tabulación no se acepta en la sangría.",
@@ -88,6 +97,11 @@ INTEIRAS = [
     "Renómbrela a '{n}'",
     "El parámetro '{p}' de la acción '{n}' nunca se usa",
     "Quítelo, o renómbrelo a '{n}'",
+    "'{p}' se usó fuera de un bucle.",
+    "'{p}' se usó fuera de un bucle con esa etiqueta.",
+    "'{p}' se usó fuera de una acción.",
+    "Ningún bucle llamado '{r}' alrededor de este '{p}'",
+    "La etiqueta '{r}' ya es de un bucle exterior; 'halt {r2}' alcanzará este, el interior",
 ]
 
 PEDACOS = [
@@ -96,6 +110,16 @@ PEDACOS = [
     "Ningún paquete instalado — pruebe 'dataforge add <paquete>'.",
     "Biblioteca estándar:",
     "¿Quiso decir '{n}'?",
+    "¿quiso decir '{n}'?",
+    "un nombre", "el nombre '",
+    "el número {n}",
+    "el fin de la línea",
+    "el fin del archivo",
+    "el fin del bloque",
+    "un bloque sangrado",
+    " entre la clave y el valor",
+    "Ponga cada instrucción en su propia línea",
+    "pase la primera instrucción a la línea de abajo, sangrada como las demás",
     "Campos: ",
     "él ofrece: ",
     "declarada en {a}, línea {l}",
@@ -160,6 +184,9 @@ PEDACOS = [
     "Quítela, o renómbrela a '{n}' para decir que es a propósito",
     "Compruebe el divisor antes de dividir",
     "(dentro de un 'monitor' o 'expect', por eso es solo un aviso)",
+    "Etiquetas alrededor de esta línea: ",
+    "Nombre el bucle antes:  ",
+    "Dé a cada bucle anidado una etiqueta propia",
 ]
 
 CABECALHO = '''# -*- coding: utf-8 -*-

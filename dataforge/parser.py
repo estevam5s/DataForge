@@ -9,6 +9,52 @@ from .errors import DataForgeError, LexError, ParseError
 from . import ast_nodes as ast
 
 
+
+#: Como um token é NOMEADO numa mensagem. O nome do enum (COLON,
+#: IDENTIFIER, INDENT) é vocabulário do lexer: quem escreve DataForge
+#: nunca o viu, e "Expected COLON, got IDENTIFIER" manda procurar uma
+#: palavra que não está em documentação nenhuma.
+_SIMBOLOS = {
+    "COLON": "':'", "COMMA": "','", "DOT": "'.'", "LPAREN": "'('",
+    "RPAREN": "')'", "LBRACKET": "'['", "RBRACKET": "']'", "LBRACE": "'{'",
+    "RBRACE": "'}'", "ASSIGN": "':='", "ARROW": "'->'", "FAT_ARROW": "'=>'",
+    "PLUS": "'+'", "MINUS": "'-'", "STAR": "'*'", "SLASH": "'/'",
+    "PERCENT": "'%'", "SPREAD": "'...'", "COALESCE": "'??'",
+    "SAFE_DOT": "'?.'", "AT": "'@'", "PIPE": "'|'",
+    "IDENTIFIER": "a name", "INTEGER": "a number", "FLOAT": "a number",
+    "DECIMAL": "a number", "STRING": "a string", "NEWLINE": "the end of the line",
+    "INDENT": "an indented block", "DEDENT": "the end of the block",
+    "EOF": "the end of the file",
+}
+
+
+def _descrever_tipo(tipo):
+    """':' para COLON, 'given' para GIVEN, 'a name' para IDENTIFIER."""
+    if tipo.name in _SIMBOLOS:
+        return _SIMBOLOS[tipo.name]
+    from .tokens import KEYWORDS
+    for palavra, t in KEYWORDS.items():
+        if t is tipo:
+            return f"'{palavra}'"
+    return tipo.name.lower()
+
+
+def _descrever_token(tok):
+    """O token que de fato apareceu — com o valor, que é o que a pessoa
+    escreveu e vai procurar na linha."""
+    nome = tok.type.name
+    if nome == "IDENTIFIER":
+        return f"the name '{tok.value}'"
+    if nome in ("INTEGER", "FLOAT", "DECIMAL"):
+        return f"the number {tok.value}"
+    if nome == "STRING":
+        return "a string"
+    if nome in ("NEWLINE", "INDENT", "DEDENT", "EOF"):
+        return _SIMBOLOS[nome]
+    if isinstance(tok.value, str) and tok.value:
+        return f"'{tok.value}'"
+    return _descrever_tipo(tok.type)
+
 class Parser:
     """Recursive descent parser for DataForge."""
 
@@ -112,7 +158,8 @@ class Parser:
     def expect(self, token_type: TokenType, message: str = "") -> Token:
         tok = self.current()
         if tok.type != token_type:
-            msg = message or f"Expected {token_type.name}, got {tok.type.name} ({tok.value!r})"
+            msg = message or (f"Expected {_descrever_tipo(token_type)} here, "
+                              f"but found {_descrever_token(tok)}.")
             self.error(msg)
         return self.advance()
 
@@ -153,7 +200,7 @@ class Parser:
         if tok.value and isinstance(tok.value, str) and tok.value.isidentifier():
             self.advance()
             return tok.value
-        self.error(f"Expected member name after '.', got {tok.type.name} ({tok.value!r})")
+        self.error(f"Expected member name after '.', got {_descrever_token(tok)}")
 
     def at_end(self) -> bool:
         return self.current().type == TokenType.EOF
@@ -220,7 +267,7 @@ class Parser:
                 if tem_divisao else
                 "put each statement on its own line")
         raise ParseError(
-            f"Unexpected {atual.type.name} ({atual.value!r}) after a complete "
+            f"Unexpected {_descrever_token(atual)} after a complete "
             f"statement on the same line. {dica[0].upper() + dica[1:]}.",
             atual.line, atual.column)
 
@@ -228,6 +275,9 @@ class Parser:
 
     def parse_block(self) -> list:
         """Parse an indented block of statements."""
+        if self.current().type not in (TokenType.NEWLINE, TokenType.INDENT,
+                                       TokenType.EOF, TokenType.DEDENT):
+            return self._bloco_na_mesma_linha()
         self.skip_newlines()
         self.expect(TokenType.INDENT, "Expected indented block")
         stmts = []
@@ -249,6 +299,32 @@ class Parser:
         if self.current().type == TokenType.DEDENT:
             self.advance()
         return stmts
+
+    def _bloco_na_mesma_linha(self) -> list:
+        """'given x bigger 0: out "positivo"' — o corpo de UMA instrução.
+
+        Era "Expected indented block", e a forma é a que todo mundo
+        escreve para uma guarda curta ou uma ação de uma linha
+        (`action dobro(x): yield x * 2`). A árvore é a mesma de um bloco
+        com uma instrução, então interpretador, compilador, analisador e
+        formatador não precisam saber que ela existe.
+
+        Uma instrução só: continuar o corpo recuado na linha de baixo
+        seria ambíguo — a primeira instrução está no bloco ou fora? —
+        e é recusado com a forma certa na dica.
+        """
+        inicio = self.current()
+        stmt = self.parse_statement()
+        self._exigir_fim_da_instrucao(stmt)
+        self.match(TokenType.NEWLINE)
+        if self.current().type == TokenType.INDENT:
+            raise ParseError(
+                "A body written on the same line as ':' cannot continue on "
+                "the indented lines below.",
+                inicio.line, inicio.column,
+                dica="move the first statement to its own line, indented "
+                     "like the others")
+        return [stmt] if stmt is not None else []
 
 
     # ── Kiln ───────────────────────────────────────────────
@@ -901,14 +977,16 @@ class Parser:
         # ── halt ──
         if tt == TokenType.HALT:
             self.advance()
+            rotulo = self._rotulo_de_salto(tok)
             self.match(TokenType.NEWLINE)
-            return ast.HaltStatement(line=tok.line, column=tok.column)
+            return ast.HaltStatement(rotulo=rotulo, line=tok.line, column=tok.column)
 
         # ── skip ──
         if tt == TokenType.SKIP:
             self.advance()
+            rotulo = self._rotulo_de_salto(tok)
             self.match(TokenType.NEWLINE)
-            return ast.SkipStatement(line=tok.line, column=tok.column)
+            return ast.SkipStatement(rotulo=rotulo, line=tok.line, column=tok.column)
 
         # ── trigger ──
         if tt == TokenType.TRIGGER:
@@ -2751,9 +2829,10 @@ class Parser:
             step = None
             if self.match(TokenType.STEP):
                 step = self.parse_expression()
+            rotulo = self._rotulo_de_laco()
             self.expect(TokenType.COLON)
             self.match(TokenType.NEWLINE)
-            body = self.parse_block()
+            body = self._corpo_rotulado(rotulo, self.parse_block(), tok)
             return ast.CycleFromTo(
                 var=var_name, start=start, end=end, step=step, body=body,
                 line=tok.line, column=tok.column
@@ -2765,9 +2844,10 @@ class Parser:
                 collection = self.parse_expression()
             finally:
                 self._no_membership -= 1
+            rotulo = self._rotulo_de_laco()
             self.expect(TokenType.COLON)
             self.match(TokenType.NEWLINE)
-            body = self.parse_block()
+            body = self._corpo_rotulado(rotulo, self.parse_block(), tok)
             return ast.CycleIn(
                 var=var_name, vars=nomes, collection=collection, body=body,
                 line=tok.line, column=tok.column
@@ -2775,21 +2855,46 @@ class Parser:
         else:
             self.error("Expected 'from' or 'in' after cycle variable")
 
+    def _rotulo_de_laco(self) -> str:
+        """'cycle … as fora:' — o nome que 'halt fora' e 'skip fora' usam."""
+        if self.current().type != TokenType.AS:
+            return ""
+        self.advance()
+        return self.expect(
+            TokenType.IDENTIFIER,
+            "Expected a label name after 'as' (cycle … as fora:)").value
+
+    def _rotulo_de_salto(self, tok) -> str:
+        """O nome depois de 'halt'/'skip', se houver — na MESMA linha."""
+        atual = self.current()
+        if atual.type == TokenType.IDENTIFIER and atual.line == tok.line:
+            self.advance()
+            return atual.value
+        return ""
+
+    def _corpo_rotulado(self, rotulo, corpo, tok):
+        if not rotulo:
+            return corpo
+        return [ast.RotuloDeLaco(rotulo=rotulo, body=corpo,
+                                 line=tok.line, column=tok.column)]
+
     def parse_persist(self):
         """persist condition: block"""
         tok = self.advance()  # consume 'persist'
         condition = self.parse_expression()
+        rotulo = self._rotulo_de_laco()
         self.expect(TokenType.COLON)
         self.match(TokenType.NEWLINE)
-        body = self.parse_block()
+        body = self._corpo_rotulado(rotulo, self.parse_block(), tok)
         return ast.PersistBlock(condition=condition, body=body, line=tok.line, column=tok.column)
 
     def parse_perform(self):
         """perform: block persist condition"""
         tok = self.advance()  # consume 'perform'
+        rotulo = self._rotulo_de_laco()
         self.expect(TokenType.COLON)
         self.match(TokenType.NEWLINE)
-        body = self.parse_block()
+        body = self._corpo_rotulado(rotulo, self.parse_block(), tok)
         self.skip_newlines()
         self.expect(TokenType.PERSIST, "Expected 'persist' after perform block")
         condition = self.parse_expression()
@@ -3001,8 +3106,18 @@ class Parser:
         return ast.PropagateStatement(value=value, line=tok.line, column=tok.column)
 
     def parse_defer(self):
-        """defer: block"""
+        """defer: block  —  ou  defer arquivo.fechar()
+
+        A forma de uma linha é a de Go e Zig, e é a que se escreve ao lado
+        de quem abriu o recurso. Ela exigia ':' e a mensagem falava em
+        COLON e IDENTIFIER, nomes internos do lexer.
+        """
         tok = self.advance()  # consume 'defer'
+        if self.current().type not in (TokenType.COLON, TokenType.NEWLINE,
+                                       TokenType.EOF):
+            corpo = self.parse_statement()
+            return ast.DeferStatement(body=[corpo] if corpo else [],
+                                      line=tok.line, column=tok.column)
         self.expect(TokenType.COLON)
         self.match(TokenType.NEWLINE)
         body = self.parse_block()
@@ -4051,9 +4166,10 @@ class Parser:
             self.error(
                 f"'{word}' is a reserved keyword and cannot be used as a name. "
                 f"Pick another identifier.")
-        if word:
-            self.error(f"Unexpected token: {tok.type.name} ('{word}')")
-        self.error(f"Unexpected token: {tok.type.name} ({tok.value!r})")
+        if word and word.strip() and tok.type.name not in (
+                "NEWLINE", "INDENT", "DEDENT", "EOF"):
+            self.error(f"Unexpected '{word}' where a value was expected.")
+        self.error(f"Unexpected {_descrever_token(tok)} where a value was expected.")
 
     def _parse_sub_expression(self, fonte: str, tok):
         """Compila o trecho de dentro de {...} numa expressao."""

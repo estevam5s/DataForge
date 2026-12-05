@@ -1,0 +1,55 @@
+// Exercicio 400 — O corpo na mesma linha do ':'
+//
+// Enunciado: escreva uma acao de uma linha, uma guarda curta e um laco
+// de uma instrucao sem abrir bloco recuado — e prove que a arvore e a
+// mesma de um bloco com uma instrucao.
+
+out "== 1. acao de uma linha =="
+
+action dobro(x): yield x * 2
+action eh_par(n): yield n % 2 is 0
+
+assert dobro(21) is 42
+assert eh_par(4) and not eh_par(7)
+out "   dobro(21) = 42"
+
+out ""
+out "== 2. guardas curtas =="
+
+action classificar(n):
+    given n smaller 0: yield "negativo"
+    orif n is 0: yield "zero"
+    otherwise: yield "positivo"
+
+assert [classificar(-3), classificar(0), classificar(9)] is ["negativo", "zero", "positivo"]
+out "   -3, 0, 9 → negativo, zero, positivo"
+
+out ""
+out "== 3. laco e monitor de uma instrucao =="
+
+total := 0
+cycle v in [10, 20, 30]: total += v
+assert total is 60
+
+mensagem := ""
+monitor: trigger "estourou"
+handle Error as e: mensagem := e.message
+assert mensagem is "estourou"
+out $"   total {total}, erro capturado: {mensagem}"
+
+out ""
+out "== 4. a mesma arvore =="
+
+adopt Arcane.Compilador as C
+
+// A posicao (linha, coluna) muda — o 'out' esta noutra linha. A FORMA nao.
+action forma(nodo):
+    given typeof(nodo) is "Vault":
+        yield {k: forma(v) cycle k, v in nodo given k is not "linha" and k is not "coluna"}
+    given typeof(nodo) is "Cluster": yield [forma(x) cycle x in nodo]
+    yield nodo
+
+curta := forma(C.hir("given yes: out 1\n"))
+longa := forma(C.hir("given yes:\n    out 1\n"))
+assert curta is longa
+out "   'given yes: out 1' e o bloco de uma instrucao produzem o mesmo HIR"

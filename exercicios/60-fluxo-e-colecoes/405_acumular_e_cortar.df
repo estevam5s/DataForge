@@ -1,0 +1,41 @@
+// Exercicio 405 — Acumular e cortar: scan, take_while, drop_while,
+// flat_map — e a compreensao que percorre um vault em pares
+//
+// Enunciado: calcule o saldo acumulado de um extrato, corte no primeiro
+// saldo negativo, e filtre um vault de precos numa linha.
+
+extrato := [100, -30, -50, 40, -90, 20]
+
+out "== 1. scan: o acumulado de cada passo =="
+saldos := extrato.scan(lambda a, b: a + b, 0)
+out $"   {saldos}"
+assert saldos is [0, 100, 70, 20, 60, -30, -10]
+// sem valor inicial, o primeiro item e o ponto de partida
+assert [2, 3, 4].scan(lambda a, b: a * b) is [2, 6, 24]
+assert [].scan(lambda a, b: a + b) is []
+
+out ""
+out "== 2. take_while e drop_while: cortar no primeiro que falha =="
+ate_negativar := saldos.take_while(lambda s: s bigger_eq 0)
+depois := saldos.drop_while(lambda s: s bigger_eq 0)
+out $"   antes: {ate_negativar}  a partir de: {depois}"
+assert ate_negativar is [0, 100, 70, 20, 60]
+assert depois is [-30, -10]
+// nao e filter: um positivo DEPOIS do corte nao volta
+assert [1, -1, 1].take_while(lambda x: x bigger 0) is [1]
+
+out ""
+out "== 3. flat_map: um item vira varios =="
+pedidos := [{"itens": ["pao", "leite"]}, {"itens": ["cafe"]}]
+todos := pedidos.flat_map(lambda p: p["itens"])
+assert todos is ["pao", "leite", "cafe"]
+out $"   {todos}"
+
+out ""
+out "== 4. compreensao sobre vault: dois nomes percorrem os PARES =="
+precos := {"pao": 8, "leite": 6, "cafe": 32}
+caros := {nome: valor cycle nome, valor in precos given valor bigger 7}
+out $"   {caros}"
+assert caros is {"pao": 8, "cafe": 32}
+// um nome so continua dando as chaves
+assert [k cycle k in precos] is ["pao", "leite", "cafe"]

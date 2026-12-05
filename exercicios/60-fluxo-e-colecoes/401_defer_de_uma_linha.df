@@ -1,0 +1,49 @@
+// Exercicio 401 — defer de uma linha
+//
+// Enunciado: feche cada recurso na linha seguinte a que o abriu, com
+// 'defer acao()', e prove a ordem: o ultimo adiado roda primeiro, e
+// roda mesmo quando a acao falha no meio.
+
+log := []
+
+action abrir(nome):
+    log.append($"abre {nome}")
+    yield nome
+
+action fechar(nome):
+    log.append($"fecha {nome}")
+
+action copiar(falhar):
+    origem := abrir("origem")
+    defer fechar(origem)
+    destino := abrir("destino")
+    defer fechar(destino)
+    given falhar: trigger "disco cheio"
+    log.append("copia")
+
+out "== 1. caminho feliz =="
+copiar(no)
+out "   " + log.join(" → ")
+assert log is ["abre origem", "abre destino", "copia", "fecha destino", "fecha origem"]
+
+out ""
+out "== 2. a acao falha no meio =="
+log := []
+monitor:
+    copiar(yes)
+handle Error as e:
+    log.append($"erro: {e.message}")
+out "   " + log.join(" → ")
+assert log is ["abre origem", "abre destino", "fecha destino", "fecha origem", "erro: disco cheio"]
+
+out ""
+out "== 3. num laco, roda ao fim da ACAO, de tras para frente =="
+action voltas():
+    marcas := []
+    cycle i in [1, 2, 3]:
+        defer marcas.append(i)
+    marcas.append("corpo")
+    yield marcas
+resultado := voltas()
+out $"   {resultado}"
+assert resultado is ["corpo", 3, 2, 1]

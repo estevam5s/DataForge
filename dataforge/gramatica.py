@@ -69,9 +69,13 @@ PRODUCOES = [
        "`//` é comentário por padrão. Só vira divisão inteira seguido de "
        "dígito, `(` ou chamada/índice/membro — use `~/`, que não é ambíguo."),
     _p("indentacao", "lexico",
-       'bloco         = ":" NEWLINE INDENT { instrucao } DEDENT ;',
-       "given yes:\n    out 1", ["GivenBlock"],
-       "Só espaços, quatro por nível. Um tab é `SyncError`."),
+       'bloco         = ":" NEWLINE INDENT { instrucao } DEDENT\n'
+       '              | ":" instrucao NEWLINE ;',
+       "given yes:\n    out 1\ngiven no: out 2\naction dobro(x): yield x * 2",
+       ["GivenBlock", "ActionDeclaration"],
+       "Só espaços, quatro por nível. Um tab é `SyncError`. Um corpo de UMA "
+       "instrução pode ficar na mesma linha do `:` — e aí não continua "
+       "recuado abaixo."),
 
     # ── expressões ──────────────────────────────────────────
     _p("ternario", "expressoes",
@@ -167,20 +171,24 @@ PRODUCOES = [
        "Um nome atribuído num ramo existe depois do bloco; o corpo de um "
        "`cycle` tem escopo próprio."),
     _p("cycle", "instrucoes",
-       'laco_faixa    = "cycle" nome "from" expressao "to" expressao [ "step" expressao ] bloco ;\n'
-       'laco_itens    = "cycle" nome "in" expressao bloco ;',
+       'laco_faixa    = "cycle" nome "from" expressao "to" expressao [ "step" expressao ]\n'
+       '                [ rotulo ] bloco ;\n'
+       'laco_itens    = "cycle" nome { "," nome } "in" expressao [ rotulo ] bloco ;\n'
+       'rotulo        = "as" nome ;',
        "cycle i from 1 to 5 step 2:\n    out i\ncycle v in [1, 2]:\n    out v",
        ["CycleFromTo", "CycleIn"],
        "`from … to` é inclusivo nos dois extremos."),
     _p("persist", "instrucoes",
-       'enquanto      = "persist" expressao bloco ;\n'
-       'repita        = "perform" bloco "persist" expressao ;',
+       'enquanto      = "persist" expressao [ rotulo ] bloco ;\n'
+       'repita        = "perform" [ rotulo ] bloco "persist" expressao ;',
        "n := 3\npersist n bigger 0:\n    n -= 1\nperform:\n    n += 1\npersist n smaller 3",
        ["PersistBlock", "PerformBlock"]),
     _p("halt_skip", "instrucoes",
-       'interromper   = "halt" ;\ncontinuar     = "skip" ;',
-       "cycle i in [1, 2, 3]:\n    given i is 2:\n        skip\n    given i is 3:\n        halt",
-       ["HaltStatement", "SkipStatement"],
+       'interromper   = "halt" [ nome ] ;\ncontinuar     = "skip" [ nome ] ;',
+       "cycle i in [1, 2, 3]:\n    given i is 2:\n        skip\n    given i is 3:\n        halt\n"
+       "cycle i in [1, 2] as fora:\n    cycle j in [1, 2]:\n        given j is 2:\n"
+       "            skip fora\n        given i is 2:\n            halt fora",
+       ["HaltStatement", "SkipStatement", "RotuloDeLaco"],
        "`halt`, `skip` e `yield` atravessam `monitor`: são sinais de controle, "
        "não erros."),
 
@@ -271,8 +279,8 @@ PRODUCOES = [
        'levantar      = "trigger" expressao ;',
        'action g():\n    trigger "falhou"', ["TriggerStatement"]),
     _p("defer", "erros",
-       'adiar         = "defer" bloco ;',
-       "action f():\n    defer:\n        out 1\n    yield 2", ["DeferStatement"],
+       'adiar         = "defer" ( bloco | instrucao ) ;',
+       "action f():\n    defer:\n        out 1\n    defer out 3\n    yield 2", ["DeferStatement"],
        "Roda na saída da **ação**, onde quer que esteja escrito."),
     _p("assert", "erros",
        'afirmar       = "assert" expressao [ "," expressao ] ;',

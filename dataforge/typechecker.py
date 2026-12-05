@@ -491,6 +491,9 @@ class TypeChecker:
         self.dinamicos = set()
         self._action_depth = 0
         self._loop_depth = 0
+        #: Os rótulos dos laços abertos em volta ('cycle … as fora:'),
+        #: do mais de fora ao mais de dentro.
+        self._rotulos = []
         self._current_return = None
         self._demote = 0
         self._em_membro = False   # dentro de blueprint/record/enum/trait
@@ -1704,13 +1707,43 @@ class TypeChecker:
         if self._loop_depth == 0:
             self.error("'halt' outside of a loop", node,
                        "'halt' breaks out of cycle/persist/perform", "halt-outside-loop")
+        else:
+            self._conferir_rotulo("halt", node)
         return True
 
     def st_SkipStatement(self, node, escopo):
         if self._loop_depth == 0:
             self.error("'skip' outside of a loop", node,
                        "'skip' jumps to the next iteration", "skip-outside-loop")
+        else:
+            self._conferir_rotulo("skip", node)
         return True
+
+    def _conferir_rotulo(self, palavra, node):
+        """'halt fora' só vale dentro de um laço chamado 'fora'."""
+        rotulo = getattr(node, "rotulo", "")
+        if not rotulo or rotulo in self._rotulos:
+            return
+        import difflib
+        perto = difflib.get_close_matches(rotulo, self._rotulos, n=1)
+        dica = (f"Did you mean '{perto[0]}'?" if perto else
+                (f"Labels around this line: {', '.join(self._rotulos)}"
+                 if self._rotulos else
+                 "Name the loop first:  cycle x in xs as fora:"))
+        self.error(f"No loop labelled '{rotulo}' around this '{palavra}'",
+                   node, dica, "rotulo-desconhecido")
+
+    def st_RotuloDeLaco(self, node, escopo):
+        if node.rotulo in self._rotulos:
+            self.warn(f"The label '{node.rotulo}' is already used by an "
+                      f"enclosing loop; 'halt {node.rotulo}' will reach "
+                      f"this inner one", node,
+                      "Give each nested loop its own label", "rotulo-repetido")
+        self._rotulos.append(node.rotulo)
+        try:
+            return self.visit_block(node.body, escopo)
+        finally:
+            self._rotulos.pop()
 
     def st_TriggerStatement(self, node, escopo):
         self.infer(node.value, escopo)
@@ -2911,6 +2944,11 @@ class TypeChecker:
                 limites.get(canonical(node.return_type)) or UNKNOWN)
         self._genericos_da_acao = set(getattr(node, "type_params", None) or [])
         self._action_depth += 1
+        # Um salto não atravessa a ação: os laços de FORA não contam aqui
+        # dentro. Sem isto, 'halt' numa ação declarada dentro de um laço
+        # passava no check — e a execução o recusa.
+        lacos_de_fora = (self._loop_depth, self._rotulos)
+        self._loop_depth, self._rotulos = 0, []
         self._hoist(node.body, interno)
         # A posse é por AÇÃO: um recurso aberto numa não fala da outra, e
         # um nome movido lá dentro não contamina o de fora.
@@ -2935,6 +2973,7 @@ class TypeChecker:
                         self.infer(promessa.message, saida)
         finally:
             self._action_depth -= 1
+            self._loop_depth, self._rotulos = lacos_de_fora
             self._current_return = retorno_anterior
             self._genericos_da_acao = genericos_anteriores
             (self.posse_movida, self.recursos_abertos,

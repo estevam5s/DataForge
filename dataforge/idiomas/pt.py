@@ -53,10 +53,18 @@ INTEIRAS = (
      "Não se pode percorrer um {t}: era esperado Cluster, Vault ou String"),
     (r"The (?P<t>\w+) is empty\.",
      "O {t} está vazio."),
+    (r"A (?P<t>\w+) is indexed by an Integer position, and got (?:an? )?(?P<i>\w+)\.",
+     "Um {t} é indexado por posição inteira, e chegou {i}."),
+    (r"This collection is empty\.",
+     "Esta coleção está vazia."),
+    (r"This item is not in the collection\.",
+     "Este item não está na coleção."),
 
     # ── Contas e operadores ──
     (r"Division by zero\.",
      "Divisão por zero."),
+    (r"Remainder by zero\.",
+     "Resto de divisão por zero."),
     (r"Cannot add Void to text\.",
      "Não se soma Void a texto."),
     (r"'(?P<op>.+)' between an? (?P<a>\w+) and an? (?P<b>\w+) "
@@ -117,8 +125,19 @@ INTEIRAS = (
      "{t} não é chamável."),
 
     # ── Sintaxe ──
+    (r"Unexpected (?P<t>.+) after a complete statement on the same line\. "
+     r"(?P<d>.+)\.",
+     "Veio {t} depois de uma instrução completa, na mesma linha. {d}."),
+    (r"Unexpected (?P<t>.+) where a value was expected\.",
+     "Era esperado um valor, e veio {t}."),
     (r"Unexpected token: (?P<t>\w+) \((?P<v>.*)\)",
      "Token inesperado: {t} ({v})"),
+    (r"Expected (?P<q>.+) here, but found (?P<a>.+)\.",
+     "Era esperado {q} aqui, mas veio {a}."),
+    (r"A body written on the same line as ':' cannot continue on the "
+     r"indented lines below\.",
+     "Um corpo escrito na mesma linha do ':' não pode continuar nas linhas "
+     "recuadas abaixo."),
     (r"Expected (?P<q>.+) after (?P<onde>.+)",
      "Era esperado {q} depois de {onde}"),
     (r"Expected (?P<q>.+)",
@@ -197,6 +216,18 @@ INTEIRAS = (
      "O parâmetro '{p}' da ação '{n}' nunca é usado"),
     (r"Remove it, or rename it to '(?P<n>.+)'",
      "Remova-o, ou renomeie para '{n}'"),
+    # ── Saltos fora de lugar ──
+    (r"'(?P<p>[^']+)' was used outside a loop\.",
+     "'{p}' foi usado fora de um laço."),
+    (r"'(?P<p>[^']+)' was used outside a loop with that label\.",
+     "'{p}' foi usado fora de um laço com esse rótulo."),
+    (r"'(?P<p>[^']+)' was used outside an action\.",
+     "'{p}' foi usado fora de uma ação."),
+    (r"No loop labelled '(?P<r>[^']+)' around this '(?P<p>\w+)'",
+     "Nenhum laço chamado '{r}' em volta deste '{p}'"),
+    (r"The label '(?P<r>[^']+)' is already used by an enclosing loop; "
+     r"'halt (?P<r2>[^']+)' will reach this inner one",
+     "O rótulo '{r}' já é de um laço de fora; 'halt {r2}' vai alcançar este, o de dentro"),
 )
 
 #: Trechos, para as mensagens compostas e para nota/dica.
@@ -210,6 +241,17 @@ PEDACOS = (
      "Nenhum pacote instalado — tente 'dataforge add <pacote>'."),
     (r"Standard library:", "Biblioteca padrão:"),
     (r"Did you mean '(?P<n>[^']+)'\?", "Você quis dizer '{n}'?"),
+    (r"^did you mean '(?P<n>[^']+)'\?", "você quis dizer '{n}'?"),
+    (r"\ba name\b", "um nome"), (r"\bthe name '", "o nome '"),
+    (r"\bthe number (?P<n>\S+)", "o número {n}"),
+    (r"\bthe end of the line\b", "o fim da linha"),
+    (r"\bthe end of the file\b", "o fim do arquivo"),
+    (r"\bthe end of the block\b", "o fim do bloco"),
+    (r"\ban indented block\b", "um bloco recuado"),
+    (r" between key and value$", " entre a chave e o valor"),
+    (r"Put each statement on its own line", "Ponha cada instrução na sua própria linha"),
+    (r"^move the first statement to its own line, indented like the others$",
+     "passe a primeira instrução para a linha de baixo, recuada como as outras"),
     (r"^Fields: ", "Campos: "),
     (r"^it offers: ", "ele oferece: "),
     (r"^declared in (?P<a>.+) line (?P<l>\d+)$",
@@ -332,4 +374,7 @@ PEDACOS = (
      "Confira o divisor antes de dividir"),
     (r"\(inside a 'monitor' or 'expect', so this is only a warning\)",
      "(dentro de um 'monitor' ou 'expect', por isso é só um aviso)"),
+    (r"^Labels around this line: ", "Rótulos em volta desta linha: "),
+    (r"^Name the loop first:  ", "Dê nome ao laço antes:  "),
+    (r"^Give each nested loop its own label$", "Dê a cada laço aninhado um rótulo próprio"),
 )

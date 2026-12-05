@@ -32,6 +32,7 @@ continua funcionando sem tocar aqui; só não fica mais rápido.
 
 from . import ast_nodes as ast
 from .errors import (ControlSignal, DataForgeError, HaltSignal, IndexError_,
+                     HaltRotulado, SkipRotulado,
                      RuntimeError_, SkipSignal, TypeError_, YieldSignal)
 
 
@@ -766,15 +767,52 @@ def _afirmar(interp, no):
 
 def _parar(interp, no):
     """`halt` — o sinal, sem passar pelo despacho."""
+    if no.rotulo:
+        rotulo, linha, coluna = no.rotulo, no.line, no.column
+
+        def executar_rotulado(env):
+            raise HaltRotulado(rotulo, linha, coluna)
+        return executar_rotulado
+
+    linha_h, coluna_h = no.line, no.column
+
     def executar(env):
-        raise HaltSignal()
+        raise HaltSignal(linha_h, coluna_h)
     return executar
 
 
 def _pular(interp, no):
     """`skip`."""
+    if no.rotulo:
+        rotulo, linha, coluna = no.rotulo, no.line, no.column
+
+        def executar_rotulado(env):
+            raise SkipRotulado(rotulo, linha, coluna)
+        return executar_rotulado
+
+    linha_s, coluna_s = no.line, no.column
+
     def executar(env):
-        raise SkipSignal()
+        raise SkipSignal(linha_s, coluna_s)
+    return executar
+
+
+def _rotulo_de_laco(interp, no):
+    """O corpo de `cycle … as fora:` — espelha `exec_RotuloDeLaco`."""
+    corpo = compilar_bloco(interp, no.body)
+    rotulo = no.rotulo
+
+    def executar(env):
+        try:
+            return corpo(env)
+        except HaltRotulado as sinal:
+            if sinal.rotulo != rotulo:
+                raise
+            raise HaltSignal() from None
+        except SkipRotulado as sinal:
+            if sinal.rotulo != rotulo:
+                raise
+            raise SkipSignal() from None
     return executar
 
 
@@ -822,6 +860,7 @@ _INSTRUCOES = {
     ast.AssertStatement: _afirmar,
     ast.HaltStatement: _parar,
     ast.SkipStatement: _pular,
+    ast.RotuloDeLaco: _rotulo_de_laco,
 }
 
 

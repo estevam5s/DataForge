@@ -293,13 +293,24 @@ class YieldStatement(ASTNode):
 
 @dataclass
 class HaltStatement(ASTNode):
-    """halt (break)"""
-    pass
+    """halt (break)  |  halt fora  — sai do laço rotulado 'fora'"""
+    rotulo: str = ""
 
 @dataclass
 class SkipStatement(ASTNode):
-    """skip (continue)"""
-    pass
+    """skip (continue)  |  skip fora"""
+    rotulo: str = ""
+
+@dataclass
+class RotuloDeLaco(ASTNode):
+    """O corpo de 'cycle … as fora:'. É o único filho do corpo do laço.
+
+    Fica DENTRO do corpo, e não em volta do laço, porque 'skip fora'
+    precisa continuar a PRÓXIMA volta: convertido num 'SkipSignal' aqui
+    dentro, ele é tratado pelo laço exatamente como um 'skip' comum.
+    """
+    rotulo: str = ""
+    body: list = field(default_factory=list)
 
 @dataclass
 class TriggerStatement(ASTNode):

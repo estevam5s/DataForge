@@ -137,6 +137,10 @@ def esquecer_catalogos():
     registro(recarregar=True)
 
 
+#: 'pop: ' ou 'Time.parse: ' — o nome chamado que abre uma mensagem.
+_PREFIXO_DE_CONTEXTO = re.compile(r"[\w.]+: ")
+
+
 def traduzir(texto, para=None):
     """O texto no idioma em vigor. Sem tradução, devolve o original."""
     if not texto:
@@ -154,6 +158,21 @@ def traduzir(texto, para=None):
             # error (TriggerError)" dentro de "Cannot access member …".
             mudou = molde.format(**achado.groupdict())
             break
+    else:
+        # 'pop: This collection is empty.' — o interpretador abre a
+        # mensagem com o nome que a pessoa chamou, e o 'fullmatch' de
+        # um molde inteiro nao casa mais. Sem esta volta, toda mensagem
+        # que vinha de um metodo da biblioteca saia em ingles, mesmo com
+        # a frase no catalogo. O prefixo e um nome so (sem espaco), para
+        # nao cortar uma frase que por acaso tenha dois-pontos.
+        prefixo = _PREFIXO_DE_CONTEXTO.match(texto)
+        if prefixo:
+            resto = texto[prefixo.end():]
+            for padrao, molde in inteiras:
+                achado = padrao.fullmatch(resto)
+                if achado:
+                    mudou = prefixo.group(0) + molde.format(**achado.groupdict())
+                    break
     for padrao, molde in pedacos:
         mudou = padrao.sub(
             lambda m: molde.format(**m.groupdict()), mudou)

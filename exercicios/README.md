@@ -1,6 +1,6 @@
 # Exercícios DataForge
 
-**399 exercícios em 59 módulos**, do `out "Ola"` a um interpretador de expressões
+**405 exercícios em 60 módulos**, do `out "Ola"` a um interpretador de expressões
 com lexer, parser e avaliador próprios — passando por OOP, banco, web, testes,
 concorrência, FFI, domínio, reativo e uma placa Arduino.
 
@@ -11,7 +11,7 @@ com enunciado, conceitos, saída esperada e sugestões para experimentar.
 ## Como rodar
 
 ```bash
-python3 exercicios/run_all.py          # todos os 399
+python3 exercicios/run_all.py          # todos os 405
 python3 exercicios/run_all.py 14       # só o módulo 14
 python3 exercicios/run_all.py 03 07    # módulos 03 e 07
 
@@ -863,9 +863,22 @@ Do módulo 11 em diante, abra o `.md` de mesmo nome para a explicação completa
 | 398 | [`398_tipo_literal.df`](59-tipos-literais/398_tipo_literal.df) · [doc](59-tipos-literais/398_tipo_literal.md) | Tipos literais: o valor que vira tipo |
 | 399 | [`399_metodo_embutido.df`](59-tipos-literais/399_metodo_embutido.df) · [doc](59-tipos-literais/399_metodo_embutido.md) | O metodo que nao existe, acusado antes de rodar |
 
+## 60 — Fluxo e colecoes
+
+*6 exercícios · com documentação `.md`*
+
+| # | Exercício | Assunto |
+|---|-----------|---------|
+| 400 | [`400_corpo_na_mesma_linha.df`](60-fluxo-e-colecoes/400_corpo_na_mesma_linha.df) · [doc](60-fluxo-e-colecoes/400_corpo_na_mesma_linha.md) | O corpo na mesma linha do ':' |
+| 401 | [`401_defer_de_uma_linha.df`](60-fluxo-e-colecoes/401_defer_de_uma_linha.df) · [doc](60-fluxo-e-colecoes/401_defer_de_uma_linha.md) | defer de uma linha |
+| 402 | [`402_laco_com_rotulo.df`](60-fluxo-e-colecoes/402_laco_com_rotulo.df) · [doc](60-fluxo-e-colecoes/402_laco_com_rotulo.md) | Laco com rotulo: 'halt fora' e 'skip fora' |
+| 403 | [`403_rotulo_em_stream.df`](60-fluxo-e-colecoes/403_rotulo_em_stream.df) · [doc](60-fluxo-e-colecoes/403_rotulo_em_stream.md) | Rotulo dentro de um 'stream action' |
+| 404 | [`404_colecoes_por_chave.df`](60-fluxo-e-colecoes/404_colecoes_por_chave.df) · [doc](60-fluxo-e-colecoes/404_colecoes_por_chave.md) | Colecoes por chave: min_by, max_by, count_by, |
+| 405 | [`405_acumular_e_cortar.df`](60-fluxo-e-colecoes/405_acumular_e_cortar.df) · [doc](60-fluxo-e-colecoes/405_acumular_e_cortar.md) | Acumular e cortar: scan, take_while, drop_while, |
+
 ---
 
-**Total: 399 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
+**Total: 405 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
 [`../CLAUDE.md`](../CLAUDE.md).
 
 <!-- indice:fim -->

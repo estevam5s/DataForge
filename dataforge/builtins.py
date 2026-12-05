@@ -823,8 +823,14 @@ def _df_percentile(data, p):
 # ═══════════════════════════════════════════════════════════
 
 def _df_enumerate(iterable):
-    """Pares [indice, valor], para percorrer com a posicao em maos."""
-    return list(enumerate(iterable))
+    """Pares [indice, valor], para percorrer com a posicao em maos.
+
+    Clusters, como o 'enumerate()' de um stream e como o 'zip'. Eram
+    tuplas do Python, e 'out enumerate(["a"])' imprimia "[(0, 'a')]" —
+    a forma de escrever do Python, com aspas simples, que nenhum outro
+    valor desta linguagem tem.
+    """
+    return [[i, v] for i, v in enumerate(iterable)]
 
 def _df_zip(*iterables):
     """Casa as colecoes em pares. Para na mais curta."""
@@ -1201,13 +1207,20 @@ def _df_flat_map(func, iterable):
             result.append(mapped)
     return result
 
+_SEM_ITEM = object()
+
+
 def _df_scan(func, iterable, initial=None):
     """Como 'reduce', mas devolve TODOS os acumulados pelo caminho."""
     result = []
     acc = initial
     it = iter(iterable)
     if acc is None:
-        acc = next(it)
+        # Sem valor inicial e sem itens nao ha o que acumular — o 'next'
+        # cru levantava StopIteration, que nao e erro desta linguagem.
+        acc = next(it, _SEM_ITEM)
+        if acc is _SEM_ITEM:
+            return []
         result.append(acc)
     else:
         result.append(acc)

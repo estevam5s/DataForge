@@ -1,0 +1,27 @@
+// Exercicio 403 — Rotulo dentro de um 'stream action'
+//
+// Enunciado: gere pares (linha, coluna) de forma preguicosa, abandonando
+// uma linha inteira por 'skip fora' — e prove que o 'emit' continua
+// suspendendo: so o que e pedido e calculado.
+
+calculados := []
+
+stream action celulas(linhas, colunas):
+    cycle l from 1 to linhas as linha:
+        cycle c from 1 to colunas:
+            calculados.append([l, c])
+            given c bigger l: skip linha
+            emit [l, c]
+
+out "== 1. o triangulo inferior, sem bandeira =="
+tri := celulas(3, 3).to_cluster()
+out $"   {tri}"
+assert tri is [[1, 1], [2, 1], [2, 2], [3, 1], [3, 2], [3, 3]]
+
+out ""
+out "== 2. preguicoso: take(2) calcula so o necessario =="
+calculados := []
+dois := celulas(1000, 1000).take(2)
+out $"   {dois} — {len(calculados)} celulas calculadas de um milhao"
+assert dois is [[1, 1], [2, 1]]
+assert len(calculados) smaller 10

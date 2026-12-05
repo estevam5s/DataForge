@@ -1,0 +1,66 @@
+// Exercicio 402 — Laco com rotulo: 'halt fora' e 'skip fora'
+//
+// Enunciado: procure numa matriz sem variavel-bandeira. Nomeie o laco
+// de fora com 'as' e saia dele (ou pule a volta dele) de dentro do
+// laco interno.
+
+matriz := [
+    [3, 8, 1],
+    [9, 4, 7],
+    [2, 6, 5],
+]
+
+out "== 1. halt fora: para no primeiro achado =="
+achado := void
+visitados := 0
+cycle linha in matriz as linhas:
+    cycle valor in linha:
+        visitados += 1
+        given valor bigger 8:
+            achado := valor
+            halt linhas
+out $"   achou {achado} depois de visitar {visitados} celulas"
+assert achado is 9 and visitados is 4
+
+out ""
+out "== 2. skip fora: abandona a linha, segue na proxima =="
+somas := []
+cycle linha in matriz as linhas:
+    soma := 0
+    cycle valor in linha:
+        given valor is 4: skip linhas
+        soma += valor
+    somas.append(soma)
+out $"   somas das linhas sem o 4: {somas}"
+assert somas is [12, 13]
+
+out ""
+out "== 3. funciona em persist, from/to e perform =="
+n := 0
+persist yes as sempre:
+    cycle passo from 1 to 3:
+        n += passo
+        given n bigger 10: halt sempre
+assert n is 12
+
+contagem := 0
+perform as externo:
+    contagem += 1
+    cycle k in [1]:
+        given contagem is 3: halt externo
+persist contagem smaller 100
+assert contagem is 3
+out $"   persist parou em {n}, perform em {contagem}"
+
+out ""
+out "== 4. o check acusa o rotulo que nao existe =="
+adopt Arcane.OS as OS
+adopt Arcane.IO as IO
+adopt Arcane.Process as Proc
+pasta := $"{OS.temp_dir()}/df-402-{randint(100000, 999999)}"
+IO.mkdir(pasta)
+IO.write($"{pasta}/errado.df", "cycle i in [1] as linhas:\n    halt linha\n")
+r := Proc.run(["dataforge", "check", $"{pasta}/errado.df", "--no-color"])
+IO.remove_tree(pasta)
+assert "linha" in r["stdout"] and "linhas" in r["stdout"]
+out "   'halt linha' → \"No loop labelled 'linha'\" — e sugere 'linhas'"

@@ -21,7 +21,7 @@ from .colecoes_tipadas import (Tupla as _Tupla, partir as _partir_tipo,
                                tipar as _tipar_colecao)
 from .builtins import (BuiltinFunction, get_builtins,
                        set_magic_dispatcher, set_stringifier,
-                       set_repr)
+                       set_repr, _df_scan, _df_flat_map)
 from .caminhos import curto as _curto
 from .cauda import MARCA as _MARCA_CAUDA
 from . import tipos_nomeados as _TiposNomeados
@@ -34,6 +34,7 @@ from .errors import (
     ControlSignal,
     DataForgeError, Frame, RuntimeError_, TypeError_, NameError_, TriggerError,
     HaltSignal, SkipSignal, YieldSignal, IndexError_, ImportError_,
+    HaltRotulado, SkipRotulado,
     StackOverflowError_,
     erro_por_nome, ERROS_POR_NOME,
     DivisionByZeroError, ConversionError, NullReferenceError, ValueError_,
@@ -116,6 +117,79 @@ def _agrupar_por(itens, chave):
     for item in itens:
         grupos.setdefault(chave(item), []).append(item)
     return grupos
+
+
+def _extremo_por(itens, chave, maior):
+    """'min_by'/'max_by': o ITEM cujo valor de chave é o menor (maior).
+
+    Devolve o item, e não o valor da chave — é a diferença para
+    'xs.map(f).min()', que perde de quem era o mínimo. No empate fica o
+    PRIMEIRO, como o 'min' do Python: a resposta não muda com a ordem
+    em que o empate aparece depois.
+    """
+    if not itens:
+        raise ValueError("min_by/max_by on an empty collection")
+    return (max if maior else min)(itens, key=chave)
+
+
+def _contar_por(itens, chave):
+    """{valor_da_chave: quantos} — o 'tally' de uma pergunta, não do item."""
+    contagem = {}
+    for item in itens:
+        k = chave(item)
+        contagem[k] = contagem.get(k, 0) + 1
+    return contagem
+
+
+def _unicos_por(itens, chave):
+    """O primeiro item de cada chave, na ordem em que apareceram."""
+    vistos, saida = set(), []
+    for item in itens:
+        k = chave(item)
+        try:
+            novo = k not in vistos
+        except TypeError:          # chave mutável: compara pela forma
+            k = repr(k)
+            novo = k not in vistos
+        if novo:
+            vistos.add(k)
+            saida.append(item)
+    return saida
+
+
+def _indexar_por(itens, chave):
+    """{chave: item} — a busca por id sem varrer a lista a cada vez.
+
+    Chave repetida é ERRO, e não "fica o último": um índice que perde um
+    item calado é exatamente o relatório que sai com uma linha a menos.
+    Para vários por chave, 'group_by'.
+    """
+    indice = {}
+    for item in itens:
+        k = chave(item)
+        if k in indice:
+            mostrada = f'"{k}"' if isinstance(k, str) else k
+            raise ValueError(
+                f"the key {mostrada} appears twice — use group_by "
+                f"to keep every item of a key")
+        indice[k] = item
+    return indice
+
+
+def _enquanto(itens, condicao):
+    saida = []
+    for item in itens:
+        if not condicao(item):
+            break
+        saida.append(item)
+    return saida
+
+
+def _depois_de(itens, condicao):
+    for i, item in enumerate(itens):
+        if not condicao(item):
+            return list(itens[i:])
+    return []
 
 
 def _intercalar(itens, separador):
@@ -403,6 +477,18 @@ _METODOS_DE_CLUSTER = {
     'copy': lambda obj: list(obj),
     'extend': lambda obj, other: (obj.extend(other), obj)[-1],
     'frequencies': lambda obj: _freq_list(obj),
+    # As formas de MÉTODO das funções globais 'scan' e 'flat_map': no
+    # meio de uma cadeia (xs.filter(…).scan(…)) a função global obriga a
+    # virar a leitura do avesso. Delegam — a regra mora num lugar só.
+    'scan': lambda obj, f, inicial=None: _df_scan(f, obj, inicial),
+    'flat_map': lambda obj, f: _df_flat_map(f, obj),
+    'min_by': lambda obj, f: _extremo_por(obj, f, maior=False),
+    'max_by': lambda obj, f: _extremo_por(obj, f, maior=True),
+    'count_by': lambda obj, f: _contar_por(obj, f),
+    'distinct_by': lambda obj, f: _unicos_por(obj, f),
+    'index_by': lambda obj, f: _indexar_por(obj, f),
+    'take_while': lambda obj, f: _enquanto(obj, f),
+    'drop_while': lambda obj, f: _depois_de(obj, f),
 }
 
 
@@ -1266,6 +1352,8 @@ _NOMES_NUS = {
     "bytes": "Bytes", "bytearray": "Bytes", "list": "Cluster",
     "tuple": "Cluster", "dict": "Vault", "set": "Set",
     "frozenset": "Set", "os.PathLike": "path",
+    # "must be str or None, not int" — o 'None' do Python é 'void' aqui.
+    "None": "void",
 }
 
 #: As MOLDURAS exatas em que o CPython escreve o nome de tipo sem aspas.
@@ -1392,6 +1480,36 @@ _RECADOS_CRUS = (
     (r"^list index out of range$",
      "esta posição não existe neste cluster",
      "confira o tamanho com  len(xs)  antes de indexar"),
+    # 'pop' sobre coleção vazia e com posição que não existe: o CPython
+    # diz 'list' e 'dict' nus, fora de qualquer moldura que a tradução de
+    # tipos reconheça — saíam inteiros para quem nunca viu um 'list'.
+    (r"^pop from (an )?empty (list|dict|set)$",
+     "não há o que tirar: a coleção está vazia",
+     "confira antes com  given len(xs) bigger 0:"),
+    (r"^pop index out of range$",
+     "esta posição não existe nesta coleção",
+     "confira o tamanho com  len(xs)  antes de tirar"),
+    (r"^type (?P<t>\w+) doesn't define __round__ method$",
+     "round só se aplica a número, e chegou {t}",
+     "converta antes:  round(float(x), 2)"),
+    (r"^cannot convert float (?P<v>NaN|infinity) to integer$",
+     "{v} não tem valor inteiro",
+     "confira antes com  is_nan(x)  — e infinito não vira inteiro"),
+    (r"^ord\(\) expected a character, but string of length (?P<n>\d+) found$",
+     "ord recebe um caractere só, e chegou um texto de {n}",
+     "um código por caractere:  [ord(c) cycle c in texto]"),
+    (r"^range\(\) arg 3 must not be zero$",
+     "o passo do range não pode ser zero",
+     "com passo zero o range nunca terminaria — use 1, ou -1 para descer"),
+    (r"^slice step cannot be zero$",
+     "o passo da fatia não pode ser zero",
+     "xs[::1] percorre, xs[::-1] inverte"),
+    (r"^bad operand type for unary (?P<op>\S+): '(?P<t>\w+)'$",
+     "'{op}' não se aplica a {t}",
+     "o sinal só vale para número — confira com  typeof(x)"),
+    (r"^unhashable type: '(?P<t>\w+)'$",
+     "um {t} não pode ser chave de vault nem item de Set: ele muda",
+     "congele antes:  freeze(x)  — ou use uma tupla (1, 2)"),
 )
 
 _RECADOS_CRUS = tuple(
@@ -1412,7 +1530,10 @@ def _refazer_recado(texto):
     for padrao, mensagem, dica in _RECADOS_CRUS:
         achado = padrao.search(texto)
         if achado:
-            campos = achado.groupdict()
+            # Um campo que é nome de tipo do Python ('str' em "type str
+            # doesn't define ...") entra já com o nome desta linguagem.
+            campos = {k: _NOMES_NUS.get(v, v) if v else (v or "")
+                      for k, v in achado.groupdict().items()}
             return mensagem.format(**campos), dica.format(**campos)
     return None
 
@@ -2386,6 +2507,18 @@ class Interpreter:
                        "    Inside a 'handle', to ignore the error and go "
                        "on, leave the block empty or write what should "
                        "happen instead."),
+        'HaltRotulado': ("halt", "loop with that label",
+                         "'halt fora' leaves the loop written as "
+                         "'cycle … as fora:'. No loop with that label is "
+                         "running around this line.\n"
+                         "    Check the name after 'as', and that the halt "
+                         "is inside that loop — not in an action it calls."),
+        'SkipRotulado': ("skip", "loop with that label",
+                         "'skip fora' jumps to the next iteration of the "
+                         "loop written as 'cycle … as fora:'. No loop with "
+                         "that label is running around this line.\n"
+                         "    Check the name after 'as', and that the skip "
+                         "is inside that loop — not in an action it calls."),
         'YieldSignal': ("yield", "action",
                         "'yield' returns from the action it is in. At the "
                         "top level of a file there is no action to return "
@@ -2516,6 +2649,9 @@ class Interpreter:
         palavra, contexto, explicacao = self._SINAIS_SOLTOS.get(
             type(sinal).__name__, ("this", "block", ""))
         artigo = "an" if contexto[0] in "aeiou" else "a"
+        rotulo = getattr(sinal, "rotulo", "")
+        if rotulo:
+            palavra = f"{palavra} {rotulo}"
         erro = RuntimeError_(
             f"'{palavra}' was used outside {artigo} {contexto}.",
             getattr(sinal, 'line', 0), getattr(sinal, 'column', 0),
@@ -3707,6 +3843,18 @@ class Interpreter:
                           if tipo == "String" else
                           "to look a value up by name, use a Vault"),
                     doc="colecoes")
+            if isinstance(obj, (str, list, tuple)):
+                # "Um String não aceita índice" era a resposta a
+                # 'texto[1.5]' e a 'xs[void]' — falsa: os dois aceitam
+                # índice, e o defeito é o TIPO do que veio entre [ ].
+                tipo = "String" if isinstance(obj, str) else "Cluster"
+                raise TypeError_(
+                    f"A {tipo} is indexed by an Integer position, and got "
+                    f"{self._nome_do_tipo(index)}.",
+                    node.line, node.column,
+                    nota=f"[ ] on a {tipo} takes an Integer: xs[0], xs[-1], xs[1:3]",
+                    dica="convert first:  xs[int(i)]",
+                    doc="colecoes")
             nome = self._nome_do_tipo(obj)
             raise TypeError_(
                 # 'capitalize()' do Python minúscula o RESTO: "a String"
@@ -3901,7 +4049,13 @@ class Interpreter:
         # de todo codigo orientado a objeto, e chegava aqui depois de tres
         # testes que nunca casam com ela (proxy, record, modulo). Os tipos
         # sao disjuntos, entao a ordem nao muda o resultado.
-        if type(obj) is DFInstance:
+        #
+        # 'isinstance', e nao 'type(obj) is': a subclasse com finalizador
+        # (DFInstanceFinal) passa pelo MESMO caminho. Eram dois blocos
+        # identicos — o rapido para DFInstance e um segundo, mais abaixo,
+        # para a subclasse — e um membro nao chamavel era buscado duas
+        # vezes antes do erro.
+        if isinstance(obj, DFInstance):
             nome = node.method
             if nome in obj.blueprint.nao_publicos:
                 self._conferir_acesso(obj.blueprint, nome, env, node)
@@ -3948,25 +4102,7 @@ class Interpreter:
             return self._call(obj[node.method], args, kwargs, node, env)
 
         if isinstance(obj, DFInstance):
-            nome = node.method
-            if nome in obj.blueprint.nao_publicos:
-                self._conferir_acesso(obj.blueprint, nome, env, node)
-            # 'on_read' e leitura de CAMPO: a busca do metodo para chama-lo
-            # nao passa por ele, senao todo 'obj.f()' seria tambem uma
-            # leitura de 'f' no registro de quem audita.
-            if obj.blueprint.leitura_magica:
-                method = self._ler_da_instancia(obj, nome, node, env)
-            else:
-                try:
-                    method = obj.get(nome)
-                except NameError_:
-                    method = self._membro_ausente(obj, nome, node, env)
-            if isinstance(method, DFAction):
-                return self._call_action(method, args, kwargs, node, env, instance=obj)
-            if isinstance(method, DFInstance):
-                return self._call(method, args, kwargs, node, env)
-            if callable(method):
-                return self._invocar(method, args, kwargs, node, node.method)
+            pass        # tratada no topo; um membro nao chamavel segue abaixo
         elif isinstance(obj, DFBlueprint):
             if node.method in obj.methods:
                 method = obj.methods[node.method]
@@ -5102,10 +5238,29 @@ class Interpreter:
         return ChamadaDeCauda(self._eval_args(chamada.args, env), {})
 
     def exec_HaltStatement(self, node: ast.HaltStatement, env):
-        raise HaltSignal()
+        if node.rotulo:
+            raise HaltRotulado(node.rotulo, node.line, node.column)
+        raise HaltSignal(node.line, node.column)
 
     def exec_SkipStatement(self, node: ast.SkipStatement, env):
-        raise SkipSignal()
+        if node.rotulo:
+            raise SkipRotulado(node.rotulo, node.line, node.column)
+        raise SkipSignal(node.line, node.column)
+
+    def exec_RotuloDeLaco(self, node: ast.RotuloDeLaco, env):
+        """O corpo de um laço com nome: converte o sinal DESTE rótulo no
+        sinal comum, que o laço já sabe tratar. O de outro rótulo segue
+        subindo até o laço que se chama assim."""
+        try:
+            return self.exec_block(node.body, env)
+        except HaltRotulado as sinal:
+            if sinal.rotulo != node.rotulo:
+                raise
+            raise HaltSignal() from None
+        except SkipRotulado as sinal:
+            if sinal.rotulo != node.rotulo:
+                raise
+            raise SkipSignal() from None
 
     def exec_TriggerStatement(self, node: ast.TriggerStatement, env):
         value = self.evaluate(node.value, env)
@@ -8932,6 +9087,15 @@ class Interpreter:
                     contexto = ""     # o nome ja esta no texto
             else:
                 classe = classe or TypeError_
+        elif isinstance(e, KeyError) and len(e.args) == 1 and isinstance(
+                e.args[0], (str, int, float, bool)):
+            # 'v.pop("z")' respondia "pop: 'z'" — o 'str()' de um KeyError
+            # do Python é só a chave, entre aspas. A frase é a mesma do
+            # 'v["z"]', que o catálogo já conhece.
+            classe = classe or KeyError_
+            chave = e.args[0]
+            texto = f'Key "{chave}" is not in this vault.'
+            dica = dica or "to remove without failing:  v.remove(k)"
         elif isinstance(e, OSError):
             # Um caminho com um caractere de CONTROLE no meio nao veio
             # do disco: veio do lexer. Em "C:\temp\dados.csv" o '\t' e
@@ -9416,6 +9580,8 @@ class Interpreter:
                 except YieldSignal as ys:
                     result = ys.value
                 break
+        except (HaltSignal, SkipSignal, HaltRotulado, SkipRotulado) as sinal:
+            raise self._erro_de_sinal(sinal) from None
         except RecursionError:
             raise StackOverflowError_(
                 f"Python recursion limit reached while running '{action.name}'",
@@ -9570,6 +9736,12 @@ class Interpreter:
             result = None
         except YieldSignal as ys:
             result = ys.value
+        except (HaltSignal, SkipSignal, HaltRotulado, SkipRotulado) as sinal:
+            # Um 'halt' numa ação sem laço atravessava a fronteira e
+            # quebrava o laço de QUEM CHAMOU — o 'check' acusava, e a
+            # execução fazia a coisa errada calada. Um salto não sai da
+            # ação em que foi escrito.
+            raise self._erro_de_sinal(sinal) from None
         except RecursionError:
             raise StackOverflowError_(
                 f"Python recursion limit reached while running '{action.name}'",
@@ -9661,6 +9833,21 @@ class Interpreter:
         if isinstance(node, ast.EmitStatement):
             valores = [self.evaluate(e, env) for e in node.expressions]
             yield valores[0] if len(valores) == 1 else valores
+            return
+
+        if isinstance(node, ast.RotuloDeLaco):
+            # O mesmo de 'exec_RotuloDeLaco', sem perder a suspensão: um
+            # 'emit' num laço com nome continua produzindo um item por vez.
+            try:
+                yield from self._lazy_block(node.body, env)
+            except HaltRotulado as sinal:
+                if sinal.rotulo != node.rotulo:
+                    raise
+                raise HaltSignal() from None
+            except SkipRotulado as sinal:
+                if sinal.rotulo != node.rotulo:
+                    raise
+                raise SkipSignal() from None
             return
 
         if isinstance(node, ast.GivenBlock):
@@ -10033,7 +10220,13 @@ class Interpreter:
         if isinstance(fonte, DFStream):
             fonte = list(fonte)
         if isinstance(fonte, dict):
-            fonte = list(fonte.keys())
+            # Dois nomes percorrem os PARES, como no 'cycle' instrucao
+            # ('_itens_do_laco'). Aqui eram sempre as chaves, e
+            # '{k: v cycle k, v in vault}' — a forma de filtrar um vault —
+            # morria com "Cannot unpack 1 value(s) into 2 name(s)": a
+            # mesma frase funcionava como laco e falhava entre chaves.
+            fonte = list(self._itens_do_laco(
+                fonte, clause.targets or [clause.var]))
         # O '__iter__'/'__next__' MAGICO, como no 'cycle' instrucao.
         #
         # Aqui perguntava 'hasattr(fonte, "__iter__")' — o protocolo do
@@ -10525,7 +10718,11 @@ class Interpreter:
             return f"<enum {value.name}>"
         if isinstance(value, DFStream):
             return f"<stream {value.name}>"
-        if isinstance(value, _Tupla):
+        if isinstance(value, tuple):
+            # '_Tupla' e TAMBEM a 'tuple' crua: e o que 'freeze' devolve
+            # (o Frozen), e o que chega da ponte e da biblioteca. Ela caia
+            # no 'str()' do fim, e 'freeze([1, "a"])' imprimia
+            # "(1, 'a')" — a repr do Python, ate nos itens de dentro.
             return self._texto_de_tupla(value)
         if isinstance(value, list):
             items = ', '.join(self._to_str(i) for i in value)

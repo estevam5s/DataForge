@@ -302,6 +302,7 @@ class _Construtor:
         self.atual = self._novo("entrada")
         self.corpo.entrada = self.atual.id
         self.lacos = []          # [(id da cabeça, id da saída)]
+        self.rotulos = {}        # 'fora' -> (id da cabeça, id da saída)
         self.tratadores = []     # [id do bloco de tratador]
 
     # -- mecânica --
@@ -606,21 +607,47 @@ class _Construtor:
         atual.terminador = "yield"
         self.atual = None
 
+    def _alvo_do_salto(self, no):
+        """O laço que o salto deixa: o nomeado, ou o mais de dentro."""
+        rotulo = getattr(no, "rotulo", "")
+        if rotulo and rotulo in self.rotulos:
+            return self.rotulos[rotulo]
+        return self.lacos[-1] if self.lacos else None
+
     def _halt(self, no):
         atual = self._garantir()
         atual.instrucoes.append(no)
         atual.terminador = "halt"
-        if self.lacos:
-            self._ligar(atual, self.lacos[-1][1], "halt")
+        alvo = self._alvo_do_salto(no)
+        if alvo:
+            self._ligar(atual, alvo[1], "halt")
         self.atual = None
 
     def _skip(self, no):
         atual = self._garantir()
         atual.instrucoes.append(no)
         atual.terminador = "skip"
-        if self.lacos:
-            self._ligar(atual, self.lacos[-1][0], "skip")
+        alvo = self._alvo_do_salto(no)
+        if alvo:
+            self._ligar(atual, alvo[0], "skip")
         self.atual = None
+
+    def _rotulo_de_laco(self, no):
+        """O corpo de `cycle … as fora:` — o laço aberto agora ganha nome.
+
+        Sem isto, 'halt fora' ligaria à saída do laço de DENTRO, e as
+        análises raciocinariam sobre um caminho que a execução não toma.
+        """
+        anterior = self.rotulos.get(no.rotulo)
+        if self.lacos:
+            self.rotulos[no.rotulo] = self.lacos[-1]
+        try:
+            self.bloco(no.body)
+        finally:
+            if anterior is None:
+                self.rotulos.pop(no.rotulo, None)
+            else:
+                self.rotulos[no.rotulo] = anterior
 
     # -- regiões que rodam em linha --
 
@@ -683,6 +710,7 @@ _TABELA = {
     ast.YieldStatement: _Construtor._devolver,
     ast.HaltStatement: _Construtor._halt,
     ast.SkipStatement: _Construtor._skip,
+    ast.RotuloDeLaco: _Construtor._rotulo_de_laco,
     ast.ObserveBlock: _Construtor._em_linha,
     ast.WithBlock: _Construtor._em_linha,
 }
