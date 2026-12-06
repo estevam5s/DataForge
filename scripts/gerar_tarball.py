@@ -147,7 +147,13 @@ def main():
     saida.mkdir(parents=True, exist_ok=True)
     destino = saida / f"dataforge-{VERSAO}.tar.gz"
 
-    with tarfile.open(destino, "w:gz") as tar:
+    # A hora do cabeçalho do gzip fixa, como a de cada arquivo: com o
+    # 'w:gz' do tarfile ela era a ATUAL, e o tarball versionado mudava a
+    # cada geração sem mudar uma linha de código.
+    import gzip
+    with open(destino, "wb") as bruto, \
+            gzip.GzipFile(filename="", mode="wb", fileobj=bruto, mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w") as tar:
         for item in INCLUIR:
             caminho = RAIZ / item
             if caminho.exists():

@@ -664,7 +664,14 @@ def empacotar(raiz, saida="dist"):
         info.mtime = 0                  # tarball reproduzivel
         return info
 
-    with tarfile.open(destino, "w:gz") as tar:
+    # O gzip também grava uma hora no cabeçalho, e o 'w:gz' do tarfile põe
+    # a ATUAL: dois empacotamentos em segundos diferentes davam sha256
+    # diferentes, e o lockfile acusaria um pacote adulterado. A hora e o
+    # nome do gzip vão fixos.
+    import gzip
+    with open(destino, "wb") as bruto, \
+            gzip.GzipFile(filename="", mode="wb", fileobj=bruto, mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w") as tar:
         tar.add(manifesto.raiz, arcname=f"{nome}-{versao}", filter=filtrar)
 
     return destino, _sha256(destino), nome, versao

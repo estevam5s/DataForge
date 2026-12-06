@@ -193,6 +193,10 @@ def test_empacotar_e_reproduzivel(tmp_path):
     """Dois pacotes do mesmo fonte tem o mesmo sha — senao o lock quebra."""
     _projeto(tmp_path)
     _, sha1, _, _ = empacotar(str(tmp_path))
+    # um segundo inteiro entre os dois: a hora do cabeçalho do gzip
+    # mudava o sha, e sem a espera o teste só pegava por sorte
+    import time
+    time.sleep(1.1)
     _, sha2, _, _ = empacotar(str(tmp_path))
     assert sha1 == sha2
 
