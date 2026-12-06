@@ -375,13 +375,16 @@ jobs:
       matrix:
         shell: [powershell, pwsh]
         portatil: ['', '1']
+    # o 'shell' de um passo não aceita 'matrix'; o padrão do job aceita
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: instalar desta copia e rodar
-        shell: ${{ matrix.shell }}
         env:
           DATAFORGE_PYTHON_PORTATIL: ${{ matrix.portatil }}
           DATAFORGE_SEM_TELEMETRIA: '1'
