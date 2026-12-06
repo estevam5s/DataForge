@@ -51,7 +51,8 @@ out "== 5. o arquivo tem o NOME DA PASTA =="
 // Um .ino solto nao compila, e o erro do arduino-cli nao diz por que.
 pasta := $"{OS.temp_dir()}/df-396-{randint(100000, 999999)}"
 caminho := IoT.gravar_sketch(pasta, "sensor", {"canal": 0, "velocidade": 9600})
-assert "sensor/sensor.ino" in caminho
+// o separador é o do sistema: '\' no Windows, '/' no resto
+assert "sensor/sensor.ino" in caminho.replace("\\", "/")
 assert "Serial.begin(9600)" in IO.read(caminho)
 out "   pasta 'sensor', arquivo 'sensor.ino'"
 IO.remove_tree(pasta)
