@@ -4,20 +4,27 @@ Guia passo a passo, do zero até rodar seu primeiro programa. Tempo estimado: 5 
 
 ---
 
-## 0. O caminho mais curto: o executável
+## 0. O caminho mais curto: o instalador
 
-Se você só quer **usar** a linguagem, não precisa de Python nem de mais nada.
-Há um executável pronto por sistema:
+Se você só quer **usar** a linguagem, não precisa instalar nada antes — nem
+Python:
 
 ```bash
-curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | DATAFORGE_BINARIO=1 sh
+curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 ```
 
-Ele baixa, confere que o programa **roda de verdade**, e configura o `PATH`.
-No Windows:
-
 ```powershell
-irm https://dataforge-lang.vercel.app/instalar.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+```
+
+Sem um Python 3.10 ou mais novo na máquina, o instalador baixa um Python só
+para o DataForge (o *python-build-standalone*) para dentro de `~/.dataforge`.
+Para atualizar depois: `dataforge atualizar`.
+
+Há também um executável pronto, que dispensa até o Python portátil:
+
+```bash
+curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | DATAFORGE_BINARIO=1 sh
 ```
 
 Ou pegue o arquivo à mão em

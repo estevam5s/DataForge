@@ -8,11 +8,11 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "CLI",
-  description: "Os 70 comandos do dataforge, do catálogo que o próprio help lê.",
+  description: "Os 71 comandos do dataforge, do catálogo que o próprio help lê.",
 };
 
 const blocos: Bloco[] = [
-  {"p": "`dataforge` — ou `df`, o mesmo programa — tem **70 comandos** em sete grupos. Esta tabela sai do catálogo que o próprio `dataforge help` lê: ela não tem como ficar para trás."},
+  {"p": "`dataforge` — ou `df`, o mesmo programa — tem **71 comandos** em sete grupos. Esta tabela sai do catálogo que o próprio `dataforge help` lê: ela não tem como ficar para trás."},
   { code: `dataforge help              # a visão geral
 dataforge help check        # tudo sobre um comando
 dataforge check --help      # o mesmo
@@ -24,7 +24,7 @@ dataforge completar zsh     # o Tab do terminal, gerado do mesmo catálogo`, lan
   {"h2": "Qualidade"},
   {"table": {"head": ["Comando", "O que faz", "Também"], "rows": [["[`check`](/docs/cli/check)", "Analise estatica: nomes, aridade, tipos e alcance", ""], ["[`test`](/docs/cli/test)", "Executa a suite de testes", ""], ["[`fmt`](/docs/cli/fmt)", "Formata o codigo", ""], ["[`lint`](/docs/cli/lint)", "Aponta problemas de estilo e higiene", ""], ["[`seguranca`](/docs/cli/seguranca)", "Procura segredo escrito no codigo e padrao arriscado", "`sec`, `audit`"], ["[`bench`](/docs/cli/bench)", "Mede o tempo de execucao, repetindo", ""]]}},
   {"h2": "Pacotes"},
-  {"table": {"head": ["Comando", "O que faz", "Também"], "rows": [["[`add`](/docs/cli/pacotes)", "Instala uma dependencia e grava no forge.toml", ""], ["[`remove`](/docs/cli/pacotes)", "Desinstala e tira do forge.toml", "`rm`, `uninstall`"], ["[`install`](/docs/cli/pacotes)", "Instala o que o forge.lock fixa", "`i`, `sync`"], ["[`update`](/docs/cli/pacotes)", "Move as versoes e reescreve o forge.lock", "`up`"], ["[`list`](/docs/cli/pacotes)", "Mostra o que esta instalado", "`ls`"], ["[`tree`](/docs/cli/pacotes)", "Desenha a arvore de dependencias", ""], ["[`why`](/docs/cli/pacotes)", "Explica por que um pacote esta instalado", ""], ["[`outdated`](/docs/cli/pacotes)", "Lista dependencias com versao mais nova disponivel", ""], ["[`search`](/docs/cli/pacotes)", "Procura pacotes no registro", ""], ["[`pack`](/docs/cli/pacotes)", "Empacota este projeto para publicar", ""], ["[`publish`](/docs/cli/pacotes)", "Publica o pacote num registro", ""], ["[`versions`](/docs/cli/versoes)", "As versoes instaladas, a ativa e a que o projeto exige", "`versoes`"], ["[`use`](/docs/cli/versoes)", "Fixa a versao do DataForge deste projeto", "`switch`"], ["[`upgrade`](/docs/cli/versoes)", "Instala uma versao AO LADO da atual", ""], ["[`workspace`](/docs/cli/workspace)", "Todos os pacotes da arvore, e os conflitos de faixa", "`ws`"], ["[`login`](/docs/pacotes/publicar)", "Guarda o token de publicacao no registro da comunidade", ""], ["[`logout`](/docs/pacotes/publicar)", "Esquece o token guardado", ""], ["[`whoami`](/docs/pacotes/publicar)", "Diz de quem e o token guardado, e o que ele alcanca", ""]]}},
+  {"table": {"head": ["Comando", "O que faz", "Também"], "rows": [["[`add`](/docs/cli/pacotes)", "Instala uma dependencia e grava no forge.toml", ""], ["[`remove`](/docs/cli/pacotes)", "Desinstala e tira do forge.toml", "`rm`, `uninstall`"], ["[`install`](/docs/cli/pacotes)", "Instala o que o forge.lock fixa", "`i`, `sync`"], ["[`update`](/docs/cli/pacotes)", "Move as versoes e reescreve o forge.lock", "`up`"], ["[`list`](/docs/cli/pacotes)", "Mostra o que esta instalado", "`ls`"], ["[`tree`](/docs/cli/pacotes)", "Desenha a arvore de dependencias", ""], ["[`why`](/docs/cli/pacotes)", "Explica por que um pacote esta instalado", ""], ["[`outdated`](/docs/cli/pacotes)", "Lista dependencias com versao mais nova disponivel", ""], ["[`search`](/docs/cli/pacotes)", "Procura pacotes no registro", ""], ["[`pack`](/docs/cli/pacotes)", "Empacota este projeto para publicar", ""], ["[`publish`](/docs/cli/pacotes)", "Publica o pacote num registro", ""], ["[`versions`](/docs/cli/versoes)", "As versoes instaladas, a ativa e a que o projeto exige", "`versoes`"], ["[`use`](/docs/cli/versoes)", "Fixa a versao do DataForge deste projeto", "`switch`"], ["`atualizar`", "Atualiza a linguagem, do jeito que ela foi instalada", "`self-update`"], ["[`upgrade`](/docs/cli/versoes)", "Instala uma versao AO LADO da atual", ""], ["[`workspace`](/docs/cli/workspace)", "Todos os pacotes da arvore, e os conflitos de faixa", "`ws`"], ["[`login`](/docs/pacotes/publicar)", "Guarda o token de publicacao no registro da comunidade", ""], ["[`logout`](/docs/pacotes/publicar)", "Esquece o token guardado", ""], ["[`whoami`](/docs/pacotes/publicar)", "Diz de quem e o token guardado, e o que ele alcanca", ""]]}},
   {"h2": "Analise"},
   {"table": {"head": ["Comando", "O que faz", "Também"], "rows": [["[`stats`](/docs/cli/analise)", "O tamanho e a forma do codigo", ""], ["[`profile`](/docs/cli/profile)", "Onde o tempo foi gasto, acao por acao", ""], ["[`fix`](/docs/cli/profile)", "Formata e aponta o que precisa de voce", ""]]}},
   {"h2": "Ambiente"},
@@ -52,7 +52,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"CLI"}
-      description={"Os 70 comandos do dataforge, do catálogo que o próprio help lê."}
+      description={"Os 71 comandos do dataforge, do catálogo que o próprio help lê."}
       href={"/docs/cli"}
       headings={headings}
     >

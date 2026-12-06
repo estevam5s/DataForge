@@ -314,7 +314,7 @@ def _arquivos_do_deb(arvore):
         f"O comando e 'dataforge'; comece por 'dataforge repl'.\n\n"
         f"O apelido 'df' do PyPI nao e instalado: em /usr/bin ele\n"
         f"sombrearia o df do coreutils.\n\n"
-        f"https://dataforge-lang.vercel.app/docs\n".encode(), 0o644))
+        f"https://dataforge-lang-phi.vercel.app/docs\n".encode(), 0o644))
     total += len(licenca)
     return arquivos, max(1, total // 1024)
 
@@ -525,9 +525,9 @@ PackageIdentifier: {ID_WINGET}
 PackageVersion: {__version__}
 PackageLocale: pt-BR
 Publisher: Estevam Souza
-PublisherUrl: https://dataforge-lang.vercel.app
+PublisherUrl: https://dataforge-lang-phi.vercel.app
 PackageName: DataForge
-PackageUrl: https://dataforge-lang.vercel.app
+PackageUrl: https://dataforge-lang-phi.vercel.app
 License: MIT
 LicenseUrl: https://github.com/estevam5s/DataForge/blob/main/LICENSE
 ShortDescription: Linguagem de programacao interpretada, com {_modulos()} modulos de biblioteca padrao.
@@ -556,11 +556,11 @@ ManifestVersion: 1.6.0
     <version>{__version__}</version>
     <title>DataForge</title>
     <authors>Estevam Souza</authors>
-    <projectUrl>https://dataforge-lang.vercel.app</projectUrl>
+    <projectUrl>https://dataforge-lang-phi.vercel.app</projectUrl>
     <licenseUrl>https://github.com/estevam5s/DataForge/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <projectSourceUrl>https://github.com/estevam5s/DataForge</projectSourceUrl>
-    <docsUrl>https://dataforge-lang.vercel.app/docs</docsUrl>
+    <docsUrl>https://dataforge-lang-phi.vercel.app/docs</docsUrl>
     <bugTrackerUrl>https://github.com/estevam5s/DataForge/issues</bugTrackerUrl>
     <tags>dataforge programming-language interpreter cli</tags>
     <summary>Linguagem interpretada com {_modulos()} modulos de biblioteca padrao.</summary>
@@ -628,7 +628,7 @@ Uninstall-ChocolateyPackage -PackageName 'dataforge' -FileType 'exe' `
   "_comentario": "Gerado por 'packaging/gerar_pacotes.py'. Nao edite aqui.",
   "version": "{__version__}",
   "description": "Linguagem interpretada com {_modulos()} modulos de biblioteca padrao.",
-  "homepage": "https://dataforge-lang.vercel.app",
+  "homepage": "https://dataforge-lang-phi.vercel.app",
   "license": "MIT",
   "architecture": {{
     "64bit": {{

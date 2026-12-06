@@ -379,7 +379,7 @@ def main():
         "versao": __version__,
         "descricao": "API pública da linguagem: sintaxe, biblioteca, "
                      "comandos e conteúdos. Tudo gerado do código-fonte.",
-        "documentacao": "https://dataforge-lang.vercel.app/docs",
+        "documentacao": "https://dataforge-lang-phi.vercel.app/docs",
         "rotas": {},
     }
 

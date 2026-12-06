@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 37 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 516 do PDF."},
+  {"p": "*Capítulo 37 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 517 do PDF."},
   {"p": "O [capítulo 1, “O que é uma linguagem de programação”](/docs/livro/01-linguagens) apresentou o caminho que um programa percorre: texto, tokens, árvore, análise, execução. Este capítulo abre cada etapa. Primeiro olhamos o que o próprio DataForge faz com um programa, usando as ferramentas que mostram as representações intermediárias. Depois construímos, em DataForge, um interpretador completo para uma linguagem pequena, com as mesmas peças do interpretador de verdade: lexer, parser, árvore e avaliador. Ao fim, você saberá como uma linguagem de programação funciona, e terá escrito uma."},
   {"h2": "O caminho de um programa, visto de perto"},
   {"p": "O comando `dataforge ir` mostra cada fase do processamento de um arquivo. Para este programa de três linhas:"},

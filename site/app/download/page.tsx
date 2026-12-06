@@ -71,7 +71,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         titulo: 'PowerShell, em um comando',
         para: 'Quem já vive no terminal.',
         nota: 'O `3072` na frente não é enfeite: é o código do TLS 1.2. O `powershell.exe` de todo Windows 10 e 11 é o 5.1, que negocia TLS 1.0 por padrão, e o host do site só aceita 1.2 — sem essa metade, o `irm` falha com «Could not create SSL/TLS secure channel» antes de baixar qualquer coisa.',
-        comando: '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex',
+        comando: '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex',
         pronto: true,
       },
       {
@@ -81,7 +81,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         comando:
           'powershell -NoProfile -ExecutionPolicy Bypass -Command ' +
           '"[Net.ServicePointManager]::SecurityProtocol = 3072; ' +
-          'irm https://dataforge-lang.vercel.app/instalar.ps1 | iex"',
+          'irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex"',
         nota: 'O `irm` e o `iex` são cmdlets do PowerShell: colados direto no cmd.exe dão «\'irm\' não é reconhecido como um comando». Esta linha chama o PowerShell de dentro do cmd e faz exatamente a mesma coisa.',
         pronto: true,
       },
@@ -127,7 +127,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         para: 'Quem não executa script remoto sem olhar — e está certo.',
         comando:
           '[Net.ServicePointManager]::SecurityProtocol = 3072\n' +
-          'irm https://dataforge-lang.vercel.app/instalar.ps1 -OutFile instalar.ps1\n' +
+          'irm https://dataforge-lang-phi.vercel.app/instalar.ps1 -OutFile instalar.ps1\n' +
           'notepad instalar.ps1        # leia\n' +
           '.\\instalar.ps1',
         nota: '`irm … | iex` executa o que vier — e quem colou a linha não viu o que veio. Estas quatro linhas fazem o mesmo em etapas: baixam, abrem para leitura, e só executam depois. O script tem ~200 linhas e não pede administrador.',
@@ -139,7 +139,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         para: 'Diz o que está errado, em vez de falhar.',
         comando:
           '[Net.ServicePointManager]::SecurityProtocol = 3072; ' +
-          'irm https://dataforge-lang.vercel.app/diagnostico.ps1 | iex',
+          'irm https://dataforge-lang-phi.vercel.app/diagnostico.ps1 | iex',
         nota: 'Confere as seis coisas que quebram uma instalação no Windows: a versão do PowerShell, o TLS que ele negocia, a política de execução, se o site responde, se há Python, e se o PATH já tem o `dataforge`. Ele **não instala nada** — só olha e relata.',
         pronto: true,
       },
@@ -152,7 +152,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         id: 'mac-sh',
         titulo: 'Um comando',
         para: 'Detecta Intel ou Apple Silicon sozinho.',
-        comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
+        comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh',
         pronto: true,
         recomendado: true,
       },
@@ -181,7 +181,7 @@ const FORMAS: { grupo: string; itens: Forma[] }[] = [
         id: 'linux-sh',
         titulo: 'Um comando',
         para: 'Qualquer distribuição, sem tocar no Python do sistema.',
-        comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
+        comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh',
         pronto: true,
         recomendado: true,
       },

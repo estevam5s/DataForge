@@ -354,7 +354,7 @@ repo.quando("salvar").devolve("Ana")
 s := spawn ServicoDeCadastro(repo)
 expect s.cadastrar("Ana") is "Ana"
 expect repo.chamado_com("salvar", "Ana") is yes`, lang: 'df' },
-  {"p": "É [inversão de dependência](https://dataforge-lang.vercel.app/docs/oop/solid) na prática."},
+  {"p": "É [inversão de dependência](https://dataforge-lang-phi.vercel.app/docs/oop/solid) na prática."},
   {"h3": "O que observar"},
   {"p": "**Cobrar o que NÃO aconteceu.** O segundo trial verifica que o repositório não foi chamado. Sem o dublê, isso exigiria olhar o banco — e um teste que precisa de banco para verificar uma regra de nome está testando a coisa errada."},
   {"p": "**`provide` divide a fixture.** O que vem antes prepara; o que vem depois limpa. Escrever as duas juntas é o que impede a limpeza de ser esquecida — o modo mais comum de uma suíte passar a depender de ordem."},

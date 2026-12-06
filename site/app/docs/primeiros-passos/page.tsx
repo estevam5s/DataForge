@@ -12,9 +12,9 @@ const blocos: Bloco[] = [
   {"h2": "Instalar"},
   {"p": "DataForge precisa de Python 3.10 ou superior. Nada além disso — o runtime não tem dependências externas, nem no seu computador nem no servidor."},
   {"p": "**A forma mais rápida**, macOS e Linux:"},
-  { code: `curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh`, lang: 'bash' },
+  { code: `curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
   {"p": "No Windows, PowerShell:"},
-  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex`, lang: 'powershell' },
+  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex`, lang: 'powershell' },
   {"p": "Os dois criam um ambiente próprio em `~/.dataforge` — não tocam no Python do sistema e não pedem `sudo`. Se preferir clonar o repositório e instalar em modo editável:"},
   { code: `git clone https://github.com/estevam5s/DataForge.git
 cd DataForge
@@ -154,7 +154,7 @@ out (precos["leite"] ?? 0) + 1      // 1 — com um padrão`, title: `erro.df` }
   │
   = nota: o vault tem 1 chave(s): "pao"
   = dica: use  valor ?? padrao  para um padrão, ou confira antes com  vault.has(chave)
-  = doc: https://dataforge-lang.vercel.app/docs/colecoes`, lang: 'text', title: `saída` },
+  = doc: https://dataforge-lang-phi.vercel.app/docs/colecoes`, lang: 'text', title: `saída` },
   {"callout": {"tipo": "dica", "titulo": "As mensagens falam português", "texto": "E voltam ao inglês com `DF_IDIOMA=en`, que é o que se usa em log de servidor e em relato de bug."}},
 
   {"h2": "A linha de comando"},

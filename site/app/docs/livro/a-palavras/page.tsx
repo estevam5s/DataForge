@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice A* — do livro [DataForge: a linguagem de programação](/docs/livro), página 546 do PDF."},
+  {"p": "*Apêndice A* — do livro [DataForge: a linguagem de programação](/docs/livro), página 547 do PDF."},
   {"p": "Este apêndice lista cada palavra com significado especial no DataForge, com uma frase sobre o que ela faz e um exemplo. Os exemplos não foram escritos para este livro: vêm da mesma tabela que alimenta o servidor de linguagem do editor (o texto que aparece ao passar o mouse sobre uma palavra), e cada um foi executado durante a composição, com a saída real abaixo dele."},
   {"h2": "As palavras reservadas"},
   {"p": "São 81 palavras que não podem ser usadas como nome de variável, ação ou campo:"},

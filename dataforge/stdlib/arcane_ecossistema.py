@@ -155,10 +155,13 @@ ARVORE = (
     )),
     ("dfup — versoes", (
         {"no": "Version Manager", "estado": "existe",
-         "onde": ("dataforge/versoes.py", "scripts/instalar.sh",
-                  "scripts/instalar.ps1"),
-         "o_que_e": "instalar, alternar e fixar versoes lado a lado",
-         "aqui": "uma venv por versao em '~/.dataforge/versoes/<versao>'; "
+         "onde": ("dataforge/versoes.py", "dataforge/atualizar.py",
+                  "scripts/instalar.sh", "scripts/instalar.ps1"),
+         "o_que_e": "instalar, atualizar, alternar e fixar versoes",
+         "aqui": "o instalador traz um Python portatil quando a maquina nao "
+                 "tem um; 'atualizar' troca a versao pelo mesmo caminho da "
+                 "instalacao (instalador, pip, pipx, executavel); uma venv "
+                 "por versao em '~/.dataforge/versoes/<versao>'; "
                  "'versions' lista, 'use' fixa (no forge.toml, ou global com "
                  "'--global'), 'upgrade' instala ao lado. E o pino e "
                  "COBRADO: 'run' num projeto que exige outra versao entrega "

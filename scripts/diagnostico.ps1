@@ -1,7 +1,7 @@
 # Diagnostico da instalacao do DataForge no Windows.
 #
 #   [Net.ServicePointManager]::SecurityProtocol = 3072
-#   irm https://dataforge-lang.vercel.app/diagnostico.ps1 | iex
+#   irm https://dataforge-lang-phi.vercel.app/diagnostico.ps1 | iex
 #
 # Ele NAO instala nada. Ele olha as seis coisas que quebram uma
 # instalacao no Windows e diz qual delas esta errada — porque
@@ -12,7 +12,7 @@
 
 $ErrorActionPreference = 'Continue'
 $VERSAO = '1.1.1'
-$SITE   = 'https://dataforge-lang.vercel.app'
+$SITE   = 'https://dataforge-lang-phi.vercel.app'
 
 # A saida do PowerShell 5.1 e cp1252 por padrao, e um acento basta para
 # estourar. Sem esta linha o diagnostico morre ao imprimir o proprio

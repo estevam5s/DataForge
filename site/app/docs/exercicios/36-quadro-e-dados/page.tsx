@@ -133,7 +133,7 @@ out "241 ok — quadro, verbos, ausencia, agrupamento e juncao"`, lang: 'df', ti
   {"p": "**5. Nada no `cycle`, no `len` ou no `>>` sabe o que é um quadro.** Eles funcionam porque iterar um quadro dá **linhas como vault** — o mesmo protocolo que faz a ponte para o Python funcionar sem conversão. Se alguém um dia trocar protocolo por tipo, isso quebra inteiro."},
   {"p": "**6. Todo verbo devolve um quadro novo.** Como `record` e `with`: o original nunca muda. É o que permite comparar o antes e o depois, e o que torna um pipeline reexecutável."},
   {"h3": "Para ler depois"},
-  {"list": ["[O Quadro](https://dataforge-lang.vercel.app/docs/dados/quadro)", "[Os verbos do pipeline](https://dataforge-lang.vercel.app/docs/dados/verbos)", "[O mapa do ecossistema de dados](https://dataforge-lang.vercel.app/docs/dados/mapa)"]},
+  {"list": ["[O Quadro](https://dataforge-lang-phi.vercel.app/docs/dados/quadro)", "[Os verbos do pipeline](https://dataforge-lang-phi.vercel.app/docs/dados/verbos)", "[O mapa do ecossistema de dados](https://dataforge-lang-phi.vercel.app/docs/dados/mapa)"]},
   {"hr": true},
   {"p": "Rode um isolado com `dataforge run exercicios/36-quadro-e-dados/241_quadro_e_verbos.df`."},
 ];

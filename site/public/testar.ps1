@@ -57,7 +57,7 @@ Enviar ($linhas -join "`r`n")
 # 'diagnostico.ps1' publicado, e este passo prova a correcao.
 Passo "1. diagnostico.ps1 do site, por 'irm | iex'" {
     [Net.ServicePointManager]::SecurityProtocol = 3072
-    $u = 'https://dataforge-lang.vercel.app/diagnostico.ps1'
+    $u = 'https://dataforge-lang-phi.vercel.app/diagnostico.ps1'
     $tipo = (Invoke-WebRequest $u -Method Head -UseBasicParsing).Headers['Content-Type']
     "Content-Type: $tipo"
     $texto = Invoke-RestMethod $u
@@ -76,7 +76,7 @@ Passo "2. o site do projeto exige TLS 1.2?" {
     foreach ($p in @('Tls', 'Tls12')) {
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::$p
-            $r = Invoke-WebRequest 'https://dataforge-lang.vercel.app/instalar.ps1' `
+            $r = Invoke-WebRequest 'https://dataforge-lang-phi.vercel.app/instalar.ps1' `
                  -Method Head -UseBasicParsing -TimeoutSec 20
             "com $p -> HTTP $($r.StatusCode)"
         } catch {
@@ -97,7 +97,7 @@ Passo "3a. o tarball que o site serve (tem de INSTALAR)" {
     [Net.ServicePointManager]::SecurityProtocol = 3072
     $i = "$env:TEMP\df-instalar-pub.ps1"
     Invoke-WebRequest "$HOST_LOCAL/instalar.ps1" -OutFile $i -UseBasicParsing
-    $env:DATAFORGE_SITE = 'https://dataforge-lang.vercel.app'
+    $env:DATAFORGE_SITE = 'https://dataforge-lang-phi.vercel.app'
     $env:DATAFORGE_PREFIX = "$env:TEMP\df-publicado"
     powershell -NoProfile -ExecutionPolicy Bypass -File $i
 }

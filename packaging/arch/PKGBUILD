@@ -15,7 +15,7 @@ pkgver=1.1.1
 pkgrel=1
 pkgdesc="Linguagem de programação interpretada, com vocabulário próprio e zero dependências"
 arch=('any')
-url="https://dataforge-lang.vercel.app"
+url="https://dataforge-lang-phi.vercel.app"
 license=('MIT')
 depends=('python>=3.10')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')

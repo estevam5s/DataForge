@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice F* — do livro [DataForge: a linguagem de programação](/docs/livro), página 643 do PDF."},
+  {"p": "*Apêndice F* — do livro [DataForge: a linguagem de programação](/docs/livro), página 644 do PDF."},
   {"p": "São 70 comandos."},
   {"p": "Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sai do catálogo da própria linha de comando; `dataforge help <comando>` mostra as opções e exemplos de cada um."},
   {"h2": "Projeto"},

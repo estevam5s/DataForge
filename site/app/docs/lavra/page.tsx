@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'article',
     locale: 'pt_BR',
-    url: "https://dataforge-lang.vercel.app/docs/lavra",
+    url: "https://dataforge-lang-phi.vercel.app/docs/lavra",
     siteName: 'DataForge',
     title: "Lavra",
     description: "A consulta tipada do DataForge: o cliente diz exatamente quais campos quer, e recebe exatamente aqueles.",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     description: "A consulta tipada do DataForge: o cliente diz exatamente quais campos quer, e recebe exatamente aqueles.",
     images: ["/og-lavra.png"],
   },
-  alternates: { canonical: "https://dataforge-lang.vercel.app/docs/lavra" },
+  alternates: { canonical: "https://dataforge-lang-phi.vercel.app/docs/lavra" },
 };
 
 const blocos: Bloco[] = [

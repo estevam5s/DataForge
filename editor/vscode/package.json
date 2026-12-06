@@ -33,7 +33,7 @@
     "type": "git",
     "url": "https://github.com/estevam5s/DataForge"
   },
-  "homepage": "https://dataforge-lang.vercel.app/docs/editor",
+  "homepage": "https://dataforge-lang-phi.vercel.app/docs/editor",
   "contributes": {
     "languages": [
       {

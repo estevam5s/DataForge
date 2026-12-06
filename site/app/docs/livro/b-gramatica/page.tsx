@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice B* — do livro [DataForge: a linguagem de programação](/docs/livro), página 585 do PDF."},
+  {"p": "*Apêndice B* — do livro [DataForge: a linguagem de programação](/docs/livro), página 586 do PDF."},
   {"p": "Esta é a gramática formal do DataForge, na notação EBNF (*Extended Backus-Naur Form*), a mesma da referência da linguagem. Ela descreve quais sequências de tokens formam um programa válido."},
   {"h2": "Como ler"},
   {"table": {"head": ["Notação", "Significa"], "rows": [["`a = b c ;`", "a regra `a` é `b` seguido de `c`"], ["`\"texto\"`", "o texto literal, como aparece no programa"], ["`a \\", "b`", "`a` ou `b`"], ["`[ a ]`", "`a` é opcional"], ["`{ a }`", "`a` repetido zero ou mais vezes"], ["`( a b )`", "agrupamento"], ["`NEWLINE`, `INDENT`, `DEDENT`", "os tokens de fim de linha e de recuo"], ["`(* … *)`", "comentário"]]}},

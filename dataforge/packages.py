@@ -35,7 +35,7 @@ import urllib.request
 
 PASTA_MODULOS = "forge_modules"
 ARQUIVO_LOCK = "forge.lock"
-REGISTRO_PADRAO = "https://dataforge-lang.vercel.app/registry"
+REGISTRO_PADRAO = "https://dataforge-lang-phi.vercel.app/registry"
 CACHE = os.path.join(os.path.expanduser("~"), ".dataforge", "cache")
 VALIDADE_INDICE = 60 * 60 * 6          # 6h antes de reconsultar o indice
 

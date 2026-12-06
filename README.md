@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://dataforge-lang.vercel.app/marca-256.png" alt="DataForge" width="120" height="120">
+<img src="https://dataforge-lang-phi.vercel.app/marca-256.png" alt="DataForge" width="120" height="120">
 
 # DataForge
 
@@ -39,7 +39,7 @@ E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
 Mais **Janela** para aplicação de mesa nativa, e **IoT** para falar com um
 Arduino — as duas com zero dependência.
 
-[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [460 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge-lang.vercel.app) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
+[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [460 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge-lang-phi.vercel.app) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
 
 </div>
 
@@ -105,7 +105,7 @@ repor: [Teclado, Monitor]
 | **Pattern matching estrutural** | por tipo, sequência, record, vault, enum — com guardas |
 | **Pipelines são sintaxe** | `>> sift`, `>> morph`, `>> distill` fazem parte da gramática |
 | **Generators preguiçosos** | `stream action` + `emit`, inclusive sequências infinitas |
-| **Ferramentas oficiais** | 70 comandos: `check`, `test`, `fmt`, `lint`, `doc`, `repl`, `debug`, `profile`, `big-o`, `devops`, `vitrine`, `desktop`, `iot`… |
+| **Ferramentas oficiais** | 71 comandos: `check`, `test`, `fmt`, `lint`, `doc`, `repl`, `debug`, `profile`, `big-o`, `devops`, `vitrine`, `desktop`, `iot`… |
 | **Depurador de verdade** | ponto de parada, condição, contagem, logpoint, **vigia de escrita e de leitura** — no terminal e no painel do editor (DAP) |
 | **Editor** | LSP com hover, ir-para, renomear, e autocompletar **sensível ao contexto**: depois de `p.` ele oferece os campos daquele record |
 | **Bateria inclusa** | 91 módulos com 2377 símbolos + 231 funções globais |
@@ -128,23 +128,36 @@ nenhuma: `pip` baixa um pacote e mais nada.
 **macOS e Linux** — um comando, com ambiente próprio:
 
 ```bash
-curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh
+curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 ```
 
 Com `wget`, se preferir:
 
 ```bash
-wget -qO- https://dataforge-lang.vercel.app/instalar.sh | sh
+wget -qO- https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 ```
 
 **Windows** (PowerShell):
 
 ```powershell
-irm https://dataforge-lang.vercel.app/instalar.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
 ```
 
 O instalador cria um ambiente próprio em `~/.dataforge`. Não mexe no Python
-do sistema, não pede sudo, e desinstalar é apagar a pasta.
+do sistema, não pede sudo, e desinstalar é apagar a pasta. **Não precisa de
+Python antes**: se a máquina não tiver um 3.10 ou mais novo (o de um Mac novo
+é o 3.9; o Windows não traz nenhum), ele baixa um Python só para o DataForge,
+dentro da mesma pasta.
+
+**Atualizar**, em qualquer sistema:
+
+```bash
+dataforge atualizar          # a mais nova publicada
+dataforge atualizar --check  # só mostra o que faria
+```
+
+Ele descobre como a linguagem foi instalada (instalador, `pip`, `pipx` ou
+executável) e atualiza pelo mesmo caminho.
 
 Ele também instala a **coloração de sintaxe** no VS Code, Insiders, Cursor,
 VSCodium e Windsurf — todos os que encontrar. Reinicie o editor e todo `.df`
@@ -168,7 +181,7 @@ pip install -e .
 
 Guia completo, com solução de problemas:
 [`doc/INSTALACAO.md`](doc/INSTALACAO.md) ou
-[dataforge-lang.vercel.app/docs/instalacao](https://dataforge-lang.vercel.app/docs/instalacao).
+[dataforge-lang-phi.vercel.app/docs/instalacao](https://dataforge-lang-phi.vercel.app/docs/instalacao).
 
 ### Primeiro projeto
 
@@ -201,7 +214,7 @@ out Tb.render([["Ana", 30]], ["Nome", "Idade"])
 
 Semver (`^1.2.3`, `~1.2`, `>=1.0 <2.0`), lockfile com sha256, dependências
 de registro, pasta local, git ou URL. Detalhes em
-[Pacotes](https://dataforge-lang.vercel.app/docs/pacotes).
+[Pacotes](https://dataforge-lang-phi.vercel.app/docs/pacotes).
 
 ---
 
@@ -661,7 +674,7 @@ catálogo, ficha, relatório, login e um `/relatorio.xlsx` gerado no pedido —
 com 29 testes que rodam em 0,06 s.
 
 Documentação: [doc/KILN.md](doc/KILN.md) ou
-[dataforge-lang.vercel.app/docs/kiln](https://dataforge-lang.vercel.app/docs/kiln).
+[dataforge-lang-phi.vercel.app/docs/kiln](https://dataforge-lang-phi.vercel.app/docs/kiln).
 
 ---
 
@@ -716,7 +729,7 @@ assert not t.falhou()
 Rode `dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir` para ver.
 
 Documentação: [doc/VITRINE.md](doc/VITRINE.md) ou
-[dataforge-lang.vercel.app/docs/vitrine](https://dataforge-lang.vercel.app/docs/vitrine).
+[dataforge-lang-phi.vercel.app/docs/vitrine](https://dataforge-lang-phi.vercel.app/docs/vitrine).
 
 ---
 
@@ -1040,12 +1053,12 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4142 funções de teste |
+| `pytest tests/` | 4151 funções de teste |
 | `exercicios/run_all.py` | 460/460 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
 | Módulos da stdlib | 91 carregam, 2377 símbolos |
-| Comandos da CLI | 70 |
+| Comandos da CLI | 71 |
 | Códigos de erro | 219 |
 | `dataforge check` × 5 pastas | 0 erros em 550 arquivos |
 | Componentes do ecossistema | 47 conferidos contra o disco: 35 existem, 7 equivalem, 5 não |
@@ -1075,7 +1088,7 @@ A lista viva: `dataforge ecossistema`. O roadmap completo está em
 
 | Onde | O quê |
 |---|---|
-| [dataforge-lang.vercel.app/docs](https://dataforge-lang.vercel.app/docs) | a documentação navegável, com busca |
+| [dataforge-lang-phi.vercel.app/docs](https://dataforge-lang-phi.vercel.app/docs) | a documentação navegável, com busca |
 | [dataforge-df/docs](https://github.com/dataforge-df/docs) | a mesma documentação em Markdown, para ler no GitHub ou clonar |
 | [dataforge-df](https://github.com/dataforge-df) | a organização |
 | [estevan5s/dataforge](https://hub.docker.com/r/estevan5s/dataforge) | a imagem Docker |

@@ -79,7 +79,7 @@ export async function iniciarServidor(
         'workbench.action.openSettings', 'dataforge.caminho');
     } else if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://dataforge-lang.vercel.app/instalar'));
+        vscode.Uri.parse('https://dataforge-lang-phi.vercel.app/instalar'));
     }
     return false;
   }

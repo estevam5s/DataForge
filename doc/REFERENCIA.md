@@ -1024,7 +1024,7 @@ Os nomes curtos, herdados das primeiras versões:
 
 E os **95 métodos mágicos** no estilo Python, em 16 grupos.
 Quando o blueprint declara os dois para a mesma operação, o `operator` vence.
-A lista completa está em [Métodos mágicos](https://dataforge-lang.vercel.app/docs/oop/magicos);
+A lista completa está em [Métodos mágicos](https://dataforge-lang-phi.vercel.app/docs/oop/magicos);
 os mais usados:
 
 | Método | Chamado por |
@@ -1342,7 +1342,7 @@ tipos criados em execução, diagrama em Mermaid), `Arcane.Objetos` (cópia,
 congelamento, igualdade estrutural, serialização que só reconstrói tipos
 autorizados), `Arcane.Injecao` (contêiner com único/transitório/por escopo),
 `Arcane.Padroes` e `Arcane.Memoria`. Ver
-[OOP avançado](https://dataforge-lang.vercel.app/docs/oop/reflexao).
+[OOP avançado](https://dataforge-lang-phi.vercel.app/docs/oop/reflexao).
 
 ---
 
@@ -1517,7 +1517,7 @@ Sem valor inicial, `distill` usa o primeiro elemento como acumulador.
 
 #### Os seis verbos de quadro
 
-Sobre um [`Quadro`](https://dataforge-lang.vercel.app/docs/dados/quadro) —
+Sobre um [`Quadro`](https://dataforge-lang-phi.vercel.app/docs/dados/quadro) —
 ou sobre um cluster de vaults, que é o que `IO.read_csv(c, yes)` e
 `Database.query` devolvem — o mesmo `>>` aceita mais seis operações:
 

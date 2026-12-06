@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 38 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 531 do PDF."},
+  {"p": "*Capítulo 38 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 532 do PDF."},
   {"p": "Este último capítulo junta o livro inteiro num sistema de verdade: o de pedidos de uma padaria. Ele tem regras de negócio com tipos e contratos, um banco de dados com migrações e transações, uma API web, um relatório de vendas e uma suíte de testes. Cada arquivo abaixo é parte de um único projeto, gravado em disco e executado durante a composição do livro, e cada decisão de desenho remete ao capítulo que a explicou."},
   {"h2": "O problema"},
   {"p": "A padaria Pão Quente quer receber pedidos pela internet. Um pedido tem um cliente e itens (produto e quantidade), e passa por estados: aberto, pago, pronto, entregue, ou cancelado. As regras:"},

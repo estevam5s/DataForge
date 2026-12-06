@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 11 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 176 do PDF."},
+  {"p": "*Capítulo 11 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 177 do PDF."},
   {"p": "Os vaults do [capítulo 8, “Coleções”](/docs/livro/08-colecoes) representam bem uma coisa com atributos, mas têm três fraquezas num programa que cresce. Nada impede escrever `cliente[\"emial\"]` com erro de digitação: a chave simplesmente não existe, e o erro aparece longe dali. Nada diz quais campos um cliente **deve** ter. E nada impede que alguém mude um campo que devia ser fixo."},
   {"p": "Este capítulo apresenta dois tipos que você mesmo define e que resolvem esses problemas. Um **record** é um registro com campos nomeados, tipados e imutáveis. Um **enum** é um conjunto fechado de valores possíveis, como os dias da semana ou os estados de um pedido."},
   {"h2": "Declarando um record"},

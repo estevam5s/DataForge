@@ -143,7 +143,7 @@ export function activate(contexto: vscode.ExtensionContext) {
     ['dataforge.menu', abrirMenu],
     ['dataforge.documentacao', () =>
       vscode.env.openExternal(
-        vscode.Uri.parse('https://dataforge-lang.vercel.app/docs'))],
+        vscode.Uri.parse('https://dataforge-lang-phi.vercel.app/docs'))],
     // ── aprender: o passo seguinte ao hover ──
     ['dataforge.abrirDocDoSimbolo', aprender.abrirDocDoSimbolo],
     ['dataforge.palavrasReservadas', aprender.palavrasReservadas],

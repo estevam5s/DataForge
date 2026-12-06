@@ -165,7 +165,7 @@ export async function explicar(acao: AcaoJson) {
     '| O(n²) | 100 | 1.000.000 | 10¹² |',
     '| O(2ⁿ) | 1.024 | 10³⁰¹ | — |',
     '',
-    '[A referência completa de Big-O](https://dataforge-lang.vercel.app/docs/big-o)',
+    '[A referência completa de Big-O](https://dataforge-lang-phi.vercel.app/docs/big-o)',
   );
 
   const doc = await vscode.workspace.openTextDocument({

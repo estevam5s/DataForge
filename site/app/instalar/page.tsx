@@ -42,11 +42,11 @@ export default function Pagina() {
           <div className="mt-4 space-y-3">
             <Bloco
               titulo="macOS e Linux"
-              comando="curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh"
+              comando="curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh"
             />
             <Bloco
               titulo="Windows (PowerShell)"
-              comando="[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex"
+              comando="[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex"
             />
             <Bloco
               titulo="Com pip, num ambiente virtual seu"
@@ -64,7 +64,7 @@ export default function Pagina() {
               primeiro:
             </p>
             <pre className="mt-2.5 overflow-x-auto rounded-lg border border-line bg-base p-3 font-mono text-[12px] leading-[19px] text-strong">
-{`curl -fsSL https://dataforge-lang.vercel.app/instalar.sh -o instalar.sh
+{`curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh -o instalar.sh
 less instalar.sh        # leia
 sh instalar.sh`}
             </pre>

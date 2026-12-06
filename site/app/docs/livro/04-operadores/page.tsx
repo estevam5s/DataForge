@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 4 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 75 do PDF."},
+  {"p": "*Capítulo 4 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 76 do PDF."},
   {"p": "Uma **expressão** é qualquer trecho de código que produz um valor: `42`, `preco * quantidade`, `idade bigger_eq 18`, `nome ?? \"anônimo\"`. Os **operadores** são os símbolos e palavras que combinam valores em expressões. Este capítulo apresenta todos eles, a ordem em que são avaliados, e as poucas regras em que o DataForge se comporta de modo diferente do que muita gente espera."},
   {"h2": "Aritmética"},
   {"p": "Os operadores aritméticos funcionam como na matemática da escola, com dois acréscimos: a divisão inteira e o resto."},

@@ -63,7 +63,7 @@ agente.enviar("pedidos=42", "127.0.0.1", coletor.porta)
 chegou := coletor.receber(prazo := 2)
 out chegou["host"], chegou["dados"]`, lang: 'df' },
   {"h2": "DNS"},
-  { code: `out Rede.resolver("dataforge-lang.vercel.app")
+  { code: `out Rede.resolver("dataforge-lang-phi.vercel.app")
 // [{ip: 76.76.21.21, versao: 4}, …]
 
 out Rede.nome_de("8.8.8.8")      // dns.google
@@ -103,10 +103,10 @@ Rede.servir(atender, porta := 443,
   {"p": "Um certificado vencido derruba o site inteiro, e o aviso chega pelo cliente reclamando. Isto é o que um monitor pergunta:"},
   { code: `adopt Arcane.Rede as Rede
 
-ficha := Rede.certificado_de("dataforge-lang.vercel.app")
+ficha := Rede.certificado_de("dataforge-lang-phi.vercel.app")
 out ficha["emissor"], ficha["valido_ate"], ficha["nomes"]
 
-given Rede.dias_ate_vencer("dataforge-lang.vercel.app") smaller 14:
+given Rede.dias_ate_vencer("dataforge-lang-phi.vercel.app") smaller 14:
     out "o certificado vence em menos de duas semanas"`, lang: 'df' },
 ];
 

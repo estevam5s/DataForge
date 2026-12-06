@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 12 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 190 do PDF."},
+  {"p": "*Capítulo 12 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 191 do PDF."},
   {"p": "O [capítulo 6, “Decisões”](/docs/livro/06-decisoes) apresentou o `match` como uma forma de escolher pelo valor. Ele é muito mais que isso. Um `point` pode descrever a **forma** de um dado (uma lista de dois itens, um vault com a chave \"tipo\", um record `Ponto` com x igual a zero), verificar se o dado tem aquela forma, e **extrair** as partes em nomes, tudo numa linha. Isso se chama **casamento de padrões** (*pattern matching*), e é a ferramenta mais expressiva da linguagem para tratar dados de formatos variados: eventos, mensagens, comandos, árvores."},
   {"h2": "A ideia"},
   {"p": "Compare duas maneiras de tratar uma mensagem que pode ser uma lista com um comando e um argumento:"},

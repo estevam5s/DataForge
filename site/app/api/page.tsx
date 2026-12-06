@@ -8,17 +8,17 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Referência da API",
-  description: "Sete endpoints JSON com a linguagem inteira: sintaxe, 2377 símbolos, 70 comandos, 219 códigos de erro e o inventário. Gerados do código-fonte, com CORS aberto.",
+  description: "Sete endpoints JSON com a linguagem inteira: sintaxe, 2377 símbolos, 71 comandos, 219 códigos de erro e o inventário. Gerados do código-fonte, com CORS aberto.",
 };
 
 const blocos: Bloco[] = [
   {"p": "Tudo que esta documentação mostra está disponível como **JSON**, servido do próprio site, com `Access-Control-Allow-Origin: *`. Serve para gerar realce de sintaxe, autocompletar num editor que não fale LSP, uma folha de consulta, um bot, ou um site como este."},
-  { code: `curl -s https://dataforge-lang.vercel.app/api/index.json`, lang: 'bash' },
+  { code: `curl -s https://dataforge-lang-phi.vercel.app/api/index.json`, lang: 'bash' },
   { code: `{
   "nome": "DataForge",
   "versao": "1.1.0",
   "descricao": "API pública da linguagem: sintaxe, biblioteca, comandos e conteúdos.",
-  "documentacao": "https://dataforge-lang.vercel.app/docs",
+  "documentacao": "https://dataforge-lang-phi.vercel.app/docs",
   "rotas": {
     "sintaxe":    "/api/sintaxe.json",
     "embutidas":  "/api/embutidas.json",
@@ -81,7 +81,7 @@ const blocos: Bloco[] = [
   "solucao": "Configure o editor para inserir espaços no lugar de tab…",
   "doc": "primeiros-passos"
 }`, lang: 'json' },
-  {"p": "O campo `exemplo` é código que **provoca** aquele erro, e o `doc` é o caminho relativo da página que explica o assunto — `https://dataforge-lang.vercel.app/docs/` + `doc`."},
+  {"p": "O campo `exemplo` é código que **provoca** aquele erro, e o `doc` é o caminho relativo da página que explica o assunto — `https://dataforge-lang-phi.vercel.app/docs/` + `doc`."},
   {"p": "É o mesmo catálogo que o `dataforge explain DF0101` imprime no terminal."},
   {"h2": "`/api/comandos.json`"},
   { code: `{
@@ -109,7 +109,7 @@ const blocos: Bloco[] = [
 adopt Arcane.Serialization as Serde
 
 // 'Arcane.Web' e o CLIENTE; 'Arcane.Http' e o servidor.
-r := Web.get("https://dataforge-lang.vercel.app/api/sintaxe.json")
+r := Web.get("https://dataforge-lang-phi.vercel.app/api/sintaxe.json")
 dados := Serde.from_json(r["body"])
 
 out $"{len(dados["reservadas"])} palavras reservadas"
@@ -120,19 +120,19 @@ cycle p in dados["reservadas"]:
         out $"  {p["palavra"]} ← {p["equivalente"]}"`, lang: 'df' },
   {"h3": "No terminal, com jq"},
   { code: `# quantos símbolos tem cada módulo, do maior para o menor
-curl -s https://dataforge-lang.vercel.app/api/modulos.json \\
+curl -s https://dataforge-lang-phi.vercel.app/api/modulos.json \\
   | jq -r '.modulos | sort_by(-.total) | .[] | "\\(.total)\\t\\(.nome)"' \\
   | head
 
 # o que fazer com um erro específico
-curl -s https://dataforge-lang.vercel.app/api/erros.json \\
+curl -s https://dataforge-lang-phi.vercel.app/api/erros.json \\
   | jq -r '.codigos[] | select(.codigo == "DF0401") | .solucao'
 
 # toda opção de um comando
-curl -s https://dataforge-lang.vercel.app/api/comandos.json \\
+curl -s https://dataforge-lang-phi.vercel.app/api/comandos.json \\
   | jq -r '.grupos[].comandos[] | select(.nome == "check") | .opcoes[]'`, lang: 'bash' },
   {"h3": "Em JavaScript, do navegador"},
-  { code: `const base = 'https://dataforge-lang.vercel.app/api';
+  { code: `const base = 'https://dataforge-lang-phi.vercel.app/api';
 
 // O CORS é aberto: dá para chamar de qualquer origem.
 const { reservadas, operadores } = await fetch(\`\${base}/sintaxe.json\`)
@@ -146,7 +146,7 @@ const colorido = codigo.replace(palavras, '<b>$1</b>');`, lang: 'javascript' },
   {"callout": {"tipo": "atencao", "titulo": "O que pode mudar sem aviso", "texto": "Os **valores** mudam a cada versão da linguagem: um símbolo novo, um erro renomeado, um comando acrescentado. Isso é o ponto da API. O que não muda sem subir a `versao` é o **formato**: os nomes dos campos e a forma de cada objeto. Se você depende de um campo, leia `versao` e trate a divergência."}},
   {"h2": "O registro de pacotes é outro endereço"},
   {"p": "`/registry/index.json` é o registro que o `dataforge add` consulta — não faz parte desta API, e tem contrato próprio."},
-  { code: `curl -s https://dataforge-lang.vercel.app/registry/index.json | jq '.pacotes | keys'`, lang: 'bash' },
+  { code: `curl -s https://dataforge-lang-phi.vercel.app/registry/index.json | jq '.pacotes | keys'`, lang: 'bash' },
   {"p": "Ele é uma pasta com `index.json` e `pacotes/*.tar.gz`, servida por qualquer host: **não há servidor a manter**. Os detalhes em [Pacotes](/docs/pacotes/registro)."},
   {"h2": "E o OpenAPI, que é outra coisa"},
   {"p": "Esta página é a API **do site**. Se você quer o contrato de uma API que você escreveu em DataForge, o `Arcane.API` gera OpenAPI 3.1, coleção do Postman, do Insomnia, comandos `curl` e Markdown — tudo derivado das rotas registradas no seu servidor Kiln."},
@@ -171,7 +171,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"Referência da API"}
-      description={"Sete endpoints JSON com a linguagem inteira: sintaxe, 2377 símbolos, 70 comandos, 219 códigos de erro e o inventário. Gerados do código-fonte, com CORS aberto."}
+      description={"Sete endpoints JSON com a linguagem inteira: sintaxe, 2377 símbolos, 71 comandos, 219 códigos de erro e o inventário. Gerados do código-fonte, com CORS aberto."}
       href={"/api"}
       headings={headings}
     >

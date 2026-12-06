@@ -24,7 +24,7 @@ de fora da biblioteca padrão do Python. Ferramenta de desenvolvimento
 (`pytest`, `pyinstaller`) é outra coisa e vive no `[dev]`.
 
 Se você precisa de uma biblioteca para o que está escrevendo, a resposta
-provavelmente é [a ponte](https://dataforge-lang.vercel.app/docs/tecnicas/ponte):
+provavelmente é [a ponte](https://dataforge-lang-phi.vercel.app/docs/tecnicas/ponte):
 o *programa de quem usa* pode depender do numpy; a linguagem, não.
 
 **2. As palavras reservadas não vêm de outra linguagem.** `given`, não

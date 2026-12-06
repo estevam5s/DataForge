@@ -61,7 +61,7 @@ def escrever(pagina):
         titulo = json.dumps(pagina['title'], ensure_ascii=False)
         descricao = json.dumps(pagina.get('description', ''),
                                ensure_ascii=False)
-        url = json.dumps("https://dataforge-lang.vercel.app" + href,
+        url = json.dumps("https://dataforge-lang-phi.vercel.app" + href,
                          ensure_ascii=False)
         imagem = json.dumps("/" + pagina['og'], ensure_ascii=False)
         og = f"""

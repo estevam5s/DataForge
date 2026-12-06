@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 13 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 202 do PDF."},
+  {"p": "*Capítulo 13 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 203 do PDF."},
   {"p": "Records são ótimos para dados que não mudam. Mas muita coisa num programa **tem estado que muda**: uma conta bancária cujo saldo sobe e desce, um carrinho de compras que ganha e perde itens, uma conexão que abre e fecha. Para essas coisas, a programação orientada a objetos oferece um modelo: um **objeto** junta o estado (os campos) e as operações permitidas sobre ele (os métodos), e esconde os detalhes internos atrás dessas operações."},
   {"p": "Em DataForge, o molde a partir do qual objetos são criados se chama **blueprint** (planta, em inglês; o que outras linguagens chamam de classe). Este capítulo apresenta blueprints, construção, propriedades, herança, traits, membros estáticos e sobrecarga de operadores. O [capítulo 14, “Orientação a objetos avançada”](/docs/livro/14-oop-avancada) trata dos recursos avançados."},
   {"h2": "O primeiro blueprint"},

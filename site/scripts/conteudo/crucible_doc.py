@@ -673,7 +673,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh
+      - run: curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
       - run: dataforge check src/ --strict
       - run: dataforge big-o src/ --strict
       - run: dataforge crucible --formato=junit --out=resultados.xml

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Instalador do DataForge para Linux e macOS.
 #
-#   curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh
+#   curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 #
 # Variáveis:
 #   DATAFORGE_VERSION=1.1.1     versão a instalar (padrão: a mais recente)
@@ -23,7 +23,7 @@ set -eu
 
 VERSAO="${DATAFORGE_VERSION:-1.1.1}"
 PREFIXO="${DATAFORGE_PREFIX:-$HOME/.dataforge}"
-SITE="${DATAFORGE_SITE:-https://dataforge-lang.vercel.app}"
+SITE="${DATAFORGE_SITE:-https://dataforge-lang-phi.vercel.app}"
 
 #: A marca que identifica a linha que ESTE script escreveu no rc do
 #: shell. Sem ela, reinstalar empilha um 'export PATH' a cada vez.
@@ -101,7 +101,7 @@ detectar_sistema() {
         Darwin*)  SISTEMA=macos ;;
         MINGW*|MSYS*|CYGWIN*)
             erro "no Windows, use o PowerShell:
-  irm https://dataforge-lang.vercel.app/instalar.ps1 | iex" ;;
+  irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex" ;;
         *) erro "sistema não reconhecido: $(uname -s)" ;;
     esac
 }
@@ -150,6 +150,64 @@ baixar() {
     fi
 }
 
+# ── Python portátil (sem Python 3.10+ na máquina) ────────────
+
+#: O Python que vem de fora quando a máquina não tem um que sirva: o
+#: python-build-standalone (o mesmo que o 'uv' usa), extraído para
+#: dentro de $PREFIXO. Não pede sudo, não toca no Python do sistema, e
+#: desinstalar continua sendo apagar uma pasta.
+#:
+#: É o caso mais comum, e não um caso de canto: o 'python3' de um Mac
+#: novo é o 3.9, o Windows não traz nenhum, e o Debian mínimo vem sem o
+#: 'python3-venv'. A versão é FIXADA — a mesma URL baixa o mesmo
+#: arquivo amanhã, e uma instalação não muda de Python por acaso.
+PY_TAG="${DATAFORGE_PYTHON_TAG:-20261201}"
+PY_VERSAO="${DATAFORGE_PYTHON_VERSAO:-3.12.16}"
+PY_ORIGEM="https://github.com/astral-sh/python-build-standalone/releases/download"
+
+triplice_do_python() {
+    case "$(uname -m)" in
+        x86_64|amd64)  cpu=x86_64 ;;
+        aarch64|arm64) cpu=aarch64 ;;
+        *) return 1 ;;
+    esac
+    case "$SISTEMA" in
+        macos) echo "$cpu-apple-darwin" ;;
+        linux)
+            # Alpine e outras distros com musl: o build glibc nem abre
+            if ls /lib/ld-musl-* >/dev/null 2>&1 || \
+               (ldd --version 2>&1 | grep -qi musl); then
+                echo "$cpu-unknown-linux-musl"
+            else
+                echo "$cpu-unknown-linux-gnu"
+            fi ;;
+        *) return 1 ;;
+    esac
+}
+
+#: Baixa o Python portátil para $PREFIXO/python e aponta $PYTHON para
+#: ele. Devolve 1 se não houver um para esta máquina.
+python_portatil() {
+    TRIPLICE="$(triplice_do_python)" || return 1
+    URL="$PY_ORIGEM/$PY_TAG/cpython-$PY_VERSAO+$PY_TAG-$TRIPLICE-install_only.tar.gz"
+    info "baixando um Python $PY_VERSAO só para o DataForge ($TRIPLICE)"
+    TEMP_PY="$(mktemp -d)"
+    if ! baixar "$URL" "$TEMP_PY/python.tar.gz" 2>/dev/null; then
+        rm -rf "$TEMP_PY"
+        return 1
+    fi
+    mkdir -p "$PREFIXO"
+    if ! tar -xzf "$TEMP_PY/python.tar.gz" -C "$PREFIXO" 2>/dev/null; then
+        rm -rf "$TEMP_PY" "$PREFIXO/python"
+        return 1
+    fi
+    rm -rf "$TEMP_PY"
+    PYTHON="$PREFIXO/python/bin/python3"
+    versao_ok "$PYTHON" || return 1
+    ok "python portátil: $("$PYTHON" --version 2>&1) em $(curto "$PREFIXO/python")"
+    return 0
+}
+
 # ── Binário pronto (sem Python na máquina) ───────────────────
 
 #: O nome do arquivo publicado no release, por sistema e arquitetura.
@@ -179,9 +237,15 @@ instalar_binario() {
 
     info "baixando o executável $ALVO"
     TEMP="$(mktemp -d)"
+    # A versão pedida, e senão o release mais recente que tenha binário:
+    # nem toda versão publicada no PyPI ganha executáveis no GitHub.
     if ! baixar "$URL" "$TEMP/pacote.tar.gz" 2>/dev/null; then
-        rm -rf "$TEMP"
-        return 1
+        if ! baixar "$REPO/releases/latest/download/$ALVO.tar.gz" \
+                    "$TEMP/pacote.tar.gz" 2>/dev/null; then
+            rm -rf "$TEMP"
+            return 1
+        fi
+        aviso "não há executável da $VERSAO; instalando o do release mais recente"
     fi
 
     if ! tar -xzf "$TEMP/pacote.tar.gz" -C "$TEMP" 2>/dev/null; then
@@ -213,6 +277,33 @@ instalar_binario() {
     return 0
 }
 
+#: Sem um Python que sirva: o portátil, e senão o executável pronto.
+#: Deixa PORTATIL=1 quando o portátil entrou (a instalação segue pela
+#: venv); devolve com PORTATIL=0 quando o executável já terminou tudo.
+usar_python_portatil_ou_binario() {
+    rm -rf "$PREFIXO"
+    mkdir -p "$PREFIXO"
+    if python_portatil; then
+        PORTATIL=1
+        return 0
+    fi
+    aviso "não deu para baixar o Python portátil — tentando o executável pronto"
+    if instalar_binario; then
+        configurar_path
+        despedida_binario
+        PORTATIL=0
+        return 0
+    fi
+    printf "\n"
+    erro "não achei Python $PYTHON_MINIMO ou mais novo, e não consegui baixar
+nem um Python portátil nem o executável para $SISTEMA $(uname -m).
+
+Instale o Python com:
+$(instrucao_python)
+
+Depois rode este instalador de novo."
+}
+
 # ── Instalação ───────────────────────────────────────────────
 
 principal() {
@@ -236,41 +327,47 @@ ARTE
     # O caminho do Python continua sendo o padrao: ele instala em modo
     # editavel, aceita 'pip install' de pacote e e o que esta em uso.
     # O executavel entra quando nao ha Python — ou quando se pede.
-    if [ "${DATAFORGE_BINARIO:-0}" = "1" ] || ! achar_python; then
-        if [ "${DATAFORGE_BINARIO:-0}" != "1" ]; then
-            aviso "não achei Python $PYTHON_MINIMO ou mais novo — tentando o executável"
-        fi
+    PORTATIL=0
+    if [ "${DATAFORGE_BINARIO:-0}" = "1" ]; then
         rm -rf "$PREFIXO"
         mkdir -p "$PREFIXO"
-        if instalar_binario; then
-            configurar_path
-            despedida_binario
-            return 0
-        fi
-        printf "\n"
-        erro "não achei Python $PYTHON_MINIMO ou mais novo, e não há
-executável pronto para $SISTEMA $(uname -m) na versão $VERSAO.
-
-Instale o Python com:
-$(instrucao_python)
-
-Depois rode este instalador de novo."
+        instalar_binario || erro "não há executável pronto para $SISTEMA $(uname -m)"
+        configurar_path
+        despedida_binario
+        return 0
     fi
-    ok "python: $("$PYTHON" --version 2>&1) em $(command -v "$PYTHON")"
+    if [ "${DATAFORGE_PYTHON_PORTATIL:-0}" = "1" ] || ! achar_python; then
+        [ "${DATAFORGE_PYTHON_PORTATIL:-0}" = "1" ] || \
+            aviso "não achei Python $PYTHON_MINIMO ou mais novo nesta máquina"
+        usar_python_portatil_ou_binario
+        [ "$PORTATIL" = "1" ] || return 0
+    else
+        ok "python: $("$PYTHON" --version 2>&1) em $(command -v "$PYTHON")"
+    fi
 
     # venv própria: não mexe no Python do sistema, não precisa de sudo,
     # e desinstalar é apagar uma pasta
     info "instalando em $PREFIXO"
-    if [ -d "$PREFIXO" ]; then
+    if [ "$PORTATIL" = "1" ]; then
+        rm -rf "$PREFIXO/venv" "$PREFIXO/bin"
+    elif [ -d "$PREFIXO" ]; then
         aviso "já existe — substituindo"
         rm -rf "$PREFIXO"
     fi
     mkdir -p "$PREFIXO"
 
     if ! "$PYTHON" -m venv "$PREFIXO/venv" 2>/dev/null; then
-        erro "não consegui criar o ambiente virtual.
-No Debian/Ubuntu falta o pacote:
-  sudo apt install python3-venv"
+        # O Debian e o Ubuntu separam o 'venv' num pacote à parte, que
+        # pede sudo. Em vez de parar, o Python portátil resolve sem ele.
+        if [ "$PORTATIL" = "1" ]; then
+            erro "não consegui criar o ambiente virtual com o Python portátil"
+        fi
+        aviso "o Python desta máquina não cria ambiente virtual (falta o python3-venv)"
+        rm -rf "$PREFIXO/venv"
+        usar_python_portatil_ou_binario
+        [ "$PORTATIL" = "1" ] || return 0
+        "$PYTHON" -m venv "$PREFIXO/venv" 2>/dev/null || \
+            erro "não consegui criar o ambiente virtual"
     fi
     ok "ambiente virtual criado"
 
@@ -300,7 +397,14 @@ aponte DATAFORGE_FONTE para ele."
     fi
 
     info "instalando"
-    "$PIP" install --quiet "$FONTE" || erro "a instalação falhou"
+    # O que o pip escreve vai para um registro: os avisos de empacotamento
+    # do setuptools assustam quem instala e não dizem nada a ele. Se der
+    # errado, o registro aparece inteiro.
+    REGISTRO="$PREFIXO/instalacao.log"
+    if ! "$PIP" install --quiet "$FONTE" >"$REGISTRO" 2>&1; then
+        tail -n 30 "$REGISTRO" >&2
+        erro "a instalação falhou (o registro completo está em $(curto "$REGISTRO"))"
+    fi
     ok "pacote instalado"
     instalar_atalhos
     depois_de_instalar
@@ -363,7 +467,8 @@ depois_de_instalar() {
         configurar_path
     fi
 
-    printf "  ${apagado}documentação: https://dataforge-lang.vercel.app/docs${fim}\n"
+    printf "  ${apagado}documentação: https://dataforge-lang-phi.vercel.app/docs${fim}\n"
+    printf "  ${apagado}atualizar:    dataforge atualizar${fim}\n"
     printf "  ${apagado}desinstalar:  rm -rf %s${fim}\n\n" "$PREFIXO"
 
     if [ "$ABRIR_DOCS" = "1" ]; then
@@ -383,8 +488,9 @@ despedida_binario() {
     # O "comece por" ja saiu de 'configurar_path', que sabe se o PATH
     # precisa de um passo a mais nesta janela. Repetir aqui daria a
     # mesma instrucao duas vezes na mesma tela.
-    printf "\n  ${apagado}documentação: https://dataforge-lang.vercel.app/docs${fim}\n"
+    printf "\n  ${apagado}documentação: https://dataforge-lang-phi.vercel.app/docs${fim}\n"
     printf "  ${apagado}atualizar:    rode este instalador de novo${fim}\n"
+    printf "  ${apagado}atualizar:    dataforge atualizar${fim}\n"
     printf "  ${apagado}desinstalar:  rm -rf %s${fim}\n\n" "$PREFIXO"
     contar_instalacao
 }

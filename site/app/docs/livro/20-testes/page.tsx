@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 20 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 286 do PDF."},
+  {"p": "*Capítulo 20 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 287 do PDF."},
   {"p": "Um teste é um pequeno programa que confere se outro programa faz o que deve. Escrever testes parece trabalho a mais, até o dia em que uma mudança inocente numa ação quebra três outras que dependiam dela, e os testes avisam em dois segundos o que um cliente avisaria em duas semanas. Testes são o que permite **mudar** um programa com confiança. Este capítulo apresenta as formas de testar em DataForge: o `assert`, as ações de teste, as suítes `crucible`, os dublês, as fixtures e a cobertura."},
   {"h2": "O teste mais simples: assert"},
   {"p": "`assert condição, mensagem` falha quando a condição é falsa. Um arquivo com uma série de `assert` já é um teste:"},

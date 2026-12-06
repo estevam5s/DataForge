@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 23 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 321 do PDF."},
+  {"p": "*Capítulo 23 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 322 do PDF."},
   {"p": "Arquivos servem para guardar dados, mas mal servem para **consultá-los**: encontrar os pedidos de um cliente num CSV de um milhão de linhas exige ler o arquivo inteiro, e duas pessoas gravando no mesmo arquivo ao mesmo tempo o corrompem. Um **banco de dados** resolve as duas coisas: guarda os dados em tabelas, responde consultas com índices, e garante que gravações simultâneas não se atropelem."},
   {"p": "Este capítulo usa o **SQLite**, um banco de dados completo que mora num único arquivo e vem junto com o Python: não há servidor para instalar. O módulo `Arcane.Database` dá acesso a ele. No fim, o capítulo mostra como o mesmo código se aplica a PostgreSQL e MySQL."},
   {"h2": "Tabelas, linhas e colunas"},

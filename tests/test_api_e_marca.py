@@ -1468,7 +1468,7 @@ def test_o_metadatabase_e_o_dominio_onde_o_site_vive():
         pytest.skip("o site não está neste checkout")
 
     fonte = open(caminho, encoding="utf-8").read()
-    assert "dataforge-lang.vercel.app" in fonte
+    assert "dataforge-lang-phi.vercel.app" in fonte
     assert "dataforge-lang.dev" not in fonte, (
         "o metadataBase voltou para um domínio que não responde")
 
@@ -1518,7 +1518,7 @@ def test_o_sitemap_construido_nao_tem_url_repetida_nem_rota_morta():
     assert len(urls) == len(set(urls)), "URL repetida no sitemap"
 
     app = os.path.join(raiz, "site", "app")
-    base = "https://dataforge-lang.vercel.app"
+    base = "https://dataforge-lang-phi.vercel.app"
     mortas = []
     for url in urls:
         rota = url[len(base):] or "/"

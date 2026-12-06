@@ -6,7 +6,7 @@ do que existe, onde está, e o que não existe por decisão.
 
 Tudo o que aparece em bloco `dataforge` aqui roda. A referência formal está
 em [REFERENCIA.md §7](REFERENCIA.md#7-blueprints); as páginas com mais
-exemplos estão em [/docs/oop](https://dataforge-lang.vercel.app/docs/oop).
+exemplos estão em [/docs/oop](https://dataforge-lang-phi.vercel.app/docs/oop).
 
 ---
 
@@ -216,7 +216,7 @@ desenha o diagrama de classes (`--diagrama`).
 ## 8. Padrões e arquitetura
 
 Os 23 padrões clássicos e onde cada um mora estão em
-[/docs/oop/padroes](https://dataforge-lang.vercel.app/docs/oop/padroes).
+[/docs/oop/padroes](https://dataforge-lang-phi.vercel.app/docs/oop/padroes).
 Em resumo: Template Method, Strategy, Decorator, Iterator e Adapter são a
 própria linguagem; Singleton, Pool, Builder, Prototype, Flyweight, Proxy,
 Composite, Command, Chain, Specification, State, Memento, Visitor,

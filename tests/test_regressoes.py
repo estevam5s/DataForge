@@ -1259,7 +1259,7 @@ def test_o_site_recusa_tls_velho():
     """A causa do defeito, medida no territorio — e nao presumida."""
     import socket
     import ssl
-    alvo = "dataforge-lang.vercel.app"
+    alvo = "dataforge-lang-phi.vercel.app"
 
     def fala(versao):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -2876,10 +2876,10 @@ def test_o_lock_recusa_gravar_um_registro_local():
             assert json.load(f)["registro"] == "", \
                 "o caminho local entrou no lock"
 
-        lock.gravar("https://dataforge-lang.vercel.app/registry")
+        lock.gravar("https://dataforge-lang-phi.vercel.app/registry")
         with open(caminho, encoding="utf-8") as f:
             assert json.load(f)["registro"] == \
-                "https://dataforge-lang.vercel.app/registry", \
+                "https://dataforge-lang-phi.vercel.app/registry", \
                 "o registro remoto precisa ser preservado"
 
 

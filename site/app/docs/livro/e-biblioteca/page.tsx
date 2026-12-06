@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice E* — do livro [DataForge: a linguagem de programação](/docs/livro), página 613 do PDF."},
+  {"p": "*Apêndice E* — do livro [DataForge: a linguagem de programação](/docs/livro), página 614 do PDF."},
   {"p": "Os 91 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece. A lista sai do catálogo que o próprio DataForge usa para gerar a sua documentação, e os nomes de cada módulo foram lidos do módulo carregado. Para a assinatura e a descrição de cada função, use `dataforge doc <módulo>`."},
   {"h3": "Arcane.API"},
   {"p": "A API do Kiln vista de fora: OpenAPI, coleção do Insomnia e do Postman, curl e a tabela em Markdown — tudo derivado das rotas registradas."},

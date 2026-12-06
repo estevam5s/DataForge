@@ -32,7 +32,7 @@ LABEL org.opencontainers.image.title="DataForge"
 LABEL org.opencontainers.image.description="Linguagem de programação interpretada, com vocabulário próprio"
 LABEL org.opencontainers.image.version="1.1.1"
 LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.documentation="https://dataforge-lang.vercel.app/docs"
+LABEL org.opencontainers.image.documentation="https://dataforge-lang-phi.vercel.app/docs"
 LABEL org.opencontainers.image.source="https://github.com/estevam5s/DataForge"
 
 COPY --from=construcao /instalado /usr/local

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 668 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 669 do PDF."},
   {"p": "Este livro e a linguagem que ele ensina estão vivos: a linguagem recebe correções e recursos novos, e o livro é recomposto a partir dela. A sua leitura pode melhorar os dois."},
   {"h2": "Onde encontrar a linguagem"},
   {"table": {"head": ["Para", "Onde"], "rows": [["a documentação completa, com exemplos que rodam no navegador", "`https://dataforge-lang-phi.vercel.app`"], ["o código-fonte, os exercícios e os projetos", "`https://github.com/estevam5s/DataForge`"], ["instalar pelo gerenciador de pacotes do Python", "`pip install dataforge-lang`"]]}},

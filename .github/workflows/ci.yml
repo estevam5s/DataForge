@@ -327,6 +327,81 @@ jobs:
           n=$(grep -c 'DataForge' "$HOME/.bashrc" || true)
           [ "$n" = "1" ] || { echo "::error::a linha do PATH apareceu $n vezes"; exit 1; }
 
+      - name: sem Python que sirva, o instalador traz um portatil
+        shell: bash
+        run: |
+          export HOME="$(mktemp -d)"; export SHELL=/bin/bash
+          DATAFORGE_PYTHON_PORTATIL=1 DATAFORGE_PREFIX="$HOME/.dataforge" \
+            sh scripts/instalar.sh --local
+          test -x "$HOME/.dataforge/python/bin/python3"
+          "$HOME/.dataforge/bin/dataforge" version
+          echo 'assert 2 ** 10 is 1024' > "$HOME/t.df"
+          "$HOME/.dataforge/bin/dataforge" run "$HOME/t.df"
+          "$HOME/.dataforge/bin/dataforge" atualizar --check
+
+  # ── Linux sem Python: glibc (Debian) e musl (Alpine) ──
+  #
+  # Um contêiner, e não o runner: o runner já traz Python, e o caso que
+  # importa é a máquina que NÃO tem. O Alpine usa musl, e um Python
+  # feito para glibc nem abre lá — é o que confere a escolha do build.
+  instalador-linux-sem-python:
+    name: instalador sem Python (${{ matrix.imagem }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        imagem: ['debian:12-slim', 'alpine:3.20']
+    steps:
+      - uses: actions/checkout@v4
+      - name: instalar e rodar, num sistema sem Python
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "${{ matrix.imagem }}" sh -euc '
+            if command -v apk >/dev/null; then apk add --no-cache curl tar >/dev/null
+            else apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null; fi
+            ! command -v python3 || { echo "a imagem trouxe python3"; exit 1; }
+            cp -r /src /tmp/df && cd /tmp/df
+            SHELL=/bin/sh sh scripts/instalar.sh --local
+            ~/.dataforge/bin/dataforge version
+            echo "assert 2 ** 10 is 1024" > /tmp/t.df
+            ~/.dataforge/bin/dataforge run /tmp/t.df
+            ~/.dataforge/bin/dataforge atualizar --check'
+
+  # ── O instalador do Windows, nos dois PowerShell ──
+  instalador-windows:
+    name: instalador do Windows (${{ matrix.shell }}${{ matrix.portatil && ', Python portatil' || '' }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+        portatil: ['', '1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: instalar desta copia e rodar
+        shell: ${{ matrix.shell }}
+        env:
+          DATAFORGE_PYTHON_PORTATIL: ${{ matrix.portatil }}
+          DATAFORGE_SEM_TELEMETRIA: '1'
+          DATAFORGE_SEM_EDITOR: '1'
+        run: |
+          $env:DATAFORGE_FONTE = (Get-Location).Path
+          $env:DATAFORGE_PREFIX = Join-Path $env:RUNNER_TEMP 'dataforge'
+          & .\scripts\instalar.ps1
+          $df = Join-Path $env:DATAFORGE_PREFIX 'bin\dataforge.cmd'
+          & $df version
+          if ($LASTEXITCODE -ne 0) { throw "dataforge version falhou" }
+          Set-Content -Path t.df -Value 'assert 2 ** 10 is 1024' -Encoding utf8
+          & $df run t.df
+          if ($LASTEXITCODE -ne 0) { throw "o programa nao rodou" }
+          & $df atualizar --check
+          if ($LASTEXITCODE -ne 0) { throw "atualizar --check falhou" }
+          if ($env:DATAFORGE_PYTHON_PORTATIL -and -not (Test-Path (Join-Path $env:DATAFORGE_PREFIX 'python\python.exe'))) {
+            throw "o Python portatil nao foi instalado"
+          }
+
   # ── A imagem Docker constroi e roda ──
   docker:
     name: a imagem constroi e roda

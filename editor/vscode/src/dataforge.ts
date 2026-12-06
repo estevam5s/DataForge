@@ -152,7 +152,7 @@ export async function exigirExecutavel(): Promise<string | null> {
     );
     if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://dataforge-lang.vercel.app/docs/instalacao'),
+        vscode.Uri.parse('https://dataforge-lang-phi.vercel.app/docs/instalacao'),
       );
     } else if (escolha === 'Informar o caminho') {
       vscode.commands.executeCommand(

@@ -6,7 +6,7 @@ cada número significa, e o que pode quebrar entre versões, está em
 `tests/test_estabilidade.py`, não só prometido.
 
 > O histórico completo da 1.0.0, com tudo o que ela reúne, está em
-> [dataforge-lang.vercel.app/docs/versoes](https://dataforge-lang.vercel.app/docs/versoes).
+> [dataforge-lang-phi.vercel.app/docs/versoes](https://dataforge-lang-phi.vercel.app/docs/versoes).
 > Aqui ficam as mudanças **depois** dela, que é o que interessa a quem
 > já tem código escrito.
 
@@ -115,7 +115,7 @@ banco em contêiner que estavam em "Não lançado".
 A 1.1.0 subiu com o README apontando para `site/public/marca-favicon.svg`,
 um caminho **relativo ao repositório**. O PyPI serve a descrição fora
 dele, então a página do pacote mostrava o ícone de imagem quebrada. O
-endereço agora é absoluto (`https://dataforge-lang.vercel.app/marca-256.png`),
+endereço agora é absoluto (`https://dataforge-lang-phi.vercel.app/marca-256.png`),
 e há teste sobre isso.
 
 Uma descrição já publicada não pode ser trocada: o PyPI recusa o
@@ -666,7 +666,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   WebAssembly, e o interpretador inteiro vai junto. A página separa as
   duas frases, porque a diferença aparece no tamanho do artefato.
 - Documentação:
-  [`/docs/abi/superficie`](https://dataforge-lang.vercel.app/docs/abi/superficie),
+  [`/docs/abi/superficie`](https://dataforge-lang-phi.vercel.app/docs/abi/superficie),
   `/compatibilidade`, `/simbolos`, `/docs/alvos/portabilidade`,
   `/docs/alvos/wasm` e o mapa das partes 18 e 19; exercício 265.
 
@@ -716,7 +716,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   prometesse contenção seria usado onde não pode, e a descoberta viria
   por incidente.
 - Documentação:
-  [`/docs/partida/inicio`](https://dataforge-lang.vercel.app/docs/partida/inicio),
+  [`/docs/partida/inicio`](https://dataforge-lang-phi.vercel.app/docs/partida/inicio),
   `/por-thread`, `/pilha`, `/docs/seguranca/capacidade`, o mapa das
   partes 13 e 15, e **o mapa de hardware** (partes 9, 14 e 16 — todas
   "não se aplica", com o porquê de cada uma); exercício 264.
@@ -773,7 +773,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   seria pior, crescer calado esconderia o dimensionamento), **recusa**
   devolver o que não veio dela, e `limpar` solta o lote numa chamada.
 - Documentação:
-  [`/docs/observabilidade/perfil`](https://dataforge-lang.vercel.app/docs/observabilidade/perfil),
+  [`/docs/observabilidade/perfil`](https://dataforge-lang-phi.vercel.app/docs/observabilidade/perfil),
   `/comparar`, `/chamadas`, `/docs/memoria/coletor` e o mapa das partes
   17, 10 e 11; exercício 263.
 
@@ -818,7 +818,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   ganho), `io_uring` (exigiria extensão em C), IOCP (no Windows o
   `selectors` usa `select`, com teto de 512 descritores).
 - Documentação:
-  [`/docs/runtime/laco`](https://dataforge-lang.vercel.app/docs/runtime/laco),
+  [`/docs/runtime/laco`](https://dataforge-lang-phi.vercel.app/docs/runtime/laco),
   `/escalonador`, `/fibras` e o mapa da parte 12; exercício 262.
 
 ### Adicionado — SSA, propagação condicional, e a otimização **medida**
@@ -868,7 +868,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 - Não há LLVM, código de máquina, target triple nem passe em C++, e há
   uma página dizendo isso com o motivo de cada um.
 - Documentação:
-  [`/docs/compilador/ssa`](https://dataforge-lang.vercel.app/docs/compilador/ssa),
+  [`/docs/compilador/ssa`](https://dataforge-lang-phi.vercel.app/docs/compilador/ssa),
   `/otimizacao`, `/backend` e o mapa da parte 8; exercício 261.
 
 ### Adicionado — a arquitetura interna, exposta: HIR, MIR, LIR e `dataforge ir`
@@ -916,13 +916,13 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   segunda lista divergiria no primeiro nó novo.
 - **`Arcane.Compilador`**: as mesmas fases como **dado**, de dentro da
   linguagem — o que permite a um [plugin do
-  `check`](https://dataforge-lang.vercel.app/docs/metaprogramacao/plugins)
+  `check`](https://dataforge-lang-phi.vercel.app/docs/metaprogramacao/plugins)
   perguntar coisas de **fluxo**, e não só de forma. `Arcane.Macro` para
   na árvore.
 - Não há fase de código de máquina, e nada finge que há: `--fase=llvm` é
   recusado com a lista e com o motivo.
 - Documentação:
-  [`/docs/compilador/pipeline`](https://dataforge-lang.vercel.app/docs/compilador/pipeline),
+  [`/docs/compilador/pipeline`](https://dataforge-lang-phi.vercel.app/docs/compilador/pipeline),
   `/hir`, `/mir`, `/analises` e o mapa da parte 7; exercício 260.
 
 ### Adicionado — `Arcane.C`: falar com biblioteca nativa
@@ -956,7 +956,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 - Os dois erros que FFI sempre tem — biblioteca que não abre e símbolo
   que não existe — dizem o nome, onde foi procurado e o caminho de saída
   por sistema operacional, em vez do `OSError: dlopen(…)` cru.
-- Documentação: [`/docs/ffi/c`](https://dataforge-lang.vercel.app/docs/ffi/c),
+- Documentação: [`/docs/ffi/c`](https://dataforge-lang-phi.vercel.app/docs/ffi/c),
   `/ponteiros`, `/callbacks` e o mapa da parte 6; exercício 259.
 
 ### Adicionado — metaprogramação: `comptime`, macros, DSLs e plugins do `check`
@@ -980,7 +980,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   passado por `--plugin=` ou declarado em `forge.toml` (`[check] plugins`).
   O código da regra aparece na mensagem, `// df: permitir <codigo>`
   silencia, e um plugin quebrado vira **diagnóstico** — não traceback.
-- Documentação: [`/docs/metaprogramacao/comptime`](https://dataforge-lang.vercel.app/docs/metaprogramacao/comptime),
+- Documentação: [`/docs/metaprogramacao/comptime`](https://dataforge-lang-phi.vercel.app/docs/metaprogramacao/comptime),
   `/macros`, `/dsl`, `/plugins` e o mapa da parte 5; exercício 258.
 
 ### Adicionado — `Arcane.Stm`, atômicos com CAS e estruturas sem trava
@@ -1002,9 +1002,9 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   encher.
 - **`C.executor(n)`** (pool que fica de pé) e **`C.promessa()`** (o
   resultado que alguém vai cumprir, com falha que chega a quem espera).
-- Documentação: [`/docs/concorrencia/stm`](https://dataforge-lang.vercel.app/docs/concorrencia/stm),
-  [`/docs/concorrencia/sem-trava`](https://dataforge-lang.vercel.app/docs/concorrencia/sem-trava),
-  o mapa em [`/docs/concorrencia/mapa`](https://dataforge-lang.vercel.app/docs/concorrencia/mapa)
+- Documentação: [`/docs/concorrencia/stm`](https://dataforge-lang-phi.vercel.app/docs/concorrencia/stm),
+  [`/docs/concorrencia/sem-trava`](https://dataforge-lang-phi.vercel.app/docs/concorrencia/sem-trava),
+  o mapa em [`/docs/concorrencia/mapa`](https://dataforge-lang-phi.vercel.app/docs/concorrencia/mapa)
   e o exercício 257.
 
 ### Adicionado — `Arcane.Posse`: posse, empréstimo e liberação determinística
@@ -1028,8 +1028,8 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 - Quem solta, solta o que possuía (*drop glue*).
 - **`Mem.layout` e `Mem.comparar_layout`**: o custo de um objeto,
   medido em objetos de verdade — `slots` contra dicionário.
-- Documentação: [`/docs/memoria/posse`](https://dataforge-lang.vercel.app/docs/memoria/posse),
-  [`/docs/memoria/layout`](https://dataforge-lang.vercel.app/docs/memoria/layout)
+- Documentação: [`/docs/memoria/posse`](https://dataforge-lang-phi.vercel.app/docs/memoria/posse),
+  [`/docs/memoria/layout`](https://dataforge-lang-phi.vercel.app/docs/memoria/layout)
   e o exercício 256.
 
 ### Adicionado — `Arcane.Resultado` e `Arcane.Tipos`
@@ -1049,8 +1049,8 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   erro de sempre), `forma` — a forma **estrutural** de um valor
   (`Cluster<Integer>`, `Tuple<Integer, String>`) — e `campos`, que dá os
   campos de um record, instância ou vault com o tipo de cada um.
-- Documentação: [`/docs/tipos/resultado`](https://dataforge-lang.vercel.app/docs/tipos/resultado),
-  [`/docs/tipos/reflexao`](https://dataforge-lang.vercel.app/docs/tipos/reflexao)
+- Documentação: [`/docs/tipos/resultado`](https://dataforge-lang-phi.vercel.app/docs/tipos/resultado),
+  [`/docs/tipos/reflexao`](https://dataforge-lang-phi.vercel.app/docs/tipos/reflexao)
   e o exercício 255.
 
 ### Adicionado — tuplas
@@ -1068,8 +1068,8 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 - `Tuple` e `Frozen` são coisas diferentes, e continuam sendo: `Frozen` é
   um `Cluster` congelado, `Tuple` é uma forma. `freeze([1, 2])` segue
   respondendo `Frozen`.
-- Documentação: [`/docs/tipos/tuplas`](https://dataforge-lang.vercel.app/docs/tipos/tuplas),
-  a visão geral em [`/docs/tipos/visao-geral`](https://dataforge-lang.vercel.app/docs/tipos/visao-geral),
+- Documentação: [`/docs/tipos/tuplas`](https://dataforge-lang-phi.vercel.app/docs/tipos/tuplas),
+  a visão geral em [`/docs/tipos/visao-geral`](https://dataforge-lang-phi.vercel.app/docs/tipos/visao-geral),
   `doc/REFERENCIA.md` §3.3 e o exercício 254.
 
 ### Adicionado — generics no resto do sistema de tipos
@@ -1089,8 +1089,8 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 - **Tipo associado e constante associada** em trait: `type Item := Any` e
   `steady LIMITE := 3`. Quem implementa preenche o tipo, e ele vale como
   anotação (`-> Item`) e como membro (`Fila.Item`).
-- Documentação: [`/docs/tipos/genericos`](https://dataforge-lang.vercel.app/docs/tipos/genericos),
-  [`/docs/tipos/traits`](https://dataforge-lang.vercel.app/docs/tipos/traits),
+- Documentação: [`/docs/tipos/genericos`](https://dataforge-lang-phi.vercel.app/docs/tipos/genericos),
+  [`/docs/tipos/traits`](https://dataforge-lang-phi.vercel.app/docs/tipos/traits),
   `doc/REFERENCIA.md` §7.4 e o exercício 253.
 
 ### Corrigido
@@ -1123,7 +1123,7 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   `T.Positivo`.
 - `type`, `opaque` e `where` são **contextuais**: `type := 3` continua
   valendo. O editor, o site e o LSP as conhecem.
-- Documentação: [`/docs/tipos-nomeados`](https://dataforge-lang.vercel.app/docs/tipos-nomeados),
+- Documentação: [`/docs/tipos-nomeados`](https://dataforge-lang-phi.vercel.app/docs/tipos-nomeados),
   `doc/REFERENCIA.md` §3.3 e o exercício 252.
 
 ### Adicionado — a sessão da Vitrine entre processos
@@ -1874,14 +1874,14 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
   `ndarray` continua um `ndarray`, e por isso `a * 2` é a conta
   vetorizada do numpy, e não um laço. `Arcane.Ponte` responde se um
   pacote existe, explora o que ele oferece e converte quando se pede.
-  ([`/docs/tecnicas/ponte`](https://dataforge-lang.vercel.app/docs/tecnicas/ponte))
+  ([`/docs/tecnicas/ponte`](https://dataforge-lang-phi.vercel.app/docs/tecnicas/ponte))
 
 - **`Arcane.Decimal`** — número exato, para quando `0.1 + 0.2` precisa
   dar `0.3`. Arredonda meio-para-cima (contábil, não bancário), e
   `Decimal.repartir` divide sem perder centavo. Misturar `Decimal` com
   `Float` numa conta é **recusado**, para que a garantia não se perca em
   silêncio.
-  ([`/docs/tecnicas/decimal`](https://dataforge-lang.vercel.app/docs/tecnicas/decimal))
+  ([`/docs/tecnicas/decimal`](https://dataforge-lang-phi.vercel.app/docs/tecnicas/decimal))
 
 - **Chamada de cauda** — `yield f(…)` onde `f` é a própria ação virou um
   salto: um quadro em vez de mil. Um milhão de chamadas recursivas onde
@@ -1983,4 +1983,4 @@ Primeira versão publicada no **PyPI**: `pip install dataforge-lang`.
 
 A primeira versão pública. O histórico completo, com tudo o que ela
 reúne, está em
-[dataforge-lang.vercel.app/docs/versoes](https://dataforge-lang.vercel.app/docs/versoes).
+[dataforge-lang-phi.vercel.app/docs/versoes](https://dataforge-lang-phi.vercel.app/docs/versoes).

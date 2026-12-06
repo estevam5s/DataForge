@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { REPO } from './Redes';
 import { Icone } from './IconesDocs';
 
-const SITE = 'https://dataforge-lang.vercel.app';
+const SITE = 'https://dataforge-lang-phi.vercel.app';
 
 /**
  * O que se faz COM a página, e não dentro dela: copiar o endereço e

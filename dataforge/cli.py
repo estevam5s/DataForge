@@ -390,6 +390,21 @@ GRUPOS = [
             opcoes=[("--global", "escolhe para a maquina, e nao para o projeto")],
             apelidos=("switch",),
             veja=("versions", "upgrade")),
+        Cmd("atualizar", "dataforge atualizar [versao]",
+            "Atualiza a linguagem, do jeito que ela foi instalada",
+            "Descobre como este DataForge foi instalado — pelo instalador\n"
+            "do site, pelo pip, pelo pipx ou como executavel — e atualiza\n"
+            "pelo mesmo caminho. Usar o caminho errado deixaria duas copias,\n"
+            "com o 'dataforge' do PATH apontando para a velha.\n"
+            "\nA versao mais nova vem do PyPI. No Windows a troca roda num\n"
+            "processo a parte, porque um .exe em uso nao se substitui.",
+            apelidos=("self-update",),
+            exemplos=[("dataforge atualizar", "a mais nova publicada"),
+                      ("dataforge atualizar --check", "so diz o que faria"),
+                      ("dataforge atualizar 1.1.0 --voltar", "volta a uma versao anterior")],
+            opcoes=[("--check", "mostra a versao e o comando, sem executar"),
+                    ("--voltar", "aceita instalar uma versao mais velha")],
+            veja=("upgrade", "version")),
         Cmd("upgrade", "dataforge upgrade [versao]",
             "Instala uma versao AO LADO da atual",
             "Sem versao, pergunta ao site qual e a mais nova. A instalacao\n"
@@ -949,7 +964,7 @@ def ajuda_geral():
     linhas.append(f"      dataforge init meu-app     cria um projeto")
     linhas.append(f"      dataforge repl             experimenta a linguagem")
     linhas.append(f"      dataforge help run         ajuda de um comando\n")
-    linhas.append(color("  documentacao: https://dataforge-lang.vercel.app/docs",
+    linhas.append(color("  documentacao: https://dataforge-lang-phi.vercel.app/docs",
                         "0;90"))
     return "\n".join(linhas)
 
@@ -2143,7 +2158,7 @@ def login_command(token=None):
     if not token:
         print(color("Cole o token de publicacao.", "1;36"))
         print(color("  Ele e criado em "
-                    "https://dataforge-lang.vercel.app/painel/tokens",
+                    "https://dataforge-lang-phi.vercel.app/painel/tokens",
                     "0;90"))
         print(color("  e aparece UMA vez so — depois disso, so o hash "
                     "dele existe.", "0;90"))
@@ -4564,7 +4579,7 @@ def explain_command(codigo):
             print(f"      {linha}")
     if dados.get('doc'):
         print()
-        print(color(f"  doc: https://dataforge-lang.vercel.app/docs/"
+        print(color(f"  doc: https://dataforge-lang-phi.vercel.app/docs/"
                     f"{dados['doc']}", "0;90"))
     print()
 
@@ -5720,6 +5735,12 @@ def main():
 
     elif command in ('use', 'switch'):
         sys.exit(use_command(args[1] if len(args) > 1 else None, flags))
+
+    elif command in ('atualizar', 'self-update'):
+        from .atualizar import executar as _atualizar
+        alvo = args[1] if len(args) > 1 else None
+        sys.exit(_atualizar(alvo, so_mostrar="--check" in flags,
+                            voltar="--voltar" in flags))
 
     elif command == 'upgrade':
         sys.exit(upgrade_command(args[1] if len(args) > 1 else None, flags))

@@ -42,6 +42,6 @@ torna um pipeline reexecutável.
 
 ## Para ler depois
 
-- [O Quadro](https://dataforge-lang.vercel.app/docs/dados/quadro)
-- [Os verbos do pipeline](https://dataforge-lang.vercel.app/docs/dados/verbos)
-- [O mapa do ecossistema de dados](https://dataforge-lang.vercel.app/docs/dados/mapa)
+- [O Quadro](https://dataforge-lang-phi.vercel.app/docs/dados/quadro)
+- [Os verbos do pipeline](https://dataforge-lang-phi.vercel.app/docs/dados/verbos)
+- [O mapa do ecossistema de dados](https://dataforge-lang-phi.vercel.app/docs/dados/mapa)

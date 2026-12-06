@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 3 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 61 do PDF."},
+  {"p": "*Capítulo 3 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 62 do PDF."},
   {"p": "Um programa manipula **valores**: números, textos, respostas de sim ou não, listas. Para manipular um valor, quase sempre é preciso dar um nome a ele, e um nome ligado a um valor é uma **variável**. Este capítulo apresenta os valores básicos do DataForge, o tipo de cada um, como dar e mudar nomes, e como converter um tipo em outro."},
   {"h2": "Valores e tipos"},
   {"p": "Todo valor tem um **tipo**, e o tipo decide o que se pode fazer com ele. Somar dois números faz sentido; somar dois \"sim\" não. A função embutida `typeof` diz o tipo de qualquer valor:"},

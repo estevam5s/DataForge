@@ -23,7 +23,7 @@ const blocos: Bloco[] = [
   {"p": "Há três caminhos, e todos chegam ao mesmo lugar."},
   {"p": "**macOS e Linux, pelo instalador.** Um comando baixa o instalador e o executa:"},
   { code: `$ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
-  {"p": "O instalador cria um ambiente próprio em `~/.dataforge`, sem tocar no Python do sistema e sem pedir senha de administrador, e põe o comando `dataforge` no seu caminho. Se você prefere ler um script antes de executá-lo (e é um bom hábito), baixe primeiro e rode depois:"},
+  {"p": "O instalador cria um ambiente próprio em `~/.dataforge`, sem tocar no Python do sistema e sem pedir senha de administrador, e põe o comando `dataforge` no seu caminho. Ele precisa de um Python 3.10 ou mais novo; se a máquina não tiver um — o `python3` de um Mac novo é o 3.9, e o Windows não traz nenhum —, o instalador baixa um Python só para o DataForge, dentro da mesma pasta. Você não precisa instalar nada antes. Se você prefere ler um script antes de executá-lo (e é um bom hábito), baixe primeiro e rode depois:"},
   { code: `$ curl -fsSL -o instalar.sh \\
     https://dataforge-lang-phi.vercel.app/instalar.sh
 $ less instalar.sh
@@ -40,6 +40,14 @@ $ irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex`, lang: 'bash' },
 DataForge v1.1.1
 Python 3.13.9 ...`, lang: 'text' },
   {"p": "A primeira linha é a versão da linguagem; a segunda, a do Python sobre o qual ela roda, que varia de máquina para máquina."},
+  {"h2": "Atualizando"},
+  {"p": "Quando sair uma versão nova da linguagem, um comando a atualiza, no macOS, no Linux e no Windows:"},
+  { code: `$ dataforge atualizar
+  instalada:  1.1.1  (pelo instalador do site)
+  publicada:  1.2.0
+  atualizando para a 1.2.0…
+  ✓ DataForge 1.2.0`, lang: 'text' },
+  {"p": "O comando descobre **como** a linguagem foi instalada — pelo instalador, pelo `pip`, pelo `pipx` ou como executável — e atualiza pelo mesmo caminho. `dataforge atualizar --check` só mostra a versão publicada e o que faria, sem mudar nada. No Windows, a troca roda num processo à parte, porque um programa em execução não pode substituir o próprio arquivo."},
   {"callout": {"tipo": "nota", "titulo": "Cuidado com instalações antigas", "texto": "Se você instalou o DataForge mais de uma vez, por caminhos diferentes, pode haver duas versões no computador, e o terminal pode encontrar a errada. Um sintoma típico é um erro de sintaxe num recurso que o livro diz que existe. `dataforge --version` mostra qual está sendo usada, e `which dataforge` (ou `Get-Command dataforge` no Windows) mostra onde ela mora."}},
   {"h2": "O primeiro programa"},
   {"p": "Crie uma pasta para os exercícios do livro, entre nela, e crie um arquivo chamado `ola.df` com qualquer editor de texto:"},
@@ -157,7 +165,7 @@ out $"Daqui a dez anos você terá {idade + 10} anos."`, lang: 'df' },
   {"cards": [{"title": "← Capítulo 1", "desc": "O que é uma linguagem de programação", "href": "/docs/livro/01-linguagens"}, {"title": "Capítulo 3 →", "desc": "Valores, tipos e variáveis", "href": "/docs/livro/03-valores-e-variaveis"}]},
 ];
 
-const headings = [{ id: 'o-terminal', text: "O terminal", level: 2 as const }, { id: 'instalando', text: "Instalando", level: 2 as const }, { id: 'o-primeiro-programa', text: "O primeiro programa", level: 2 as const }, { id: 'anatomia-de-um-programa', text: "Anatomia de um programa", level: 2 as const }, { id: 'erros-o-primeiro-contato', text: "Erros: o primeiro contato", level: 2 as const }, { id: 'conferir-antes-de-rodar', text: "Conferir antes de rodar", level: 2 as const }, { id: 'o-console-interativo', text: "O console interativo", level: 2 as const }, { id: 'o-editor', text: "O editor", level: 2 as const }, { id: 'um-projeto', text: "Um projeto", level: 2 as const }, { id: 'os-comandos-que-voce-vai-usar', text: "Os comandos que você vai usar", level: 2 as const }, { id: 'na-pratica-um-programa-que-conversa', text: "Na prática: um programa que conversa", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
+const headings = [{ id: 'o-terminal', text: "O terminal", level: 2 as const }, { id: 'instalando', text: "Instalando", level: 2 as const }, { id: 'atualizando', text: "Atualizando", level: 2 as const }, { id: 'o-primeiro-programa', text: "O primeiro programa", level: 2 as const }, { id: 'anatomia-de-um-programa', text: "Anatomia de um programa", level: 2 as const }, { id: 'erros-o-primeiro-contato', text: "Erros: o primeiro contato", level: 2 as const }, { id: 'conferir-antes-de-rodar', text: "Conferir antes de rodar", level: 2 as const }, { id: 'o-console-interativo', text: "O console interativo", level: 2 as const }, { id: 'o-editor', text: "O editor", level: 2 as const }, { id: 'um-projeto', text: "Um projeto", level: 2 as const }, { id: 'os-comandos-que-voce-vai-usar', text: "Os comandos que você vai usar", level: 2 as const }, { id: 'na-pratica-um-programa-que-conversa', text: "Na prática: um programa que conversa", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
 
 export default function Pagina() {
   return (

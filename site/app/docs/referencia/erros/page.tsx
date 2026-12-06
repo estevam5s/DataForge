@@ -21,7 +21,7 @@ const blocos: Bloco[] = [
   │
   = nota: the vault has 1 key: "nome"
   = dica: use  valor ?? padrao, ou vault.has(chave) antes de ler
-  = doc:  https://dataforge-lang.vercel.app/docs/colecoes`, lang: 'text' },
+  = doc:  https://dataforge-lang-phi.vercel.app/docs/colecoes`, lang: 'text' },
   {"table": {"head": ["Parte", "O que traz"], "rows": [["`erro[DF0601]`", "o código, para procurar"], ["`┌─ arquivo:linha:coluna`", "onde"], ["O trecho", "duas linhas de contexto, com a que falhou destacada"], ["`^^^^` e o rótulo", "o que exatamente falhou"], ["`nota:`", "contexto que ajuda a entender"], ["`dica:`", "o que fazer"], ["`doc:`", "a página que trata do assunto"]]}},
   {"p": "A separação entre **nota** e **dica** é deliberada: a mensagem diz o que houve, a dica diz o que fazer. Misturar as duas produz textos longos que ninguém lê."},
   {"h2": "As famílias"},

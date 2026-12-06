@@ -41,4 +41,4 @@ injeção, e ele está fechado pelo mesmo motivo.
 ## Relacionados
 
 - [202 — Construtor de consultas](202_construtor_de_consultas.md)
-- [Segurança](https://dataforge-lang.vercel.app/docs/seguranca)
+- [Segurança](https://dataforge-lang-phi.vercel.app/docs/seguranca)

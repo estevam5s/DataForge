@@ -4,7 +4,7 @@
  "capitulos": 38,
  "apendices": 8,
  "programas_executados": 686,
- "paginas": 670,
+ "paginas": 671,
  "partes": [
   {
    "parte": "Abertura",
@@ -88,7 +88,7 @@
      "rotulo": "Capítulo 3",
      "titulo": "Valores, tipos e variáveis",
      "executados": 27,
-     "pagina": 61
+     "pagina": 62
     },
     {
      "nome": "04-operadores",
@@ -96,7 +96,7 @@
      "rotulo": "Capítulo 4",
      "titulo": "Operadores e expressões",
      "executados": 24,
-     "pagina": 75
+     "pagina": 76
     },
     {
      "nome": "05-texto",
@@ -104,7 +104,7 @@
      "rotulo": "Capítulo 5",
      "titulo": "Texto",
      "executados": 29,
-     "pagina": 89
+     "pagina": 90
     },
     {
      "nome": "06-decisoes",
@@ -112,7 +112,7 @@
      "rotulo": "Capítulo 6",
      "titulo": "Decisões",
      "executados": 18,
-     "pagina": 104
+     "pagina": 105
     },
     {
      "nome": "07-lacos",
@@ -120,7 +120,7 @@
      "rotulo": "Capítulo 7",
      "titulo": "Repetição",
      "executados": 24,
-     "pagina": 115
+     "pagina": 116
     },
     {
      "nome": "08-colecoes",
@@ -128,7 +128,7 @@
      "rotulo": "Capítulo 8",
      "titulo": "Coleções",
      "executados": 33,
-     "pagina": 128
+     "pagina": 129
     },
     {
      "nome": "09-acoes",
@@ -136,7 +136,7 @@
      "rotulo": "Capítulo 9",
      "titulo": "Ações",
      "executados": 26,
-     "pagina": 144
+     "pagina": 145
     },
     {
      "nome": "10-erros",
@@ -144,7 +144,7 @@
      "rotulo": "Capítulo 10",
      "titulo": "Erros",
      "executados": 15,
-     "pagina": 161
+     "pagina": 162
     }
    ]
   },
@@ -159,7 +159,7 @@
      "rotulo": "Capítulo 11",
      "titulo": "Records e enums",
      "executados": 19,
-     "pagina": 176
+     "pagina": 177
     },
     {
      "nome": "12-pattern-matching",
@@ -167,7 +167,7 @@
      "rotulo": "Capítulo 12",
      "titulo": "Casamento de padrões",
      "executados": 13,
-     "pagina": 190
+     "pagina": 191
     },
     {
      "nome": "13-blueprints",
@@ -175,7 +175,7 @@
      "rotulo": "Capítulo 13",
      "titulo": "Blueprints: objetos e classes",
      "executados": 19,
-     "pagina": 202
+     "pagina": 203
     },
     {
      "nome": "14-oop-avancada",
@@ -183,7 +183,7 @@
      "rotulo": "Capítulo 14",
      "titulo": "Orientação a objetos avançada",
      "executados": 13,
-     "pagina": 218
+     "pagina": 219
     },
     {
      "nome": "15-tipos",
@@ -191,7 +191,7 @@
      "rotulo": "Capítulo 15",
      "titulo": "O sistema de tipos",
      "executados": 16,
-     "pagina": 231
+     "pagina": 232
     },
     {
      "nome": "16-funcional",
@@ -199,7 +199,7 @@
      "rotulo": "Capítulo 16",
      "titulo": "Pipelines e programação funcional",
      "executados": 12,
-     "pagina": 244
+     "pagina": 245
     },
     {
      "nome": "17-generators",
@@ -207,7 +207,7 @@
      "rotulo": "Capítulo 17",
      "titulo": "Sequências preguiçosas",
      "executados": 10,
-     "pagina": 254
+     "pagina": 255
     },
     {
      "nome": "18-modulos",
@@ -215,7 +215,7 @@
      "rotulo": "Capítulo 18",
      "titulo": "Módulos e pacotes",
      "executados": 11,
-     "pagina": 263
+     "pagina": 264
     }
    ]
   },
@@ -230,7 +230,7 @@
      "rotulo": "Capítulo 19",
      "titulo": "O analisador, o formatador e o linter",
      "executados": 10,
-     "pagina": 275
+     "pagina": 276
     },
     {
      "nome": "20-testes",
@@ -238,7 +238,7 @@
      "rotulo": "Capítulo 20",
      "titulo": "Testes",
      "executados": 10,
-     "pagina": 286
+     "pagina": 287
     },
     {
      "nome": "21-depuracao-e-desempenho",
@@ -246,7 +246,7 @@
      "rotulo": "Capítulo 21",
      "titulo": "Depuração e desempenho",
      "executados": 7,
-     "pagina": 298
+     "pagina": 299
     }
    ]
   },
@@ -261,7 +261,7 @@
      "rotulo": "Capítulo 22",
      "titulo": "Arquivos, CSV, JSON e datas",
      "executados": 15,
-     "pagina": 309
+     "pagina": 310
     },
     {
      "nome": "23-banco-de-dados",
@@ -269,7 +269,7 @@
      "rotulo": "Capítulo 23",
      "titulo": "Banco de dados",
      "executados": 12,
-     "pagina": 321
+     "pagina": 322
     },
     {
      "nome": "24-quadro",
@@ -277,7 +277,7 @@
      "rotulo": "Capítulo 24",
      "titulo": "Tabelas de dados: o Quadro",
      "executados": 17,
-     "pagina": 334
+     "pagina": 335
     },
     {
      "nome": "25-concorrencia",
@@ -285,7 +285,7 @@
      "rotulo": "Capítulo 25",
      "titulo": "Concorrência e paralelismo",
      "executados": 9,
-     "pagina": 351
+     "pagina": 352
     },
     {
      "nome": "26-kiln",
@@ -293,7 +293,7 @@
      "rotulo": "Capítulo 26",
      "titulo": "Web com o Kiln",
      "executados": 7,
-     "pagina": 362
+     "pagina": 363
     },
     {
      "nome": "27-vitrine",
@@ -301,7 +301,7 @@
      "rotulo": "Capítulo 27",
      "titulo": "Painéis de dados com a Vitrine",
      "executados": 7,
-     "pagina": 374
+     "pagina": 375
     },
     {
      "nome": "28-interop",
@@ -309,7 +309,7 @@
      "rotulo": "Capítulo 28",
      "titulo": "Conversando com outras linguagens",
      "executados": 7,
-     "pagina": 387
+     "pagina": 388
     },
     {
      "nome": "29-seguranca",
@@ -317,7 +317,7 @@
      "rotulo": "Capítulo 29",
      "titulo": "Segurança",
      "executados": 12,
-     "pagina": 399
+     "pagina": 400
     }
    ]
   },
@@ -332,7 +332,7 @@
      "rotulo": "Capítulo 30",
      "titulo": "Matemática no computador",
      "executados": 24,
-     "pagina": 411
+     "pagina": 412
     },
     {
      "nome": "31-calculo-numerico",
@@ -340,7 +340,7 @@
      "rotulo": "Capítulo 31",
      "titulo": "Cálculo numérico",
      "executados": 13,
-     "pagina": 425
+     "pagina": 426
     },
     {
      "nome": "32-algebra-linear",
@@ -348,7 +348,7 @@
      "rotulo": "Capítulo 32",
      "titulo": "Álgebra linear",
      "executados": 12,
-     "pagina": 438
+     "pagina": 439
     },
     {
      "nome": "33-estatistica",
@@ -356,7 +356,7 @@
      "rotulo": "Capítulo 33",
      "titulo": "Estatística e probabilidade",
      "executados": 16,
-     "pagina": 450
+     "pagina": 451
     },
     {
      "nome": "34-analise-de-dados",
@@ -364,7 +364,7 @@
      "rotulo": "Capítulo 34",
      "titulo": "Análise de dados: um estudo de caso",
      "executados": 13,
-     "pagina": 465
+     "pagina": 466
     },
     {
      "nome": "35-engenharia-de-dados",
@@ -372,7 +372,7 @@
      "rotulo": "Capítulo 35",
      "titulo": "Engenharia de dados",
      "executados": 8,
-     "pagina": 485
+     "pagina": 486
     },
     {
      "nome": "36-aprendizado-de-maquina",
@@ -380,7 +380,7 @@
      "rotulo": "Capítulo 36",
      "titulo": "Aprendizado de máquina",
      "executados": 12,
-     "pagina": 499
+     "pagina": 500
     }
    ]
   },
@@ -395,7 +395,7 @@
      "rotulo": "Capítulo 37",
      "titulo": "Por dentro do interpretador",
      "executados": 8,
-     "pagina": 516
+     "pagina": 517
     },
     {
      "nome": "38-projeto-final",
@@ -403,7 +403,7 @@
      "rotulo": "Capítulo 38",
      "titulo": "Projeto final: um sistema completo",
      "executados": 5,
-     "pagina": 531
+     "pagina": 532
     }
    ]
   },
@@ -418,7 +418,7 @@
      "rotulo": "Apêndice A",
      "titulo": "Palavras da linguagem",
      "executados": 113,
-     "pagina": 546
+     "pagina": 547
     },
     {
      "nome": "b-gramatica",
@@ -426,7 +426,7 @@
      "rotulo": "Apêndice B",
      "titulo": "Gramática",
      "executados": 0,
-     "pagina": 585
+     "pagina": 586
     },
     {
      "nome": "c-armadilhas",
@@ -434,7 +434,7 @@
      "rotulo": "Apêndice C",
      "titulo": "Armadilhas",
      "executados": 19,
-     "pagina": 591
+     "pagina": 592
     },
     {
      "nome": "d-embutidas",
@@ -442,7 +442,7 @@
      "rotulo": "Apêndice D",
      "titulo": "Funções embutidas",
      "executados": 0,
-     "pagina": 601
+     "pagina": 602
     },
     {
      "nome": "e-biblioteca",
@@ -450,7 +450,7 @@
      "rotulo": "Apêndice E",
      "titulo": "A biblioteca padrão",
      "executados": 0,
-     "pagina": 613
+     "pagina": 614
     },
     {
      "nome": "f-cli",
@@ -458,7 +458,7 @@
      "rotulo": "Apêndice F",
      "titulo": "A linha de comando",
      "executados": 0,
-     "pagina": 643
+     "pagina": 644
     },
     {
      "nome": "g-sobre-a-linguagem",
@@ -466,7 +466,7 @@
      "rotulo": "Apêndice G",
      "titulo": "Sobre a linguagem",
      "executados": 2,
-     "pagina": 650
+     "pagina": 651
     },
     {
      "nome": "h-glossario",
@@ -474,7 +474,7 @@
      "rotulo": "Apêndice H",
      "titulo": "Glossário",
      "executados": 0,
-     "pagina": 655
+     "pagina": 656
     }
    ]
   },
@@ -489,7 +489,7 @@
      "rotulo": "Encerramento",
      "titulo": "Sobre o autor",
      "executados": 0,
-     "pagina": 667
+     "pagina": 668
     },
     {
      "nome": "z2-contato",
@@ -497,7 +497,7 @@
      "rotulo": "Encerramento",
      "titulo": "Como entrar em contato",
      "executados": 0,
-     "pagina": 668
+     "pagina": 669
     }
    ]
   }

@@ -476,7 +476,7 @@ def test_divisao_por_zero_ensina_a_guardar():
 
 def test_erro_aponta_para_a_documentacao():
     r = render_de('out [1][9]\n')
-    assert "dataforge-lang.vercel.app/docs" in r
+    assert "dataforge-lang-phi.vercel.app/docs" in r
 
 
 def test_steady_reatribuida_explica():

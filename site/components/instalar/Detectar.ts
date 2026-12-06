@@ -61,18 +61,18 @@ export const NOMES: Record<Sistema, string> = {
 export const COMANDOS: Record<Sistema, { shell: string; comando: string }> = {
   macos: {
     shell: 'Terminal',
-    comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
+    comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh',
   },
   linux: {
     shell: 'Terminal',
-    comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
+    comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh',
   },
   windows: {
     shell: 'PowerShell',
-    comando: '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex',
+    comando: '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex',
   },
   desconhecido: {
     shell: 'Terminal',
-    comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh',
+    comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh',
   },
 };

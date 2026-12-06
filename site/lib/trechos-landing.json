@@ -55,7 +55,7 @@
    "comando": "dataforge run relatorio.df",
    "arquivo": "relatorio.df",
    "entrada": "action media(itens):\n    soma := 0\n    cycle n in itens:\n        soma += n\n    yield soma / len(itens)\n\naction resumo(vendas):\n    yield media(vendas)\n\nout resumo([])",
-   "saida": "\nerro[DF0202]: Divisão por zero.\n  ┌─ relatorio.df:5:11\n  │\n3 │     cycle n in itens:\n4 │         soma += n\n5 │     yield soma / len(itens)\n  │           ^\n6 │ \n7 │ action resumo(vendas):\n  │\n  = nota: o lado direito resultou em 0\n  = dica: proteja o divisor antes:\n  =           given divisor isnt 0:\n  =               out a / divisor\n  = doc: https://dataforge-lang.vercel.app/docs/operadores\n\n  pilha de chamadas (mais recente primeiro):\n    em media                          relatorio.df:8\n    em resumo                         relatorio.df:10",
+   "saida": "\nerro[DF0202]: Divisão por zero.\n  ┌─ relatorio.df:5:11\n  │\n3 │     cycle n in itens:\n4 │         soma += n\n5 │     yield soma / len(itens)\n  │           ^\n6 │ \n7 │ action resumo(vendas):\n  │\n  = nota: o lado direito resultou em 0\n  = dica: proteja o divisor antes:\n  =           given divisor isnt 0:\n  =               out a / divisor\n  = doc: https://dataforge-lang-phi.vercel.app/docs/operadores\n\n  pilha de chamadas (mais recente primeiro):\n    em media                          relatorio.df:8\n    em resumo                         relatorio.df:10",
    "codigo_de_saida": 1
   },
   {
@@ -65,7 +65,7 @@
    "comando": "dataforge test soma_test.df",
    "arquivo": "soma_test.df",
    "entrada": "action somar(a, b):\n    yield a + b\n\naction test_soma_simples():\n    assert somar(2, 3) is 5\n\naction test_soma_negativa():\n    assert somar(-2, -3) is -5\n\naction test_falha_de_proposito():\n    assert somar(2, 2) is 5, \"2 + 2 deveria ser 5?\"",
-   "saida": "✗ soma_test.df (2/3)\n    FALHOU test_falha_de_proposito\n      2 + 2 deveria ser 5?\n      em soma_test.df:11\n\n2 passaram, 1 falharam em 1 arquivo(s) — 0.05s",
+   "saida": "✗ soma_test.df (2/3)\n    FALHOU test_falha_de_proposito\n      2 + 2 deveria ser 5?\n      em soma_test.df:11\n\n2 passaram, 1 falharam em 1 arquivo(s) — 0.06s",
    "codigo_de_saida": 1
   },
   {

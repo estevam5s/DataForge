@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 14 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 218 do PDF."},
+  {"p": "*Capítulo 14 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 219 do PDF."},
   {"p": "O capítulo anterior cobriu o que se usa todos os dias. Este cobre o que se usa quando um sistema cresce e passa a ter várias pessoas mexendo nele: **contratos** que tornam explícito o que cada método promete, modificadores que impedem usos errados, sobrecarga, extensão de blueprints existentes, reflexão e metaclasses. Cada recurso aqui existe para que um erro de projeto apareça como mensagem, e não como defeito em produção."},
   {"h2": "Design por contrato"},
   {"p": "Um método tem, implicitamente, três tipos de acordo com quem o usa:"},

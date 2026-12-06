@@ -278,7 +278,7 @@ out chegou["host"], chegou["dados"]
 
  {"h2": "DNS"},
  cod("""
-out Rede.resolver("dataforge-lang.vercel.app")
+out Rede.resolver("dataforge-lang-phi.vercel.app")
 // [{ip: 76.76.21.21, versao: 4}, …]
 
 out Rede.nome_de("8.8.8.8")      // dns.google
@@ -330,10 +330,10 @@ Rede.servir(atender, porta := 443,
  cod("""
 adopt Arcane.Rede as Rede
 
-ficha := Rede.certificado_de("dataforge-lang.vercel.app")
+ficha := Rede.certificado_de("dataforge-lang-phi.vercel.app")
 out ficha["emissor"], ficha["valido_ate"], ficha["nomes"]
 
-given Rede.dias_ate_vencer("dataforge-lang.vercel.app") smaller 14:
+given Rede.dias_ate_vencer("dataforge-lang-phi.vercel.app") smaller 14:
     out "o certificado vence em menos de duas semanas"
 """),
 ]},

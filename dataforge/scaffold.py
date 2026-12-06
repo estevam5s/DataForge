@@ -154,7 +154,7 @@ def apresentar(nome: str, modelo: dict, criados: list[str],
         print(f"    {cor(comando, '1;36')}"
               f"{'   ' + cor('# ' + nota, '0;90') if nota else ''}")
     print()
-    print(cor("  documentação: https://dataforge-lang.vercel.app/docs",
+    print(cor("  documentação: https://dataforge-lang-phi.vercel.app/docs",
               "0;90"))
     print()
 

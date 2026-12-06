@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://dataforge-lang.vercel.app/marca-256.png" width="120" alt="DataForge" />
+<img src="https://dataforge-lang-phi.vercel.app/marca-256.png" width="120" alt="DataForge" />
 
 # DataForge para VS Code
 
-**Suporte completo à linguagem [DataForge](https://dataforge-lang.vercel.app)** —
+**Suporte completo à linguagem [DataForge](https://dataforge-lang-phi.vercel.app)** —
 servidor de linguagem, Big-O no editor, custo de import, cobertura de
 testes, painéis Vitrine, geradores DevOps, 63 comandos e 123 snippets.
 
-[Documentação](https://dataforge-lang.vercel.app/docs) ·
-[Exercícios](https://dataforge-lang.vercel.app/docs/exercicios) ·
-[Download](https://dataforge-lang.vercel.app/download)
+[Documentação](https://dataforge-lang-phi.vercel.app/docs) ·
+[Exercícios](https://dataforge-lang-phi.vercel.app/docs/exercicios) ·
+[Download](https://dataforge-lang-phi.vercel.app/download)
 
 </div>
 
@@ -359,10 +359,10 @@ A extensão precisa do `dataforge` no PATH:
 
 ```bash
 # macOS e Linux
-curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh
+curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 
 # Windows
-irm https://dataforge-lang.vercel.app/instalar.ps1 | iex
+irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
 
 # ou, com Python 3.10+
 pip install dataforge-lang
@@ -370,7 +370,7 @@ pip install dataforge-lang
 
 Há também um **instalador gráfico para Windows** e executáveis que não
 precisam de Python, em
-[dataforge-lang.vercel.app/download](https://dataforge-lang.vercel.app/download).
+[dataforge-lang-phi.vercel.app/download](https://dataforge-lang-phi.vercel.app/download).
 
 Se o executável estiver em outro lugar, aponte em `dataforge.caminho`.
 

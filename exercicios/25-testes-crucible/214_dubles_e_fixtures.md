@@ -19,7 +19,7 @@ expect s.cadastrar("Ana") is "Ana"
 expect repo.chamado_com("salvar", "Ana") is yes
 ```
 
-É [inversão de dependência](https://dataforge-lang.vercel.app/docs/oop/solid) na
+É [inversão de dependência](https://dataforge-lang-phi.vercel.app/docs/oop/solid) na
 prática.
 
 ## O que observar

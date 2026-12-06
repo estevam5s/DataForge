@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 22 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 309 do PDF."},
+  {"p": "*Capítulo 22 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 310 do PDF."},
   {"p": "A Parte IV apresenta a biblioteca padrão aplicada a problemas reais. Este capítulo começa pelo básico de quase todo sistema: ler e gravar arquivos, trocar dados nos formatos mais comuns (texto, CSV e JSON), conversar com o sistema operacional e lidar com datas."},
   {"p": "Os exemplos deste capítulo leem os arquivos `vendas.csv`, mostrados mais abaixo. O bloco a seguir os grava, e cada exemplo roda depois dele."},
   { code: `adopt Arcane.IO as ArquivosDaPagina

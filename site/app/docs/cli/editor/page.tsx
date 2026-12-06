@@ -34,7 +34,7 @@ dataforge editor remove    # desinstala de todos`, lang: 'bash' },
   {"h2": "Versões antigas"},
   {"p": "Uma versão anterior da extensão é removida antes de a nova ser copiada. Se as duas ficassem, o editor escolheria uma delas sem avisar qual."},
   {"h2": "Pular na instalação"},
-  { code: `DATAFORGE_SEM_EDITOR=1 curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh`, lang: 'bash' },
+  { code: `DATAFORGE_SEM_EDITOR=1 curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
   {"h2": "Veja também"},
   {"p": "[Editor e cores](/docs/editor) — o que a extensão traz e como a gramática é gerada."},
 ];

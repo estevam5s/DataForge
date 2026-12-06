@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice C* — do livro [DataForge: a linguagem de programação](/docs/livro), página 591 do PDF."},
+  {"p": "*Apêndice C* — do livro [DataForge: a linguagem de programação](/docs/livro), página 592 do PDF."},
   {"p": "Toda linguagem tem pontos em que o comportamento surpreende quem vem de outra, ou quem escreve com pressa. Este apêndice reúne os do DataForge, cada um com um exemplo executado que mostra o comportamento real e a forma certa. Vale relê-lo de tempos em tempos: são os erros que custam mais tempo justamente porque o código parece certo."},
   {"h2": "yield devolve; emit produz"},
   {"p": "`yield` **encerra** a ação. Para produzir uma sequência item a item, use `stream action` com `emit` ([capítulo 17, “Sequências preguiçosas”](/docs/livro/17-generators))."},

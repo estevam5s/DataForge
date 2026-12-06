@@ -137,14 +137,14 @@ export function Assistente() {
       const sufixo = flags.length ? `; ${flags.join(' ')}` : '';
       partes.push(
         flags.length
-          ? `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex${sufixo ? '' : ''}`
+          ? `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex${sufixo ? '' : ''}`
           : base.comando,
       );
       if (flags.length) {
         return [
           ...(usaPadrao ? [] : [`$env:DATAFORGE_PREFIX="${caminhoFinal}"`]),
           `$env:DATAFORGE_EXTRAS="${flags.join(' ')}"`,
-          '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex',
+          '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex',
         ].join('\n');
       }
       return partes.join('\n');
@@ -156,7 +156,7 @@ export function Assistente() {
     // repassa argumentos, e fingir que repassa daria um comando que
     // não funciona.
     return [
-      'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh -o instalar.sh',
+      'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh -o instalar.sh',
       `${prefixo}sh instalar.sh ${flags.join(' ')}`,
     ].join('\n');
   }, [sistema, marcados, destino, caminhoFinal]);

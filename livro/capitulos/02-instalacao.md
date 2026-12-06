@@ -37,7 +37,10 @@ $ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 
 O instalador cria um ambiente próprio em `~/.dataforge`, sem tocar no
 Python do sistema e sem pedir senha de administrador, e põe o comando
-`dataforge` no seu caminho. Se você prefere ler um script antes de
+`dataforge` no seu caminho. Ele precisa de um Python 3.10 ou mais novo;
+se a máquina não tiver um — o `python3` de um Mac novo é o 3.9, e o
+Windows não traz nenhum —, o instalador baixa um Python só para o
+DataForge, dentro da mesma pasta. Você não precisa instalar nada antes. Se você prefere ler um script antes de
 executá-lo (e é um bom hábito), baixe primeiro e rode depois:
 
 ```console
@@ -80,6 +83,26 @@ Python 3.13.9 ...
 
 A primeira linha é a versão da linguagem; a segunda, a do Python sobre o
 qual ela roda, que varia de máquina para máquina.
+
+## Atualizando
+
+Quando sair uma versão nova da linguagem, um comando a atualiza, no
+macOS, no Linux e no Windows:
+
+```text
+$ dataforge atualizar
+  instalada:  1.1.1  (pelo instalador do site)
+  publicada:  1.2.0
+  atualizando para a 1.2.0…
+  ✓ DataForge 1.2.0
+```
+
+O comando descobre **como** a linguagem foi instalada — pelo
+instalador, pelo `pip`, pelo `pipx` ou como executável — e atualiza pelo
+mesmo caminho. `dataforge atualizar --check` só mostra a versão
+publicada e o que faria, sem mudar nada. No Windows, a troca roda num
+processo à parte, porque um programa em execução não pode substituir o
+próprio arquivo.
 
 > **Cuidado com instalações antigas.** Se você instalou o DataForge mais
 > de uma vez, por caminhos diferentes, pode haver duas versões no

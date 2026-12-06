@@ -43,4 +43,4 @@ use a segunda até ela não caber, e então troque.
 ## Relacionados
 
 - [214 — Memoização](214_memoizacao.md)
-- [Complexidade de espaço](https://dataforge-lang.vercel.app/docs/big-o/espaco)
+- [Complexidade de espaço](https://dataforge-lang-phi.vercel.app/docs/big-o/espaco)

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 10 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 161 do PDF."},
+  {"p": "*Capítulo 10 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 162 do PDF."},
   {"p": "Programas falham. Um arquivo não existe, a rede cai, o usuário digita letras onde se esperava um número, uma conta divide por zero. A pergunta não é se um programa vai encontrar erros, mas o que ele faz quando encontra. Este capítulo mostra como o DataForge representa erros, como capturá-los e tratá-los, como levantar os seus próprios, e como garantir que recursos sejam liberados mesmo quando tudo dá errado."},
   {"h2": "O que acontece quando algo falha"},
   {"p": "Quando uma operação não pode ser feita, o interpretador **levanta** um erro: interrompe o que estava fazendo e começa a subir pela pilha de chamadas, procurando quem saiba tratá-lo. Se ninguém tratar, o programa termina, imprime a mensagem e devolve um código de saída diferente de zero, que sinaliza a falha para quem o executou (um terminal, um script, um servidor de integração contínua)."},

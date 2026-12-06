@@ -640,7 +640,7 @@ V.app("Painel", sessoes_em := spawn SessoesNoRedis())
 ## Referência
 
 Os 115 símbolos, com assinatura extraída do código-fonte:
-<https://dataforge-lang.vercel.app/docs/vitrine/referencia>.
+<https://dataforge-lang-phi.vercel.app/docs/vitrine/referencia>.
 
 Um painel completo que roda e se testa sozinho está em
 `exercicios/62-programas-completos/457_vitrine_dashboard.df`; o exercício comentado, em

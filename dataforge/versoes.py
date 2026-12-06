@@ -243,7 +243,7 @@ def disponiveis(prazo=10):
 
     endereco = os.environ.get(
         "DATAFORGE_VERSOES_URL",
-        "https://dataforge-lang.vercel.app/api/index.json")
+        "https://dataforge-lang-phi.vercel.app/api/index.json")
     try:
         with urllib.request.urlopen(endereco, timeout=prazo) as resposta:
             dados = json.loads(resposta.read().decode("utf-8"))
@@ -263,7 +263,10 @@ def instalar(versao, executar=True):
     alvo = os.path.join(pasta_de_versoes(), str(versao))
     passos = [
         [sys.executable, "-m", "venv", alvo],
-        [os.path.join(alvo, "bin", "pip"), "install",
+        # 'Scripts\\python.exe' no Windows, 'bin/python' no resto — e o
+        # pip chamado pelo Python da venv, que existe nos dois
+        [os.path.join(alvo, "Scripts", "python.exe") if os.name == "nt"
+         else os.path.join(alvo, "bin", "python"), "-m", "pip", "install",
          f"dataforge-lang=={versao}"],
     ]
     if not executar:

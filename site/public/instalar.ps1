@@ -1,7 +1,7 @@
 <#
     Instalador do DataForge para Windows.
 
-        irm https://dataforge-lang.vercel.app/instalar.ps1 | iex
+        irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
 
     Variáveis (opcionais, antes de rodar):
         $env:DATAFORGE_VERSION = "1.1.1"
@@ -39,7 +39,7 @@ try {
 
 $Versao  = if ($env:DATAFORGE_VERSION) { $env:DATAFORGE_VERSION } else { '1.1.1' }
 $Prefixo = if ($env:DATAFORGE_PREFIX)  { $env:DATAFORGE_PREFIX }  else { "$HOME\.dataforge" }
-$Site    = if ($env:DATAFORGE_SITE)    { $env:DATAFORGE_SITE }    else { 'https://dataforge-lang.vercel.app' }
+$Site    = if ($env:DATAFORGE_SITE)    { $env:DATAFORGE_SITE }    else { 'https://dataforge-lang-phi.vercel.app' }
 
 $Extras      = if ($env:DATAFORGE_EXTRAS) { $env:DATAFORGE_EXTRAS } else { '' }
 $ComEditor   = -not ($Extras -match '--sem-editor') -and -not $env:DATAFORGE_SEM_EDITOR
@@ -72,22 +72,42 @@ foreach ($candidato in @('python', 'python3', 'py')) {
     } catch { }
 }
 
-if (-not $Python) {
-    Erro @"
-não achei Python 3.10 ou mais novo.
+# ── Python portátil ─────────────────────────────────────────
+#
+# Sem Python 3.10+ (o Windows não traz nenhum, e o 'python' da Microsoft
+# Store é só um atalho que abre a loja), o instalador baixa o
+# python-build-standalone — o mesmo que o 'uv' usa — para dentro de
+# $Prefixo. Não pede administrador, não mexe no sistema, e desinstalar
+# continua sendo apagar uma pasta. A versão é FIXADA: a mesma URL baixa
+# o mesmo arquivo amanhã.
 
-Instale de uma destas formas:
-  winget install Python.Python.3.12
-  https://python.org/downloads
+$PyTag    = if ($env:DATAFORGE_PYTHON_TAG)    { $env:DATAFORGE_PYTHON_TAG }    else { '20261201' }
+$PyVersao = if ($env:DATAFORGE_PYTHON_VERSAO) { $env:DATAFORGE_PYTHON_VERSAO } else { '3.12.16' }
 
-Marque 'Add Python to PATH' durante a instalação,
-abra um terminal novo e rode este instalador de novo.
-"@
+function Obter-PythonPortatil {
+    $cpu = switch ($env:PROCESSOR_ARCHITECTURE) {
+        'AMD64' { 'x86_64' }
+        'ARM64' { 'aarch64' }
+        default { $null }
+    }
+    if (-not $cpu) { return $null }
+    $url = "https://github.com/astral-sh/python-build-standalone/releases/download/" +
+           "$PyTag/cpython-$PyVersao+$PyTag-$cpu-pc-windows-msvc-install_only.tar.gz"
+    Info "baixando um Python $PyVersao só para o DataForge ($cpu)"
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "dataforge-py-$(Get-Random).tar.gz"
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing
+    } catch { return $null }
+    New-Item -ItemType Directory -Path $Prefixo -Force | Out-Null
+    tar -xzf $tmp -C $Prefixo
+    $ok = $LASTEXITCODE -eq 0
+    Remove-Item -Force $tmp -ErrorAction SilentlyContinue
+    if (-not $ok -or -not (Test-Path "$Prefixo\python\python.exe")) { return $null }
+    Ok "python portátil: $(& "$Prefixo\python\python.exe" --version) em $Prefixo\python"
+    return "$Prefixo\python\python.exe"
 }
-Ok "python: $(& $Python --version)"
 
-# ── Ambiente virtual ────────────────────────────────────────
-
+$Portatil = $false
 Info "instalando em $Prefixo"
 if (Test-Path $Prefixo) {
     Aviso "já existe — substituindo"
@@ -95,44 +115,84 @@ if (Test-Path $Prefixo) {
 }
 New-Item -ItemType Directory -Path $Prefixo -Force | Out-Null
 
+if ($env:DATAFORGE_PYTHON_PORTATIL -or -not $Python) {
+    if (-not $env:DATAFORGE_PYTHON_PORTATIL) { Aviso "não achei Python 3.10 ou mais novo nesta máquina" }
+    $Python = Obter-PythonPortatil
+    if (-not $Python) {
+        Erro @"
+não achei Python 3.10 ou mais novo, e não consegui baixar um Python portátil.
+
+Instale o Python de uma destas formas:
+  winget install Python.Python.3.12
+  https://python.org/downloads
+
+Marque 'Add Python to PATH' durante a instalação,
+abra um terminal novo e rode este instalador de novo.
+"@
+    }
+    $Portatil = $true
+} else {
+    Ok "python: $(& $Python --version)"
+}
+
+# ── Ambiente virtual ────────────────────────────────────────
+
 & $Python -m venv "$Prefixo\venv"
-if ($LASTEXITCODE -ne 0) { Erro "não consegui criar o ambiente virtual" }
+if ($LASTEXITCODE -ne 0) {
+    if ($Portatil) { Erro "não consegui criar o ambiente virtual" }
+    Aviso "o Python desta máquina não criou o ambiente virtual — usando um portátil"
+    Remove-Item -Recurse -Force "$Prefixo\venv" -ErrorAction SilentlyContinue
+    $Python = Obter-PythonPortatil
+    if (-not $Python) { Erro "não consegui criar o ambiente virtual" }
+    & $Python -m venv "$Prefixo\venv"
+    if ($LASTEXITCODE -ne 0) { Erro "não consegui criar o ambiente virtual" }
+}
 Ok "ambiente virtual criado"
 
 $Pip = "$Prefixo\venv\Scripts\pip.exe"
 
 # ── Download ────────────────────────────────────────────────
 
-Info "baixando o DataForge $Versao"
-$Temp    = Join-Path ([System.IO.Path]::GetTempPath()) "dataforge-$(Get-Random)"
-New-Item -ItemType Directory -Path $Temp -Force | Out-Null
-$Arquivo = "$Temp\dataforge.tar.gz"
+# DATAFORGE_FONTE=<pasta>: instala DESTA cópia, sem baixar nada. É o que
+# deixa a CI testar o commit em prova, e não o que já está publicado —
+# a mesma razão do '--local' do instalador de shell.
+if ($env:DATAFORGE_FONTE) {
+    $Fonte = $env:DATAFORGE_FONTE
+    if (-not (Test-Path "$Fonte\pyproject.toml")) { Erro "DATAFORGE_FONTE não tem pyproject.toml: $Fonte" }
+    $Temp = $null
+    Ok "instalando desta cópia ($Fonte)"
+} else {
+    Info "baixando o DataForge $Versao"
+    $Temp    = Join-Path ([System.IO.Path]::GetTempPath()) "dataforge-$(Get-Random)"
+    New-Item -ItemType Directory -Path $Temp -Force | Out-Null
+    $Arquivo = "$Temp\dataforge.tar.gz"
 
-$origens = @(
-    "$Site/dist/dataforge-$Versao.tar.gz",
-    "https://github.com/estevam5s/DataForge/archive/refs/tags/v$Versao.tar.gz",
-    "https://github.com/estevam5s/DataForge/archive/refs/heads/main.tar.gz"
-)
+    $origens = @(
+        "$Site/dist/dataforge-$Versao.tar.gz",
+        "https://github.com/estevam5s/DataForge/archive/refs/tags/v$Versao.tar.gz",
+        "https://github.com/estevam5s/DataForge/archive/refs/heads/main.tar.gz"
+    )
 
-$baixou = $false
-foreach ($url in $origens) {
-    try {
-        Invoke-WebRequest -Uri $url -OutFile $Arquivo -UseBasicParsing
-        Ok "baixado de $(([System.Uri]$url).Host)"
-        $baixou = $true
-        break
-    } catch { }
+    $baixou = $false
+    foreach ($url in $origens) {
+        try {
+            Invoke-WebRequest -Uri $url -OutFile $Arquivo -UseBasicParsing
+            Ok "baixado de $(([System.Uri]$url).Host)"
+            $baixou = $true
+            break
+        } catch { }
+    }
+    if (-not $baixou) {
+        Erro "não consegui baixar o DataForge $Versao. Confira sua conexão."
+    }
+
+    # tar faz parte do Windows 10 build 17063 em diante
+    $Fonte = "$Temp\fonte"
+    New-Item -ItemType Directory -Path $Fonte -Force | Out-Null
+    tar -xzf $Arquivo -C $Fonte --strip-components=1
+    if ($LASTEXITCODE -ne 0) { Erro "falha ao descompactar" }
+    Ok "código baixado"
 }
-if (-not $baixou) {
-    Erro "não consegui baixar o DataForge $Versao. Confira sua conexão."
-}
-
-# tar faz parte do Windows 10 build 17063 em diante
-$Fonte = "$Temp\fonte"
-New-Item -ItemType Directory -Path $Fonte -Force | Out-Null
-tar -xzf $Arquivo -C $Fonte --strip-components=1
-if ($LASTEXITCODE -ne 0) { Erro "falha ao descompactar" }
-Ok "código baixado"
 
 # ── Instalação ──────────────────────────────────────────────
 
@@ -195,7 +255,8 @@ Write-Host "  Comece por:"
 Write-Host "    dataforge repl" -ForegroundColor Cyan
 Write-Host "    dataforge init meu-projeto" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  documentação: https://dataforge-lang.vercel.app/docs" -ForegroundColor DarkGray
+Write-Host "  documentação: https://dataforge-lang-phi.vercel.app/docs" -ForegroundColor DarkGray
+Write-Host "  atualizar:    dataforge atualizar" -ForegroundColor DarkGray
 Write-Host "  desinstalar:  Remove-Item -Recurse -Force $Prefixo" -ForegroundColor DarkGray
 Write-Host ""
 

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice H* — do livro [DataForge: a linguagem de programação](/docs/livro), página 655 do PDF."},
+  {"p": "*Apêndice H* — do livro [DataForge: a linguagem de programação](/docs/livro), página 656 do PDF."},
   {"p": "Os termos que o livro usa, em ordem alfabética, com o capítulo em que cada um é explicado. As palavras da linguagem aparecem em `fonte de código`."},
   {"h3": "A"},
   {"p": "**ABC, curva**: Ordenação dos itens pela participação acumulada num total; a classe A reúne os que somam os primeiros 80%. *Capítulo [34](/docs/dados/estudo-de-caso).*"},

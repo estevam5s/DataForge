@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://dataforge-lang.vercel.app/marca-256.png" alt="DataForge" width="120">
+  <img src="https://dataforge-lang-phi.vercel.app/marca-256.png" alt="DataForge" width="120">
 </p>
 
 <h1 align="center">DataForge</h1>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://dataforge-lang.vercel.app">Site</a> ·
-  <a href="https://dataforge-lang.vercel.app/docs">Documentação</a> ·
+  <a href="https://dataforge-lang-phi.vercel.app">Site</a> ·
+  <a href="https://dataforge-lang-phi.vercel.app/docs">Documentação</a> ·
   <a href="https://github.com/estevam5s/DataForge">Código</a> ·
   <a href="https://github.com/dataforge-df/docs">Docs em Markdown</a>
 </p>
@@ -84,7 +84,7 @@ out [1, 2, 3, 4, 5, 6]
 | `//` (divisão inteira) | **`~/`** |
 
 A tabela completa está em
-[/docs/referencia](https://dataforge-lang.vercel.app/docs/referencia).
+[/docs/referencia](https://dataforge-lang-phi.vercel.app/docs/referencia).
 
 ---
 
@@ -99,7 +99,7 @@ A tabela completa está em
 | **Entrypoint** | `dataforge` |
 | **CMD padrão** | `repl` |
 | **Biblioteca** | 91 módulos, 2377 símbolos |
-| **Comandos** | 70, de `run` a `mobile` |
+| **Comandos** | 71, de `run` a `mobile` |
 
 ### Zero dependência, de verdade
 
@@ -195,7 +195,7 @@ ignite loja on 8080 at "0.0.0.0"
 ```
 
 O Kiln tem upload `multipart`, SSE e WebSocket — ver
-[/docs/kiln](https://dataforge-lang.vercel.app/docs/kiln).
+[/docs/kiln](https://dataforge-lang-phi.vercel.app/docs/kiln).
 
 ### Numa pipeline de CI
 

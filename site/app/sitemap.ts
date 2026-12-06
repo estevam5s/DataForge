@@ -13,7 +13,7 @@ import { nav } from '@/lib/nav';
  * segunda lista aqui divergiria, e um sitemap que aponta para uma
  * página removida é pior que nenhum.
  */
-const BASE = 'https://dataforge-lang.vercel.app';
+const BASE = 'https://dataforge-lang-phi.vercel.app';
 
 /** As rotas que não estão na navegação da documentação. */
 const AVULSAS = ['/', '/roadmap', '/download', '/instalar', '/api'];

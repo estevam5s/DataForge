@@ -3827,6 +3827,37 @@ canalizar precisa do tipo declarado ali — há trava em
 
 ## Instaladores
 
+**O domínio é `dataforge-lang-phi.vercel.app`.** O `dataforge-lang.vercel.app`
+responde **402** (desativado), e estava nos instaladores, nos comandos da
+página `/instalar`, na extensão do editor e no `doc:` de toda mensagem de
+erro: a instalação pelo site estava quebrada para todo mundo, calada.
+`tests/test_atualizar.py` proíbe o domínio velho nos instaladores.
+
+**Sem Python que sirva, o instalador baixa um.** O `python3` de um Mac novo é
+o 3.9, o Windows não traz nenhum, e o Debian mínimo vem sem `python3-venv`. Os
+dois instaladores baixam o *python-build-standalone* (o do `uv`), com versão
+**fixada** (`PY_TAG`/`PY_VERSAO`), para `$PREFIXO/python`. A ordem: Python do
+sistema → portátil → executável pronto (que agora tenta também o release
+`latest`, porque o v1.1.1 não tem binários). `DATAFORGE_PYTHON_PORTATIL=1`
+força o portátil; `DATAFORGE_FONTE=<pasta>` é o `--local` do Windows. A CI
+instala nos três sistemas, no Debian slim e no Alpine (musl) **sem Python**.
+
+**`dataforge atualizar`** (`atualizar.py`) descobre como a linguagem foi
+instalada (instalador, pip, pip --user, pipx, executável, cópia editável) e
+atualiza pelo mesmo caminho. Três cuidados:
+
+| O quê | Sem isso |
+|---|---|
+| a versão final é lida com `python -I` | sem o `-I`, rodar de dentro do repositório importava o `dataforge` da pasta atual e "conferia" a versão errada |
+| no Windows, a troca roda num processo à parte | o `.exe` em execução não se substitui; o registro vai para `~/.dataforge/atualizar.log` |
+| versão mais velha só com `--voltar` | um `atualizar 1.0.0` digitado errado faria um downgrade calado |
+
+O `upgrade` é OUTRA coisa: instala uma versão ao lado (gerenciador de
+versões). Ele montava `bin/pip`, que no Windows é `Scripts\pip.exe`.
+
+O PyPI tem a 1.1.1, publicada antes do `atualizar`: quem instalou por
+`pip install dataforge-lang` só ganha o comando na próxima versão publicada.
+
 | Arquivo | Para |
 |---------|------|
 | `scripts/instalar.sh` | macOS e Linux, POSIX sh (roda em dash e busybox) |

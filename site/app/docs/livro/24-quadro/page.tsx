@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 24 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 334 do PDF."},
+  {"p": "*Capítulo 24 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 335 do PDF."},
   {"p": "Uma lista de vaults representa bem uma tabela pequena, mas análise de dados pede mais: limpar valores ausentes, converter colunas, agrupar, calcular médias móveis, juntar duas tabelas, descobrir valores fora da curva. O módulo `Arcane.Quadro` traz uma **tabela de dados** (o que em outras linguagens se chama *data frame*) com essas operações, e integrada aos verbos de tabela do pipeline. Este capítulo percorre o ciclo de uma análise: carregar, inspecionar, limpar, transformar, resumir e exportar."},
   {"p": "Os exemplos deste capítulo leem os arquivos `clientes.csv`, mostrados mais abaixo. O bloco a seguir os grava, e cada exemplo roda depois dele."},
   { code: `adopt Arcane.IO as ArquivosDaPagina

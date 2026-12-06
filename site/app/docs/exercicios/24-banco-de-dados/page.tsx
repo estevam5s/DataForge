@@ -224,7 +224,7 @@ select * from usuarios where nome = ''; drop table usuarios; --'`, lang: 'text' 
   {"list": ["Nome de **tabela** e de **coluna** não podem ser parâmetros — nenhum banco"]},
   {"p": "permite. Se eles vierem do usuário, valide contra uma lista fechada."},
   {"h3": "Relacionados"},
-  {"list": ["[202 — Construtor de consultas](202_construtor_de_consultas.md)", "[Segurança](https://dataforge-lang.vercel.app/docs/seguranca)"]},
+  {"list": ["[202 — Construtor de consultas](202_construtor_de_consultas.md)", "[Segurança](https://dataforge-lang-phi.vercel.app/docs/seguranca)"]},
   {"h2": "206 · Transacoes"},
   {"p": "**Enunciado.** transfira saldo entre contas, e garanta que nao suma dinheiro."},
   { code: `// Uma transferencia sao duas escritas. Se a segunda falhar depois da

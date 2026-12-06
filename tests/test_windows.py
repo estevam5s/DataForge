@@ -304,7 +304,7 @@ def test_todo_script_que_a_pagina_manda_CANALIZAR_e_servido_como_texto():
     # O que a página manda canalizar: 'irm .../x.ps1 | iex' e
     # 'curl .../x.sh | sh'.
     canalizados = set(re.findall(
-        r"dataforge-lang\.vercel\.app(/[\w.-]+\.(?:ps1|sh))\b[^\n]*\|", pagina))
+        r"dataforge-lang(?:-phi)?\.vercel\.app(/[\w.-]+\.(?:ps1|sh))\b[^\n]*\|", pagina))
     assert canalizados, (
         "nenhum comando canalizado na página — se a forma mudou, ajuste "
         "este padrão em vez de deixar a trava passar vazia")

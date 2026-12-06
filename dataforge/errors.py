@@ -197,7 +197,7 @@ class DataForgeError(Exception):
               │
               = nota: o vault tem 1 chave: "a"
               = dica: use v["b"] ?? padrao, ou v.has("b") antes de ler
-              = doc:  https://dataforge-lang.vercel.app/docs/colecoes
+              = doc:  https://dataforge-lang-phi.vercel.app/docs/colecoes
         """
         def tinta(texto, codigo):
             return f"\033[{codigo}m{texto}\033[0m" if color else texto

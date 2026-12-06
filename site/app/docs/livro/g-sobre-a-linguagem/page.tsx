@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice G* — do livro [DataForge: a linguagem de programação](/docs/livro), página 650 do PDF."},
+  {"p": "*Apêndice G* — do livro [DataForge: a linguagem de programação](/docs/livro), página 651 do PDF."},
   {"p": "Este apêndice reúne, num lugar só, o que é o DataForge visto de fora: de onde ele veio, que princípios guiam as suas decisões, o tamanho do que existe, e, com a mesma ênfase, **o que não existe**. Os números abaixo não foram escritos à mão: os blocos que os imprimem perguntam à própria linguagem."},
   {"h2": "A história"},
   {"p": "O DataForge começou como um interpretador pequeno, escrito em Python, para testar uma ideia: uma linguagem em que os dados descessem por um encanamento de transformações (`>> sift`, `>> morph`, `>> distill`) e em que as mensagens de erro falassem português. O primeiro registro no repositório público do projeto é de fevereiro de 2026."},

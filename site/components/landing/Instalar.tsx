@@ -17,11 +17,11 @@ import { dataCurta, formatar, useMundo } from '@/lib/numeros';
  * Windows antigo.
  */
 const SISTEMAS = [
-  { nome: 'macOS e Linux', comando: 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh' },
+  { nome: 'macOS e Linux', comando: 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh' },
   {
     nome: 'Windows',
     comando:
-      '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang.vercel.app/instalar.ps1 | iex',
+      '[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex',
   },
   { nome: 'pip', comando: 'pip install dataforge-lang' },
   { nome: 'Docker', comando: 'docker run --rm -it estevan5s/dataforge repl' },

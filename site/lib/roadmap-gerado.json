@@ -144,13 +144,14 @@
       "porque": "sem backend nativo nao ha o que gerar. 'dataforge ir --fase=lir' e onde isso fica visivel, e e de proposito: a fase existe no mapa para que a ausencia tenha lugar"
     },
     {
-      "aqui": "uma venv por versao em '~/.dataforge/versoes/<versao>'; 'versions' lista, 'use' fixa (no forge.toml, ou global com '--global'), 'upgrade' instala ao lado. E o pino e COBRADO: 'run' num projeto que exige outra versao entrega a execucao a ela",
+      "aqui": "o instalador traz um Python portatil quando a maquina nao tem um; 'atualizar' troca a versao pelo mesmo caminho da instalacao (instalador, pip, pipx, executavel); uma venv por versao em '~/.dataforge/versoes/<versao>'; 'versions' lista, 'use' fixa (no forge.toml, ou global com '--global'), 'upgrade' instala ao lado. E o pino e COBRADO: 'run' num projeto que exige outra versao entrega a execucao a ela",
       "estado": "existe",
       "grupo": "dfup — versoes",
       "no": "Version Manager",
-      "o_que_e": "instalar, alternar e fixar versoes lado a lado",
+      "o_que_e": "instalar, atualizar, alternar e fixar versoes",
       "onde": [
         "dataforge/versoes.py",
+        "dataforge/atualizar.py",
         "scripts/instalar.sh",
         "scripts/instalar.ps1"
       ],
@@ -1362,13 +1363,13 @@
   ],
   "numeros": {
     "alvos": 6,
-    "comandos": 70,
+    "comandos": 71,
     "componentes": 47,
     "equivalem": 7,
     "existem": 35,
     "grupos_de_comando": 7,
     "modulos": 91,
-    "modulos_do_nucleo": 67,
+    "modulos_do_nucleo": 68,
     "nao_existem": 5,
     "simbolos": 2377
   },

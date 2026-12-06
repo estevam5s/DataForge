@@ -22,7 +22,7 @@ const totalExercicios = Object.values(
 
 const totalModulos = Object.keys(dados.modulos as Record<string, unknown>).length;
 
-const COMANDO = 'curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh';
+const COMANDO = 'curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh';
 
 type Trecho = { titulo: string; desc: string; codigo: string; saida: string };
 const programas = (trechos as unknown as { trechos: Trecho[] }).trechos;

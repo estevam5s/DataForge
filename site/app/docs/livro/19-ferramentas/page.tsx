@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 19 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 275 do PDF."},
+  {"p": "*Capítulo 19 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 276 do PDF."},
   {"p": "Escrever um programa que roda é a primeira metade do trabalho. A segunda é ter **confiança** de que ele faz o que deve, de que continua fazendo depois da próxima mudança, e de que outra pessoa consegue lê-lo. A Parte III apresenta as ferramentas que o DataForge traz para isso. Este capítulo cobre as que leem o código sem executá-lo: o analisador estático, o formatador, o linter, e as ferramentas de inspeção."},
   {"h2": "O analisador estático: dataforge check"},
   {"p": "O `check` lê o programa, monta a árvore e a percorre procurando erros que dá para **provar** sem rodar. Ele já apareceu várias vezes no livro; aqui está uma visão de conjunto do que ele confere."},

@@ -427,7 +427,7 @@ out pares(range(1000000)).take(3)     // O(1) de espaço`, lang: 'df' },
   {"list": ["Um generator infinito materializado (`to_cluster()`) trava. Use `take(n)`.", "Trocar tempo por memória quase sempre vale — exceto quando a memória é o"]},
   {"p": "gargalo. Num contêiner com limite apertado, estourar derruba o processo, enquanto ser lento só irrita."},
   {"h3": "Relacionados"},
-  {"list": ["[214 — Memoização](214_memoizacao.md)", "[Complexidade de espaço](https://dataforge-lang.vercel.app/docs/big-o/espaco)"]},
+  {"list": ["[214 — Memoização](214_memoizacao.md)", "[Complexidade de espaço](https://dataforge-lang-phi.vercel.app/docs/big-o/espaco)"]},
   {"hr": true},
   {"p": "Rode um isolado com `dataforge run exercicios/26-complexidade/215_medir_o_crescimento.df`."},
 ];

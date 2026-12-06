@@ -20,7 +20,7 @@ import os as _os
 #: O endereço da documentação. `DF_DOCS_URL` troca a raiz (um espelho, uma
 #: cópia local, o livro composto contra o site que responde) sem mexer aqui.
 URL_BASE = (_os.environ.get("DF_DOCS_URL")
-            or "https://dataforge-lang.vercel.app/docs").rstrip("/")
+            or "https://dataforge-lang-phi.vercel.app/docs").rstrip("/")
 
 
 #: Palavra reservada → a página que a explica.
