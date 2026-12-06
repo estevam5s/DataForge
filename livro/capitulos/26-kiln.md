@@ -112,7 +112,7 @@ chave pode não vir, e indexar sem `??` derruba a rota com um erro 500. O
 Uma API **REST** organiza as rotas em torno de **recursos** (produtos,
 clientes, pedidos), com os métodos HTTP como verbos. O exemplo a seguir
 guarda os dados numa lista em memória; num sistema real, as ações
-chamariam o banco de dados do capítulo 23.
+chamariam o banco de dados do capítulo {{cap:23-banco-de-dados}}.
 
 ```dataforge
 adopt Kiln
@@ -172,7 +172,7 @@ out [p["nome"] cycle p in produtos]
 
 Repare na trava em `criar`. O Kiln atende **cada pedido numa thread**:
 dois `POST` simultâneos poderiam ler o mesmo `len(produtos)` e gerar o
-mesmo id. Essa é a condição de corrida do capítulo 25, e numa rota ela é
+mesmo id. Essa é a condição de corrida do capítulo {{cap:25-concorrencia}}, e numa rota ela é
 invisível, porque quem escreve a rota não vê thread nenhuma. Estado em
 memória compartilhado entre rotas precisa de proteção; o analisador
 estático avisa quando uma rota escreve num nome de fora.
@@ -220,7 +220,7 @@ Repare no `Pão <integral>`: os sinais de menor e maior foram
 **escapados** (`&lt;` e `&gt;`). Todo valor inserido num template é
 escapado por padrão. Sem isso, um nome de produto cadastrado como
 `<script>…</script>` executaria código no navegador de cada visitante:
-o ataque de **XSS** (*cross-site scripting*), que o capítulo 29 detalha.
+o ataque de **XSS** (*cross-site scripting*), que o capítulo {{cap:29-seguranca}} detalha.
 
 ## Middleware: o que vale para todas as rotas
 
@@ -283,7 +283,7 @@ roda depois das rotas, para ajustar a resposta.
 ## Testar uma aplicação web
 
 Como `Kiln.test` não precisa de rede, as rotas se testam como qualquer
-ação, com a suíte do capítulo 20:
+ação, com a suíte do capítulo {{cap:20-testes}}:
 
 ```dataforge arquivo=app.df
 adopt Kiln
@@ -339,6 +339,47 @@ Quatro cuidados ao publicar um servidor Kiln:
    seguindo boas práticas (usuário sem privilégio, verificação de saúde,
    limites de recursos).
 
+## Na prática: uma API de indicadores
+
+O tipo de API mais comum num ambiente de dados não cadastra nada: só
+**responde perguntas**. A API abaixo serve os indicadores de vendas para
+um painel ou para outra equipe, com um filtro opcional por loja na query,
+e é testada sem abrir nenhuma porta:
+
+```dataforge
+adopt Kiln
+
+vendas := [
+    {"loja": "centro", "valor": 120.0}, {"loja": "praia", "valor": 80.0},
+    {"loja": "centro", "valor": 200.0}, {"loja": "praia", "valor": 50.0},
+]
+
+action indicadores(linhas: Cluster) -> Vault:
+    total := sum([l["valor"] cycle l in linhas])
+    ticket := 0
+    given len(linhas) bigger 0:
+        ticket := round(total / len(linhas), 2)
+    yield {"pedidos": len(linhas), "total": total, "ticket": ticket}
+
+server api on 8080:
+    route GET "/indicadores":
+        loja := query["loja"] ?? void
+        linhas := vendas
+        given loja isnt void:
+            linhas := [v cycle v in vendas given v["loja"] is loja]
+        respond json indicadores(linhas)
+
+out Kiln.test(api, "GET", "/indicadores")["body"]
+out Kiln.test(api, "GET", "/indicadores?loja=praia")["body"]
+out Kiln.test(api, "GET", "/indicadores?loja=norte")["body"]
+```
+
+A regra de cálculo (`indicadores`) é uma ação comum, fora da rota: ela se
+testa sozinha e se reaproveita num relatório. A rota só faz o trabalho
+de web: ler a query, chamar a regra, responder JSON. E a loja sem vendas
+devolve zeros em vez de um erro de divisão, porque a ação trata a lista
+vazia, o caso que mais derruba APIs de indicadores na primeira semana.
+
 ## Resumo
 
 - HTTP é pedido (método, caminho, cabeçalhos, corpo) e resposta (status,
@@ -351,6 +392,12 @@ Quatro cuidados ao publicar um servidor Kiln:
 - `middleware` aplica autenticação, limite de requisições e outros a
   todas as rotas.
 - `Kiln.test` testa sem rede; cada pedido real roda numa thread.
+
+## Para revisar
+
+1. Por que a regra de cálculo fica fora da rota?
+2. O que `Kiln.test` permite que um servidor de verdade não permitiria num teste?
+3. Que caso derruba APIs de indicadores na primeira semana, e como evitá-lo?
 
 ## Exercícios
 

@@ -15,7 +15,12 @@ sem avisar. Um link quebrado num hover é pior que nenhum link — ele gasta
 a confiança de quem clicou.
 """
 
-URL_BASE = "https://dataforge-lang.vercel.app/docs"
+import os as _os
+
+#: O endereço da documentação. `DF_DOCS_URL` troca a raiz (um espelho, uma
+#: cópia local, o livro composto contra o site que responde) sem mexer aqui.
+URL_BASE = (_os.environ.get("DF_DOCS_URL")
+            or "https://dataforge-lang.vercel.app/docs").rstrip("/")
 
 
 #: Palavra reservada → a página que a explica.

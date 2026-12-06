@@ -314,7 +314,7 @@ def test_percorrer_mede_as_nove_e_nao_executa_a_decima():
     assert ultima["fase"] == "execucao"
     assert ultima["percorrida"] is False
     assert ultima["ms"] == 0.0
-    assert "nao percorrida" in ultima["saiu"]
+    assert "não percorrida" in ultima["saiu"]
 
 
 def test_a_fase_ausente_continua_no_mapa():
@@ -432,7 +432,7 @@ def test_o_comando_do_percurso_desenha_e_percorre():
 
     r = _cli("percurso", os.path.join("examples", "01_hello.df"))
     assert r.returncode == 0, r.stdout[-800:]
-    assert "nao percorrida" in r.stdout
+    assert "não percorrida" in r.stdout
     assert "fase mais cara" in r.stdout
 
 

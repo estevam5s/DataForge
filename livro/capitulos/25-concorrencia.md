@@ -223,7 +223,7 @@ insuficiente, e sobram 10.
 
 A regra geral: **evite estado compartilhado mutável**. Tarefas que
 recebem tudo pelos parâmetros e devolvem tudo pelo resultado (as funções
-puras do capítulo 16) não têm condições de corrida, porque não há nada
+puras do capítulo {{cap:16-funcional}}) não têm condições de corrida, porque não há nada
 compartilhado para disputar.
 
 ## Processos: paralelismo de verdade
@@ -283,6 +283,45 @@ E para servidores que precisam de milhares de conexões simultâneas,
 `Arcane.Laco` oferece um laço de eventos que atende todas numa única
 thread.
 
+## Na prática: buscar várias fontes ao mesmo tempo
+
+Um painel que consulta três sistemas lentos, um depois do outro, demora a
+soma dos três. Se as consultas forem independentes, elas podem esperar
+**juntas**. O exemplo simula as esperas de rede com `sleep` e compara as
+duas formas:
+
+```dataforge
+adopt Arcane.Time as T
+
+action buscar(fonte: String, ms: Integer) -> Vault:
+    sleep(ms)       // em milissegundos: 300 é 0,3 s
+    yield {"fonte": fonte, "registros": len(fonte) * 100}
+
+inicio := T.monotonic()
+a := buscar("vendas", 300)
+b := buscar("estoque", 300)
+c := buscar("clientes", 300)
+em_serie := T.monotonic() - inicio
+
+inicio := T.monotonic()
+parallel:
+    x := buscar("vendas", 300)
+    y := buscar("estoque", 300)
+    z := buscar("clientes", 300)
+juntas := T.monotonic() - inicio
+
+out $"registros: {x["registros"] + y["registros"] + z["registros"]}"
+out $"em série levou cerca de {em_serie:.1f} s"
+out $"juntas levou menos da metade disso: {juntas smaller em_serie / 2}"
+```
+
+`parallel` espera as três tarefas terminarem e publica os nomes que cada
+uma criou (`x`, `y` e `z`) para o resto do programa. O ganho vem de as
+tarefas passarem o tempo **esperando**: com rede, disco e banco, as
+esperas se sobrepõem. Com contas pesadas, que ocupam o processador, as
+threads não ajudam no DataForge, e a ferramenta certa são os processos
+de `map_processos`.
+
 ## Resumo
 
 - Concorrência sobrepõe esperas; paralelismo usa vários núcleos.
@@ -295,6 +334,12 @@ thread.
 - Escrever na mesma variável de várias threads perde atualizações; use
   `contador`, `mutex` ou canais.
 - Para cálculo pesado, `map_processos` usa processos e vários núcleos.
+
+## Para revisar
+
+1. Por que as três buscas terminam mais depressa juntas?
+2. Em que tipo de trabalho as threads não ajudam, e qual a alternativa?
+3. O que `parallel` faz com um erro numa das tarefas?
 
 ## Exercícios
 

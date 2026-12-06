@@ -18,7 +18,7 @@ out "Fim da verificação."
 ```
 
 A condição é qualquer expressão. Se ela for verdadeira (no sentido do
-capítulo 3: não é `no`, `void`, zero ou vazio), o bloco roda; senão, é
+capítulo {{cap:03-valores-e-variaveis}}: não é `no`, `void`, zero ou vazio), o bloco roda; senão, é
 pulado. O bloco é tudo o que está recuado abaixo da linha do `given`.
 
 ## `otherwise`: senão
@@ -219,7 +219,7 @@ roda só o seu bloco. `or` junta várias alternativas num mesmo `point`.
 O `match` vai muito além de comparar valores: ele desmonta listas,
 vaults e records, captura partes em nomes, testa tipos e aceita guardas
 com `when`. Essa forma completa, o **casamento de padrões**, é o assunto
-do capítulo 12. Um aperitivo:
+do capítulo {{cap:12-pattern-matching}}. Um aperitivo:
 
 ```dataforge
 action descrever(x):
@@ -280,7 +280,7 @@ out dividir(1, 0)
 ```
 
 O erro levantado por `guard` pode ser capturado com `monitor`, como
-qualquer outro (capítulo 10). Há também a forma com bloco, `guard
+qualquer outro (capítulo {{cap:10-erros}}). Há também a forma com bloco, `guard
 condicao otherwise:`, que roda o bloco e sai da ação em vez de levantar
 um erro:
 
@@ -296,7 +296,7 @@ boas_vindas("")
 
 ## Verdadeiro, falso e o que fica no meio
 
-Uma condição não precisa ser uma comparação. Como visto no capítulo 3,
+Uma condição não precisa ser uma comparação. Como visto no capítulo {{cap:03-valores-e-variaveis}},
 qualquer valor pode ser testado, e isso permite escrever condições curtas
 e legíveis:
 
@@ -317,6 +317,50 @@ quantidade:` é falso para `quantidade := 0`, e talvez zero seja uma
 quantidade válida. Nesses casos, compare explicitamente:
 `given quantidade isnt void:`.
 
+## Na prática: uma política de crédito legível
+
+Regras de negócio costumam ser escritas em documentos como "cliente com
+renda acima de 5 mil e sem atraso tem limite alto; com até um atraso,
+médio; acima de dois atrasos, recusado". Traduzi-las para código é o
+trabalho mais comum de `given` e `orif`, e a qualidade da tradução se
+mede por uma pergunta: alguém que leu o documento reconhece a regra no
+código?
+
+```dataforge
+action limite(renda: Float, atrasos: Integer,
+              meses_de_casa: Integer) -> Vault:
+    // guardas primeiro: os casos que encerram a análise
+    given atrasos bigger 2:
+        yield {"limite": 0.0, "motivo": "mais de dois atrasos"}
+    given renda smaller 1500:
+        yield {"limite": 0.0, "motivo": "renda abaixo do mínimo"}
+
+    base := 0.0
+    given renda bigger_eq 5000 and atrasos is 0:
+        base := renda * 0.5
+    orif atrasos smaller_eq 1:
+        base := renda * 0.3
+    otherwise:
+        base := renda * 0.1
+
+    // bônus de fidelidade, limitado
+    bonus := 0.1 given meses_de_casa bigger_eq 24 otherwise 0.0
+    yield {"limite": round(base * (1 + bonus), 2), "motivo": "aprovado"}
+
+casos := [[8000.0, 0, 36], [8000.0, 1, 6], [3200.0, 2, 30],
+          [2500.0, 3, 50], [1200.0, 0, 12]]
+cycle c in casos:
+    r := limite(c[0], c[1], c[2])
+    valor := r["limite"]
+    out $"renda {c[0]:>5.0f}, {c[1]} atraso(s): {r["motivo"]:<23} R$ {valor:.2f}"
+```
+
+A estrutura segue um padrão que vale para qualquer regra: primeiro as
+**guardas**, que recusam e saem cedo com o motivo; depois a **decisão
+principal**, com um ramo por faixa; por fim, os **ajustes**. Devolver o
+motivo junto do valor parece supérfluo até o dia em que um cliente
+pergunta por que teve o crédito recusado.
+
 ## Resumo
 
 - `given`, `orif` e `otherwise` escolhem um entre vários blocos; as
@@ -326,8 +370,14 @@ quantidade válida. Nesses casos, compare explicitamente:
 - O `given` não cria escopo: um nome definido em todos os ramos existe
   depois dele.
 - `a given cond otherwise b` decide entre dois valores numa expressão.
-- `match` com `point` escolhe pelo valor; o capítulo 12 o aprofunda.
+- `match` com `point` escolhe pelo valor; o capítulo {{cap:12-pattern-matching}} o aprofunda.
 - Sair cedo com `yield` ou `guard` mantém o caminho principal sem recuo.
+
+## Para revisar
+
+1. Por que as guardas devem vir antes da decisão principal?
+2. Qual a vantagem de devolver o motivo junto do resultado de uma regra?
+3. Quando usar `match` em vez de uma cadeia de `orif`?
 
 ## Exercícios
 

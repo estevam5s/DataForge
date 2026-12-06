@@ -94,7 +94,7 @@ semântica:
 
 E a mesma sintaxe pode ter semânticas diferentes. Em Python, `7 // 2` é
 divisão inteira; em JavaScript, `//` abre um comentário. Em DataForge,
-como você verá no capítulo 4, `//` é as duas coisas conforme o contexto,
+como você verá no capítulo {{cap:04-operadores}}, `//` é as duas coisas conforme o contexto,
 e por isso a linguagem oferece `~/`, que só divide.
 
 Aprender uma linguagem nova é, em grande parte, aprender onde a semântica
@@ -131,7 +131,7 @@ Entre os dois extremos há muitas variações:
 - **Interpretador de árvore.** O programa é transformado numa árvore que
   representa a sua estrutura, e o interpretador caminha por ela,
   executando cada nó. É o modelo mais simples de construir e de entender,
-  e é o do DataForge, com um refinamento que o capítulo 30 detalha: o
+  e é o do DataForge, com um refinamento que o capítulo {{cap:30-interpretador}} detalha: o
   corpo das ações é transformado, uma vez, em funções Python prontas para
   rodar, o que tira trabalho repetido do caminho mais usado.
 
@@ -174,7 +174,7 @@ interpretador ......... executa a árvore, nó por nó
    uma ação chamada com argumentos a menos, um campo que o record não tem.
 4. O **interpretador** percorre a árvore e executa cada nó.
 
-O capítulo 30 abre cada uma dessas peças e mostra o código delas. Por
+O capítulo {{cap:30-interpretador}} abre cada uma dessas peças e mostra o código delas. Por
 enquanto, basta saber que elas existem, porque as mensagens de erro dizem
 de qual delas o erro veio.
 
@@ -224,8 +224,8 @@ out sum([n * n cycle n in numeros given n % 2 is 0])
 
 Os três dão o mesmo resultado. O primeiro é o mais explícito, o segundo
 lê como uma linha de produção, e o terceiro é o mais curto. Você aprenderá
-cada um deles a seu tempo: o laço no capítulo 7, a compreensão no capítulo
-8 e o pipeline no capítulo 16.
+cada um deles a seu tempo: o laço no capítulo {{cap:07-lacos}}, a compreensão no capítulo
+8 e o pipeline no capítulo {{cap:16-funcional}}.
 
 ## Tipos: quando e quão rigorosos
 
@@ -264,7 +264,7 @@ handle TypeError as erro:
 ```
 
 O bloco `monitor`/`handle` captura um erro em vez de deixar o programa
-terminar; ele é o assunto do capítulo 10.
+terminar; ele é o assunto do capítulo {{cap:10-erros}}.
 
 ## Quem libera a memória
 
@@ -285,7 +285,7 @@ valor é devolvida assim que a última referência a ele desaparece, e um
 coletor complementar cuida dos ciclos (dois objetos que se apontam
 mutuamente). Na prática, você nunca libera memória à mão. O que você
 libera são **recursos**, como arquivos e conexões, e para isso a
-linguagem tem `defer`, que você verá no capítulo 10.
+linguagem tem `defer`, que você verá no capítulo {{cap:10-erros}}.
 
 ## O que é o DataForge
 
@@ -317,7 +317,7 @@ linguagem.
 **Honestidade sobre os limites.** O DataForge não gera código de máquina,
 é mais lento que linguagens compiladas, e diz isso. Quando você precisa
 de velocidade num trecho, ele conversa com Python, C, Rust e Go, como
-mostra o capítulo 28.
+mostra o capítulo {{cap:28-interop}}.
 
 Um programa pequeno, para você sentir o sabor antes de começar de fato:
 
@@ -341,11 +341,68 @@ cycle aluno in turma:
     out $"{aluno.nome:<6} {m:5.2f}  {situacao}"
 ```
 
-Nesse punhado de linhas há um record (capítulo 11), uma ação com tipos
-(capítulos 9 e 15), uma lista de valores (capítulo 8), um laço (capítulo
-7), um ternário (capítulo 6) e texto formatado (capítulo 5). Ao fim da
+Nesse punhado de linhas há um record (capítulo {{cap:11-records-e-enums}}), uma ação com tipos
+(capítulos {{cap:09-acoes}} e {{cap:15-tipos}}), uma lista de valores (capítulo {{cap:08-colecoes}}), um laço (capítulo
+7), um ternário (capítulo {{cap:06-decisoes}}) e texto formatado (capítulo {{cap:05-texto}}). Ao fim da
 Parte I, você será capaz de escrever programas como esse sem consultar
 nada.
+
+## Na prática: o mesmo cálculo em quatro linguagens
+
+A melhor forma de ver o que uma linguagem decide por você é resolver o
+mesmo problema em várias. O problema: dadas as notas de uma turma, dizer
+a média e quantos alunos ficaram acima dela. Em DataForge:
+
+```dataforge
+notas := [7.5, 9.0, 6.0, 8.5, 5.5, 10.0]
+media := sum(notas) / len(notas)
+acima := len([n cycle n in notas given n bigger media])
+out $"média {media:.2f}, {acima} aluno(s) acima dela"
+```
+
+Em Python, a linguagem sobre a qual o DataForge é construído, o programa
+tem quase a mesma forma; muda o vocabulário:
+
+```python
+notas = [7.5, 9.0, 6.0, 8.5, 5.5, 10.0]
+media = sum(notas) / len(notas)
+acima = len([n for n in notas if n > media])
+print(f"média {media:.2f}, {acima} aluno(s) acima dela")
+```
+
+Em JavaScript, a lista vira um *array*, e a soma é uma redução explícita:
+
+```javascript
+const notas = [7.5, 9.0, 6.0, 8.5, 5.5, 10.0];
+const media = notas.reduce((a, b) => a + b, 0) / notas.length;
+const acima = notas.filter(n => n > media).length;
+console.log(`média ${media.toFixed(2)}, ${acima} aluno(s) acima dela`);
+```
+
+Em Java, uma linguagem compilada e de tipagem estática, cada nome declara
+o seu tipo, e o programa precisa de uma classe e de um método de entrada:
+
+```java
+public class Notas {
+    public static void main(String[] args) {
+        double[] notas = {7.5, 9.0, 6.0, 8.5, 5.5, 10.0};
+        double soma = 0;
+        for (double n : notas) soma += n;
+        double media = soma / notas.length;
+        int acima = 0;
+        for (double n : notas) if (n > media) acima++;
+        System.out.printf("média %.2f, %d aluno(s) acima dela%n",
+                          media, acima);
+    }
+}
+```
+
+As quatro versões fazem a mesma coisa, e as diferenças são exatamente os
+temas deste capítulo: Java pede tipos declarados e um passo de
+compilação; JavaScript e Python são interpretados e dinâmicos; o
+DataForge escolhe palavras próprias (`cycle`, `given`, `bigger`) e põe a
+filtragem dentro da compreensão. Nenhuma é "a certa": cada uma troca
+concisão, segurança e velocidade de um jeito diferente.
 
 ## Resumo
 
@@ -360,6 +417,12 @@ nada.
 - O DataForge é dinâmico, com anotações de tipo opcionais conferidas na
   execução e um analisador estático que só acusa o que prova.
 
+## Para revisar
+
+1. Qual a diferença entre sintaxe e semântica? Dê um exemplo de programa sintaticamente correto e semanticamente errado.
+2. Por que uma linguagem interpretada costuma ser mais lenta que uma compilada, e por que isso nem sempre importa?
+3. Que vantagem a tipagem estática de Java traz ao exemplo das notas, e que custo ela cobra?
+
 ## Exercícios
 
 1. Explique, com suas palavras, a diferença entre sintaxe e semântica.
@@ -370,7 +433,7 @@ nada.
 3. Liste três vantagens de um interpretador e três de um compilador.
 4. Reescreva mentalmente o cálculo "soma dos quadrados dos pares" para a
    soma dos cubos dos ímpares, nos três estilos mostrados. Você vai poder
-   conferir sua resposta depois do capítulo 8.
+   conferir sua resposta depois do capítulo {{cap:08-colecoes}}.
 5. Em que fase (lexer, parser, analisador, interpretador) você espera que
    cada erro abaixo seja detectado? (a) um texto aberto com aspas e nunca
    fechado; (b) `x := := 3`; (c) uma ação chamada com um argumento a

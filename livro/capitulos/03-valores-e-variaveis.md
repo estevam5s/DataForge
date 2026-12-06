@@ -101,7 +101,7 @@ out preco * desconto
 ```
 
 A correção é escrever o desconto também como decimal (`0.1d`). O
-capítulo 4 volta a esse assunto, e o módulo `Arcane.Decimal` oferece
+capítulo {{cap:04-operadores}} volta a esse assunto, e o módulo `Arcane.Decimal` oferece
 arredondamento comercial e outras operações.
 
 > **Regra prática.** Use `Integer` para contagens, `Float` para medidas
@@ -120,7 +120,7 @@ out 'O livro se chama "DataForge"'
 out "Caracteres especiais: tabulação\taqui e\numa quebra de linha"
 ```
 
-O capítulo 5 é inteiro sobre texto: interpolação, formatação, métodos e
+O capítulo {{cap:05-texto}} é inteiro sobre texto: interpolação, formatação, métodos e
 textos de várias linhas.
 
 ### Booleanos
@@ -268,7 +268,7 @@ mas não o transforma. Quem quer um `Float` de fato escreve `8.0`, ou
 converte com `float(8)`.
 
 As anotações também valem para parâmetros e retornos de ações, onde são
-ainda mais úteis, e o capítulo 15 apresenta tipos mais ricos: uniões,
+ainda mais úteis, e o capítulo {{cap:15-tipos}} apresenta tipos mais ricos: uniões,
 refinamentos, tipos opacos. O mesmo nome aceita sinônimos: `Integer`
 pode ser escrito `int`, `String` pode ser `str` ou `text`, `Boolean`
 pode ser `bool`. Este livro usa sempre a forma canônica.
@@ -315,7 +315,7 @@ out x, y
 Em muitas linguagens, trocar dois valores exige três linhas e uma
 variável temporária. Aqui é uma linha, e ela é segura porque `y, x` é
 calculado por inteiro (vale `20, 10`) antes de `x` e `y` serem
-reescritos. O capítulo 8 estende essa ideia para desmontar listas
+reescritos. O capítulo {{cap:08-colecoes}} estende essa ideia para desmontar listas
 inteiras.
 
 ## Verdadeiro e falso fora dos booleanos
@@ -370,7 +370,7 @@ idade := int(entrada) given isdigit(entrada) otherwise 0
 out idade
 ```
 
-A segunda é capturar o erro com `monitor`, que o capítulo 10 apresenta. A
+A segunda é capturar o erro com `monitor`, que o capítulo {{cap:10-erros}} apresenta. A
 forma `cast valor as Tipo` faz o mesmo que as funções, e é útil quando o
 tipo de destino é escrito como nome:
 
@@ -385,7 +385,7 @@ out typeof(cast 7 as String)
 Um nome criado no topo do programa existe dali para baixo, em qualquer
 lugar do arquivo. Um nome criado dentro de uma ação existe só dentro
 dela. Essa região em que um nome é visível se chama **escopo**, e o
-capítulo 9 a estuda em detalhe junto com as ações. Por ora, duas regras
+capítulo {{cap:09-acoes}} a estuda em detalhe junto com as ações. Por ora, duas regras
 que vão aparecer nos próximos capítulos:
 
 - O bloco de uma decisão (`given`) **não** cria escopo próprio: um nome
@@ -402,7 +402,46 @@ out situacao     # o nome criado nos ramos existe aqui
 ```
 
 Essa é a forma natural de decidir um valor por dois caminhos, e o
-capítulo 6 a explora.
+capítulo {{cap:06-decisoes}} a explora.
+
+## Na prática: descobrir o tipo de cada coluna
+
+Quem trabalha com dados recebe tudo como texto: um CSV, um formulário, a
+resposta de uma API. O primeiro trabalho é descobrir que tipo cada valor
+realmente é. A ação abaixo tenta as conversões da mais restrita para a
+mais geral e devolve o nome do tipo que serviu, usando o que este
+capítulo apresentou: valores, `typeof`, conversões e `void`.
+
+```dataforge
+action tipo_provavel(texto: String) -> String:
+    limpo := texto.strip()
+    given limpo is "":
+        yield "Void"
+    given limpo.lower() in ["sim", "não", "nao", "true", "false"]:
+        yield "Boolean"
+    monitor:
+        int(limpo)
+        yield "Integer"
+    handle Error:
+        skip_int := yes
+    monitor:
+        float(limpo.replace(",", "."))
+        yield "Float"
+    handle Error:
+        skip_float := yes
+    yield "String"
+
+amostras := ["42", " 3,75 ", "sim", "", "Recife", "1e3", "007"]
+cycle a in amostras:
+    out $"{a:>8} -> {tipo_provavel(a)}"
+```
+
+Dois casos merecem atenção. `"007"` vira `Integer`, e o zero à esquerda
+se perde: se a coluna for um código (CEP, matrícula), ela precisa
+continuar texto, e só quem conhece o dado sabe disso. E `"1e3"` vira
+`Float`, porque é a notação científica de mil. Inferir tipos é sempre um
+palpite; o Quadro do capítulo {{cap:24-quadro}} faz o mesmo palpite por
+coluna inteira, e permite corrigi-lo.
 
 ## Resumo
 
@@ -415,6 +454,12 @@ capítulo 6 a explora.
 - `no`, `void`, `0`, `""`, `[]` e `{}` são falsos numa condição.
 - Converter é chamar o tipo de destino (`int`, `float`, `str`, `bool`);
   uma conversão impossível é um erro.
+
+## Para revisar
+
+1. Por que um CEP deve continuar texto, mesmo sendo feito só de dígitos?
+2. Qual a diferença entre `void` e o texto vazio?
+3. O que uma anotação de tipo muda na execução de um programa?
 
 ## Exercícios
 

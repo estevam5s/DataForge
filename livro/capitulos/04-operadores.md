@@ -147,7 +147,7 @@ out "abc" is "ABC"
 Textos se comparam caractere a caractere, pela ordem dos códigos dos
 caracteres, o que coloca maiúsculas antes de minúsculas e não sabe nada
 de acentos. Para ordenar nomes de pessoas de forma correta em português,
-use as funções do módulo de texto, apresentadas no capítulo 5.
+use as funções do módulo de texto, apresentadas no capítulo {{cap:05-texto}}.
 
 ### Comparações encadeadas
 
@@ -345,7 +345,7 @@ out Dec.arredondar(2.675d, 2)
 ```
 
 O `adopt` traz um módulo da biblioteca padrão para o programa, com um
-apelido; o capítulo 18 trata dos módulos.
+apelido; o capítulo {{cap:18-modulos}} trata dos módulos.
 
 ## Precedência: a ordem das operações
 
@@ -379,6 +379,45 @@ tem precedência mais alta), e o resultado é combinado com `2 bigger 1`.
 Na dúvida, **use parênteses**: eles custam dois caracteres e economizam a
 pessoa que vai ler o código de precisar consultar esta tabela.
 
+## Na prática: indicadores de um negócio
+
+Os operadores deste capítulo bastam para calcular os indicadores que um
+gestor olha toda semana. Os dados são de uma loja em dois meses:
+
+```dataforge
+receita_atual := 48250.00
+receita_anterior := 42100.00
+custo := 31400.00
+pedidos := 612
+clientes := 405
+devolucoes := 18
+
+margem := (receita_atual - custo) / receita_atual
+crescimento := (receita_atual - receita_anterior) / receita_anterior
+ticket := receita_atual / pedidos
+recompra := pedidos / clientes
+taxa_devolucao := devolucoes / pedidos
+
+out $"margem bruta:      {margem:.1%}"
+out $"crescimento:       {crescimento:+.1%}"
+out $"ticket médio:      R$ {ticket:.2f}"
+out $"pedidos/cliente:   {recompra:.2f}"
+out $"devoluções:        {taxa_devolucao:.2%}"
+
+// a meta de pedidos, em caixas de 24 unidades
+caixas_cheias := pedidos ~/ 24
+sobra := pedidos % 24
+out $"{caixas_cheias} caixas cheias e {sobra} pedidos avulsos"
+ruim := taxa_devolucao bigger 0.05 or margem smaller 0.25
+out "alerta" given ruim otherwise "tudo dentro do esperado"
+```
+
+Três detalhes que aparecem em todo cálculo de indicador: a divisão com `/`
+sempre dá `Float`, mesmo entre inteiros, o que é o que se quer para uma
+taxa; o formato `:.1%` multiplica por cem e põe o sinal de porcentagem,
+sem mudar o valor; e `:+` mostra o sinal também quando o número é
+positivo, o que torna "cresceu" e "caiu" visíveis num relance.
+
 ## Resumo
 
 - `/` sempre devolve `Float`; `~/` é a divisão inteira, e é preferível
@@ -390,6 +429,12 @@ pessoa que vai ler o código de precisar consultar esta tabela.
 - `??` dá um padrão para `void`; `?.` lê um membro sem falhar se o objeto
   for `void`.
 - `round` arredonda o empate para o par; para dinheiro, `Decimal`.
+
+## Para revisar
+
+1. Por que `/` devolve `Float` mesmo entre inteiros?
+2. Qual a diferença entre `~/` e `//` no DataForge?
+3. O que o formato `:+.1%` faz com o número 0.153?
 
 ## Exercícios
 

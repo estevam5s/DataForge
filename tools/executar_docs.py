@@ -310,7 +310,10 @@ def como_pagina_vitrine(codigo):
         "    trigger \"a pagina falhou\"\n")
 
 
-NOME_INDEFINIDO = re.compile(r"(No such file or directory|'@[^']+' não existe|is not defined|não está definid|nao esta definid|Undefined name|não existe neste escopo)")
+# "arquivo ou pasta não encontrado" é o mesmo 'No such file' depois da
+# tradução das mensagens: sem ele, um bloco que lê o CSV que o contexto da
+# página grava deixava de tentar o contexto quando o idioma era o português.
+NOME_INDEFINIDO = re.compile(r"(No such file or directory|arquivo ou pasta não encontrad|'@[^']+' não existe|is not defined|não está definid|nao esta definid|Undefined name|não existe neste escopo)")
 
 
 def avaliar(tarefa):

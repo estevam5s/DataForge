@@ -19,7 +19,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Brasa`](#arcanebrasa) | `Brasa / mobile` | 19 | O framework de aplicativos para o celular: o programa vira um PWA que o Android e o iPhone instalam na tela inicial — barra de abas, topo com voltar, lista tocável, botão flutuante, compartilhar, ligar, mapa e localização, com manifesto, service worker e ícones gerados. Sobre a Vitrine, e testável sem navegador. Não gera APK. |
 | [`Arcane.IoT`](#arcaneiot) | `IoT / Arduino` | 28 | Arduino e ESP32: Firmata pelo cabo, sketch gerado e gravado, sensores, MQTT — e um simulador de placa para testar sem hardware. |
 | [`Arcane.Math`](#arcanemath) | `Math` | 72 | Matemática, álgebra linear e estatística básica. |
-| [`Arcane.Text`](#arcanetext) | `Text` | 59 | Manipulação de texto, formatação, tabelas e conversão de caixa. |
+| [`Arcane.Text`](#arcanetext) | `Text` | 62 | Manipulação de texto, formatação, tabelas e conversão de caixa. |
 | [`Arcane.Analytics`](#arcaneanalytics) | `Analytics` | 65 | Análise de dados: estatística, regressão, clustering e gráficos ASCII. |
 | [`Arcane.Functional`](#arcanefunctional) | `Functional` | 56 | Utilitários funcionais: composição, lentes, Maybe/Either, transdutores. |
 | [`Arcane.Database`](#arcanedatabase) | `Database / DB` | 64 | Banco de dados SQLite: tabelas, consultas, migrações e importação. |
@@ -359,7 +359,7 @@ Manipulação de texto, formatação, tabelas e conversão de caixa.
 adopt Arcane.Text as Text
 ```
 
-**Funções (59)**
+**Funções (62)**
 
 | Assinatura |
 |------------|
@@ -389,9 +389,11 @@ adopt Arcane.Text as Text
 | `kebab_case(text)` |
 | `line_count(text)` |
 | `lorem(sentences=3)` |
+| `moeda(valor, simbolo='R$', casas=2)` |
 | `ngrams(text, n=2)` |
 | `normalize_whitespace(text)` |
 | `number_format(n, decimals=2, thousands_sep=',', decimal_sep='.')` |
+| `numero(valor, casas=0)` |
 | `pad(text, width, fill=' ', align='left')` |
 | `paragraph_count(text)` |
 | `parse_csv(text, delimiter=',')` |
@@ -399,6 +401,7 @@ adopt Arcane.Text as Text
 | `parse_query(query_string)` |
 | `pascal_case(text)` |
 | `path_case(text)` |
+| `percentual(valor, casas=1, ja_e_percentual=True)` |
 | `random_string(length=16, charset='alphanumeric')` |
 | `reading_time(text, wpm=200)` |
 | `remove_accents(text)` |

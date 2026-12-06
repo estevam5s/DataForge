@@ -37,7 +37,7 @@ out vendas.colunas()
 Um quadro se imprime como uma tabela alinhada, com o tamanho no rodapé.
 `Q.de_colunas` recebe um vault de colunas, e `Q.de_csv` lê um arquivo
 já **inferindo os tipos** de cada coluna, ao contrário do `read_csv` do
-capítulo 22, que devolve tudo como texto:
+capítulo {{cap:22-arquivos-e-dados}}, que devolve tudo como texto:
 
 ```csv arquivo=clientes.csv
 nome,idade,cidade,renda
@@ -79,7 +79,7 @@ out clientes.topo(2)
 
 ## Selecionar e filtrar
 
-Os verbos de tabela do capítulo 16 funcionam sobre quadros, e devolvem
+Os verbos de tabela do capítulo {{cap:16-funcional}} funcionam sobre quadros, e devolvem
 sempre um quadro **novo**: o original nunca é modificado, o que permite
 reexecutar qualquer etapa de uma análise sem efeitos colaterais.
 
@@ -288,7 +288,7 @@ out resumo.para_vaults()
 ```
 
 O módulo `Arcane.Excel` grava e lê planilhas `.xlsx` (com tipos, várias
-abas e formatação), e o framework Vitrine (capítulo 27) desenha quadros
+abas e formatação), e o framework Vitrine (capítulo {{cap:27-vitrine}}) desenha quadros
 como tabelas e gráficos interativos.
 
 ## Uma análise completa
@@ -361,6 +361,39 @@ out len(q >> onde loja is qual), "linha: agora sim"
 Essa é a armadilha mais comum dos verbos de tabela. Use nomes de
 variável que não coincidam com colunas.
 
+## Na prática: do quadro ao gráfico no terminal
+
+Uma tabela de números esconde o que um gráfico mostra num relance. O
+`Arcane.Analytics` desenha gráficos de barras e linhas em texto, que
+funcionam no terminal, num log ou num e-mail, e combinam com o Quadro:
+
+```dataforge
+adopt Arcane.Quadro as Q
+adopt Arcane.Analytics as A
+
+vendas := Q.de_vaults([
+    {"mes": "jan", "loja": "Centro", "valor": 12400.0},
+    {"mes": "jan", "loja": "Praia", "valor": 8300.0},
+    {"mes": "fev", "loja": "Centro", "valor": 11800.0},
+    {"mes": "fev", "loja": "Praia", "valor": 9900.0},
+    {"mes": "mar", "loja": "Centro", "valor": 13900.0},
+    {"mes": "mar", "loja": "Praia", "valor": 12100.0},
+])
+
+por_loja := vendas >> agrupar loja >> resumir {"valor": "soma"}
+out A.bar_chart(por_loja.coluna("valor"), por_loja.coluna("loja"), 30)
+
+praia := vendas >> onde loja is "Praia"
+out $"Praia, mês a mês: {A.sparkline(praia.coluna("valor"))}"
+com_var := praia.variacao("valor", "crescimento")
+out com_var.pegar("mes", "valor", "crescimento")
+```
+
+O gráfico de barras mostra que o Centro vende mais; a linha em miniatura
+(*sparkline*) e a coluna de variação mostram que a Praia cresce mais
+depressa. Duas leituras diferentes dos mesmos dados, e as duas importam:
+quem decide onde abrir a próxima loja precisa das duas.
+
 ## Resumo
 
 - `Q.de_vaults`, `de_colunas`, `de_csv` (que infere tipos) e `de_json`
@@ -372,6 +405,12 @@ variável que não coincidam com colunas.
   `acumulado`, `janela` e `ranquear` transformam.
 - `agrupar` + `resumir`, `pivotar` e `juntar` resumem e combinam.
 - No `onde`, um nome de coluna vence a variável de mesmo nome.
+
+## Para revisar
+
+1. Que leitura o gráfico de barras dá, e que leitura a variação dá?
+2. Por que um gráfico em texto é útil num servidor?
+3. Qual a diferença entre `agrupar` + `resumir` e `pivotar`?
 
 ## Exercícios
 

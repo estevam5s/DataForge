@@ -131,17 +131,17 @@ As decisões, e onde o livro as discutiu:
 
 - **Dinheiro em centavos inteiros** (`Centavos`), e não em `Float`. Um
   inteiro é exato, e o banco SQLite o guarda sem conversão. A formatação
-  para "R$ 1.234,56" acontece só na saída (capítulos 3 e 5).
+  para "R$ 1.234,56" acontece só na saída (capítulos {{cap:03-valores-e-variaveis}} e {{cap:05-texto}}).
 - **Refinamentos** (`Centavos`, `Quantidade`) fazem a regra "preço não
   negativo, quantidade positiva" valer em toda fronteira, em vez de
-  espalhada por `given` (capítulo 15).
+  espalhada por `given` (capítulo {{cap:15-tipos}}).
 - **Um enum com comportamento**: o próprio `Estado` sabe qual é o
-  seguinte, e um estado final se recusa a avançar (capítulos 11 e 12).
+  seguinte, e um estado final se recusa a avançar (capítulos {{cap:11-records-e-enums}} e {{cap:12-pattern-matching}}).
 - **Records** para o que não muda (produto, item) e um **blueprint**
-  para o que muda (o pedido) (capítulos 11 e 13).
+  para o que muda (o pedido) (capítulos {{cap:11-records-e-enums}} e {{cap:13-blueprints}}).
 - **Contratos** (`expects`, `invariant`) transformam as regras do
   problema em verificações executáveis, com mensagens que dizem qual
-  regra foi violada (capítulo 14).
+  regra foi violada (capítulo {{cap:14-oop-avancada}}).
 
 ## O repositório
 
@@ -229,14 +229,14 @@ GROUP BY pr.nome ORDER BY receita DESC
 relay Repositorio
 ```
 
-O repositório é a única parte do sistema que fala SQL (capítulo 23):
+O repositório é a única parte do sistema que fala SQL (capítulo {{cap:23-banco-de-dados}}):
 
 - as **migrações** criam o esquema, uma vez cada;
 - todo valor vai como **parâmetro** (`?`), nunca concatenado;
 - `salvar_novo` grava o pedido e os itens numa **transação**: se um item
   falhar, o pedido não fica gravado pela metade. A ação `gravar`, criada
   dentro de `salvar_novo`, é uma **closure** que enxerga e atualiza o `id`
-  de fora (capítulo 9);
+  de fora (capítulo {{cap:09-acoes}});
 - o repositório converte linhas do banco em records do domínio, e o
   resto do sistema nunca vê um vault de banco.
 
@@ -317,7 +317,7 @@ server app on 8080:
 relay app, repo
 ```
 
-A API traduz entre HTTP e o domínio (capítulo 26):
+A API traduz entre HTTP e o domínio (capítulo {{cap:26-kiln}}):
 
 - a entrada é **validada na fronteira**: cliente vazio, produto
   inexistente e quantidade inválida viram respostas 400, 404 e 422, com
@@ -328,7 +328,7 @@ A API traduz entre HTTP e o domínio (capítulo 26):
   `Kiln.json(corpo, status)`, a forma de `respond` com status calculado.
 
 O banco em memória (`":memory:"`) mantém o exemplo autocontido. Em
-produção, o caminho viria de uma variável de ambiente (capítulo 22).
+produção, o caminho viria de uma variável de ambiente (capítulo {{cap:22-arquivos-e-dados}}).
 
 ## O programa principal
 
@@ -475,7 +475,7 @@ $ dataforge run src/main.df
 ## Regras de domínio mais ricas: `Arcane.Dominio`
 
 O blueprint `Pedido` deste capítulo protege as suas regras com
-contratos, e o capítulo 14 mostrou o limite desse modelo: uma invariante
+contratos, e o capítulo {{cap:14-oop-avancada}} mostrou o limite desse modelo: uma invariante
 violada denuncia o problema, mas não desfaz o que o método já mudou.
 Para domínios em que uma operação precisa acontecer **inteira ou não
 acontecer**, o módulo `Arcane.Dominio` oferece os padrões do
@@ -559,6 +559,31 @@ exercitando uma parte do livro:
   com uma baixa de estoque atômica (`DB.increment`) dentro da transação.
 - **Publicação**: `dataforge devops` para gerar o Dockerfile e o
   pipeline, e um proxy com HTTPS na frente.
+
+## Na prática: medir a qualidade do próprio projeto
+
+Um sistema pronto ainda precisa de uma última verificação: a do código
+como um todo. As ferramentas dos capítulos anteriores, rodadas sobre a
+pasta do projeto, respondem às perguntas que um revisor faria antes de
+aprovar a entrega:
+
+```console executa qualquer-codigo
+$ dataforge check src
+$ dataforge lint src
+$ dataforge test tests --cobertura
+```
+
+Nenhuma delas executa o sistema em produção, e todas juntas levam alguns
+segundos. Num projeto de verdade, elas rodam a cada mudança, num serviço
+de integração contínua, e uma mudança que quebra qualquer uma delas não
+chega à versão principal. É essa disciplina, mais do que qualquer recurso
+da linguagem, que mantém um sistema funcionando depois que ele cresce.
+
+## Para revisar
+
+1. Que verificações rodar antes de entregar um sistema?
+2. Por que separar o domínio do repositório e da API?
+3. Que parte do projeto final você mudaria primeiro se o banco fosse trocado por PostgreSQL?
 
 ## Palavras finais
 

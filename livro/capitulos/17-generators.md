@@ -155,7 +155,7 @@ out g.next()
 out tres().count(), tres().first()
 ```
 
-Os pipelines do capítulo 16 também aceitam um stream como fonte, e
+Os pipelines do capítulo {{cap:16-funcional}} também aceitam um stream como fonte, e
 produzem uma lista:
 
 ```dataforge
@@ -245,6 +245,48 @@ cycle chave, valor in pares.to_cluster():
 
 Cada estágio é pequeno, testável sozinho, e não sabe nada dos outros.
 
+## Na prática: processar dados sem guardá-los
+
+Um generator produz os valores sob demanda, e por isso permite processar
+fluxos maiores do que a memória, ou infinitos. O exemplo simula as
+leituras de um sensor de temperatura e calcula, em fluxo, a média móvel
+das últimas cinco leituras, emitindo um alerta quando ela passa de um
+limite:
+
+```dataforge
+adopt Arcane.Math as M
+
+stream action leituras(semente: Integer):
+    M.random.seed(semente)
+    temperatura := 22.0
+    persist yes:
+        temperatura += M.random.gauss(0.15, 0.6)
+        emit round(temperatura, 2)
+
+stream action media_movel(fonte, janela: Integer):
+    ultimas := []
+    cycle valor in fonte:
+        ultimas.append(valor)
+        given len(ultimas) bigger janela:
+            ultimas.pop(0)
+        emit round(sum(ultimas) / len(ultimas), 2)
+
+passo := 0
+cycle m in media_movel(leituras(4), 5):
+    passo += 1
+    given m bigger 25.0:
+        out $"alerta na leitura {passo}: média móvel {m}"
+        halt
+    given passo % 10 is 0:
+        out $"leitura {passo}: média móvel {m}"
+```
+
+`leituras` nunca termina: é um `persist yes` que emite para sempre. Quem
+decide quanto consumir é o laço de fora, que para no primeiro alerta. Em
+nenhum momento existe uma lista com todas as leituras; `media_movel`
+guarda só as cinco últimas. É o mesmo desenho de um programa que lê um
+arquivo de log de dez gigabytes, linha a linha, com memória constante.
+
 ## Resumo
 
 - `stream action` declara um generator; `emit` produz um item e pausa.
@@ -255,6 +297,12 @@ Cada estágio é pequeno, testável sozinho, e não sabe nada dos outros.
   `take`, `to_cluster`, `count` e `reduce` produzem os itens.
 - Generators economizam memória, evitam trabalho desnecessário e separam
   quem produz de quem consome.
+
+## Para revisar
+
+1. Qual a diferença entre `yield` e `emit`?
+2. Por que um generator infinito não trava o programa?
+3. Como processar um arquivo maior que a memória?
 
 ## Exercícios
 

@@ -47,11 +47,11 @@
     color: #f2c450; font-weight: 600;
   }
   .capa .titulo {
-    position: absolute; left: 14mm; bottom: 40mm; right: 14mm;
+    position: absolute; left: 14mm; bottom: 72mm; right: 14mm;
     hyphens: none; -webkit-hyphens: none;
   }
   .capa .sombra {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 120mm;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 150mm;
     background: linear-gradient(to bottom, rgba(15,17,21,0) 0%, rgba(15,17,21,0.92) 38%, #0f1115 100%);
   }
   .capa h1 {
@@ -74,6 +74,38 @@
     display: flex; justify-content: space-between; align-items: flex-end;
   }
   .capa .autor { font-size: 13pt; font-weight: 600; letter-spacing: 0.02em; }
+  .capa .temas {
+    position: absolute; left: 14mm; right: 14mm; bottom: 47mm;
+    display: flex; flex-wrap: wrap; gap: 1.6mm 1.6mm;
+  }
+  .capa .temas span {
+    font-size: 6.8pt; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #f4efe2; border: 0.25mm solid rgba(242, 196, 80, 0.55);
+    border-radius: 1mm; padding: 0.9mm 1.8mm; white-space: nowrap;
+  }
+  .capa .temas span.forte {
+    background: #f2c450; color: #0f1115; border-color: #f2c450;
+    font-weight: 700;
+  }
+  .capa .numeros {
+    position: absolute; left: 14mm; right: 14mm; bottom: 27mm;
+    display: flex; gap: 9mm;
+    border-top: 0.3mm solid rgba(244, 239, 226, 0.22); padding-top: 3.5mm;
+  }
+  .capa .numeros div { line-height: 1.1; }
+  .capa .numeros b {
+    display: block; font-size: 17pt; font-weight: 700; color: #f2c450;
+  }
+  .capa .numeros span {
+    font-size: 6.8pt; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #c9c2b1;
+  }
+  .capa .selo {
+    position: absolute; top: 16mm; right: 12mm;
+    font-size: 6.6pt; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #0f1115; background: #f2c450; font-weight: 700;
+    padding: 1.2mm 2.4mm; border-radius: 1mm;
+  }
   .capa .ed {
     font-size: 7.5pt; letter-spacing: 0.2em; text-transform: uppercase;
     color: #b9b2a2; text-align: right; line-height: 1.6;
@@ -82,6 +114,7 @@
 <div class="grade"></div>
 <div class="faixa"></div>
 <div class="topo">Linguagem de programação · Guia completo</div>
+<div class="selo">Todo exemplo executado</div>
 <div class="codigo-fundo"><b>adopt</b> Arcane.Quadro <b>as</b> Q
 <b>record</b> Pedido:
     id: Integer
@@ -107,6 +140,20 @@
   <h1>DataForge</h1>
   <div class="sub">A linguagem de programação, do primeiro programa ao interpretador</div>
   <div class="linha"></div>
+</div>
+<div class="temas">
+  <span>Fundamentos</span><span>Objetos e tipos</span><span>Pipelines</span>
+  <span>Testes</span><span>Web e painéis</span><span>Concorrência</span>
+  <span>Segurança</span><span class="forte">Análise de dados</span>
+  <span class="forte">Engenharia de dados</span><span class="forte">Estatística</span>
+  <span class="forte">Cálculo numérico</span><span class="forte">Aprendizado de máquina</span>
+  <span>O interpretador por dentro</span>
+</div>
+<div class="numeros">
+  <div><b>{{CAPITULOS}}</b><span>capítulos</span></div>
+  <div><b>{{APENDICES}}</b><span>apêndices</span></div>
+  <div><b>{{PROGRAMAS}}</b><span>programas executados</span></div>
+  <div><b>0</b><span>dependências externas</span></div>
 </div>
 <div class="rodape">
   <div class="autor">Estevam Souza</div>

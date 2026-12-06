@@ -521,6 +521,7 @@ def escrever(caminho, linhas, compressao="gzip", por_grupo=LINHAS_POR_GRUPO):
                 "coluna": coluna, "tipo": tipos[coluna],
                 "inicio": comeco, "cru": len(pagina) - comprimido + cru,
                 "comprimido": len(pagina), "valores": fim - inicio,
+                "codec": 2 if compressao == "gzip" else 0,
             })
         grupos.append({"chunks": chunks, "linhas": fim - inicio})
 
@@ -577,8 +578,12 @@ def _metadados(colunas, tipos, tem_nulo, grupos, total):
             bruto = chunk["coluna"].encode("utf-8")
             m.varint(len(bruto))
             m.saida += bruto
-            m.i32(4, 2 if grupo is not None and
-                  chunk["comprimido"] != chunk["cru"] else 0)   # codec
+            # O codec é o que a página USOU, e não o que os tamanhos
+            # sugerem. Deduzi-lo de 'comprimido != cru' falhava quando o
+            # gzip empatava com o original — seis doubles (48 bytes)
+            # comprimem para exatos 48 —, o leitor tomava o gzip por dado
+            # cru, e os números voltavam como 1e-309, sem erro nenhum.
+            m.i32(4, chunk.get("codec", 0))         # codec
             m.i64(5, chunk["valores"])              # num_values
             m.i64(6, chunk["cru"])                  # total_uncompressed_size
             m.i64(7, chunk["comprimido"])           # total_compressed_size

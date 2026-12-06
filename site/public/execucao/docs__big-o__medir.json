@@ -1,1 +1,1 @@
-{"6a70ea75":{"e":"pulado","m":"outro"},"6fd7cc11":{"e":"ok","s":"n = 20000: 0.22 ms\nn = 40000: 0.4537 ms\nn = 80000: 1.5667 ms\nfator ao dobrar: 2.757\nclasse medida: O(n) (exata, candidatas [O(n)])\n","v":true}}
+{"6a70ea75":{"e":"pulado","m":"outro"},"6fd7cc11":{"e":"ok","s":"n = 20000: 0.2667 ms\nn = 40000: 0.6328 ms\nn = 80000: 2.3267 ms\nfator ao dobrar: 3.025\nclasse medida: entre O(log n) e O(n) (exata, candidatas [entre O(log n) e O(n)])\n","v":true}}

@@ -218,7 +218,7 @@ Os dois erros foram encontrados sem rodar o programa: a ação chamada com
 um argumento a menos e o nome com uma letra faltando, com a sugestão do
 nome certo. Num programa de dez linhas isso economiza segundos; num
 sistema de duzentos arquivos, onde um erro só apareceria quando aquele
-caminho fosse executado, economiza dias. O capítulo 19 é sobre o
+caminho fosse executado, economiza dias. O capítulo {{cap:19-ferramentas}} é sobre o
 analisador.
 
 ## O console interativo
@@ -263,7 +263,7 @@ $ dataforge editor
 
 A extensão traz a coloração, trechos prontos (*snippets*), o servidor de
 linguagem (que é o mesmo analisador do `check`, rodando a cada
-alteração) e o depurador integrado, que o capítulo 21 apresenta.
+alteração) e o depurador integrado, que o capítulo {{cap:21-depuracao-e-desempenho}} apresenta.
 
 ## Um projeto
 
@@ -306,7 +306,7 @@ gerando um projeto que roda e passa nos próprios testes:
 $ dataforge new --list
 ```
 
-Os capítulos 18 e 20 voltam aos projetos, aos pacotes e aos testes.
+Os capítulos {{cap:18-modulos}} e {{cap:20-testes}} voltam aos projetos, aos pacotes e aos testes.
 
 ## Os comandos que você vai usar
 
@@ -323,6 +323,30 @@ Os capítulos 18 e 20 voltam aos projetos, aos pacotes e aos testes.
 
 O apêndice F traz a lista completa.
 
+## Na prática: um programa que conversa
+
+Programas de verdade recebem dados de fora. A forma mais simples é
+perguntar a quem está no terminal, com `input`. Ele mostra uma pergunta,
+espera a pessoa digitar e devolve o texto. Quando a entrada acaba (num
+programa que recebe os dados por um cano, ou num teste automático, como
+o que compõe este livro), `input` devolve `void`, e `??` escolhe um valor
+padrão:
+
+```dataforge
+nome := input("Como você se chama? ") ?? "visitante"
+idade_texto := input("Quantos anos você tem? ") ?? "30"
+idade := int(idade_texto)
+out ""
+out $"Olá, {nome}!"
+out $"Daqui a dez anos você terá {idade + 10} anos."
+```
+
+Este livro não tem ninguém digitando, e por isso o programa usou os
+padrões. Rode-o no seu terminal e responda às perguntas: a mesma linha
+`input(...) ?? padrao` serve aos dois casos. Repare também em `int`, que
+transforma o texto digitado em número: `input` sempre devolve texto,
+porque não tem como saber o que a pessoa quis dizer com "30".
+
 ## Resumo
 
 - Instale pelo instalador, pelo PowerShell ou por `pip install
@@ -334,6 +358,12 @@ O apêndice F traz a lista completa.
 - `dataforge check` encontra erros antes de rodar; `dataforge repl` é
   para experimentar.
 
+## Para revisar
+
+1. O que acontece quando `input` encontra o fim da entrada, e por que isso importa para programas automatizados?
+2. Para que serve `dataforge check` se o programa pode simplesmente ser executado?
+3. Que três informações toda mensagem de erro do DataForge traz?
+
 ## Exercícios
 
 1. Escreva um programa que imprima seu nome, sua cidade e o ano atual,
@@ -343,4 +373,4 @@ O apêndice F traz a lista completa.
    um nome inexistente. Compare as mensagens do `run` e do `check`.
 4. Use `dataforge explain` com o código de um dos erros que você obteve.
 5. Abra o console com `dataforge repl` e descubra o tipo de `10 / 2` e o
-   de `10 ~/ 2`. Por que são diferentes? (O capítulo 4 responde.)
+   de `10 ~/ 2`. Por que são diferentes? (O capítulo {{cap:04-operadores}} responde.)

@@ -229,12 +229,24 @@ class Sonda:
         from ...errors import RuntimeError_
         disponiveis = sorted({n.props["rotulo"] for n in self.achar()
                               if n.props.get("rotulo")})
+        # Uma página que falhou ao rodar desenha só até o erro. Sem dizer
+        # isso, a sonda reclamava de um componente ausente e escondia a
+        # causa: um 'V.seletor' que não existe virava "não há escolha
+        # com o rótulo 'Status'", três linhas longe do erro de verdade.
+        from ... import idioma
+        falhas = [idioma.traduzir(str(f["mensagem"])) for f in self.ctx.falhas]
+        if falhas:
+            nota = f"a página falhou ao rodar: {falhas[0]}"
+            dica = "confira t.falhas(); o que vem depois do erro não foi desenhado"
+        elif disponiveis:
+            nota = "os rótulos na página: " + ", ".join(disponiveis[:12])
+            dica = None
+        else:
+            nota = "a página não tem nenhum componente com rótulo"
+            dica = None
         raise RuntimeError_(
-            f"nao ha {que} com o rotulo '{rotulo}' nesta pagina.", 0, 0,
-            nota=("os rotulos na pagina: " + ", ".join(disponiveis[:12])
-                  if disponiveis else "a pagina nao tem nenhum componente "
-                                      "com rotulo"),
-            doc="tecnicas/vitrine")
+            f"não há {que} com o rótulo '{rotulo}' nesta página.", 0, 0,
+            nota=nota, dica=dica, doc="tecnicas/vitrine")
 
 
 def testar(pagina_ou_app, caminho="/"):

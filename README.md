@@ -31,7 +31,7 @@ Traz tipos verificados com limite (`<T extends Number>`), pattern matching
 estrutural com exaustividade, pipelines na gramática, generators preguiçosos,
 records imutáveis, 95 métodos mágicos, gerenciador de pacotes com semver e
 lockfile, depurador com ponto de parada e vigia (no terminal e no editor), e
-**91 módulos** de biblioteca padrão com **2372 símbolos**.
+**91 módulos** de biblioteca padrão com **2375 símbolos**.
 
 E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
 **Vitrine** (painéis de dados no navegador), **Crucible** (testes),
@@ -108,7 +108,7 @@ repor: [Teclado, Monitor]
 | **Ferramentas oficiais** | 69 comandos: `check`, `test`, `fmt`, `lint`, `doc`, `repl`, `debug`, `profile`, `big-o`, `devops`, `vitrine`, `desktop`, `iot`… |
 | **Depurador de verdade** | ponto de parada, condição, contagem, logpoint, **vigia de escrita e de leitura** — no terminal e no painel do editor (DAP) |
 | **Editor** | LSP com hover, ir-para, renomear, e autocompletar **sensível ao contexto**: depois de `p.` ele oferece os campos daquele record |
-| **Bateria inclusa** | 91 módulos com 2372 símbolos + 231 funções globais |
+| **Bateria inclusa** | 91 módulos com 2375 símbolos + 231 funções globais |
 | **Zero dependências** | Python 3.10+ e nada mais — inclusive a janela nativa, a planilha `.xlsx`, o WebSocket, o MQTT e a porta serial |
 
 ---
@@ -512,7 +512,7 @@ dataforge fmt . --check && dataforge check . && dataforge test
 ## Biblioteca padrão
 
 <!-- stdlib:inicio -->
-91 módulos, 2372 símbolos, mais 231 funções globais sem import.
+91 módulos, 2375 símbolos, mais 231 funções globais sem import.
 
 | Módulo | Símbolos | Para quê |
 |--------|----------|----------|
@@ -523,8 +523,8 @@ dataforge fmt . --check && dataforge check . && dataforge test
 | `Arcane.Analytics` | 65 | Análise de dados: estatística, regressão, clustering e gráficos ASCII. |
 | `Arcane.Database` | 64 | Banco de dados SQLite: tabelas, consultas, migrações e importação. |
 | `Arcane.Collections` | 63 | Estruturas de dados e algoritmos: pilha, fila, grafo, união-busca. |
+| `Arcane.Text` | 62 | Manipulação de texto, formatação, tabelas e conversão de caixa. |
 | `Arcane.Crucible` | 61 | Framework de testes: suítes, matchers, fixtures, dublês e benchmark. |
-| `Arcane.Text` | 59 | Manipulação de texto, formatação, tabelas e conversão de caixa. |
 | `Arcane.Functional` | 56 | Utilitários funcionais: composição, lentes, Maybe/Either, transdutores. |
 | `Arcane.Seguranca` | 54 | Escape por destino (HTML, atributo, JS, URL, shell, SQL LIKE, CSV, cabeçalho, log), sanitização de HTML por lista de permitidos, política e força de senha com vazamento por k-anonimato, TOTP/HOTP e códigos de recuperação, token e URL assinados com prazo e propósito, varredura de segredos por formato, redação de PII, defesa de SSRF e de travessia de caminho, limitador de taxa, bloqueio progressivo, trilha de auditoria encadeada e dez regras de análise estática. |
 | `Arcane.Time` | 54 | Datas, horas, durações e cronometragem. |
@@ -997,7 +997,7 @@ sem ele.
 pip install -e ".[dev]"
 
 python3 -m pytest tests/ -q       # 5868 testes
-python3 exercicios/run_all.py     # 408 exercícios, em 60 áreas
+python3 exercicios/run_all.py     # 408 exercícios, em 61 áreas
 python3 trilha/run_all.py         # 18 capítulos, em ordem
 python3 tools/verificar_docs.py   # os 2393 blocos do site compilam
 bash scripts/verificar_tudo.sh    # o portão completo: regera tudo e confere o diff
@@ -1040,11 +1040,11 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4081 funções de teste |
+| `pytest tests/` | 4104 funções de teste |
 | `exercicios/run_all.py` | 408/408 |
 | `trilha/run_all.py` | 18 capítulos |
 | `examples/*.df` | 50 programas |
-| Módulos da stdlib | 91 carregam, 2372 símbolos |
+| Módulos da stdlib | 91 carregam, 2375 símbolos |
 | Comandos da CLI | 69 |
 | Códigos de erro | 219 |
 | `dataforge check` × 5 pastas | 0 erros em 547 arquivos |

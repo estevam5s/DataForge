@@ -351,8 +351,54 @@ vale: `adopt Python.numpy as np`. Se a biblioteca não estiver instalada,
 a mensagem diz o comando exato para instalá-la **no Python que o
 DataForge usa**, que pode não ser o mesmo do seu terminal.
 
-O capítulo 28 apresenta as pontes para JavaScript, TypeScript, Rust, Go,
+O capítulo {{cap:28-interop}} apresenta as pontes para JavaScript, TypeScript, Rust, Go,
 C e C++, que funcionam pelo mesmo `adopt`.
+
+## Na prática: separar regra, entrada e saída
+
+Um programa pequeno cabe num arquivo. Quando cresce, a primeira divisão
+que vale a pena fazer é por **responsabilidade**: a regra de negócio num
+módulo que não lê nem escreve nada, a entrada e a saída em outro, e o
+programa principal só ligando os dois. A regra, isolada, pode ser testada
+sem arquivos e reaproveitada por uma API ou um painel.
+
+```dataforge arquivo=regras.df
+// só regra: nenhum adopt de IO, nenhum out
+steady FAIXAS := [[0.0, 0.0], [2259.20, 0.075], [2826.65, 0.15],
+                  [3751.05, 0.225], [4664.68, 0.275]]
+
+action aliquota(base: Float) -> Float:
+    taxa := 0.0
+    cycle f in FAIXAS:
+        given base bigger f[0]:
+            taxa := f[1]
+    yield taxa
+
+relay aliquota
+```
+
+```dataforge arquivo=relatorio.df
+// só apresentação
+action linha(nome: String, base: Float, taxa: Float) -> String:
+    yield $"{nome:<8} base R$ {base:>9.2f}   alíquota {taxa:>6.1%}"
+
+relay linha
+```
+
+```dataforge titulo=main.df
+adopt ./regras as R
+adopt ./relatorio as Rel
+
+funcionarios := {"Ana": 2100.0, "Bia": 3200.0, "Caio": 5400.0}
+cycle nome, base in funcionarios:
+    out Rel.linha(nome, base, R.aliquota(base))
+```
+
+As faixas da tabela são um exemplo didático. O que importa é a forma: se
+a tabela mudar, muda um arquivo; se o relatório virar uma página web,
+troca-se outro; e o `dataforge check` confere, antes de rodar, que
+`main.df` chama `R.aliquota` com o número certo de argumentos, mesmo
+estando em outro arquivo.
 
 ## Resumo
 
@@ -368,9 +414,15 @@ C e C++, que funcionam pelo mesmo `adopt`.
   `forge.lock` fixa as versões.
 - `adopt Python.x` usa qualquer biblioteca Python.
 
+## Para revisar
+
+1. Por que separar a regra de negócio da entrada e da saída?
+2. O que `relay` declara?
+3. Que erro entre arquivos o `dataforge check` consegue achar sem executar?
+
 ## Exercícios
 
-1. Separe o sistema de biblioteca do capítulo 13 em três módulos:
+1. Separe o sistema de biblioteca do capítulo {{cap:13-blueprints}} em três módulos:
    `itens.df`, `biblioteca.df` e `main.df`.
 2. Crie um módulo `validacao.df` com ações públicas e uma auxiliar
    interna, use `relay`, e confirme que a interna não é acessível.

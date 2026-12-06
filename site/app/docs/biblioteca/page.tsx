@@ -7,7 +7,7 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Biblioteca Arcane",
-  description: "91 módulos e 2372 símbolos, sem uma única dependência externa.",
+  description: "91 módulos e 2375 símbolos, sem uma única dependência externa.",
 };
 
 const blocos: Bloco[] = [
@@ -25,7 +25,7 @@ const blocos: Bloco[] = [
     "h2": "Os 91 módulos"
   },
   {
-    "p": "São **2372 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
+    "p": "São **2375 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
   },
   {
     "table": {
@@ -71,14 +71,14 @@ const blocos: Bloco[] = [
           "Estruturas de dados e algoritmos: pilha, fila, grafo, união-busca."
         ],
         [
+          "[`Arcane.Text`](/docs/biblioteca/text)",
+          "62",
+          "Manipulação de texto, formatação, tabelas e conversão de caixa."
+        ],
+        [
           "[`Arcane.Crucible`](/docs/biblioteca/crucible)",
           "61",
           "Framework de testes: suítes, matchers, fixtures, dublês e benchmark."
-        ],
-        [
-          "[`Arcane.Text`](/docs/biblioteca/text)",
-          "59",
-          "Manipulação de texto, formatação, tabelas e conversão de caixa."
         ],
         [
           "[`Arcane.Functional`](/docs/biblioteca/functional)",
@@ -553,7 +553,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"Biblioteca Arcane"}
-      description={"91 módulos e 2372 símbolos, sem uma única dependência externa."}
+      description={"91 módulos e 2375 símbolos, sem uma única dependência externa."}
       href={"/docs/biblioteca"}
       headings={headings}
     >

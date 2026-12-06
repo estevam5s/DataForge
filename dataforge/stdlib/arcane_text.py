@@ -9,6 +9,8 @@ import textwrap
 import hashlib
 import html
 
+from .vitrine import dados as _fmt_br
+
 
 class Construtor:
     """Texto montado em pedaços, e juntado uma vez no fim.
@@ -187,6 +189,12 @@ class ArcaneText:
             "highlight": cls._highlight,
             "number_format": cls._number_format,
             "currency": cls._currency,
+            # pt-BR: separador de milhar '.', vírgula decimal. As mesmas
+            # funções da Vitrine — uma cópia só, e a formatação de um
+            # relatório no terminal fica igual à do painel.
+            "moeda": _fmt_br.moeda,
+            "numero": _fmt_br.numero,
+            "percentual": _fmt_br.percentual,
 
             # Parsing
             "parse_csv": cls._parse_csv,

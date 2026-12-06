@@ -230,7 +230,7 @@ fará isso. Na prática, um programa precisa de efeitos (imprimir, gravar,
 enviar); a recomendação é **empurrar os efeitos para as bordas** e manter
 o miolo, onde mora a lógica de negócio, puro.
 
-Records (capítulo 11) e `freeze` (que congela uma lista) completam o
+Records (capítulo {{cap:11-records-e-enums}}) e `freeze` (que congela uma lista) completam o
 estilo: valores que não mudam podem ser passados a qualquer função sem
 medo.
 
@@ -272,7 +272,7 @@ Dentro de um `onde`, um nome solto é o nome de uma **coluna**: `valor
 bigger 50` compara a coluna `valor` de cada linha. Os verbos são
 palavras contextuais: só valem logo depois de um `>>`, e continuam livres
 para serem usados como nomes de variáveis em qualquer outro lugar. O
-capítulo 24 os explora em profundidade, com médias, contagens e junções.
+capítulo {{cap:24-quadro}} os explora em profundidade, com médias, contagens e junções.
 
 ## Quando não usar
 
@@ -287,6 +287,43 @@ quando:
 Os dois estilos convivem no mesmo programa, e escolher bem entre eles é
 parte do ofício.
 
+## Na prática: um relatório inteiro num pipeline
+
+O estilo funcional brilha quando o problema é uma sequência de
+transformações de dados. O relatório abaixo parte de uma lista de vendas
+e chega aos três produtos mais vendidos de uma categoria, numa única
+expressão, lida de cima para baixo como uma receita:
+
+```dataforge
+vendas := [
+    {"produto": "café 250g", "categoria": "café", "qtd": 12, "preco": 42.0},
+    {"produto": "chá verde", "categoria": "chá", "qtd": 30, "preco": 19.9},
+    {"produto": "café 500g", "categoria": "café", "qtd": 8, "preco": 29.9},
+    {"produto": "cápsulas", "categoria": "café", "qtd": 40, "preco": 24.5},
+    {"produto": "café 250g", "categoria": "café", "qtd": 5, "preco": 42.0},
+    {"produto": "moído fino", "categoria": "café", "qtd": 2, "preco": 35.0},
+]
+
+action somar_por_produto(acc: Vault, v: Vault) -> Vault:
+    acc[v["produto"]] := (acc[v["produto"]] ?? 0.0) + v["receita"]
+    yield acc
+
+top := vendas
+    >> sift v: v["categoria"] is "café"
+    >> morph v: v with {"receita": v["qtd"] * v["preco"]}
+    >> distill acc, v: somar_por_produto(acc, v) {}
+
+ranking := sorted(items(top), lambda par: -par[1])
+cycle par in ranking[:3]:
+    out $"{par[0]:<12} R$ {par[1]:>8.2f}"
+```
+
+Cada etapa faz uma coisa: `sift` filtra a categoria, `morph` acrescenta
+a receita a cada linha (sem alterar a original, graças ao `with`),
+`distill` agrupa por produto. Nenhuma variável intermediária muda de
+valor, e por isso o pipeline pode ser lido, testado e alterado etapa por
+etapa.
+
 ## Resumo
 
 - `>> sift x: cond` filtra, `>> morph x: expr` transforma, `>> distill
@@ -300,6 +337,12 @@ parte do ofício.
 - Funções puras são fáceis de testar e de paralelizar.
 - `onde`, `pegar`, `sem`, `ordenar`, `agrupar` e `resumir` trabalham com
   tabelas.
+
+## Para revisar
+
+1. O que cada uma das três operações (`sift`, `morph`, `distill`) faz?
+2. Por que o valor inicial do `distill` vem depois do corpo, e que armadilha isso cria?
+3. Qual a vantagem de nenhuma variável mudar de valor num pipeline?
 
 ## Exercícios
 

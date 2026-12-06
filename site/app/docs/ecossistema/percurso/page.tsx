@@ -30,7 +30,7 @@ dataforge percurso app.df --json       # como dado`, lang: 'bash' },
   ssa            0.033    6.3   0 no(s) phi
   otimizar       0.092   17.4   0 oportunidade(s) em 0 passe(s)
   lir            0.064   12.2   4 de 4 nos viraram fechamento (100%)
-  execucao           —          nao percorrida: executar e o que o programa faz
+  execucao           —          não percorrida: executar é o que o programa faz
 
   a fase mais cara deste arquivo: tipos`, lang: 'text', title: `dataforge percurso — a saída` },
   {"h2": "Ele não executa o programa, e isso é deliberado"},

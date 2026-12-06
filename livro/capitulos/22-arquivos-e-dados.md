@@ -13,7 +13,7 @@ usadas gravam, acrescentam e leem um arquivo inteiro:
 ```dataforge
 adopt Arcane.IO as IO
 
-IO.write("diario.txt", "05/12: comecei o capítulo 22\n")
+IO.write("diario.txt", "05/12: comecei o capítulo {{cap:22-arquivos-e-dados}}\n")
 IO.append("diario.txt", "05/12: aprendi a gravar arquivos\n")
 conteudo := IO.read("diario.txt")
 out conteudo
@@ -228,7 +228,7 @@ out typeof(valor[4])
 ```
 
 Dados que chegam em JSON costumam ser convertidos em records logo na
-entrada, com validação, como mostrou o capítulo 11. Para formatos mais
+entrada, com validação, como mostrou o capítulo {{cap:11-records-e-enums}}. Para formatos mais
 exigentes, `Arcane.Serialization` lê e grava também TOML, XML,
 INI e linhas de JSON.
 
@@ -350,6 +350,42 @@ Os valores decimais são gravados no JSON como texto (`str(total)`): o
 JSON só tem números de ponto flutuante, e gravar dinheiro como `Float`
 reintroduziria a imprecisão que o `Decimal` evitou.
 
+## Na prática: de JSON para um relatório em CSV
+
+Um caso de todo dia: uma API devolve pedidos em JSON, e a área financeira
+quer uma planilha com o total por mês. O programa lê, agrega e escreve,
+usando as três peças do capítulo:
+
+```dataforge
+adopt Arcane.IO as IO
+adopt Arcane.Serialization as S
+
+IO.write("pedidos.json", S.to_json([
+    {"id": 1, "data": "2026-01-15", "total": 120.0},
+    {"id": 2, "data": "2026-01-28", "total": 80.5},
+    {"id": 3, "data": "2026-02-03", "total": 210.0},
+    {"id": 4, "data": "2026-02-19", "total": 99.9},
+    {"id": 5, "data": "2026-03-07", "total": 45.0},
+]))
+
+pedidos := S.from_json(IO.read("pedidos.json"))
+por_mes := {}
+cycle p in pedidos:
+    mes := p["data"][:7]
+    atual := por_mes[mes] ?? {"mes": mes, "pedidos": 0, "total": 0.0}
+    atual["pedidos"] += 1
+    atual["total"] := round(atual["total"] + p["total"], 2)
+    por_mes[mes] := atual
+
+IO.write_csv("por_mes.csv", values(por_mes))
+out IO.read("por_mes.csv")
+```
+
+O arquivo CSV gerado abre em qualquer planilha. Repare que o mês sai do
+**texto** da data (`p["data"][:7]`): datas no formato ISO
+(`AAAA-MM-DD`) têm a propriedade útil de que os seus prefixos são o ano e
+o mês, e de que a ordem alfabética coincide com a ordem do tempo.
+
 ## Resumo
 
 - `Arcane.IO`: `read`, `write`, `append` para texto; `open` com `defer`
@@ -362,6 +398,12 @@ reintroduziria a imprecisão que o `Decimal` evitou.
   sistema; segredos vêm do ambiente, nunca do código.
 - `Arcane.Time` faz contas de datas; ações que dependem de "hoje" devem
   recebê-lo como parâmetro.
+
+## Para revisar
+
+1. Por que o formato ISO de datas facilita agrupar por mês?
+2. Qual a diferença entre ler um CSV com `IO.read_csv` e com o Quadro?
+3. Que cuidado tomar ao escrever um arquivo que outro programa vai ler?
 
 ## Exercícios
 

@@ -226,7 +226,7 @@ $ dataforge stats estatisticas
 ### `dataforge big-o`
 
 O analisador de complexidade lê as ações e estima quanto o tempo de cada
-uma cresce com o tamanho da entrada, na notação O-grande (capítulo 21):
+uma cresce com o tamanho da entrada, na notação O-grande (capítulo {{cap:21-depuracao-e-desempenho}}):
 laços aninhados sobre a mesma coleção são O(n²); uma busca que divide o
 intervalo ao meio a cada passo é O(log n).
 
@@ -263,14 +263,14 @@ O analisador reconhece que as duas chamadas recursivas da busca binária
 estão em ramos excludentes e que o intervalo é dividido ao meio, e por
 isso classifica a busca como logarítmica, e não exponencial. Ele erra
 menos que uma leitura apressada, mas é uma estimativa: para a última
-palavra, meça (capítulo 21).
+palavra, meça (capítulo {{cap:21-depuracao-e-desempenho}}).
 
 ### `dataforge oop`
 
 Para projetos orientados a objetos, `oop` calcula as métricas clássicas
 de cada blueprint (profundidade de herança, número de filhas,
 acoplamento, coesão) e aponta sinais de problema ligados aos princípios
-de projeto do capítulo 14. `--diagrama` produz um diagrama de classes em
+de projeto do capítulo {{cap:14-oop-avancada}}. `--diagrama` produz um diagrama de classes em
 Mermaid.
 
 ### `dataforge doc`
@@ -309,6 +309,40 @@ $ dataforge test
 
 O próximo capítulo é sobre o quarto comando.
 
+## Na prática: o analisador como revisor
+
+O analisador estático é o colega que lê o código antes de ele rodar. O
+arquivo abaixo tem três erros que só apareceriam em execução, e dois
+deles só num caminho que talvez nunca rode durante os testes manuais:
+
+```dataforge arquivo=revisar.df
+record Pedido:
+    id: Integer
+    total: Float
+
+action desconto(p: Pedido, pct: Float) -> Float:
+    yield p.totl * pct
+
+action resumo(pedidos: Cluster) -> String:
+    given len(pedidos) is 0:
+        yield $"nenhum pedido, ultimo: {ultimo}"
+    yield $"{len(pedidos)} pedidos"
+
+out resumo([Pedido(1, 10.0)])
+out desconto(Pedido(1, 10.0))
+```
+
+```console executa qualquer-codigo
+$ dataforge check revisar.df
+```
+
+O analisador acusou o campo com o nome errado (com a sugestão do certo),
+o nome que não existe no ramo da lista vazia e a chamada com um
+argumento a menos. Nenhum desses erros exigiu executar o programa, e o
+do ramo vazio é exatamente o tipo de erro que escapa: o caso "lista
+vazia" raramente é testado à mão, e é o que quebra em produção no
+primeiro dia sem pedidos.
+
 ## Resumo
 
 - `check` encontra erros provados sem executar: nomes, membros,
@@ -320,11 +354,17 @@ O próximo capítulo é sobre o quarto comando.
 - `explain`, `stats`, `big-o`, `oop` e `doc` inspecionam o projeto.
 - O servidor de linguagem leva o mesmo analisador para o editor.
 
+## Para revisar
+
+1. Que tipo de erro o analisador estático acha que um teste manual dificilmente acharia?
+2. Por que o analisador prefere se calar a dar um falso alarme?
+3. Qual a diferença entre `check`, `lint` e `fmt`?
+
 ## Exercícios
 
 1. Escreva um arquivo com cinco erros diferentes que o `check` consiga
    encontrar, e confira a saída.
-2. Desarrume um programa do capítulo 9 (espaços, recuos de dois) e
+2. Desarrume um programa do capítulo {{cap:09-acoes}} (espaços, recuos de dois) e
    formate-o com `fmt`.
 3. Rode `lint` em um dos seus exercícios e corrija cada aviso.
 4. Escreva três ações de complexidades diferentes (constante, linear,

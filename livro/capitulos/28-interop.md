@@ -259,9 +259,39 @@ out I.extensoes()["nativo"]
 Adotar código nativo ou JavaScript dá a esse código todo o poder do
 sistema operacional: ele pode ler qualquer arquivo e abrir qualquer
 conexão. Um programa que roda código de terceiros dentro do cofre de
-capacidades (`Arcane.Capacidade`, capítulo 29) não pode adotar `.c`,
+capacidades (`Arcane.Capacidade`, capítulo {{cap:29-seguranca}}) não pode adotar `.c`,
 `.rs` ou `JS.child_process` sem que a capacidade `nativo` ou
 `javascript` tenha sido concedida explicitamente.
+
+## Na prática: a biblioteca estatística do Python
+
+A ponte com o Python não serve só para bibliotecas instaladas à parte. A
+biblioteca padrão do Python, que está sempre disponível, tem módulos
+maduros que complementam a do DataForge. O `statistics`, por exemplo,
+tem regressão linear, correlação e a distribuição normal com a sua função
+inversa, útil para calcular intervalos de confiança:
+
+```dataforge
+adopt Python.statistics as st
+
+horas := [2.0, 3.5, 5.0, 6.0, 8.0, 9.5]
+nota := [5.1, 6.0, 7.2, 7.4, 8.8, 9.1]
+
+r := st.linear_regression(horas, nota)
+out $"nota ≈ {r.intercept:.2f} + {r.slope:.2f} × horas"
+out $"correlação: {st.correlation(horas, nota):.3f}"
+
+normal := st.NormalDist(0.0, 1.0)
+out $"z para 95% bicaudal: {normal.inv_cdf(0.975):.3f}"
+out $"P(Z < 1.0) = {normal.cdf(1.0):.4f}"
+```
+
+O resultado da regressão é um objeto do Python, e os seus campos
+(`intercept`, `slope`) são lidos como os de qualquer objeto do DataForge.
+A ponte não converte nada: ela deixa o objeto ser o que é e o usa por
+protocolo. É por isso que a mesma linha de `adopt` traz, numa máquina
+com o numpy instalado, arrays com operações vetorizadas, sem uma linha de
+código de adaptação.
 
 ## Resumo
 
@@ -273,6 +303,12 @@ capacidades (`Arcane.Capacidade`, capítulo 29) não pode adotar `.c`,
 - `adopt ./x.mjs`, `./x.ts` e `JS.pacote` conversam com um processo do
   Node; funções e classes chegam por referência; Promises são esperadas.
 - `Arcane.Interop.linguagens()` mostra o que a máquina tem.
+
+## Para revisar
+
+1. O que a ponte com o Python faz com um objeto que atravessa a fronteira?
+2. Quando usar a ponte nativa (C, Rust) em vez da ponte com o Python?
+3. Por que uma ação do DataForge não pode ser passada para o JavaScript chamar de volta?
 
 ## Exercícios
 

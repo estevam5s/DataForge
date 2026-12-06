@@ -134,8 +134,8 @@ cycle n in numeros:
 out pares
 ```
 
-O capítulo 8 mostra a forma curta de fazer isso, as compreensões, e o
-capítulo 16 mostra os pipelines.
+O capítulo {{cap:08-colecoes}} mostra a forma curta de fazer isso, as compreensões, e o
+capítulo {{cap:16-funcional}} mostra os pipelines.
 
 ## Enquanto: `persist`
 
@@ -268,7 +268,7 @@ Para uma ação comunicar "pare", ela devolve um valor, e o laço decide.
 
 O corpo de um `cycle` cria um escopo novo a cada volta. Um nome criado
 dentro do laço pertence àquela volta, e isso tem uma consequência
-importante quando o corpo cria funções (lambdas, que o capítulo 9
+importante quando o corpo cria funções (lambdas, que o capítulo {{cap:09-acoes}}
 apresenta): cada uma lembra o valor da volta em que nasceu.
 
 ```dataforge
@@ -370,6 +370,44 @@ out "número lido:", int(digitado)
 Num programa de verdade, `entradas[posicao]` seria `input("Número: ")`,
 a função que lê uma linha digitada no terminal.
 
+## Na prática: simular um estoque
+
+Laços são a ferramenta das simulações: repetir um passo do tempo até uma
+condição mudar. O programa abaixo simula o estoque de um produto que
+vende uma quantidade por dia e é reabastecido quando cai abaixo de um
+ponto de pedido, com um prazo de entrega:
+
+```dataforge
+estoque := 120
+ponto_de_pedido := 40
+lote := 100
+prazo := 3
+vendas := [18, 22, 15, 30, 25, 19, 28, 35, 21, 17, 26, 24, 31, 20]
+
+chega_em := -1
+faltas := 0
+cycle dia, venda in enumerate(vendas):
+    given dia is chega_em:
+        estoque += lote
+        out $"dia {dia:2d}: chegou o lote, estoque {estoque}"
+    atendida := min(venda, estoque)
+    faltas += venda - atendida
+    estoque -= atendida
+    given estoque smaller ponto_de_pedido and chega_em smaller dia:
+        chega_em := dia + prazo
+        out $"dia {dia:2d}: estoque {estoque}, pedido para o dia {chega_em}"
+out $"vendas perdidas por falta: {faltas} unidade(s)"
+out $"estoque final: {estoque}"
+```
+
+A simulação responde perguntas que uma conta simples não responde: com
+este ponto de pedido e este prazo, quantas vendas se perdem? Mude
+`ponto_de_pedido` para 60 e rode de novo: nada muda, porque o estoque
+cai abaixo de 40 e de 60 nos mesmos dias. Com 70, as faltas somem, e o
+período termina com 89 unidades paradas na prateleira. Essa troca entre falta e excesso é o problema
+central da gestão de estoques, e o laço permite explorá-la mudando um
+número.
+
 ## Resumo
 
 - `cycle i from a to b [step s]` conta de `a` a `b`, inclusive.
@@ -380,6 +418,12 @@ a função que lê uma linha digitada no terminal.
 - `halt` sai do laço, `skip` pula para a próxima volta; com rótulo
   (`as nome`), atravessam laços aninhados.
 - Cada volta de um `cycle` tem escopo próprio.
+
+## Para revisar
+
+1. Qual a diferença entre `persist` e `cycle … in`?
+2. Como `enumerate` ajuda num laço que precisa do índice?
+3. Na simulação de estoque, que número você mudaria para zerar as faltas, e qual o custo disso?
 
 ## Exercícios
 

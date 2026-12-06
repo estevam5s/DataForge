@@ -69,7 +69,9 @@ SELO = _selo_do_interpretador()
 # --------------------------------------------------------------- estrutura
 
 PARTES = [
-    ("Abertura", None, ["00-prefacio"]),
+    ("Abertura", None, [
+        "00a-agradecimentos", "00b-prefacio", "00c-introducao",
+        "00d-para-quem", "00e-estrutura", "00f-sobre-o-livro"]),
     ("Parte I", "Fundamentos", [
         "01-linguagens", "02-instalacao", "03-valores-e-variaveis",
         "04-operadores", "05-texto", "06-decisoes", "07-lacos",
@@ -84,12 +86,53 @@ PARTES = [
         "22-arquivos-e-dados", "23-banco-de-dados", "24-quadro",
         "25-concorrencia", "26-kiln", "27-vitrine", "28-interop",
         "29-seguranca"]),
-    ("Parte V", "Por dentro da linguagem", [
+    ("Parte V", "Dados, matemática e ciência", [
+        "32-matematica", "33-calculo-numerico", "34-algebra-linear",
+        "35-estatistica", "36-analise-de-dados", "37-engenharia-de-dados",
+        "38-aprendizado-de-maquina"]),
+    ("Parte VI", "Por dentro da linguagem", [
         "30-interpretador", "31-projeto-final"]),
     ("Apêndices", None, [
         "a-palavras", "b-gramatica", "c-armadilhas", "d-embutidas",
-        "e-biblioteca", "f-cli"]),
+        "e-biblioteca", "f-cli", "g-sobre-a-linguagem", "h-glossario"]),
+    ("Encerramento", None, ["z1-sobre-o-autor", "z2-contato"]),
 ]
+
+# Partes sem número e sem página de abertura própria.
+SEM_NUMERO = ("Abertura", "Encerramento")
+
+def numeros_dos_capitulos():
+    """O número (ou a letra) de cada capítulo, pela ordem de PARTES."""
+    numeros, num, letra = {}, 0, 0
+    for parte, _, nomes in PARTES:
+        for n in nomes:
+            if parte in SEM_NUMERO:
+                continue
+            if parte == "Apêndices":
+                numeros[n] = chr(ord("A") + letra)
+                letra += 1
+            else:
+                num += 1
+                numeros[n] = str(num)
+    return numeros
+
+
+_REF = re.compile(r"\{\{cap:([\w-]+)\}\}")
+
+
+def resolver_referencias(texto, origem):
+    """'{{cap:24-quadro}}' vira o número do capítulo. Mudar a ordem das
+    partes não deixa uma referência velha para trás: um nome que não existe
+    para a construção."""
+    numeros = numeros_dos_capitulos()
+
+    def troca(m):
+        if m.group(1) not in numeros:
+            raise SystemExit(f"{origem}: referência a capítulo que não "
+                             f"existe: {m.group(0)}")
+        return numeros[m.group(1)]
+    return _REF.sub(troca, texto)
+
 
 DESCRICAO_PARTE = {
     "Parte I": "O que é uma linguagem de programação, e as peças com que "
@@ -103,7 +146,10 @@ DESCRICAO_PARTE = {
                  "um programa em que se confia.",
     "Parte IV": "Arquivos, bancos de dados, tabelas de dados, concorrência, "
                 "web, painéis, outras linguagens e segurança.",
-    "Parte V": "Do texto à execução: lexer, parser, árvore, analisador e "
+    "Parte V": "Matemática, cálculo numérico, álgebra linear, estatística, "
+               "análise e engenharia de dados, e aprendizado de máquina: "
+               "o trabalho para o qual a linguagem foi pensada.",
+    "Parte VI": "Do texto à execução: lexer, parser, árvore, analisador e "
                "interpretador. E um sistema completo, do zero.",
 }
 
@@ -192,6 +238,9 @@ def _atributos(texto: str) -> dict:
     return attrs
 
 
+SITE = "https://dataforge-lang-phi.vercel.app"
+
+
 def _ambiente(pasta: str) -> dict:
     env = {k: v for k, v in os.environ.items()
            if k in ("PATH", "LANG", "LC_ALL", "TMPDIR", "USER", "SHELL")}
@@ -209,6 +258,9 @@ def _ambiente(pasta: str) -> dict:
         "GOCACHE": os.path.join(casa_real, "Library", "Caches", "go-build"),
         "PYTHONIOENCODING": "utf-8",
         "COLUMNS": "72",
+        # o domínio que responde: os links "doc:" das mensagens de erro
+        # aparecem impressos no livro
+        "DF_DOCS_URL": SITE + "/docs",
     })
     os.makedirs(env["HOME"], exist_ok=True)
     return env
@@ -450,7 +502,7 @@ def montar_html(capitulos, paginas=None):
         if c["parte"] != parte_atual:
             parte_atual = c["parte"]
             sub = c["parte_titulo"]
-            if c["parte"] not in ("Abertura",):
+            if c["parte"] not in SEM_NUMERO:
                 pid = "parte-" + re.sub(r"\W+", "-", c["parte"].lower())
                 toc.append(f'<li class="toc-parte"><a href="#{pid}">'
                            f'{c["parte"]}{(" · " + sub) if sub else ""}</a>'
@@ -484,7 +536,7 @@ def montar_html(capitulos, paginas=None):
     with open(os.path.join(RAIZ, "site", "public", "marca.svg"),
               encoding="utf-8") as f:
         marca = f.read()
-    capa = capa.replace("{{MARCA}}", marca).replace("{{VERSAO}}", VERSAO)
+    capa = _preencher(capa.replace("{{MARCA}}", marca))
     rosto = (f'<section class="rosto"><div class="rosto-marca">{marca}</div>'
              '<h1>DataForge</h1><p class="rosto-sub">A linguagem de '
              'programação, do primeiro programa ao interpretador</p>'
@@ -510,7 +562,23 @@ def montar_html(capitulos, paginas=None):
 
 def contracapa():
     with open(os.path.join(LIVRO, "contracapa.html"), encoding="utf-8") as f:
-        return f.read().replace("{{VERSAO}}", VERSAO)
+        return _preencher(f.read())
+
+
+#: Os números da capa e da contracapa. Saem da construção (quantos
+#: capítulos, quantos programas rodaram), e não de um texto escrito à mão
+#: que envelheceria no primeiro capítulo novo.
+NUMEROS = {}
+
+
+def _preencher(texto):
+    texto = texto.replace("{{VERSAO}}", VERSAO)
+    for chave, valor in NUMEROS.items():
+        texto = texto.replace("{{" + chave + "}}", str(valor))
+    restantes = re.findall(r"\{\{[A-Z_]+\}\}", texto)
+    if restantes:
+        raise SystemExit(f"capa: marcador sem valor: {restantes}")
+    return texto
 
 
 # ---------------------------------------------------------------- PDF
@@ -545,7 +613,7 @@ def localizar(capitulos, paginas_txt):
     # o sumário termina na primeira página com 'Prefácio' como abertura
     pos = 0
     for c in capitulos:
-        if c["parte"] not in ("Abertura",) and c is capitulos[
+        if c["parte"] not in SEM_NUMERO and c is capitulos[
                 [x["parte"] for x in capitulos].index(c["parte"])]:
             pid = "parte-" + re.sub(r"\W+", "-", c["parte"].lower())
             # A página da parte tem o título (h1) numa linha só; o rótulo
@@ -612,7 +680,7 @@ def main(argv):
     textos = {}
     for _, _, n, c in ordem:
         with open(c, encoding="utf-8") as f:
-            textos[n] = f.read()
+            textos[n] = resolver_referencias(f.read(), n)
 
     avisos, falhas, resultados = [], [], {}
     so = [a.split("=", 1)[1] for a in argv if a.startswith("--so=")]
@@ -658,8 +726,8 @@ def main(argv):
     letra = 0
     total_blocos = 0
     for parte, sub, n, _ in ordem:
-        if parte == "Abertura":
-            numero, rotulo, prefixo = "", "Prefácio", ""
+        if parte in SEM_NUMERO:
+            numero, rotulo, prefixo = "", parte, ""
         elif parte == "Apêndices":
             numero = chr(ord("A") + letra)
             letra += 1
@@ -676,6 +744,11 @@ def main(argv):
                           "rotulo": rotulo, "titulo": titulo, "html": h,
                           "secoes": secoes, "id": "cap-" + n})
 
+    NUMEROS.update({
+        "CAPITULOS": sum(1 for c in capitulos if c["numero"].isdigit()),
+        "APENDICES": sum(1 for c in capitulos if c["parte"] == "Apêndices"),
+        "PROGRAMAS": total_blocos,
+    })
     html_path = os.path.join(SAIDA, "livro.html")
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(montar_html(capitulos))

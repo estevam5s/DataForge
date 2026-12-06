@@ -191,6 +191,30 @@ class Modelo:
                 "treinado_com": self.treinado_com}
 
 
+def _exigir_modelo(modelo, quem):
+    """Um modelo treinado, ou um erro que diz o que veio no lugar.
+
+    Sem isto, passar o resultado de 'kmedias' (um vault com os grupos)
+    para 'prever' dava "'Vault' object has no attribute 'especie'" — uma
+    frase do Python sobre um atributo interno."""
+    if isinstance(modelo, Modelo):
+        return
+    veio = ("void" if modelo is None else
+            "um Vault" if isinstance(modelo, dict) else
+            "um Cluster" if isinstance(modelo, (list, tuple)) else
+            "um texto" if isinstance(modelo, str) else
+            "um número" if isinstance(modelo, (int, float)) else
+            "um valor que não é modelo")
+    dica = ("'kmedias' e 'pca' devolvem um vault com o resultado, e não um "
+            "modelo: os grupos estão em resultado[\"grupos\"]"
+            if isinstance(modelo, dict) and ("grupos" in modelo
+                                             or "componentes" in modelo)
+            else "treine com ML.linear, ML.logistica, ML.arvore, ML.floresta, "
+                 "ML.vizinhos ou ML.bayes_texto, ou carregue com ML.carregar")
+    raise ValueError_(f"'{quem}' precisa de um modelo treinado, e recebeu {veio}.",
+                      dica=dica, doc="tecnicas/ml")
+
+
 def _prever_um(modelo, vetor):
     especie = modelo.especie
     if especie == "linear":
@@ -787,6 +811,7 @@ class ArcaneCortex(dict):
 
     @staticmethod
     def _prever(modelo, linhas):
+        _exigir_modelo(modelo, "prever")
         if modelo.especie == "bayes":
             return [ArcaneCortex._bayes_prever(modelo, _campo(l, modelo.colunas[0]))
                     for l in linhas or []]
@@ -817,6 +842,7 @@ class ArcaneCortex(dict):
     @staticmethod
     def _probabilidade(modelo, linha):
         """A confiança da previsão, quando o modelo sabe dizer."""
+        _exigir_modelo(modelo, "probabilidade")
         if modelo.especie == "logistica":
             vetor = _matriz_de([linha], modelo.colunas)[0]
             p = _sigmoide(_linear_prever(modelo.parametros, vetor))
@@ -845,6 +871,7 @@ class ArcaneCortex(dict):
         acurácia — num problema com 99% de uma classe, responder sempre
         a mesma coisa acerta 99%, e só o F1 denuncia.
         """
+        _exigir_modelo(modelo, "avaliar")
         reais = _alvos(linhas, modelo.alvo)
         previstos = ArcaneCortex._prever(modelo, linhas)
 
@@ -872,6 +899,7 @@ class ArcaneCortex(dict):
     @staticmethod
     def _matriz(modelo, linhas):
         """A matriz de confusão, em texto — onde ele erra, e com o quê."""
+        _exigir_modelo(modelo, "matriz")
         reais = [str(v) for v in _alvos(linhas, modelo.alvo)]
         previstos = [str(v) for v in ArcaneCortex._prever(modelo, linhas)]
         classes, tabela = _matriz_confusao(reais, previstos)
@@ -938,6 +966,7 @@ class ArcaneCortex(dict):
     @staticmethod
     def _importancia(modelo):
         """Quais colunas o modelo mais usa para decidir."""
+        _exigir_modelo(modelo, "importancia")
         if modelo.especie == "linear":
             pesos = modelo.parametros[1:]
             total = sum(abs(p) for p in pesos) or 1.0
@@ -986,6 +1015,7 @@ class ArcaneCortex(dict):
         qualquer lugar viraria execução arbitrária. JSON não tem esse
         problema, e ainda dá para ler o arquivo e entender o que ele é.
         """
+        _exigir_modelo(modelo, "salvar")
         pasta = os.path.dirname(caminho)
         if pasta:
             os.makedirs(pasta, exist_ok=True)
@@ -1016,7 +1046,17 @@ class ArcaneCortex(dict):
     @staticmethod
     def _resumo(modelo):
         """O que este modelo é, em uma linha por informação."""
-        return {"especie": modelo.especie, "alvo": modelo.alvo,
-                "colunas": modelo.colunas,
-                "classes": modelo.classes,
-                "treinado_com": modelo.treinado_com}
+        _exigir_modelo(modelo, "resumo")
+        r = {"especie": modelo.especie, "alvo": modelo.alvo,
+             "colunas": modelo.colunas,
+             "classes": modelo.classes,
+             "treinado_com": modelo.treinado_com}
+        # Um modelo linear se lê pelos coeficientes: são eles que dizem
+        # quanto cada coluna empurra a previsão, e para que lado. Sem
+        # isto, a forma de ver o que a regressão aprendeu era abrir o JSON.
+        if modelo.especie in ("linear", "logistica"):
+            pesos = modelo.parametros
+            r["coeficientes"] = {"intercepto": round(pesos[0], 4)}
+            for coluna, peso in zip(modelo.colunas, pesos[1:]):
+                r["coeficientes"][coluna] = round(peso, 4)
+        return r

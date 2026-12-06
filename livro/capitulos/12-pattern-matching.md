@@ -1,6 +1,6 @@
 # Casamento de padrões
 
-O capítulo 6 apresentou o `match` como uma forma de escolher pelo valor.
+O capítulo {{cap:06-decisoes}} apresentou o `match` como uma forma de escolher pelo valor.
 Ele é muito mais que isso. Um `point` pode descrever a **forma** de um
 dado (uma lista de dois itens, um vault com a chave "tipo", um record
 `Ponto` com x igual a zero), verificar se o dado tem aquela forma, e
@@ -338,9 +338,50 @@ out mostrar(e), "=", avaliar(e)
 ```
 
 Esse é, em miniatura, o trabalho de um interpretador: percorrer uma
-árvore e decidir o que fazer pela forma de cada nó. O capítulo 30 mostra
+árvore e decidir o que fazer pela forma de cada nó. O capítulo {{cap:30-interpretador}} mostra
 que o interpretador do DataForge funciona exatamente assim, com classes
 em vez de listas.
+
+## Na prática: rotear eventos de um sistema
+
+Sistemas modernos trocam **eventos**: vaults com um campo de tipo e dados
+que variam conforme o tipo. Casamento de padrões é a forma natural de
+tratá-los, porque cada `point` descreve a forma de um tipo de evento e
+extrai os campos que interessam na mesma linha:
+
+```dataforge
+eventos := [
+    {"tipo": "pedido", "id": 101, "valor": 250.0},
+    {"tipo": "pedido", "id": 102, "valor": 3200.0},
+    {"tipo": "pagamento", "pedido": 101, "metodo": "pix"},
+    {"tipo": "cancelamento", "pedido": 102, "motivo": "desistência"},
+    {"tipo": "login", "usuario": "ana"},
+    {"tipo": "pedido", "id": 103},
+]
+
+action tratar(e: Vault) -> String:
+    match e:
+        point {"tipo": "pedido", "id": id, "valor": v} when v bigger 1000:
+            yield $"pedido {id}: valor alto ({v}), enviar para revisão"
+        point {"tipo": "pedido", "id": id, "valor": v}:
+            yield $"pedido {id}: registrado ({v})"
+        point {"tipo": "pedido", "id": id}:
+            yield $"pedido {id}: SEM VALOR, rejeitado"
+        point {"tipo": "pagamento", "pedido": p, "metodo": m}:
+            yield $"pedido {p}: pago com {m}"
+        point {"tipo": "cancelamento", "pedido": p, "motivo": motivo}:
+            yield $"pedido {p}: cancelado ({motivo})"
+        default:
+            yield $"ignorado: {e["tipo"]}"
+
+cycle e in eventos:
+    out tratar(e)
+```
+
+A ordem dos `point` é a ordem de prioridade: o pedido de valor alto vem
+antes do pedido comum, e o pedido sem valor vem depois dos dois, para
+pegar o que nenhum dos anteriores pegou. O `default` garante que um tipo
+de evento novo, que alguém acrescente no futuro, não derrube o programa.
 
 ## Resumo
 
@@ -352,6 +393,12 @@ em vez de listas.
 - `when` acrescenta uma condição; se falsa, o `match` continua.
 - `as nome` liga o valor inteiro.
 - Sobre enums, o analisador avisa quando um membro não é tratado.
+
+## Para revisar
+
+1. Por que a ordem dos `point` importa?
+2. O que acontece com um evento que nenhum `point` casa e não há `default`?
+3. Como um `when` muda o que um padrão aceita?
 
 ## Exercícios
 

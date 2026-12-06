@@ -9,7 +9,7 @@ mais tempo justamente porque o código parece certo.
 ## `yield` devolve; `emit` produz
 
 `yield` **encerra** a ação. Para produzir uma sequência item a item, use
-`stream action` com `emit` (capítulo 17).
+`stream action` com `emit` (capítulo {{cap:17-generators}}).
 
 ```dataforge
 action primeiros():
@@ -108,7 +108,7 @@ cycle i from 1 to 3:
 
 Se o nome já existe no topo do arquivo, `:=` dentro de uma ação o
 **atualiza**, em vez de criar um local. Use `shadow` para um local
-(capítulo 9):
+(capítulo {{cap:09-acoes}}):
 
 ```dataforge
 total := 100
@@ -226,7 +226,7 @@ tudo abaixo inalcançável, e o analisador avisa.
 ## No `onde`, a coluna vence a variável
 
 Dentro de um verbo de tabela, `onde loja is loja` compara a coluna com
-ela mesma. Dê à variável um nome que não seja de coluna (capítulo 24).
+ela mesma. Dê à variável um nome que não seja de coluna (capítulo {{cap:24-quadro}}).
 
 ## O valor inicial do `distill` vem depois do corpo
 
@@ -284,7 +284,7 @@ que o laço pare, ela devolve um valor, e o laço decide.
 ## A recursão tem limite; a cauda não
 
 Mil quadros de recursão comum é o teto. `yield f(…)` como retorno
-inteiro é uma chamada de cauda, sem limite (capítulo 9).
+inteiro é uma chamada de cauda, sem limite (capítulo {{cap:09-acoes}}).
 
 ## `receive()` sem prazo não espera
 
@@ -294,7 +294,7 @@ Num canal vazio, `receive()` devolve `void` na hora. Para esperar,
 ## Threads escrevendo na mesma variável perdem atualizações
 
 A linguagem não sincroniza sozinha. Use `contador`, `mutex` ou canais
-(capítulo 25), inclusive em rotas web, que rodam cada pedido numa
+(capítulo {{cap:25-concorrencia}}), inclusive em rotas web, que rodam cada pedido numa
 thread.
 
 ## Query, corpo e cabeçalhos podem não vir

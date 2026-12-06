@@ -334,7 +334,7 @@ out sorted(nomes)
 Para ordenar como um dicionário faria, ordena-se por uma **chave**: uma
 versão do nome sem acentos e em minúsculas. `sorted` aceita a chave como
 segundo argumento, na forma de um `lambda` (uma ação curta sem nome,
-apresentada no capítulo 9):
+apresentada no capítulo {{cap:09-acoes}}):
 
 ```dataforge
 adopt Arcane.Text as Text
@@ -392,7 +392,7 @@ out str(3.0), str([1, "a"]), str(void)
 
 No sentido inverso, `int` e `float` leem números de texto (e
 `Dec.de`, do módulo `Arcane.Decimal`, lê um decimal exato),
-como o capítulo 3 mostrou. Um texto lido de fora deve ser limpo antes de
+como o capítulo {{cap:03-valores-e-variaveis}} mostrou. Um texto lido de fora deve ser limpo antes de
 convertido:
 
 ```dataforge
@@ -431,7 +431,55 @@ out $"{"TOTAL":<24}{brl(total):>16}"
 ```
 
 A linha `nome, preco, qtd := item` desmonta a lista `item` em três
-nomes, uma forma que o capítulo 8 apresenta em detalhe.
+nomes, uma forma que o capítulo {{cap:08-colecoes}} apresenta em detalhe.
+
+## Na prática: padronizar texto que veio de fora
+
+Nomes de cidades digitados por clientes chegam de todos os jeitos:
+"são paulo", "SAO PAULO ", "  São  Paulo". Para agrupar, contar ou juntar
+tabelas, eles precisam virar uma forma só. O tratamento padrão tem quatro
+passos: tirar espaços das pontas, juntar espaços repetidos, tirar acentos
+e escolher uma caixa.
+
+```dataforge
+adopt Arcane.Text as Tx
+
+digitadas := ["são paulo", "SAO PAULO ", "  São  Paulo", "Recife",
+              "recife ", "Jaboatão dos Guararapes",
+              "jaboatao dos guararapes"]
+
+action chave(texto: String) -> String:
+    yield Tx.remove_accents(Tx.normalize_whitespace(texto)).lower()
+
+contagem := {}
+cycle c in digitadas:
+    k := chave(c)
+    contagem[k] := (contagem[k] ?? 0) + 1
+cycle k, n in contagem:
+    out $"{Tx.title_case(k):<26} {n}"
+```
+
+A **chave** de comparação (sem acento, minúscula) é separada do **texto
+de exibição**: para mostrar, a cidade volta com iniciais maiúsculas.
+Repare que a exibição perdeu os acentos ("Sao Paulo"): para devolvê-los,
+seria preciso guardar a primeira grafia correta vista para cada chave,
+o que fica como exercício. O mesmo raciocínio vale para nomes de
+produtos, e-mails (`lower` e `strip`) e documentos como CPF, em que se
+guardam só os dígitos:
+
+```dataforge
+adopt Arcane.Text as Tx
+
+action so_digitos(texto: String) -> String:
+    yield "".join([c cycle c in texto given c.isdigit()])
+
+action formatar_cpf(digitos: String) -> String:
+    d := digitos.zfill(11)
+    yield $"{d[0:3]}.{d[3:6]}.{d[6:9]}-{d[9:11]}"
+
+cycle bruto in ["123.456.789-09", "12345678909", " 123 456 789 09 "]:
+    out formatar_cpf(so_digitos(bruto))
+```
 
 ## Resumo
 
@@ -446,6 +494,12 @@ nomes, uma forma que o capítulo 8 apresenta em detalhe.
   dividem por palavras e por linhas.
 - `Arcane.Text` traz operações especializadas, inclusive o formato
   brasileiro de números.
+
+## Para revisar
+
+1. Por que separar a chave de comparação do texto de exibição?
+2. O que `zfill` resolve no CPF que perdeu zeros à esquerda?
+3. Como contar palavras de um texto ignorando maiúsculas e acentos?
 
 ## Exercícios
 

@@ -33,7 +33,7 @@ out typeof(notas)
 ```
 
 Um cluster pode misturar tipos, mas raramente deve: uma lista de notas
-contém notas. O capítulo 15 mostra como anotar o tipo do conteúdo,
+contém notas. O capítulo {{cap:15-tipos}} mostra como anotar o tipo do conteúdo,
 `Cluster<Float>`, para que a linguagem garanta isso.
 
 ### Posições e fatias
@@ -111,7 +111,7 @@ out sorted(numeros, reverse := yes)
 ```
 
 O `reverse := yes` é um **argumento nomeado**: em vez de passar valores
-só pela posição, diz-se o nome do parâmetro. O capítulo 9 os apresenta.
+só pela posição, diz-se o nome do parâmetro. O capítulo {{cap:09-acoes}} os apresenta.
 
 Para ordenar por um critério, passa-se uma **chave**: uma ação que, para
 cada item, devolve o valor pelo qual ordenar.
@@ -156,7 +156,7 @@ out [[1, 2], [3], [4, 5]].flatten()
 | `sum()`, `mean()`, `min()`, `max()` | resumem |
 | `first()`, `last()`, `take(n)`, `drop(n)` | pegam partes |
 | `unique()`, `frequencies()`, `chunk(n)`, `flatten()` | transformam |
-| `map(f)`, `filter(f)`, `reduce(f)`, `group_by(f)` | aplicam ações (capítulo 16) |
+| `map(f)`, `filter(f)`, `reduce(f)`, `group_by(f)` | aplicam ações (capítulo {{cap:16-funcional}}) |
 | `copy()` | uma cópia rasa |
 
 ### Referências: a armadilha mais importante
@@ -475,7 +475,7 @@ A variável de uma compreensão não vaza: depois dela, `n` e `p` não
 existem. Use compreensões para transformações curtas; quando o corpo
 precisa de várias instruções, um laço comum é mais claro.
 
-Agora você pode conferir o exercício 4 do capítulo 1: a soma dos quadrados
+Agora você pode conferir o exercício 4 do capítulo {{cap:01-linguagens}}: a soma dos quadrados
 dos pares é `sum([n * n cycle n in numeros given n % 2 is 0])`.
 
 ## Funções embutidas para coleções
@@ -499,6 +499,45 @@ conjunto é a lista com os mesmos itens, e `vault` de uma lista de pares
 `cluster`: `cluster("abc")` é a lista com um item só, o texto inteiro.
 Para a lista de caracteres, use `"abc".chars()`.
 
+## Na prática: contar, agrupar e cruzar
+
+Três operações sobre coleções aparecem em quase toda análise: **contar**
+quantas vezes cada valor ocorre, **agrupar** registros por uma chave, e
+**cruzar** dois conjuntos para achar o que têm em comum.
+
+```dataforge
+pedidos := [
+    {"cliente": "ana", "produto": "café"},
+    {"cliente": "bia", "produto": "chá"},
+    {"cliente": "ana", "produto": "bolo"},
+    {"cliente": "caio", "produto": "café"},
+    {"cliente": "bia", "produto": "café"},
+    {"cliente": "ana", "produto": "café"},
+]
+
+// contar
+out frequencies([p["produto"] cycle p in pedidos])
+
+// agrupar: cliente -> lista de produtos
+por_cliente := {}
+cycle p in pedidos:
+    lista := por_cliente[p["cliente"]] ?? []
+    lista.append(p["produto"])
+    por_cliente[p["cliente"]] := lista
+out por_cliente
+
+// cruzar: quem comprou café E bolo
+cafe := set([p["cliente"] cycle p in pedidos given p["produto"] is "café"])
+bolo := set([p["cliente"] cycle p in pedidos given p["produto"] is "bolo"])
+out [c cycle c in cafe given c in bolo]
+```
+
+O **Vault** é a estrutura natural para contar e agrupar, porque a chave é
+o próprio valor que se conta; o **Set** é a natural para cruzar, porque
+perguntar `in` num conjunto não depende do tamanho dele. Para listas
+grandes, essa diferença é a diferença entre um programa que termina em um
+segundo e um que não termina.
+
 ## Resumo
 
 - `Cluster` `[…]` é a lista ordenada e mutável; posições começam em 0.
@@ -510,6 +549,12 @@ Para a lista de caracteres, use `"abc".chars()`.
 - `a, ...resto := xs` desestrutura; `[...a, ...b]` espalha.
 - `[expr cycle x in fonte given cond]` constrói listas; `{k: v cycle …}`
   constrói vaults.
+
+## Para revisar
+
+1. Por que o `Set` é a estrutura certa para perguntar `in` muitas vezes?
+2. Quando usar um `Cluster` de vaults e quando usar um `Vault` de listas?
+3. O que a compreensão `[x cycle x in xs given x bigger 0]` faz?
 
 ## Exercícios
 

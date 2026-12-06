@@ -358,7 +358,7 @@ class Placa:
         """Declara o que o pino faz: entrada, saida, pwm, servo, analogico…"""
         nome = str(modo)
         if nome not in MODOS:
-            raise _erro(f"'{modo}' nao e um modo de pino.",
+            raise _erro(f"'{modo}' não é um modo de pino.",
                         nota=f"os modos: {', '.join(sorted(MODOS))}")
         self._conferir_modo(pino, nome)
         self._mandar([SET_PIN_MODE, int(pino), MODOS[nome]])

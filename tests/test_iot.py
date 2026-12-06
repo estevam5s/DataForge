@@ -213,7 +213,7 @@ class TestFirmata:
         assert placa.fechar() is False
 
     def test_modo_que_nao_existe_lista_os_que_existem(self, placa):
-        with pytest.raises(Exception, match="nao e um modo de pino"):
+        with pytest.raises(Exception, match="não é um modo de pino"):
             placa.modo(2, "telepatia")
 
     def test_reiniciar_limpa_os_modos(self, placa):

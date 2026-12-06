@@ -497,6 +497,21 @@ def _ligar_ao_objeto(metodo, obj):
     return _functools_partial(metodo, obj)
 
 
+
+def _onde_mora(action):
+    """A linha e a coluna da primeira instrução do corpo de uma ação."""
+    corpo = getattr(action, "body", None) or ()
+    primeira = corpo[0] if corpo else None
+    return getattr(primeira, "line", 0) or 0, getattr(primeira, "column", 0) or 0
+
+class _NoDeFora:
+    """O lugar de uma chamada que veio do Python, e não de um nó."""
+    __slots__ = ("line", "column")
+
+    def __init__(self, line, column):
+        self.line = line
+        self.column = column
+
 class DFAction:
     """A user-defined function (action)."""
     _interpreter = None  # Set during Interpreter.__init__
@@ -580,11 +595,12 @@ class DFAction:
         """Allow DFAction to be called like a Python function."""
         if DFAction._interpreter is None:
             raise RuntimeError("No interpreter available")
-        # Create a fake node for error reporting
-        class _FakeNode:
-            line = 0
-            column = 0
-        return DFAction._interpreter._call_action(self, list(args), kwargs, _FakeNode(), None)
+        # Chamada pela biblioteca (o Quadro aplicando um lambda, 'sorted'
+        # com chave): não há nó de chamada. O quadro da pilha aponta para
+        # onde o código da ação está; com 'linha 0' o relatório dizia
+        # 'arquivo:0', que não leva a lugar nenhum.
+        no = _NoDeFora(*_onde_mora(self))
+        return DFAction._interpreter._call_action(self, list(args), kwargs, no, None)
 
     def __repr__(self):
         return f"<action '{self.name}'>"
@@ -2399,6 +2415,7 @@ def _carimbar_dono(blueprint):
 
 
 # ── Interpreter ────────────────────────────────────────────
+
 
 
 class Interpreter:
@@ -9670,9 +9687,10 @@ class Interpreter:
             self._depth -= 1
             raise self._erro_de_pilha(action, node)
 
-        self._call_stack.append(Frame(
-            action.name, getattr(node, 'line', 0), getattr(node, 'column', 0),
-            self.filename))
+        linha, coluna = ((node.line, node.column) if node is not None
+                         and hasattr(node, 'line') else _onde_mora(action))
+        self._call_stack.append(Frame(action.name, linha, coluna,
+                                      self.filename))
 
         por_thread = self._por_thread
         anterior = por_thread.acao
@@ -9839,7 +9857,10 @@ class Interpreter:
         try:
             linha, coluna = node.line, node.column
         except AttributeError:
-            linha = coluna = 0
+            # Chamada pela biblioteca ('Quadro.com', 'sorted(xs, chave)'):
+            # não há nó de chamada. O quadro aponta para onde o código da
+            # ação está — antes saía 'arquivo:0', que não leva a lugar nenhum.
+            linha, coluna = _onde_mora(action)
         por_thread.pilha.append(Frame(action.name, linha, coluna, self.filename))
         # Enquanto o corpo roda, o arquivo corrente e o da acao. E o que
         # faz um erro apontar o arquivo onde o codigo esta, e nao o de

@@ -182,9 +182,12 @@ class ArcaneAnalytics:
             "mean": round(mean, 4),
             "std": round(math.sqrt(var), 4),
             "min": s[0],
-            "25%": s[n // 4],
-            "50%": s[n // 2],
-            "75%": s[(3 * n) // 4],
+            # Os quartis interpolam, como 'median', 'percentile' e o
+            # 'descrever' do Quadro. Por índice cru ('s[n // 4]') o Q2 de
+            # [2, 4, 4, 4, 5, 5, 7, 9] saía 5 com a mediana valendo 4.5.
+            "25%": ArcaneAnalytics._percentile(s, 25),
+            "50%": ArcaneAnalytics._percentile(s, 50),
+            "75%": ArcaneAnalytics._percentile(s, 75),
             "max": s[-1],
             "sum": sum(nums),
             "variance": round(var, 4),
@@ -269,9 +272,9 @@ class ArcaneAnalytics:
         if n == 0:
             return {"Q1": 0, "Q2": 0, "Q3": 0}
         return {
-            "Q1": s[n // 4],
-            "Q2": s[n // 2],
-            "Q3": s[(3 * n) // 4],
+            "Q1": ArcaneAnalytics._percentile(s, 25),
+            "Q2": ArcaneAnalytics._percentile(s, 50),
+            "Q3": ArcaneAnalytics._percentile(s, 75),
         }
 
     @staticmethod
@@ -280,7 +283,8 @@ class ArcaneAnalytics:
         n = len(s)
         if n == 0:
             return 0
-        return s[(3 * n) // 4] - s[n // 4]
+        return (ArcaneAnalytics._percentile(s, 75)
+                - ArcaneAnalytics._percentile(s, 25))
 
     @staticmethod
     def _skewness(data):
@@ -289,7 +293,10 @@ class ArcaneAnalytics:
         if n < 3:
             return 0
         mean = sum(nums) / n
-        std = math.sqrt(sum((x - mean) ** 2 for x in nums) / n)
+        # O fator n/((n-1)(n-2)) é o da assimetria AMOSTRAL ajustada (a do
+        # SKEW do Excel), e ele pede o desvio amostral, com n - 1. Com o
+        # desvio populacional, o resultado saía ~1,5x maior em n = 4.
+        std = math.sqrt(sum((x - mean) ** 2 for x in nums) / (n - 1))
         if std == 0:
             return 0
         return (n / ((n - 1) * (n - 2))) * sum(((x - mean) / std) ** 3 for x in nums)
@@ -323,7 +330,8 @@ class ArcaneAnalytics:
         n = len(nums)
         if n < 4:
             return []
-        q1, q3 = nums[n // 4], nums[(3 * n) // 4]
+        q1 = ArcaneAnalytics._percentile(nums, 25)
+        q3 = ArcaneAnalytics._percentile(nums, 75)
         iqr = q3 - q1
         lower = q1 - threshold * iqr
         upper = q3 + threshold * iqr

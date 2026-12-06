@@ -344,7 +344,7 @@ class ArcaneQualidade(dict):
             linhas.append(f"  {campo}  —  {dados['total']} "
                           f"({proporcao:.1%})")
             for exemplo in dados["exemplos"][:3]:
-                valor = repr(exemplo["valor"])
+                valor = _como_a_linguagem(exemplo["valor"])
                 if len(valor) > 30:
                     valor = valor[:27] + "…"
                 linhas.append(f"      linha {exemplo['linha']}: "
@@ -533,6 +533,20 @@ class ArcaneQualidade(dict):
 
 
 import time  # noqa: E402  (usado por _atualidade)
+
+
+def _como_a_linguagem(valor):
+    """O valor escrito como a linguagem o escreve: void, yes, no.
+
+    O relatório usava 'repr', e um campo vazio aparecia como 'None' — um
+    nome do Python que quem escreve DataForge não tem como procurar."""
+    if valor is None:
+        return "void"
+    if valor is True:
+        return "yes"
+    if valor is False:
+        return "no"
+    return repr(valor)
 
 
 def _nome_do_tipo(valor):

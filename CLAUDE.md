@@ -93,7 +93,7 @@ dataforge/
   builtins.py     1224   231 funções globais, sem import (inclusive input e set)
   repl.py          409   console interativo
   cli.py          1055   CLI + templates de projeto
-  stdlib/                91 módulos (2372 símbolos), incluindo:
+  stdlib/                91 módulos (2375 símbolos), incluindo:
     catalogo.py          o nome, o apelido e o "para quê" de cada módulo
     kiln.py              Kiln — o framework web (73 símbolos)
     kiln_tempo_real.py   upload multipart, SSE e WebSocket (RFC 6455)
@@ -3517,7 +3517,7 @@ nos dois lados.
 ## O livro — `livro/`
 
 *DataForge: a linguagem de programação, do primeiro programa ao
-interpretador* — 31 capítulos e 6 apêndices, ~490 páginas, em
+interpretador* — 38 capítulos e 8 apêndices, em
 `livro/saida/dataforge-o-livro.pdf`. `livro/construir.py` **executa
 cada bloco** com o interpretador deste repositório e põe a saída real no
 livro; um bloco que falha para a construção. Os apêndices A, B, D, E e F
@@ -3551,6 +3551,34 @@ documentada:
 E dois acréscimos: `erro.mensagem` (a mensagem no idioma em vigor; a
 `.message` continua estável para comparar) e ~40 traduções de mensagens
 que saíam em inglês.
+
+### A Parte V do livro (dados, matemática e ciência), e o que ela achou
+
+Sete capítulos novos (32 a 38 nos arquivos; números 30 a 36 no livro, e
+por isso **referência a capítulo é sempre `{{cap:nome}}`**, resolvida pela
+construção). As mesmas sete páginas vão para o site por
+`site/scripts/conteudo/livro_dados.py`, que converte o Markdown do livro —
+uma cópia só. Os arquivos de dados (`csv`, `json` com `arquivo=`) viram o
+bloco "contexto desta página".
+
+| Defeito | Onde |
+|---|---|
+| **Parquet corrompia números**: o codec era deduzido de `comprimido != cru`, e seis doubles (48 bytes) comprimem para exatos 48 — o leitor tomava o gzip por dado cru e devolvia `1e-309`, calado | `stdlib/parquet.py` grava o codec que a página USOU |
+| `Analytics.quartiles`/`iqr`/`outliers`/`describe` liam por índice cru e o Q2 discordava da `median` | interpolam, como `percentile` e o Quadro |
+| `Analytics.skewness` usava o fator amostral com o desvio populacional (~1,5× maior) | desvio amostral, a fórmula do `SKEW` |
+| `maximo`/`minimo` do Quadro devolviam `void` numa coluna de texto (a última data ISO de cada cliente) | `_extremo` cai no texto quando não há número |
+| quadro da pilha de uma ação chamada pela biblioteca saía `arquivo:0` | `_NoDeFora` com a linha do corpo (`_onde_mora`) |
+| 117 de 146 mensagens do parser/lexer saíam meio em inglês ("depois de the comprehension name") | catálogo `pt`/`es`; `tests/test_idioma_sintaxe.py` lê as mensagens do código |
+| `[Errno 2] No such file…`, "did you mean 'a' or 'b'", "declared as X but V breaks its rule" sem tradução | pedaços novos — e `executar_docs.NOME_INDEFINIDO` aprendeu a forma traduzida |
+| o relatório do `Qualidade` mostrava `None` | `_como_a_linguagem` |
+| `ML.prever(resultado_do_kmedias)` dava `'Vault' object has no attribute 'especie'` | `_exigir_modelo` diz o que veio e o que fazer |
+| a Sonda da Vitrine escondia que a PÁGINA falhou ("não há escolha com o rótulo…") | a nota traz a falha da página |
+| `Percurso` imprimia português sem acento | strings corrigidas |
+| os links `doc:` apontavam para o domínio que responde 402 | `DF_DOCS_URL` (o livro usa o `-phi`) |
+
+Acréscimos: `Text.moeda`/`numero`/`percentual` (pt-BR, as mesmas funções da
+Vitrine) e `Cortex.resumo` com os `coeficientes` de um modelo linear.
+Travas em `tests/test_achados_do_livro.py` e `tests/test_analytics_estatistica.py`.
 
 ## O que é gerado — não edite à mão
 

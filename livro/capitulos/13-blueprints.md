@@ -12,7 +12,7 @@ Em DataForge, o molde a partir do qual objetos são criados se chama
 **blueprint** (planta, em inglês; o que outras linguagens chamam de
 classe). Este capítulo apresenta blueprints, construção, propriedades,
 herança, traits, membros estáticos e sobrecarga de operadores. O
-capítulo 14 trata dos recursos avançados.
+capítulo {{cap:14-oop-avancada}} trata dos recursos avançados.
 
 ## O primeiro blueprint
 
@@ -487,6 +487,52 @@ b.devolver("L1")
 b.relatorio()
 ```
 
+## Na prática: uma conta com extrato
+
+Um blueprint junta dados e comportamento, e a melhor forma de ver por que
+isso importa é um objeto que precisa **proteger** o próprio estado: uma
+conta cujo saldo só muda por operações que deixam rastro no extrato.
+
+```dataforge
+blueprint Conta(titular):
+    saldo := 0.0
+    extrato := []
+
+    action depositar(valor: Float, descricao := "depósito"):
+        given valor smaller_eq 0:
+            trigger "o depósito precisa ser positivo"
+        self.saldo += valor
+        self.extrato.append({"descricao": descricao, "valor": valor})
+
+    action sacar(valor: Float, descricao := "saque"):
+        given valor bigger self.saldo:
+            trigger $"saldo insuficiente: há {self.saldo}, pediu {valor}"
+        self.saldo -= valor
+        self.extrato.append({"descricao": descricao, "valor": -valor})
+
+    action imprimir_extrato():
+        out $"extrato de {self.titular}"
+        cycle linha in self.extrato:
+            out $"  {linha["descricao"]:<18} {linha["valor"]:>9.2f}"
+        out $"  {"saldo":<18} {self.saldo:>9.2f}"
+
+c := spawn Conta("Ana")
+c.depositar(1500.0, "salário")
+c.sacar(320.0, "aluguel")
+c.sacar(89.9, "mercado")
+monitor:
+    c.sacar(5000.0, "viagem")
+handle Error as e:
+    out "recusado:", e.mensagem
+c.imprimir_extrato()
+```
+
+Quem usa a conta não mexe em `saldo` diretamente: chama `depositar` e
+`sacar`, que conferem as regras e registram o movimento. É isso que
+**encapsulamento** quer dizer na prática: as regras moram junto do dado
+que elas protegem, e não espalhadas por cada lugar do programa que mexe
+nele.
+
 ## Resumo
 
 - `blueprint Nome(campos):` declara; `spawn Nome(…)` ou `Nome(…)` cria
@@ -500,6 +546,12 @@ b.relatorio()
 - `trait` declara exigências e implementações padrão; `with` adota.
 - `static` pertence ao blueprint; `operator` e os métodos mágicos
   integram o objeto com a linguagem.
+
+## Para revisar
+
+1. O que é encapsulamento, no exemplo da conta?
+2. Por que o extrato deve ser alterado só pelos métodos da conta?
+3. Qual a diferença entre um blueprint e um record?
 
 ## Exercícios
 

@@ -94,7 +94,7 @@ programação num método qualquer (um que esqueceu a pré-condição) seja
 descoberto na hora, e não semanas depois, num relatório com saldo
 negativo. Para operações que precisam ser desfeitas por inteiro quando
 falham, o módulo `Arcane.Dominio` oferece agregados com reversão
-automática, apresentados no capítulo 31.
+automática, apresentados no capítulo {{cap:31-projeto-final}}.
 
 ## Contratos e classes abstratas
 
@@ -394,6 +394,47 @@ métricas clássicas (profundidade de herança, acoplamento, coesão) e
 aponta os sinais de problema, como blueprints grandes demais ou filhas
 que ignoram a mãe.
 
+## Na prática: herança ou composição?
+
+A pergunta de projeto mais comum em orientação a objetos é se uma classe
+deve **herdar** de outra ou **conter** outra. A regra prática: herança
+quando a filha **é um** tipo da mãe e pode ser usada em qualquer lugar
+onde a mãe é usada; composição quando a classe **tem um** comportamento
+que pode ser trocado. Um exemplo de cálculo de frete mostra a diferença:
+
+```dataforge
+trait Frete:
+    action custo(peso: Float, distancia: Float) -> Float
+
+blueprint Correio with Frete:
+    action custo(peso: Float, distancia: Float) -> Float:
+        yield 12.0 + peso * 2.5
+
+blueprint Transportadora with Frete:
+    action custo(peso: Float, distancia: Float) -> Float:
+        yield 30.0 + distancia * 0.4
+
+blueprint Pedido(itens, frete):
+    action peso():
+        yield sum([i["peso"] cycle i in self.itens])
+
+    action total(distancia: Float):
+        produtos := sum([i["preco"] cycle i in self.itens])
+        yield produtos + self.frete.custo(self.peso(), distancia)
+
+itens := [{"preco": 89.9, "peso": 1.2}, {"preco": 45.0, "peso": 0.4}]
+cycle frete in [spawn Correio(), spawn Transportadora()]:
+    p := spawn Pedido(itens, frete)
+    out $"{class_name(frete):<15} total R$ {p.total(120.0):.2f}"
+```
+
+O pedido **tem** um frete, que se escolhe na criação e se troca sem mexer
+em `Pedido`. Com herança (`PedidoCorreio extends Pedido`,
+`PedidoTransportadora extends Pedido`), cada forma nova de frete
+exigiria uma classe nova de pedido, e um pedido com frete e embalagem
+especiais exigiria a combinação das duas. Composição cresce somando
+peças; herança cresce multiplicando classes.
+
 ## Resumo
 
 - `expects`, `promises` (com `before` e `outcome`) e `invariant`
@@ -408,6 +449,12 @@ que ignoram a mãe.
 - `Arcane.Reflexo` e `Arcane.Objetos` examinam e serializam objetos;
   `meta blueprint` controla a criação.
 - `slots` fecha a lista de campos e economiza memória.
+
+## Para revisar
+
+1. Explique, com o exemplo do frete, a diferença entre "é um" e "tem um".
+2. Por que composição cresce somando e herança multiplicando?
+3. O que um `trait` garante sobre os blueprints que o implementam?
 
 ## Exercícios
 

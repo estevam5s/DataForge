@@ -32,7 +32,7 @@ juntos tornam um ataque caro, mesmo que uma das camadas falhe.
 ## Injeção: dados que viram comandos
 
 A família de ataques mais comum é a **injeção**: um dado é colocado onde
-será interpretado como comando. O capítulo 23 mostrou a **injeção de
+será interpretado como comando. O capítulo {{cap:23-banco-de-dados}} mostrou a **injeção de
 SQL** e a defesa: passar os valores como parâmetros (`?`), nunca
 concatenar. A mesma ideia vale para comandos do sistema: passe os
 argumentos como lista, e não como uma linha de texto que o *shell*
@@ -335,6 +335,54 @@ Antes de publicar um sistema, confira:
 - [ ] O servidor roda atrás de um proxy com HTTPS, e com cabeçalhos de
   segurança (`Kiln.secure_headers`).
 
+## Na prática: anonimizar antes de analisar
+
+A Lei Geral de Proteção de Dados pede que se use o mínimo de dado pessoal
+necessário para cada finalidade. Para uma análise de vendas por perfil, o
+nome e o CPF não são necessários, mas a idade e a região podem ser. O
+`Arcane.Privacidade` traz as três operações que fazem essa passagem:
+**minimizar** (ficar só com os campos necessários), **pseudonimizar**
+(trocar o identificador por um código que não se desfaz sem a chave) e
+**generalizar** (tirar precisão dos campos que, juntos, identificam
+alguém):
+
+```dataforge
+adopt Arcane.Privacidade as Priv
+
+clientes := [
+    {"nome": "Ana Lima", "cpf": "123.456.789-09", "idade": 34,
+     "cep": "50030-230", "gasto": 820.0},
+    {"nome": "Bruno Reis", "cpf": "987.654.321-00", "idade": 37,
+     "cep": "50030-110", "gasto": 310.0},
+    {"nome": "Carla Dias", "cpf": "111.222.333-44", "idade": 52,
+     "cep": "52020-040", "gasto": 1290.0},
+    {"nome": "Davi Melo", "cpf": "555.666.777-88", "idade": 58,
+     "cep": "52020-310", "gasto": 640.0},
+]
+chave := "chave-guardada-fora-do-codigo"
+
+analise := []
+cycle c in clientes:
+    linha := Priv.minimizar(c, ["idade", "cep", "gasto"])
+    codigo := Priv.pseudonimizar(c["cpf"], chave, "analise-vendas")
+    linha["cliente"] := codigo
+    linha["idade"] := Priv.generalizar(c["idade"], "idade")
+    linha["cep"] := Priv.generalizar(c["cep"], "cep")
+    analise.append(linha)
+
+cycle l in analise:
+    out l
+out Priv.k_anonimato(analise, ["idade", "cep"])
+```
+
+O **k-anonimato** responde à pergunta que decide se a anonimização
+funcionou: qual é o menor grupo de pessoas indistinguíveis pelos campos
+que sobraram? Com `k = 2`, cada combinação de faixa de idade e começo de
+CEP corresponde a pelo menos duas pessoas, e quem conhece a idade e o CEP
+de um vizinho não consegue achar a linha dele. A chave da
+pseudonimização, num sistema real, vem de um cofre de segredos, nunca do
+código.
+
 ## Resumo
 
 - Nunca confie na entrada; escape na saída de acordo com o destino.
@@ -345,6 +393,12 @@ Antes de publicar um sistema, confira:
 - Caminhos e URLs vindos de fora são conferidos contra travessia e SSRF.
 - Autorização centralizada, negando por padrão; código de terceiros
   num cofre de capacidades.
+
+## Para revisar
+
+1. Qual a diferença entre pseudonimizar e anonimizar?
+2. O que o k-anonimato mede?
+3. Por que a chave da pseudonimização não pode estar no código?
 
 ## Exercícios
 

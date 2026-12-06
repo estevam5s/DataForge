@@ -177,7 +177,7 @@ qualquer coisa, `handle Error`.
 
 Uma mensagem de texto serve para um humano ler. Um programa que trata o
 erro precisa de **dados**: quanto faltou, qual conta estava bloqueada. A
-forma é levantar um **record** (capítulo 11), que carrega campos e pode
+forma é levantar um **record** (capítulo {{cap:11-records-e-enums}}), que carrega campos e pode
 ser capturado pelo nome:
 
 ```dataforge
@@ -373,6 +373,47 @@ tratar cada erro. Algumas regras práticas:
   de texto para o que um humano vai ler.
 - **Libere recursos com `defer`**, logo abaixo de quem os adquiriu.
 
+## Na prática: processar um arquivo que pode estar ruim
+
+Um arquivo de dados com dez mil linhas e uma linha defeituosa não deveria
+derrubar o processamento das outras 9.999, nem passar calado. O padrão
+correto é tratar o erro **por linha**, guardar o que falhou com o
+motivo, e decidir no fim.
+
+```dataforge
+linhas := ["2026-03-01;Ana;120.50", "2026-03-01;Bia;abc", "2026-03-02;Caio",
+           "2026-03-02;Davi;89.90", ";Eva;10.00", "2026-03-03;Fábio;45.00"]
+
+boas := []
+ruins := []
+cycle numero, texto in enumerate(linhas):
+    monitor:
+        partes := texto.split(";")
+        given len(partes) isnt 3:
+            trigger $"esperava 3 campos, vieram {len(partes)}"
+        given partes[0] is "":
+            trigger "data vazia"
+        boas.append({"data": partes[0], "nome": partes[1],
+                     "valor": float(partes[2])})
+    handle Error as e:
+        ruins.append($"linha {numero + 1}: {e.mensagem}")
+
+total := sum([b["valor"] cycle b in boas])
+out $"{len(boas)} linha(s) boa(s), total R$ {total:.2f}"
+cycle r in ruins:
+    out "  rejeitada: " + r
+given len(ruins) bigger len(linhas) / 2:
+    trigger "mais da metade do arquivo é inválida; algo mudou na origem"
+```
+
+O `monitor` fica **dentro** do laço: um erro encerra só aquela volta. O
+motivo vem de `e.mensagem`, no idioma em vigor. E a última linha é uma
+decisão de projeto importante: se a maior parte das linhas falha, o
+problema não é de algumas linhas, é do arquivo inteiro (mudou o
+separador, mudou a ordem das colunas), e o programa deve parar em vez de
+entregar um resultado com meia dúzia de linhas como se estivesse tudo
+bem.
+
 ## Resumo
 
 - Um erro não tratado termina o programa com a mensagem e a pilha de
@@ -386,6 +427,12 @@ tratar cada erro. Algumas regras práticas:
 - `propagate` relança; `trigger` dentro de `handle` guarda a causa.
 - `retry n:` repete falhas passageiras; `defer` libera recursos na saída
   da ação, em ordem inversa.
+
+## Para revisar
+
+1. Por que o `monitor` do exemplo fica dentro do laço, e não fora?
+2. Qual a diferença entre `e.message` e `e.mensagem`?
+3. Em que situação um programa de dados deve parar em vez de seguir com as linhas boas?
 
 ## Exercícios
 

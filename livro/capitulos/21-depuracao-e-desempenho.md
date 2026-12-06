@@ -169,7 +169,7 @@ $ dataforge profile lento.df
 
 Duas colunas merecem atenção. **Chamadas** mostra que `fib` foi chamada
 milhares de vezes para calcular um número pequeno: o sinal clássico de
-trabalho repetido, que a memoização do capítulo 9 elimina. **Próprio** é
+trabalho repetido, que a memoização do capítulo {{cap:09-acoes}} elimina. **Próprio** é
 o tempo gasto na ação em si, sem contar as que ela chamou; **acumulado**
 inclui as chamadas. Numa recursão, o acumulado conta o mesmo tempo várias
 vezes (cada chamada inclui as de baixo), e por isso não se somam
@@ -221,7 +221,7 @@ compreensão que percorre `xs` (O(n)): O(n²) no total. Sobre um **set**,
 `x in conjunto` é O(1), e o total cai para O(n). Com três mil itens a
 diferença é pequena; com um milhão, é a diferença entre segundos e horas.
 
-O `dataforge big-o`, apresentado no capítulo 19, faz essa análise
+O `dataforge big-o`, apresentado no capítulo {{cap:19-ferramentas}}, faz essa análise
 automaticamente, e diz por quê com `-v`.
 
 ## Comparar duas versões com rigor
@@ -295,9 +295,44 @@ impacto:
    rápido que um laço equivalente escrito em DataForge.
 4. **Leve o trabalho pesado para quem é rápido nele.** Contas numéricas
    em massa vão para o `numpy` pela ponte do Python; um algoritmo
-   crítico pode ir para Rust, Go ou C pelas pontes do capítulo 28.
+   crítico pode ir para Rust, Go ou C pelas pontes do capítulo {{cap:28-interop}}.
 5. **Use mais de um núcleo** para trabalho de CPU independente, com
-   processos (capítulo 25).
+   processos (capítulo {{cap:25-concorrencia}}).
+
+## Na prática: a estrutura de dados certa
+
+A otimização com maior retorno raramente é micro: é trocar a estrutura de
+dados. O caso clássico é verificar se um valor está numa coleção grande.
+Numa lista, `in` percorre item por item; num conjunto, a resposta vem de
+uma tabela de espalhamento, sem percorrer nada. A diferença cresce com o
+tamanho, e medir a deixa visível:
+
+```dataforge
+adopt Arcane.Time as T
+
+clientes := [$"c{i}" cycle i in range(20000)]
+como_lista := clientes
+como_conjunto := set(clientes)
+procurados := [$"c{i * 7}" cycle i in range(2000)]
+
+inicio := T.monotonic()
+achados_l := len([p cycle p in procurados given p in como_lista])
+tempo_lista := T.monotonic() - inicio
+
+inicio := T.monotonic()
+achados_c := len([p cycle p in procurados given p in como_conjunto])
+tempo_conjunto := T.monotonic() - inicio
+
+assert achados_l is achados_c
+razao := tempo_lista / max(tempo_conjunto, 1e-9)
+out $"os dois acharam {achados_c} clientes"
+out $"o conjunto foi mais de 20 vezes mais rápido: {razao bigger 20}"
+```
+
+O programa não imprime os tempos, porque eles dependem da máquina; ele
+imprime a **conclusão**, conferida com folga. É o jeito certo de escrever
+uma medição que vai ser repetida por outras pessoas: uma afirmação que
+vale em qualquer computador, e não um número que só vale no seu.
 
 ## Resumo
 
@@ -312,10 +347,16 @@ impacto:
 - `Arcane.Perfil.comparar` decide, com estatística, se uma versão é
   mesmo mais rápida.
 
+## Para revisar
+
+1. Por que o exemplo imprime uma conclusão e não os tempos?
+2. Por que `in` num conjunto não depende do tamanho dele?
+3. O que significa "meça antes de otimizar"?
+
 ## Exercícios
 
 1. Use o depurador para acompanhar, volta a volta, o valor de `n` na
-   sequência de Collatz do capítulo 7.
+   sequência de Collatz do capítulo {{cap:07-lacos}}.
 2. Perfile o `fib` ingênuo para n = 20 e depois a versão memoizada.
    Compare as contagens de chamadas.
 3. Escreva uma ação O(n²) que encontre itens repetidos numa lista, e

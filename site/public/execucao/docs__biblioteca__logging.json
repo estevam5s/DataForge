@@ -1,1 +1,1 @@
-{"5785b752":{"e":"ok","s":"20:37:04 INFO  [pedidos] pedido recebido id=1042\n20:37:04 WARN  [pedidos] estoque baixo restam=3\n20:37:04 ERROR [pedidos] pagamento recusado codigo=402\n{INFO: 1, WARN: 1, ERROR: 1}\n","v":true}}
+{"5785b752":{"e":"ok","s":"10:15:20 INFO  [pedidos] pedido recebido id=1042\n10:15:20 WARN  [pedidos] estoque baixo restam=3\n10:15:20 ERROR [pedidos] pagamento recusado codigo=402\n{INFO: 1, WARN: 1, ERROR: 1}\n","v":true}}

@@ -182,7 +182,7 @@ out Crucible.report()
 Uma suíte escrita num arquivo comum (fora de `dataforge test`) roda com
 `Crucible.run()`, como acima. O comparador `to_raise` recebe uma
 **lambda**, porque o erro precisa acontecer dentro da conferência, e não
-antes dela. `to_be_close_to` existe por causa do capítulo 3: comparar
+antes dela. `to_be_close_to` existe por causa do capítulo {{cap:03-valores-e-variaveis}}: comparar
 `Float` com `is` é pedir para falhar por uma diferença na décima sexta
 casa.
 
@@ -306,7 +306,7 @@ aconteceu. Repare também no desenho do `Cadastro`: ele recebe o
 repositório e o notificador pelo construtor, em vez de criá-los por
 dentro. Esse desenho, a **injeção de dependência**, é o que torna o
 blueprint testável, e é uma das razões para programar contra contratos
-(capítulo 14).
+(capítulo {{cap:14-oop-avancada}}).
 
 ## Cobertura
 
@@ -357,6 +357,55 @@ E o que evitar: testes que dependem de rede, de relógio ou de ordem de
 execução sem controlá-los, porque falham de vez em quando sem motivo, e
 um teste que falha sem motivo ensina a equipe a ignorar testes.
 
+## Na prática: testar uma função de limpeza de dados
+
+Funções de limpeza são as que mais merecem testes, porque recebem os
+dados mais imprevisíveis. A função abaixo normaliza telefones brasileiros,
+e os testes descrevem, um caso por `trial`, tudo o que ela precisa
+aceitar e recusar:
+
+```dataforge arquivo=telefone.df
+action normalizar(texto: String) -> String:
+    digitos := "".join([c cycle c in texto given c.isdigit()])
+    given digitos.startswith("55") and len(digitos) bigger 11:
+        digitos := digitos[2:]
+    given len(digitos) isnt 10 and len(digitos) isnt 11:
+        trigger $"telefone inválido: {texto}"
+    yield $"({digitos[0:2]}) {digitos[2:-4]}-{digitos[-4:]}"
+
+relay normalizar
+```
+
+```dataforge arquivo=telefone_test.df
+adopt ./telefone as T
+
+crucible "normalizar telefone":
+    trial "celular com máscara":
+        expect T.normalizar("(81) 99876-5432") is "(81) 99876-5432"
+    trial "celular só com dígitos":
+        expect T.normalizar("81998765432") is "(81) 99876-5432"
+    trial "com o código do país":
+        expect T.normalizar("+55 81 99876-5432") is "(81) 99876-5432"
+    trial "fixo com oito dígitos":
+        expect T.normalizar("81 3456-7890") is "(81) 3456-7890"
+    trial "curto demais é recusado":
+        monitor:
+            T.normalizar("9876-5432")
+            expect no
+        handle Error:
+            expect yes
+```
+
+```console executa
+$ dataforge test telefone_test.df
+```
+
+Os nomes dos `trial` formam uma especificação legível: quem nunca viu o
+código descobre, lendo só os testes, que a função aceita máscara, aceita
+o código do país e recusa números curtos. Quando alguém encontrar um
+formato novo que quebra a função, o primeiro passo é acrescentar um
+`trial` que falha; o segundo, corrigir até ele passar.
+
 ## Resumo
 
 - `assert` é o teste mais simples; `dataforge test` roda os arquivos
@@ -371,11 +420,17 @@ um teste que falha sem motivo ensina a equipe a ignorar testes.
   as chamadas.
 - `--cobertura` e `--minimo` medem quanto do código os testes exercitam.
 
+## Para revisar
+
+1. Por que os nomes dos `trial` devem descrever comportamento?
+2. Qual o primeiro passo ao encontrar um formato de entrada que quebra a função?
+3. O que a cobertura de linhas mede, e o que ela não mede?
+
 ## Exercícios
 
-1. Escreva testes para a ação `conceito(nota)` do capítulo 6, cobrindo
+1. Escreva testes para a ação `conceito(nota)` do capítulo {{cap:06-decisoes}}, cobrindo
    cada faixa e as bordas (exatamente 9, 7 e 5).
-2. Escreva uma suíte `crucible` para o blueprint `Conta` do capítulo 13,
+2. Escreva uma suíte `crucible` para o blueprint `Conta` do capítulo {{cap:13-blueprints}},
    incluindo saques recusados.
 3. Use um dublê para testar uma ação que consulta a cotação do dólar
    num "serviço" e converte um valor.

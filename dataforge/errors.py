@@ -277,8 +277,9 @@ class DataForgeError(Exception):
                     if i == 0 else " " * (len(palavra('dica')) + 1)
                 linhas.append(f"{margem} {tinta('=', AZUL)} {marcador} {parte}")
         if self.doc:
+            from .docs_links import URL_BASE
             url = self.doc if self.doc.startswith("http") else (
-                f"https://dataforge-lang.vercel.app/docs/{self.doc.lstrip('/')}")
+                f"{URL_BASE}/{self.doc.lstrip('/')}")
             linhas.append(
                 f"{margem} {tinta('=', AZUL)} {tinta('doc: ', APAGADO)}"
                 f"{tinta(url, APAGADO)}")

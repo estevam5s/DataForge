@@ -113,7 +113,7 @@ assert ultima["percorrida"] is no
 assert ultima["ms"] is 0.0
 
 // Apagar a fase do mapa faria o desenho parecer completo. Ela fica.
-assert "nao percorrida" in ultima["saiu"]
+assert "não percorrida" in ultima["saiu"]
 
 percorridas := [f cycle f in r["fases"] given f["percorrida"]]
 assert len(percorridas) is 9

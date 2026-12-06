@@ -360,6 +360,60 @@ junto com a aplicação num contêiner) e recusa na hora uma senha errada,
 em vez de insistir. A URL, que contém a senha, vem de uma variável de
 ambiente, nunca do código.
 
+## Na prática: perguntas de negócio em SQL
+
+Com os dados num banco, perguntas de negócio viram consultas de uma
+linha. O banco abaixo tem clientes e pedidos; as consultas respondem às
+perguntas que um gestor faria, cada uma usando um recurso do SQL:
+
+```dataforge
+adopt Arcane.Database as DB
+
+db := DB.memory()
+DB.execute(db, """CREATE TABLE clientes (
+    id INTEGER PRIMARY KEY, nome TEXT, cidade TEXT)""")
+DB.execute(db, """CREATE TABLE pedidos (
+    id INTEGER PRIMARY KEY, cliente_id INTEGER, mes TEXT, total REAL)""")
+DB.insert_many(db, "clientes", [
+    {"id": 1, "nome": "Ana", "cidade": "Recife"},
+    {"id": 2, "nome": "Bia", "cidade": "Olinda"},
+    {"id": 3, "nome": "Caio", "cidade": "Recife"},
+    {"id": 4, "nome": "Davi", "cidade": "Caruaru"}])
+DB.insert_many(db, "pedidos", [
+    {"cliente_id": 1, "mes": "2026-01", "total": 120.0},
+    {"cliente_id": 1, "mes": "2026-02", "total": 95.0},
+    {"cliente_id": 2, "mes": "2026-01", "total": 310.0},
+    {"cliente_id": 3, "mes": "2026-02", "total": 45.5},
+    {"cliente_id": 1, "mes": "2026-03", "total": 60.0},
+    {"cliente_id": 2, "mes": "2026-03", "total": 80.0}])
+
+out "faturamento por cidade:"
+por_cidade := """SELECT c.cidade, COUNT(*) AS pedidos, SUM(p.total) AS total
+    FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
+    GROUP BY c.cidade ORDER BY total DESC"""
+cycle l in DB.query(db, por_cidade, []):
+    out $"  {l["cidade"]:<8} {l["pedidos"]} pedido(s)  R$ {l["total"]:.2f}"
+
+out "clientes que nunca compraram:"
+cycle l in DB.query(db, """SELECT nome FROM clientes
+    WHERE id NOT IN (SELECT cliente_id FROM pedidos)""", []):
+    out "  " + l["nome"]
+
+out "quem comprou em todos os meses:"
+todos_os_meses := """SELECT c.nome FROM clientes c
+    JOIN pedidos p ON p.cliente_id = c.id
+    GROUP BY c.id
+    HAVING COUNT(DISTINCT p.mes) = (SELECT COUNT(DISTINCT mes) FROM pedidos)"""
+cycle l in DB.query(db, todos_os_meses, []):
+    out "  " + l["nome"]
+```
+
+`JOIN` liga as tabelas pela chave, `GROUP BY` agrupa, `HAVING` filtra os
+grupos e uma subconsulta responde "nunca compraram" e "todos os meses".
+Fazer o mesmo com laços no programa seria possível e mais longo; fazer no
+banco é mais curto, e com milhões de linhas, muito mais rápido, porque o
+banco usa os índices e não traz para a memória o que não precisa.
+
 ## Resumo
 
 - `DB.connect(arquivo)` abre um SQLite; `":memory:"` é um banco
@@ -372,6 +426,12 @@ ambiente, nunca do código.
 - `migrate` aplica mudanças de esquema numeradas, uma vez cada.
 - `paginate`, `aggregate`, índices e `explain` cuidam de listagens,
   relatórios e desempenho.
+
+## Para revisar
+
+1. Por que fazer a agregação no banco e não num laço no programa?
+2. O que `HAVING` faz que `WHERE` não faz?
+3. Por que nunca montar um SQL com interpolação de valores vindos do usuário?
 
 ## Exercícios
 

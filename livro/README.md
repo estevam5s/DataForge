@@ -1,7 +1,13 @@
 # O livro do DataForge
 
 *DataForge: a linguagem de programação, do primeiro programa ao
-interpretador* — 31 capítulos em cinco partes, mais seis apêndices.
+interpretador* — 38 capítulos em seis partes, oito apêndices, e as páginas
+de abertura (agradecimentos, prefácio, introdução, para quem é, estrutura,
+sobre o livro) e de encerramento (sobre o autor, contato).
+
+A Parte V, "Dados, matemática e ciência" (capítulos 32 a 38 nos
+arquivos), também vira sete páginas do site:
+`site/scripts/conteudo/livro_dados.py` as converte do Markdown daqui.
 
 O PDF pronto fica em `saida/dataforge-o-livro.pdf`.
 
@@ -45,3 +51,16 @@ ferramentas, aqueles blocos falham e dizem qual falta.
 
 Os arquivos gravados valem para o resto do capítulo: cada capítulo roda
 numa pasta temporária própria, na ordem em que os blocos aparecem.
+
+## Referências a capítulos
+
+Nunca escreva o número de um capítulo à mão: `capítulo {{cap:24-quadro}}`
+vira o número que o capítulo tem na ordem de `PARTES`. Mudar a ordem das
+partes não deixa uma referência velha para trás, e um nome que não existe
+**para a construção**. Os números da capa e da contracapa (`{{CAPITULOS}}`,
+`{{APENDICES}}`, `{{PROGRAMAS}}`) também saem da construção.
+
+## Os links das mensagens de erro
+
+A construção roda os exemplos com `DF_DOCS_URL` apontando para o site que
+responde, porque o `doc:` de cada mensagem de erro sai impresso no livro.

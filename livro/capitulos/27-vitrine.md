@@ -47,7 +47,7 @@ a dessincronização entre o que a tela mostra e o estado do programa.
 e sem navegador, e permite interagir (`digitar`, `clicar`,
 `selecionar`, `marcar`, `abrir_aba`) e perguntar (`texto`, `metrica`,
 `valor`, `existe`, `html`). É assim que os exemplos deste capítulo rodam,
-e é assim que um painel se testa, com a suíte do capítulo 20.
+e é assim que um painel se testa, com a suíte do capítulo {{cap:20-testes}}.
 
 ### Ligar de verdade
 
@@ -302,6 +302,48 @@ para aplicações de mesa (janelas nativas, com menus e atalhos), e a
 Uma regra de negócio escrita num módulo sem interface pode ser usada pelos
 três.
 
+## Na prática: testar um painel como se testa uma função
+
+Um painel também é código, e quebra como código. A Sonda da Vitrine
+permite escrever testes que interagem com ele e conferem o que aparece,
+sem navegador. O painel abaixo filtra pedidos por status, e o teste
+confere a métrica antes e depois de mudar o filtro:
+
+```dataforge
+adopt Arcane.Vitrine as V
+
+pedidos := [
+    {"id": 1, "status": "pago", "valor": 120.0},
+    {"id": 2, "status": "pendente", "valor": 80.0},
+    {"id": 3, "status": "pago", "valor": 200.0},
+    {"id": 4, "status": "cancelado", "valor": 50.0},
+]
+
+action painel():
+    V.titulo("Pedidos")
+    opcoes := ["todos", "pago", "pendente", "cancelado"]
+    status := V.escolha("Status", opcoes)
+    visiveis := pedidos
+    given status isnt "todos":
+        visiveis := [p cycle p in pedidos given p["status"] is status]
+    V.metrica("Pedidos", len(visiveis))
+    V.metrica("Valor", sum([p["valor"] cycle p in visiveis]))
+
+t := V.testar(painel)
+out t.metrica("Pedidos"), t.metrica("Valor")
+t.selecionar("Status", "pago")
+out t.metrica("Pedidos"), t.metrica("Valor")
+assert str(t.metrica("Pedidos")) is "2"
+assert str(t.metrica("Valor")) is "320"
+out "o filtro funciona"
+```
+
+O teste não sabe nada de HTML: ele seleciona um valor pelo rótulo do
+campo e lê a métrica pelo nome, como uma pessoa faria olhando a tela, e
+a compara **como ela aparece** (o valor 320,0 é mostrado como "320").
+Por isso ele sobrevive a mudanças de aparência e só quebra quando o
+**comportamento** muda, que é exatamente quando um teste deve quebrar.
+
 ## Resumo
 
 - Uma página é uma ação que roda de novo a cada interação; entradas
@@ -312,6 +354,12 @@ três.
   `tabela`, `grade` e `grafico_*` mostram dados.
 - `V.estado` guarda o que sobrevive entre interações; `mark @V.cache`
   evita recalcular o que não mudou.
+
+## Para revisar
+
+1. Por que o teste do painel não depende do HTML?
+2. Como a Vitrine sabe o que redesenhar quando um filtro muda?
+3. Que vantagem há em testar um painel com a Sonda em vez de abrir o navegador?
 
 ## Exercícios
 

@@ -145,12 +145,26 @@ def _ultimo(vs):
     return vs[-1] if vs else None
 
 
+def _extremo(vs, escolher):
+    """O menor ou o maior. Números primeiro; sem número, o texto.
+
+    Uma coluna de datas ISO ('2026-03-14') é texto, e a ordem do texto é a
+    ordem das datas: o 'maximo' dela é a data mais recente, como o MAX do
+    SQL. Só números entravam aqui, e a última compra de cada cliente saía
+    'void' calada."""
+    ns = _numeros(vs)
+    if ns:
+        return escolher(ns)
+    textos = [v for v in vs if isinstance(v, str) and not _ausente(v)]
+    return escolher(textos) if textos else None
+
+
 AGREGACOES = {
     "soma": _soma,
     "media": _media,
     "mediana": _mediana,
-    "minimo": lambda vs: min(_numeros(vs)) if _numeros(vs) else None,
-    "maximo": lambda vs: max(_numeros(vs)) if _numeros(vs) else None,
+    "minimo": lambda vs: _extremo(vs, min),
+    "maximo": lambda vs: _extremo(vs, max),
     "contagem": len,
     "contagem_valida": lambda vs: len([v for v in vs if not _ausente(v)]),
     "distintos": lambda vs: len({_chave(v) for v in vs}),
@@ -865,7 +879,7 @@ class Quadro:
         """
         self._exigir(coluna)
         if empates not in ("minimo", "denso"):
-            raise _erro(f"'{empates}' nao e um modo de empate. Use 'minimo' ou 'denso'.")
+            raise _erro(f"'{empates}' não é um modo de empate. Use 'minimo' ou 'denso'.")
         vs = self._dados[coluna]
 
         def calcular(posicoes):

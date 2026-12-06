@@ -1,6 +1,6 @@
 # Por dentro do interpretador
 
-O capítulo 1 apresentou o caminho que um programa percorre: texto,
+O capítulo {{cap:01-linguagens}} apresentou o caminho que um programa percorre: texto,
 tokens, árvore, análise, execução. Este capítulo abre cada etapa. Primeiro
 olhamos o que o próprio DataForge faz com um programa, usando as
 ferramentas que mostram as representações intermediárias. Depois
@@ -178,7 +178,7 @@ def get(self, name):
     ...
 ```
 
-Uma closure (capítulo 9) é exatamente isto: uma ação que guarda o
+Uma closure (capítulo {{cap:09-acoes}}) é exatamente isto: uma ação que guarda o
 ponteiro para o ambiente em que nasceu, e por isso continua enxergando
 os nomes dele depois que a ação de fora terminou.
 
@@ -425,7 +425,7 @@ Três detalhes merecem atenção:
 
 ### O avaliador
 
-O avaliador percorre a árvore com casamento de padrões (capítulo 12):
+O avaliador percorre a árvore com casamento de padrões (capítulo {{cap:12-pattern-matching}}):
 um `point` por tipo de nó. As variáveis vivem num vault, o **ambiente**
 da Calc:
 
@@ -543,6 +543,37 @@ forma que a da Calc, e o código-fonte do interpretador está no
 repositório, para quem quiser seguir cada uma dessas ideias até a
 implementação de verdade.
 
+## Na prática: medir as fases de um programa
+
+O capítulo mostrou as fases pelas quais um programa passa. O módulo
+`Arcane.Percurso` as percorre sobre um arquivo de verdade, medindo o
+tempo de cada uma, sem executar o programa (que poderia abrir conexões ou
+escrever em disco). O arquivo é o Fibonacci recursivo de sempre:
+
+```dataforge arquivo=fib.df
+action fib(n):
+    given n smaller 2:
+        yield n
+    yield fib(n - 1) + fib(n - 2)
+
+out [fib(i) cycle i in range(10)]
+```
+
+```dataforge
+adopt Arcane.Percurso as P
+
+r := P.percorrer("fib.df")
+cycle f in r["fases"]:
+    marca := "sim" given f["percorrida"] otherwise "não"
+    out $"{f["fase"]:<9} percorrida: {marca:<4} {f["saiu"] ?? ""}"
+```
+
+A última fase, a execução, aparece como não percorrida: rodar o programa
+é o que o programa faz, e não o que uma ferramenta de inspeção deve
+fazer. As outras fases (tokens, árvore, análise, representações
+intermediárias) são exatamente as que este capítulo descreveu, agora
+observadas sobre um código que você pode trocar pelo seu.
+
 ## Resumo
 
 - O lexer transforma texto em tokens, inclusive `INDENT` e `DEDENT`
@@ -555,6 +586,12 @@ implementação de verdade.
   resolvem nomes; o compilador de fechamentos acelera o caminho quente.
 - Uma linguagem completa cabe em poucas centenas de linhas quando cada
   peça tem uma responsabilidade só.
+
+## Para revisar
+
+1. Quais são as fases de um programa, do texto à execução?
+2. Por que uma ferramenta de inspeção não deve executar o programa?
+3. O que o analisador sintático recebe e o que ele produz?
 
 ## Exercícios
 

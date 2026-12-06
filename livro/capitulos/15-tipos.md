@@ -368,6 +368,42 @@ desperdiça a ajuda da linguagem. Um equilíbrio que funciona bem:
 - **Use genéricos** quando uma ação trabalha com coleções de qualquer
   coisa.
 
+## Na prática: tipos que protegem um cálculo
+
+Os tipos refinados deste capítulo transformam regras de negócio em
+conferências automáticas. Num cálculo de desconto, três coisas não podem
+acontecer: um percentual fora de 0 a 100, uma quantidade negativa e um
+preço zero. Declarados como tipos, eles são conferidos em toda fronteira,
+sem um `given` em cada ação:
+
+```dataforge
+type Percentual := Float where valor bigger_eq 0 and valor smaller_eq 100
+type Quantidade := Integer where valor bigger 0
+type Preco := Float where valor bigger 0.0
+
+action com_desconto(preco: Preco, qtd: Quantidade,
+                     desconto: Percentual) -> Float:
+    yield round(preco * qtd * (1 - desconto / 100), 2)
+
+out com_desconto(50.0, 3, 10.0)
+out com_desconto(19.9, 1, 0.0)
+
+monitor:
+    com_desconto(50.0, 3, 150.0)
+handle Error as e:
+    out "recusado:", e.mensagem
+monitor:
+    com_desconto(50.0, 0, 10.0)
+handle Error as e:
+    out "recusado:", e.mensagem
+```
+
+A regra mora no tipo, e o tipo tem um nome que diz o que ele é. Quem lê
+a assinatura `com_desconto(preco: Preco, qtd: Quantidade, desconto:
+Percentual)` entende as restrições sem ler o corpo, e quem chama com um
+valor inválido recebe o erro **na linha da chamada**, e não três ações
+depois, quando o número estranho finalmente vira um problema.
+
 ## Resumo
 
 - Anotações são opcionais e conferidas em execução, em toda atribuição.
@@ -379,6 +415,12 @@ desperdiça a ajuda da linguagem. Um equilíbrio que funciona bem:
 - `<T>` e `<T extends X>` declaram genéricos.
 - O analisador estático acusa o que um literal prova.
 
+## Para revisar
+
+1. O que um tipo refinado acrescenta a um `Float`?
+2. Por que é melhor o erro aparecer na linha da chamada?
+3. Quando vale a pena criar um tipo com nome em vez de usar o tipo embutido?
+
 ## Exercícios
 
 1. Declare `type Porcentagem := Float where 0 smaller_eq valor
@@ -389,5 +431,5 @@ desperdiça a ajuda da linguagem. Um equilíbrio que funciona bem:
    Tuple<A, B>) -> Tuple<B, A>`.
 4. Declare `type Metodo := "GET" | "POST" | "PUT" | "DELETE"` e use-o
    num parâmetro. Confira o que o `check` diz de um literal inválido.
-5. Reescreva um record do capítulo 11 com refinamentos nos campos (por
+5. Reescreva um record do capítulo {{cap:11-records-e-enums}} com refinamentos nos campos (por
    exemplo, preço positivo e nome não vazio).

@@ -194,7 +194,7 @@ class ArcaneDecimal:
         regra = _MODOS.get(modo)
         if regra is None:
             raise _erro(
-                f"'{modo}' nao e um modo de arredondamento.",
+                f"'{modo}' não é um modo de arredondamento.",
                 dica=f"os modos: {', '.join(sorted(_MODOS))}")
         casas = int(casas)
         alvo = decimal.Decimal(1).scaleb(-casas) if casas else decimal.Decimal(1)

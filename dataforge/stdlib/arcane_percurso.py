@@ -164,13 +164,13 @@ def percorrer(caminho, com_tipos=True):
                             doc="ecossistema/percurso")
     medidas["parser"] = ms
     nos = sum(1 for _ in _hir._percorrer(arvore))
-    saiu["parser"] = (nos, f"{nos} nos, {len(arvore.body)} no topo")
+    saiu["parser"] = (nos, f"{nos} nós, {len(arvore.body)} no topo")
 
     usados, ms = _cronometrar(lambda: _hir.acucares_usados(arvore))
     medidas["hir"] = ms
     total_acucar = sum(usados.values())
     saiu["hir"] = (total_acucar,
-                   f"{total_acucar} acucares em {len(usados)} formas")
+                   f"{total_acucar} açúcar(es) em {len(usados)} forma(s)")
 
     if com_tipos:
         diags, ms = _cronometrar(lambda: check_program(arvore, alvo))
@@ -202,12 +202,12 @@ def percorrer(caminho, com_tipos=True):
     medidas["analises"] = ms
     saiu["analises"] = (mortos + indefinidos + fixos,
                         f"{mortos} bloco(s) morto(s), {indefinidos} nome(s) "
-                        f"talvez nao definido(s), {fixos} constante(s)")
+                        f"talvez não definido(s), {fixos} constante(s)")
 
     formas, ms = _cronometrar(lambda: [_ssa.construir(c) for c in corpos])
     medidas["ssa"] = ms
     fis = sum(len(b.fis) for f in formas for b in f.blocos)
-    saiu["ssa"] = (fis, f"{fis} no(s) phi")
+    saiu["ssa"] = (fis, f"{fis} nó(s) phi")
 
     contagem, ms = _cronometrar(lambda: _ot.relatorio_de(arvore))
     medidas["otimizar"] = ms
@@ -219,11 +219,11 @@ def percorrer(caminho, com_tipos=True):
     inv, ms = _cronometrar(lambda: _lir.inventario(arvore))
     medidas["lir"] = ms
     saiu["lir"] = (inv.compiladas,
-                   f"{inv.compiladas} de {inv.total} nos viraram fechamento "
+                   f"{inv.compiladas} de {inv.total} nós viraram fechamento "
                    f"({inv.proporcao():.0f}%)")
 
     medidas["execucao"] = 0.0
-    saiu["execucao"] = (0, "nao percorrida: executar e o que o programa faz")
+    saiu["execucao"] = (0, "não percorrida: executar é o que o programa faz")
 
     total = sum(medidas.values())
     lista = []

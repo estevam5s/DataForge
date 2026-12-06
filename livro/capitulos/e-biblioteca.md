@@ -678,9 +678,9 @@ Asserções e organização de suítes de teste.
 
 Manipulação de texto, formatação, tabelas e conversão de caixa.
 
-*Apelido: Text. 59 nome(s).*
+*Apelido: Text. 62 nome(s).*
 
-`align`, `box`, `camel_case`, `char_count`, `closest`, `constant_case`, `construtor`, `currency`, `dedent`, `diff`, `distance`, `dot_case`, `escape_html`, `escape_regex`, `extract_emails`, `extract_hashtags`, `extract_links`, `extract_mentions`, `extract_numbers`, `frequency`, `fuzzy_match`, `highlight`, `indent`, `kebab_case`, `line_count`, `lorem`, `ngrams`, `normalize_whitespace`, `number_format`, `pad`, `paragraph_count`, `parse_csv`, `parse_ini`, `parse_query`, `pascal_case`, `path_case`, `random_string`, `reading_time`, `remove_accents`, `render`, `repeat_str`, `sentence_case`, `sentence_count`, `similarity`, `slug`, `snake_case`, `strip_ansi`, `strip_html`, `table`, `template`, `title_case`, `to_csv`, `to_query`, `transliterate`, `truncate`, `unescape_html`, `unified_diff`, `word_count`, `wrap`
+`align`, `box`, `camel_case`, `char_count`, `closest`, `constant_case`, `construtor`, `currency`, `dedent`, `diff`, `distance`, `dot_case`, `escape_html`, `escape_regex`, `extract_emails`, `extract_hashtags`, `extract_links`, `extract_mentions`, `extract_numbers`, `frequency`, `fuzzy_match`, `highlight`, `indent`, `kebab_case`, `line_count`, `lorem`, `moeda`, `ngrams`, `normalize_whitespace`, `number_format`, `numero`, `pad`, `paragraph_count`, `parse_csv`, `parse_ini`, `parse_query`, `pascal_case`, `path_case`, `percentual`, `random_string`, `reading_time`, `remove_accents`, `render`, `repeat_str`, `sentence_case`, `sentence_count`, `similarity`, `slug`, `snake_case`, `strip_ansi`, `strip_html`, `table`, `template`, `title_case`, `to_csv`, `to_query`, `transliterate`, `truncate`, `unescape_html`, `unified_diff`, `word_count`, `wrap`
 
 ### `Arcane.Time`
 

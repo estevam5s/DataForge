@@ -1,6 +1,6 @@
 # Records e enums
 
-Os vaults do capítulo 8 representam bem uma coisa com atributos, mas têm
+Os vaults do capítulo {{cap:08-colecoes}} representam bem uma coisa com atributos, mas têm
 três fraquezas num programa que cresce. Nada impede escrever
 `cliente["emial"]` com erro de digitação: a chave simplesmente não
 existe, e o erro aparece longe dali. Nada diz quais campos um cliente
@@ -196,7 +196,7 @@ out c1.saldo, c2.saldo, c3.saldo
 
 O histórico fica preservado: `c1` continua valendo o que valia. Esse
 estilo é o padrão em programação funcional, e tem uma vantagem que
-aparece em sistemas concorrentes (capítulo 25): várias tarefas podem ler
+aparece em sistemas concorrentes (capítulo {{cap:25-concorrencia}}): várias tarefas podem ler
 o mesmo record sem nenhuma sincronização.
 
 ## Desestruturação de records
@@ -232,7 +232,7 @@ p := Par("idade", 31)
 out p, p.trocado()
 ```
 
-O capítulo 15 explica os genéricos em detalhe.
+O capítulo {{cap:15-tipos}} explica os genéricos em detalhe.
 
 ## Enums
 
@@ -369,7 +369,7 @@ cycle i from 1 to 4:
 | uma coisa com campos conhecidos, que não muda | `record` |
 | um valor entre opções fixas | `enum` |
 | dados cuja forma só se conhece em execução (JSON de uma API, uma linha de CSV) | `Vault` |
-| uma coisa com estado que muda e comportamento | `blueprint` (capítulo 13) |
+| uma coisa com estado que muda e comportamento | `blueprint` (capítulo {{cap:13-blueprints}}) |
 
 Uma regra prática: dados que **chegam** de fora costumam entrar como
 vault, e são convertidos em records logo na fronteira, depois de
@@ -394,6 +394,46 @@ out c
 out c.email
 ```
 
+## Na prática: records como linhas de dados
+
+Um vault serve para uma linha de dados, mas não diz que campos ela tem:
+um erro de digitação numa chave só aparece na hora de ler. Um `record`
+declara os campos uma vez, confere-os na criação e pode carregar os
+cálculos que pertencem à linha:
+
+```dataforge
+enum Canal:
+    Loja
+    Site
+    Telefone
+
+record Venda:
+    id: Integer
+    canal: Canal
+    qtd: Integer
+    preco: Float
+
+    action total():
+        yield self.qtd * self.preco
+
+vendas := [Venda(1, Canal.Loja, 2, 30.0), Venda(2, Canal.Site, 1, 120.0),
+           Venda(3, Canal.Site, 5, 12.5), Venda(4, Canal.Telefone, 3, 40.0)]
+
+cycle c in [Canal.Loja, Canal.Site, Canal.Telefone]:
+    do_canal := [v cycle v in vendas given v.canal is c]
+    soma := sum([v.total() cycle v in do_canal])
+    out $"{c.name:<9} {len(do_canal)} venda(s)  R$ {soma:.2f}"
+
+// uma correção não altera a venda original: cria outra
+corrigida := vendas[2] with {"preco": 11.9}
+out vendas[2].total(), corrigida.total()
+```
+
+O `enum` garante que o canal só pode ser um dos três: um `"site "` com
+espaço, que num vault passaria e criaria um quarto canal fantasma, aqui é
+impossível. E a imutabilidade do record transforma uma correção num valor
+novo, o que mantém o original disponível para auditoria.
+
 ## Resumo
 
 - `record Nome:` declara campos tipados; constrói-se por posição ou por
@@ -404,6 +444,12 @@ out c.email
 - `enum Nome:` declara um conjunto fechado; membros têm `.name`,
   `.value` e `.index`; `from_name` e `from_value` convertem.
 - `match` sobre um enum é conferido quanto a membros esquecidos.
+
+## Para revisar
+
+1. O que um record garante que um vault não garante?
+2. Por que `with` cria um record novo em vez de alterar o original?
+3. Que erro um `enum` impede que uma coluna de texto permitiria?
 
 ## Exercícios
 

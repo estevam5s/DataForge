@@ -61,7 +61,7 @@ out resultado
 > **`yield` não é o `yield` do Python.** Em Python, `yield` produz um
 > item de um gerador e continua. Em DataForge, `yield` é o `return`: ele
 > devolve e acaba. Para produzir uma sequência item a item, a palavra é
-> `emit`, dentro de um `stream action` (capítulo 17).
+> `emit`, dentro de um `stream action` (capítulo {{cap:17-generators}}).
 
 ## Parâmetros
 
@@ -149,7 +149,7 @@ out imc("setenta", 1.75)
 ```
 
 O 70 inteiro foi aceito como `Float`, pela regra de conveniência do
-capítulo 3. O texto, não. Anotar os parâmetros de uma ação é a forma mais
+capítulo {{cap:03-valores-e-variaveis}}. O texto, não. Anotar os parâmetros de uma ação é a forma mais
 barata de documentação que existe: ela diz o que a ação espera, e a
 linguagem garante que é verdade.
 
@@ -224,7 +224,7 @@ recomendação geral é simples: prefira ações que recebem tudo pelos
 parâmetros e devolvem tudo pelo `yield`. Elas são mais fáceis de
 entender, testar e reutilizar.
 
-Essa regra vale dentro de um arquivo. Um módulo importado (capítulo 18)
+Essa regra vale dentro de um arquivo. Um módulo importado (capítulo {{cap:18-modulos}})
 não enxerga as variáveis de quem o importou, e não pode sobrescrevê-las.
 
 ## Ações são valores
@@ -282,7 +282,7 @@ out aplicar_a_todos(["a", "b"], lambda s: s.upper())
 `aplicar_a_todos` não sabe o que vai ser feito com os itens; quem chama
 decide. Essa ação já existe pronta, com o nome de `map`, ao lado de
 `filter` (manter os que passam num teste) e `reduce` (combinar todos num
-valor). Elas são a base do estilo funcional do capítulo 16:
+valor). Elas são a base do estilo funcional do capítulo {{cap:16-funcional}}:
 
 ```dataforge
 numeros := [1, 2, 3, 4, 5, 6]
@@ -328,7 +328,7 @@ out b()
 ```
 
 Cada contador tem o seu `n`, invisível de fora: ninguém pode zerá-lo por
-engano. É uma forma simples de encapsular estado, e o capítulo 13
+engano. É uma forma simples de encapsular estado, e o capítulo {{cap:13-blueprints}}
 mostra a forma estruturada de fazer o mesmo, com objetos.
 
 ## Decoradores
@@ -381,7 +381,7 @@ out eco("oi")
 
 Um decorador que devolve `void` não substitui a ação: ele só a anota.
 Isso permite usar `mark` para **registrar** uma ação (como uma rota web,
-um teste ou um comando) sem embrulhá-la. Os frameworks do capítulo 26
+um teste ou um comando) sem embrulhá-la. Os frameworks do capítulo {{cap:26-kiln}}
 usam esse recurso.
 
 ## Recursão
@@ -483,6 +483,43 @@ A versão ingênua faz mais de vinte mil chamadas para calcular `fib(20)`;
 a memoizada calcula `fib(90)` com noventa. A função embutida `memoize`
 faz o embrulho para qualquer ação de um argumento.
 
+## Na prática: uma pequena biblioteca de métricas
+
+Ações bem escolhidas transformam um programa repetitivo num vocabulário.
+As três abaixo nascem de cálculos que aparecem em todo relatório, e cada
+uma mostra um recurso do capítulo: parâmetro com padrão, ação que devolve
+ação (uma closure) e memoização.
+
+```dataforge
+action variacao(atual: Number, anterior: Number, casas := 1) -> String:
+    given anterior is 0:
+        yield "n/d"
+    pct := (atual - anterior) / anterior * 100
+    sinal := "+" given pct bigger_eq 0 otherwise ""
+    yield $"{sinal}{round(pct, casas)}%"
+
+action formatador(prefixo: String, casas: Integer):
+    yield lambda valor: $"{prefixo} {round(valor, casas)}"
+
+reais := formatador("R$", 2)
+litros := formatador("L", 1)
+
+out variacao(120, 100), variacao(90, 100), variacao(5, 0)
+out reais(1234.567), litros(12.345)
+
+mark @memoize
+action dias_uteis_no_mes(dias: Integer) -> Integer:
+    yield dias - (dias ~/ 7) * 2
+
+out dias_uteis_no_mes(30), dias_uteis_no_mes(31)
+```
+
+`formatador` devolve uma ação nova a cada chamada, e cada uma **lembra**
+o prefixo e as casas com que foi criada: `reais` e `litros` são duas
+closures independentes. É o padrão de "configurar uma vez, usar muitas":
+em vez de passar `"R$"` e `2` em toda chamada, cria-se a função já
+configurada.
+
 ## Resumo
 
 - `action nome(params):` declara; `yield` devolve e encerra; sem `yield`,
@@ -497,6 +534,12 @@ faz o embrulho para qualquer ação de um argumento.
 - `mark @decorador` embrulha uma ação.
 - A recursão precisa de caso base; a chamada de cauda não tem limite de
   profundidade.
+
+## Para revisar
+
+1. O que é uma closure, e o que `formatador` lembra?
+2. Quando a memoização ajuda, e quando ela não pode ser usada?
+3. Por que um parâmetro com valor padrão deve vir depois dos obrigatórios?
 
 ## Exercícios
 

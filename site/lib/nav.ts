@@ -224,9 +224,20 @@ const secoes: NavSection[] = [
     ],
   },
   {
+    title: 'Matemática e ciência',
+    items: [
+      { title: 'Visão geral', href: '/docs/matematica' },
+      { title: 'Números no computador', href: '/docs/matematica/numeros' },
+      { title: 'Cálculo numérico', href: '/docs/matematica/calculo-numerico' },
+      { title: 'Álgebra linear', href: '/docs/matematica/algebra-linear' },
+      { title: 'Estatística e probabilidade', href: '/docs/matematica/estatistica' },
+    ],
+  },
+  {
     title: 'Dados, ETL e SQLite',
     items: [
       { title: 'Análise de dados', href: '/docs/dados' },
+      { title: 'Um estudo de caso', href: '/docs/dados/estudo-de-caso' },
       { title: 'Quadro — a tabela', href: '/docs/dados/quadro' },
       { title: 'Os verbos do pipeline', href: '/docs/dados/verbos' },
       { title: 'ETL', href: '/docs/dados/etl' },
@@ -243,6 +254,8 @@ const secoes: NavSection[] = [
       { title: 'Exportar', href: '/docs/dados/exportar' },
       { title: 'Muitos dados', href: '/docs/dados/volume' },
       { title: 'Engenharia de dados', href: '/docs/dados/engenharia' },
+      { title: 'Um pipeline completo', href: '/docs/dados/pipeline-completo' },
+      { title: 'Aprendizado de máquina na prática', href: '/docs/dados/aprendizado-de-maquina' },
       { title: 'Janelas por grupo', href: '/docs/dados/particao' },
       { title: 'Junções que não inflam', href: '/docs/dados/cardinalidade' },
       { title: 'Deriva de esquema', href: '/docs/dados/deriva' },
