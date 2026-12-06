@@ -19,6 +19,7 @@ from gerar_paginas import escrever  # noqa: E402
 MODULOS = [
     "faq",
     "livro_dados",
+    "livro_site",
     "interoperabilidade",
     "empacotar_programa",
     "vitrine_dados",

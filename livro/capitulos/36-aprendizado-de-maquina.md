@@ -312,7 +312,7 @@ protocolo correto.
 
 Quando o alvo é um número, o problema é de **regressão**. A regressão
 linear múltipla do `Cortex` resolve os mínimos quadrados do capítulo
-{{cap:34-algebra-linear}} com quantos atributos houver, e `ML.erro`
+{{cap:32-algebra-linear}} com quantos atributos houver, e `ML.erro`
 devolve as três medidas de erro usuais:
 
 - **MAE** (erro absoluto médio): quanto o modelo erra, em média, na

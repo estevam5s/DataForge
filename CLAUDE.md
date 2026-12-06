@@ -3518,6 +3518,13 @@ nos dois lados.
 
 ## O livro — `livro/`
 
+**No site:** `/docs/livro` (ver `livro/README.md`, "O livro no site"). O
+`resumo.json` da construção completa é versionado — o gerador do site o
+lê, e o CI não tem Chrome para construir o livro. Os arquivos dos
+capítulos seguem a **ordem de leitura** (`tests/test_livro.py` cobra), e
+nenhum número de capítulo é escrito à mão.
+
+
 *DataForge: a linguagem de programação, do primeiro programa ao
 interpretador* — 38 capítulos e 8 apêndices, em
 `livro/saida/dataforge-o-livro.pdf`. `livro/construir.py` **executa
@@ -3556,9 +3563,9 @@ que saíam em inglês.
 
 ### A Parte V do livro (dados, matemática e ciência), e o que ela achou
 
-Sete capítulos novos (32 a 38 nos arquivos; números 30 a 36 no livro, e
-por isso **referência a capítulo é sempre `{{cap:nome}}`**, resolvida pela
-construção). As mesmas sete páginas vão para o site por
+Sete capítulos novos (30 a 36; os arquivos seguem a ordem de leitura
+desde a reorganização, e **referência a capítulo é sempre
+`{{cap:nome}}`**, resolvida pela construção — renumerar não quebra nada). As mesmas sete páginas vão para o site por
 `site/scripts/conteudo/livro_dados.py`, que converte o Markdown do livro —
 uma cópia só. Os arquivos de dados (`csv`, `json` com `arquivo=`) viram o
 bloco "contexto desta página".

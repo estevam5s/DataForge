@@ -154,7 +154,7 @@ out primeiro_os_pequenos - grande
 Com `1e16`, o espaço entre dois `Float` consecutivos já é 2: somar 1
 arredonda de volta para o mesmo número, dez vezes seguidas. Somar os dez
 primeiro dá 10, que é representável. Algoritmos de estatística sérios
-(como a variância de Welford, que aparece no capítulo {{cap:35-estatistica}}) existem
+(como a variância de Welford, que aparece no capítulo {{cap:33-estatistica}}) existem
 justamente por causa disso.
 
 ### Infinito e "não é um número"

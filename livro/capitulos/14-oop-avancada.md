@@ -94,7 +94,7 @@ programação num método qualquer (um que esqueceu a pré-condição) seja
 descoberto na hora, e não semanas depois, num relatório com saldo
 negativo. Para operações que precisam ser desfeitas por inteiro quando
 falham, o módulo `Arcane.Dominio` oferece agregados com reversão
-automática, apresentados no capítulo {{cap:31-projeto-final}}.
+automática, apresentados no capítulo {{cap:38-projeto-final}}.
 
 ## Contratos e classes abstratas
 

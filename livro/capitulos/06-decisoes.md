@@ -352,7 +352,8 @@ casos := [[8000.0, 0, 36], [8000.0, 1, 6], [3200.0, 2, 30],
 cycle c in casos:
     r := limite(c[0], c[1], c[2])
     valor := r["limite"]
-    out $"renda {c[0]:>5.0f}, {c[1]} atraso(s): {r["motivo"]:<23} R$ {valor:.2f}"
+    motivo := r["motivo"]
+    out $"renda {c[0]:>5.0f}, {c[1]} atraso(s): {motivo:<23} R$ {valor:.2f}"
 ```
 
 A estrutura segue um padrão que vale para qualquer regra: primeiro as

@@ -41,7 +41,8 @@ Python do sistema e sem pedir senha de administrador, e põe o comando
 executá-lo (e é um bom hábito), baixe primeiro e rode depois:
 
 ```console
-$ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh -o instalar.sh
+$ curl -fsSL -o instalar.sh \
+    https://dataforge-lang-phi.vercel.app/instalar.sh
 $ less instalar.sh
 $ sh instalar.sh
 ```
@@ -49,8 +50,13 @@ $ sh instalar.sh
 **Windows, pelo PowerShell:**
 
 ```console
+$ [Net.ServicePointManager]::SecurityProtocol = 3072
 $ irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
 ```
+
+A primeira linha liga o TLS 1.2 (o número 3072), que o PowerShell do
+Windows 10 não usa sozinho: sem ela, o download falha antes de começar,
+com uma mensagem que não fala em TLS.
 
 **Qualquer sistema, pelo pip.** Se você já tem Python 3.10 ou mais novo,
 o DataForge está no índice de pacotes do Python com o nome

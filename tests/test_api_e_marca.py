@@ -992,6 +992,10 @@ def _rota_existe(app, destino):
     limpo = destino.strip("/")
     if not limpo:
         return True          # a home
+    # Um arquivo estático: o PDF do livro, a versão para o navegador
+    publico = os.path.join(os.path.dirname(app), "public", limpo)
+    if os.path.isfile(publico) or os.path.isfile(os.path.join(publico, "index.html")):
+        return True
     for nome in ("page.tsx", "route.ts"):
         if os.path.isfile(os.path.join(app, limpo, nome)):
             return True

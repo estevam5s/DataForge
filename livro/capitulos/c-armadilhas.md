@@ -89,6 +89,7 @@ out "sem recuo"
 reservadas, e as que mais pegam são as curtas em português:
 
 ```dataforge encerra=1
+// erro: "no" é palavra reservada, e não pode ser parâmetro
 action avaliar(no):
     yield no
 ```

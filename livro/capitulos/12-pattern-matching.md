@@ -338,7 +338,7 @@ out mostrar(e), "=", avaliar(e)
 ```
 
 Esse é, em miniatura, o trabalho de um interpretador: percorrer uma
-árvore e decidir o que fazer pela forma de cada nó. O capítulo {{cap:30-interpretador}} mostra
+árvore e decidir o que fazer pela forma de cada nó. O capítulo {{cap:37-interpretador}} mostra
 que o interpretador do DataForge funciona exatamente assim, com classes
 em vez de listas.
 

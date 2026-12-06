@@ -19,7 +19,7 @@ percorre:
 7. **Comunicar**: um resumo que alguém que não viu o código entenda.
 
 O código usa o Quadro (capítulo {{cap:24-quadro}}), o `Arcane.Analytics`
-(capítulo {{cap:35-estatistica}}) e o `Arcane.Time`. Cada bloco é um
+(capítulo {{cap:33-estatistica}}) e o `Arcane.Time`. Cada bloco é um
 programa completo que roda sozinho.
 
 ## A pergunta

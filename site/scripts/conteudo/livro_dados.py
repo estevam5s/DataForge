@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Matemática, análise e engenharia de dados — as páginas saem do LIVRO.
 
-A fonte é 'livro/capitulos/3[2-8]-*.md': os sete capítulos da Parte V do
+A fonte é 'livro/capitulos/3[0-6]-*.md': os sete capítulos da Parte V do
 livro ("Dados, matemática e ciência") viram sete páginas da documentação,
 mais a página de abertura da seção de matemática. Uma cópia só: corrigir
 um exemplo no livro corrige a página na próxima geração, e os dois são
@@ -28,13 +28,13 @@ CAPITULOS = os.path.join(RAIZ, "livro", "capitulos")
 
 #: capítulo do livro -> rota desta documentação
 ROTAS = {
-    "32-matematica": "/docs/matematica/numeros",
-    "33-calculo-numerico": "/docs/matematica/calculo-numerico",
-    "34-algebra-linear": "/docs/matematica/algebra-linear",
-    "35-estatistica": "/docs/matematica/estatistica",
-    "36-analise-de-dados": "/docs/dados/estudo-de-caso",
-    "37-engenharia-de-dados": "/docs/dados/pipeline-completo",
-    "38-aprendizado-de-maquina": "/docs/dados/aprendizado-de-maquina",
+    "30-matematica": "/docs/matematica/numeros",
+    "31-calculo-numerico": "/docs/matematica/calculo-numerico",
+    "32-algebra-linear": "/docs/matematica/algebra-linear",
+    "33-estatistica": "/docs/matematica/estatistica",
+    "34-analise-de-dados": "/docs/dados/estudo-de-caso",
+    "35-engenharia-de-dados": "/docs/dados/pipeline-completo",
+    "36-aprendizado-de-maquina": "/docs/dados/aprendizado-de-maquina",
     # os que já têm página própria no site
     "04-operadores": "/docs/operadores",
     "16-funcional": "/docs/pipelines",
@@ -109,10 +109,16 @@ def _tabela(linhas):
     return {"table": {"head": celulas[0], "rows": corpo}}
 
 
-def converter(cap):
-    """Um capítulo do livro, como página: (título, descrição, blocos, dados)."""
+def converter(cap, referencias=None, no_site=True):
+    """Um capítulo do livro, como página: (título, descrição, blocos, dados).
+
+    'referencias' troca o '{{cap:…}}' (o padrão aponta para as páginas do
+    site); 'no_site' troca "este capítulo" por "esta página" — a seção do
+    LIVRO no site o desliga, porque ali a página É o capítulo.
+    """
     with open(os.path.join(CAPITULOS, cap + ".md"), encoding="utf-8") as f:
-        texto = _referencias(f.read())
+        texto = (referencias or _referencias)(f.read())
+    ajuste = _para_o_site if no_site else (lambda t: t)
     linhas = texto.split("\n")
     titulo = linhas[0][2:].strip()
     blocos, dados = [], []
@@ -121,7 +127,7 @@ def converter(cap):
 
     def fecha_paragrafo():
         if paragrafo:
-            blocos.append({"p": _para_o_site(" ".join(l.strip() for l in paragrafo))})
+            blocos.append({"p": ajuste(" ".join(l.strip() for l in paragrafo))})
             paragrafo.clear()
 
     while i < len(linhas):
@@ -150,15 +156,38 @@ def converter(cap):
             elif lingua == "console":
                 blocos.append({"code": codigo, "lang": "bash"})
             else:
-                blocos.append({"code": codigo, "lang": lingua if lingua in (
-                    "python", "javascript", "typescript", "rust", "go", "c",
-                    "cpp", "json", "sql") else "text"})
+                bloco = {"code": codigo, "lang": lingua if lingua in (
+                    "javascript", "typescript", "rust", "go", "c",
+                    "cpp", "java", "json", "sql", "toml") else "text"}
+                # 'arquivo=Juros.java': o executor grava o arquivo ao lado
+                # dos blocos que o adotam — sem o título, ele não existe.
+                if arquivo:
+                    bloco["title"] = arquivo.group(1)
+                blocos.append(bloco)
             i = j + 1
             continue
         if l.startswith("## ") or l.startswith("### "):
             fecha_paragrafo()
             nivel = "h2" if l.startswith("## ") else "h3"
-            blocos.append({nivel: _para_o_site(l.split(" ", 1)[1].strip())})
+            # o título do site não interpreta Markdown: a crase apareceria
+            blocos.append({nivel: ajuste(l.split(" ", 1)[1].strip()).replace("`", "")})
+        elif l.startswith(">"):
+            # A nota do livro ('> **Título.** texto') vira um destaque: como
+            # parágrafo, os '>' apareciam no meio do texto.
+            fecha_paragrafo()
+            j = i
+            while j < len(linhas) and linhas[j].startswith(">"):
+                j += 1
+            nota = " ".join(x[1:].strip() for x in linhas[i:j]).strip()
+            m_titulo = re.match(r"\*\*(.+?)\*\*\s*(.*)", nota)
+            destaque = {"tipo": "nota", "texto": ajuste(nota)}
+            if m_titulo:
+                destaque = {"tipo": "nota",
+                            "titulo": m_titulo.group(1).rstrip(".:").replace("`", ""),
+                            "texto": ajuste(m_titulo.group(2))}
+            blocos.append({"callout": destaque})
+            i = j
+            continue
         elif l.startswith("|"):
             fecha_paragrafo()
             j = i
@@ -178,7 +207,7 @@ def converter(cap):
                 else:
                     itens[-1] += " " + linhas[j].strip()
                 j += 1
-            blocos.append({"list": [_para_o_site(x) for x in itens]})
+            blocos.append({"list": [ajuste(x) for x in itens]})
             i = j
             continue
         elif l.startswith("    ") and not paragrafo:
@@ -213,13 +242,13 @@ def _contexto(dados):
 
 
 DESCRICOES = {
-    "32-matematica": "Integer, Float, Decimal, frações e complexos: onde o computador e a matemática do caderno discordam, e o que fazer.",
-    "33-calculo-numerico": "Raízes, derivadas, integrais, Monte Carlo e equações diferenciais em DataForge puro — e quanto cada método erra.",
-    "34-algebra-linear": "Vetores, matrizes, eliminação de Gauss, mínimos quadrados, cadeias de Markov e matrizes mal condicionadas.",
-    "35-estatistica": "Centro, dispersão, correlação, probabilidade por simulação, intervalos de confiança, bootstrap e testes A/B.",
-    "36-analise-de-dados": "Do arquivo com defeitos ao relatório: limpeza registrada, exploração, curva ABC, RFM e recomendações.",
-    "37-engenharia-de-dados": "Um pipeline que não erra em silêncio: contrato, qualidade, idempotência, carga incremental, lago e orquestração.",
-    "38-aprendizado-de-maquina": "Classificação, regressão e agrupamento com o Cortex: baseline, escala, matriz de confusão, sobreajuste e validação.",
+    "30-matematica": "Integer, Float, Decimal, frações e complexos: onde o computador e a matemática do caderno discordam, e o que fazer.",
+    "31-calculo-numerico": "Raízes, derivadas, integrais, Monte Carlo e equações diferenciais em DataForge puro — e quanto cada método erra.",
+    "32-algebra-linear": "Vetores, matrizes, eliminação de Gauss, mínimos quadrados, cadeias de Markov e matrizes mal condicionadas.",
+    "33-estatistica": "Centro, dispersão, correlação, probabilidade por simulação, intervalos de confiança, bootstrap e testes A/B.",
+    "34-analise-de-dados": "Do arquivo com defeitos ao relatório: limpeza registrada, exploração, curva ABC, RFM e recomendações.",
+    "35-engenharia-de-dados": "Um pipeline que não erra em silêncio: contrato, qualidade, idempotência, carga incremental, lago e orquestração.",
+    "36-aprendizado-de-maquina": "Classificação, regressão e agrupamento com o Cortex: baseline, escala, matriz de confusão, sobreajuste e validação.",
 }
 
 
@@ -276,6 +305,6 @@ ABERTURA = {
 }
 
 PAGINAS = [ABERTURA] + [_pagina(c) for c in (
-    "32-matematica", "33-calculo-numerico", "34-algebra-linear",
-    "35-estatistica", "36-analise-de-dados", "37-engenharia-de-dados",
-    "38-aprendizado-de-maquina")]
+    "30-matematica", "31-calculo-numerico", "32-algebra-linear",
+    "33-estatistica", "34-analise-de-dados", "35-engenharia-de-dados",
+    "36-aprendizado-de-maquina")]

@@ -38,6 +38,7 @@ const colunas = [
   {
     titulo: 'Projeto',
     links: [
+      { t: 'O livro', h: '/docs/livro' },
       { t: 'Roadmap', h: '/docs/roadmap' },
       { t: 'Contribuir', h: '/docs/contribuir' },
       { t: 'FAQ', h: '/docs/faq' },

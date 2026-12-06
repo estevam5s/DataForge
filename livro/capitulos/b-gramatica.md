@@ -15,14 +15,15 @@ Esta é a gramática formal do DataForge, na notação EBNF (*Extended Backus-Na
 | `NEWLINE`, `INDENT`, `DEDENT` | os tokens de fim de linha e de recuo |
 | `(* … *)` | comentário |
 
-As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do capítulo 30.
+As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do capítulo {{cap:37-interpretador}}.
 
 ## A gramática completa
 
 ```text
 programa       = { instrução } ;
 
-instrução      = decl_var | decl_destr | decl_steady | decl_shadow | decl_static
+instrução      = decl_var | decl_destr | decl_steady | decl_shadow
+                 | decl_static
                | decl_ação | decl_blueprint | decl_trait | decl_contract
                | decl_augment | decl_record | decl_enum | decl_tipo
                | expects | promises
@@ -48,12 +49,15 @@ decl_enum      = "enum" identificador [ genéricos ] ":" NEWLINE INDENT
 membro_enum    = identificador [ ":=" expressão ] NEWLINE ;
 decl_steady    = "steady" identificador ":=" expressão ;
 decl_shadow    = "shadow" identificador ":=" expressão ;
-decl_static    = "static" [ "steady" ] identificador [ ":" tipo ] ":=" expressão ;
+decl_static    = "static" [ "steady" ] identificador [ ":" tipo ] ":="
+                 expressão ;
 
 decl_ação      = { "mark" "@" identificador [ "(" args ")" ] }
-                 [ "overload" ] [ "async" | "stream" ] "action" identificador
+                 [ "overload" ] [ "async"
+                   | "stream" ] "action" identificador
                  [ genéricos ] "(" [ params ] ")" [ "->" tipo ] ":" bloco ;
-decl_tipo      = [ "opaque" ] "type" Identificador [ genéricos ] ":=" tipo_comp
+decl_tipo      = [ "opaque" ] "type" Identificador [ genéricos ] ":="
+                 tipo_comp
                  [ "where" expressão ] NEWLINE ;
 tipo_comp      = tipo { "|" tipo } | tipo { "&" tipo } ;
 tupla          = "(" [ expressão { "," expressão } [ "," ] ] ")" ;
@@ -63,32 +67,39 @@ params         = param { "," param } ;
 param          = identificador [ ":" tipo ] [ ":=" expressão ] ;
 
 decl_blueprint = { "abstract" | "final" | "sealed" | "meta" }
-                 "blueprint" identificador [ genéricos ] [ "(" [ params ] ")" ]
+                 "blueprint" identificador [ genéricos ] [ "(" [ params ]
+                   ")" ]
                  [ "extends" nomes ] [ "with" nomes ] [ "using" nome ]
                  ":" NEWLINE INDENT { membro } DEDENT ;
 membro         = { decorador } { modificador }
-                 ( decl_ação | propriedade | campo | decl_blueprint | decl_static )
+                 ( decl_ação | propriedade | campo | decl_blueprint
+                   | decl_static )
                | "operator" operador "(" identificador ")" ":" bloco
                | "slots" nomes
                | "invariant" expressão [ "," expressão ]
                | instrução ;
-modificador    = "private" | "protected" | "internal" | "static" | "abstract"
+modificador    = "private" | "protected" | "internal" | "static"
+                 | "abstract"
                | "final" | "override" | "overload" | "exclusive"
                | "readonly" | "lazy" ;
 propriedade    = ( "get" | "set" ) identificador "(" [ identificador ] ")"
                  [ "->" tipo ] ":" bloco ;
-campo          = identificador ( ":" tipo [ ":=" expressão ] | ":=" expressão ) ;
+campo          = identificador ( ":" tipo [ ":=" expressão ]
+                 | ":=" expressão ) ;
 decl_trait     = "trait" identificador [ genéricos ] [ "extends" nomes ]
                  ":" bloco ;
-decl_contract  = "contract" identificador [ genéricos ] [ "extends" nomes ] ":"
+decl_contract  = "contract" identificador [ genéricos ] [ "extends" nomes ]
+                 ":"
                  NEWLINE INDENT { assinatura } DEDENT ;
 assinatura     = [ "async" | "stream" ] "action" identificador [ genéricos ]
                  "(" [ params ] ")" [ "->" tipo ] NEWLINE
                | "get" identificador "(" ")" [ "->" tipo ] NEWLINE ;
 decl_augment   = "augment" nome ":" NEWLINE INDENT { membro } DEDENT ;
 expects        = "expects" expressão [ "," expressão ] ;
-promises       = "promises" expressão [ "," expressão ] ;   (* no topo da ação *)
-before         = "before" "(" expressão ")" ;                (* dentro de promises *)
+promises       = "promises" expressão [ "," expressão ] ;   (* no topo da
+                 ação *)
+before         = "before" "(" expressão ")" ;                (* dentro de
+                 promises *)
 
 adopt          = "adopt" caminho [ "as" identificador ]
                | "adopt" caminho "." seleção
@@ -113,10 +124,14 @@ padrão         = padrão_alt [ "as" identificador ] ;
 padrão_alt     = padrão_base { "or" padrão_base } ;
 padrão_base    = literal
                | "_"
-               | identificador                          (* minúscula: captura *)
-               | Identificador                          (* Maiúscula: tipo *)
-               | Identificador "(" [ sub_padrões ] ")"  (* record por posição/nome *)
-               | Identificador "." nome "(" [ sub_padrões ] ")"  (* record de outro módulo *)
+               | identificador                          (* minúscula:
+                 captura *)
+               | Identificador                          (* Maiúscula: tipo
+                 *)
+               | Identificador "(" [ sub_padrões ] ")"  (* record por
+                 posição/nome *)
+               | Identificador "." nome "(" [ sub_padrões ] ")"  (* record
+                 de outro módulo *)
                | Identificador { "." nome }             (* valor nomeado *)
                | "[" [ padrão_seq ] "]"
                | "{" [ padrão_mapa ] "}" ;
@@ -139,24 +154,28 @@ bloco_erro     = "monitor" ":" bloco
                  [ "ensure" ":" bloco ]
                | "retry" expressão ":" bloco
                  [ ( "handle" | "recover" ) [ identificador ] ":" bloco ]
-               | "guard" expressão ( [ "," expressão ] | "otherwise" ":" bloco )
-               | "validate" expressão ( [ "," expressão ] | "otherwise" ":" bloco )
+               | "guard" expressão ( [ "," expressão ]
+                 | "otherwise" ":" bloco )
+               | "validate" expressão ( [ "," expressão ]
+                 | "otherwise" ":" bloco )
                | "propagate" [ expressão ]
                | "defer" ":" bloco ;
 
 concorrência   = "thread" ":" bloco
-               | "parallel" ":" bloco
+               | "parallel" [ "processos" | "processes" ] ":" bloco
                | "channel" identificador
                | "observe" identificador "in" expressão ":" bloco
                | "pulse" expressão [ "," expressão ] ;
 
 expressão      = pipeline ;
 pipeline       = ternário { ">>" op_pipeline } ;
-ternário       = coalescência [ "given" coalescência "otherwise" ternário ] ;
+ternário       = coalescência [ "given" coalescência "otherwise" ternário ]
+                 ;
 coalescência   = ou { "??" ou } ;
 op_pipeline    = "sift"    ( identificador ":" ou | identificador )
                | "morph"   ( identificador ":" ou | identificador )
-               | "distill" ( identificador [ "," ] identificador ":" ou [ ou ]
+               | "distill" ( identificador [ "," ] identificador ":" ou [
+                 ou ]
                            | identificador ou ) ;
 ou             = e { "or" e } ;
 e              = negação { "and" negação } ;
@@ -170,7 +189,8 @@ potência       = posfixo [ "**" unário ] ;
 posfixo        = primário { "." nome | "?." nome
                           | "[" índice "]" | "(" args ")"
                           | "with" dicionário } ;
-índice         = expressão | [expressão] ":" [expressão] [ ":" [expressão] ] ;
+índice         = expressão
+                 | [expressão] ":" [expressão] [ ":" [expressão] ] ;
 
 primário       = literal | interpolada | identificador | "(" expressão ")"
                | tupla

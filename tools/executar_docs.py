@@ -421,13 +421,27 @@ def main():
                  if b.get("titulo", "").startswith("contexto")}
     for b in todos:
         nome = (b.get("titulo", "").split() or [""])[0]
-        if re.fullmatch(r"[\w./-]+\.(df|rs|go|c|cpp|cc|js|mjs|cjs|ts|mts|java)", nome):
+        if re.fullmatch(r"[\w./-]+\.(df|rs|go|c|cpp|cc|js|mjs|cjs|ts|mts|java|toml|html|txt|csv|json)", nome):
             ARQUIVOS_DA_PAGINA.setdefault(b["arquivo"], {})[nome] = b["codigo"]
     adotados = {}
+    #: Arquivos que a página entrega a um COMANDO ('dataforge check
+    #: conta.df'): estão ali para o comando acusar o que têm de errado, e
+    #: rodá-los como programa reprovaria o erro que a página demonstra. É
+    #: a mesma regra do livro, onde um bloco 'arquivo=' só é gravado.
+    #: 'run' fica de fora: o arquivo que ele recebe É um programa.
+    entregues = {}
     for b in todos:
         for alvo in re.findall(r"^\s*adopt\s+\./([\w/.-]+)", b["codigo"], re.M):
             adotados.setdefault(b["arquivo"], set()).add(
                 alvo if "." in alvo else f"{alvo}.df")
+        # 'adopt @/lib/precos' adota a pasta: o 'main.df' dela é a fachada
+        for alvo in re.findall(r"^\s*adopt\s+@/([\w/.-]+)", b["codigo"], re.M):
+            entregues.setdefault(b["arquivo"], set()).update(
+                {f"{alvo}/main.df", alvo if alvo.endswith(".df") else f"{alvo}.df"})
+        for linha in re.findall(r"dataforge\s+(?:check|lint|fmt|fix|doc|stats|oop|big-o|"
+                                r"bigo|complexidade|deps|abi|seguranca)\b[^\n]*", b["codigo"]):
+            entregues.setdefault(b["arquivo"], set()).update(
+                re.findall(r"[\w./-]+\.df\b", linha))
     for b in todos:
         motivo = decidir(b)
         # "x.df" que outro bloco da página ADOTA é um módulo: ele é gravado
@@ -436,6 +450,8 @@ def main():
         nome = (b.get("titulo", "").split() or [""])[0]
         if (motivo in ("rodar", "outro-arquivo") and nome in adotados.get(b["arquivo"], set())
                 and not nome.endswith("main.df")):
+            motivo = "arquivo-da-pagina"
+        if motivo in ("rodar", "outro-arquivo") and nome in entregues.get(b["arquivo"], set()):
             motivo = "arquivo-da-pagina"
         # 'adopt ./tipos' roda quando a página MOSTRA o tipos.df — o leitor
         # salva os dois arquivos lado a lado, e é o que se faz aqui.

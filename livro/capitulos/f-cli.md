@@ -1,6 +1,6 @@
 # A linha de comando
 
-São 69 comandos.
+São 70 comandos.
 
 Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sai do catálogo da própria linha de comando; `dataforge help <comando>` mostra as opções e exemplos de cada um.
 
@@ -72,8 +72,9 @@ Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sa
 | `devops` | Gera os artefatos que levam o projeto ao ar | `dataforge devops <init\|docker\|ci\|k8s\|doctor\|…>` |
 | `telegram` | Cria, roda e publica um bot de Telegram. | `dataforge telegram <new\|run\|doctor\|webhook\|off>` |
 | `iot` | Arduino e ESP32: a placa, do terminal. | `dataforge iot <portas\|doctor\|monitorar\|sketch\|carregar\|piscar>` |
+| `empacotar` | Um programa num arquivo so, que roda com 'python app.pyz'. | `dataforge empacotar <arquivo.df> [--saida=app.pyz]` |
 | `desktop` | Aplicacao de mesa nativa, com zero dependencia. | `dataforge desktop <novo\|rodar\|empacotar\|doctor>` |
-| `mobile` | Android: o que funciona, e o que nao existe. | `dataforge mobile <pwa\|doctor>` |
+| `mobile` | Android: o PWA, e o APK que abre o app publicado. | `dataforge mobile <novo\|rodar\|pwa\|apk\|doctor>` |
 | `vitrine` | Sobe um painel feito com Arcane.Vitrine | `dataforge vitrine <run\|dev\|doctor\|new>` |
 | `editor` | Instala a coloracao de sintaxe no VS Code | `dataforge editor [status\|remove]` |
 | `debug` | Roda parando onde voce mandar | `dataforge debug <arquivo.df>` |

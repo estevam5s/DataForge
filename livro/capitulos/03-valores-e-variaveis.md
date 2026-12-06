@@ -210,6 +210,7 @@ português são `no`, `in`, `is`, `to`, `from`, `as`, `step`, `point` e
 `default`:
 
 ```dataforge encerra=1
+// erro: "no" é palavra reservada
 no := 3
 ```
 

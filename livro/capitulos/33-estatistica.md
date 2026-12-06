@@ -108,7 +108,7 @@ entre si.
 
 ### Variância sem perder dígitos
 
-O capítulo {{cap:32-matematica}} mostrou que somar números de ordens de
+O capítulo {{cap:30-matematica}} mostrou que somar números de ordens de
 grandeza muito diferentes perde precisão. A fórmula "de livro" da
 variância, `média dos quadrados menos o quadrado da média`, cai nessa
 armadilha quando os dados estão longe do zero: subtrai dois números
@@ -273,7 +273,7 @@ out $"probabilidade teórica:        {1 / 6:.4f}"
 Quantas caras em dez moedas? Quantos clientes, de vinte que entram,
 compram, se cada um compra com chance de 30%? A distribuição
 **binomial** responde com uma fórmula que usa as combinações do capítulo
-{{cap:32-matematica}}: `P(k) = C(n, k) · p^k · (1 - p)^(n - k)`.
+{{cap:30-matematica}}: `P(k) = C(n, k) · p^k · (1 - p)^(n - k)`.
 
 ```dataforge
 adopt Arcane.Math as M
@@ -462,7 +462,7 @@ Três cuidados que separam um teste A/B honesto de um enganoso:
 
 A regressão linear ajusta a reta `y = a + b·x` que melhor descreve a
 relação, pelos mínimos quadrados do capítulo
-{{cap:34-algebra-linear}}. O **R²** diz que fração da variação de `y` a
+{{cap:32-algebra-linear}}. O **R²** diz que fração da variação de `y` a
 reta explica:
 
 ```dataforge

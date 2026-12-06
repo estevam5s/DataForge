@@ -403,7 +403,8 @@ out "quem comprou em todos os meses:"
 todos_os_meses := """SELECT c.nome FROM clientes c
     JOIN pedidos p ON p.cliente_id = c.id
     GROUP BY c.id
-    HAVING COUNT(DISTINCT p.mes) = (SELECT COUNT(DISTINCT mes) FROM pedidos)"""
+    HAVING COUNT(DISTINCT p.mes) =
+           (SELECT COUNT(DISTINCT mes) FROM pedidos)"""
 cycle l in DB.query(db, todos_os_meses, []):
     out "  " + l["nome"]
 ```

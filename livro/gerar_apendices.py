@@ -257,12 +257,41 @@ def apendice_f():
     return "\n".join(s)
 
 
+#: A largura que cabe na página do PDF (17 cm, corpo do código em 8,5 pt).
+LARGURA = 76
+
+
+def _caber(linha):
+    """Quebra uma produção larga demais, alinhando a continuação depois
+    do '=' — como a própria referência já faz nas produções longas.
+
+    Quebra antes de um ' | ' quando há um, senão no último espaço que
+    cabe. Uma linha que já cabe sai como estava.
+    """
+    if len(linha) <= LARGURA:
+        return linha
+    igual = linha.find("= ")
+    recuo = " " * (igual + 2 if 0 <= igual < 30 else len(linha) - len(linha.lstrip()) + 2)
+    partes, resto = [], linha
+    while len(resto) > LARGURA:
+        corte = resto.rfind(" | ", 0, LARGURA)
+        if corte <= len(recuo):
+            corte = resto.rfind(" ", 0, LARGURA)
+        if corte <= len(recuo):
+            break
+        partes.append(resto[:corte].rstrip())
+        resto = recuo + resto[corte:].lstrip()
+    partes.append(resto)
+    return "\n".join(partes)
+
+
 def apendice_b():
     import re
     with open(os.path.join(RAIZ, "doc", "REFERENCIA.md"), encoding="utf-8") as f:
         ref = f.read()
     secao = ref[ref.index("## 12. Gramática (EBNF)"):]
     ebnf = re.search(r"```ebnf\n(.*?)```", secao, re.S).group(1).rstrip()
+    ebnf = "\n".join(_caber(l) for l in ebnf.split("\n"))
     s = ["# Gramática", "",
          "Esta é a gramática formal do DataForge, na notação EBNF (*Extended "
          "Backus-Naur Form*), a mesma da referência da linguagem. Ela "
@@ -280,7 +309,7 @@ def apendice_b():
          "As regras de expressão vão da precedência mais baixa (`pipeline`) "
          "para a mais alta (`primário`): cada uma lê os seus operandos pela "
          "regra seguinte, exatamente como o parser recursivo descendente do "
-         "capítulo 30.", "",
+         "capítulo {{cap:37-interpretador}}.", "",
          "## A gramática completa", "",
          "```text", ebnf, "```", "",
          "## Precedência dos operadores", "",

@@ -308,7 +308,7 @@ out $"previsão para 8 anos: {beta[0] + beta[1] * 8:.2f} mil"
 As duas respostas coincidem nas casas que a biblioteca mostra. A forma
 matricial tem uma vantagem: ela se estende sem mudança para **várias
 variáveis** (basta acrescentar colunas a `X`), que é a regressão linear
-múltipla do capítulo {{cap:38-aprendizado-de-maquina}}.
+múltipla do capítulo {{cap:36-aprendizado-de-maquina}}.
 
 ## Potência iterada: o vetor que a matriz não muda
 

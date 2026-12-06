@@ -113,6 +113,9 @@ export function Header() {
                 Documentação
               </Link>
             )}
+            <Link href="/docs/livro" aria-current={caminho.startsWith('/docs/livro') ? 'page' : undefined} className="link-topo hidden lg:block">
+              Livro
+            </Link>
             <Link href="/download" aria-current={atual('/download')} className="link-topo hidden lg:block">
               Download
             </Link>
@@ -210,6 +213,7 @@ export function Header() {
                   está nela — a do roadmap de propósito. */}
               <div className="mb-4 grid grid-cols-2 gap-1.5 border-b border-line pb-4 lg:hidden">
                 {[
+                  { href: '/docs/livro', rotulo: 'Livro' },
                   { href: '/roadmap', rotulo: 'Roadmap' },
                   { href: '/download', rotulo: 'Download' },
                   ...(temSessao === false

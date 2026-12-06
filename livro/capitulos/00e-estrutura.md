@@ -54,9 +54,9 @@ Arquivos, bancos, tabelas de dados, concorrência, web, painéis, outras linguag
 | {{cap:23-banco-de-dados}} | Banco de dados | SQL, parâmetros, transações, migrações, paginação, índices e outros bancos |
 | {{cap:24-quadro}} | Tabelas de dados: o Quadro | a tabela de dados: carregar, limpar, transformar, agrupar e juntar |
 | {{cap:25-concorrencia}} | Concorrência e paralelismo | `async`, `parallel`, `thread`, canais, condições de corrida e processos |
-| {{cap:26-kiln}} | Web com o Kiln | HTTP, rotas, APIs, templates, middleware, upload, tempo real, testes e produção |
+| {{cap:26-kiln}} | Web com o Kiln | HTTP, rotas, APIs, templates, middleware, upload, tempo real, HTTPS e HTTP/2, testes e produção |
 | {{cap:27-vitrine}} | Painéis de dados com a Vitrine | painéis e aplicações de dados no navegador, sem JavaScript |
-| {{cap:28-interop}} | Conversando com outras linguagens | Python, JavaScript, TypeScript, Rust, Go, C e C++ pelo mesmo adopt |
+| {{cap:28-interop}} | Conversando com outras linguagens | Python, JavaScript, TypeScript, Rust, Go, C, C++ e Java pelo mesmo adopt |
 | {{cap:29-seguranca}} | Segurança | injeção, escape, senhas, tokens, segredos, SSRF, autorização e capacidades |
 
 ## Parte V — Dados, matemática e ciência
@@ -65,13 +65,13 @@ O trabalho para o qual a linguagem foi pensada, com a matemática por trás de c
 
 | Cap. | Título | O que traz |
 |---|---|---|
-| {{cap:32-matematica}} | Matemática no computador | os tipos numéricos, o ponto flutuante, Decimal, frações, funções e juros |
-| {{cap:33-calculo-numerico}} | Cálculo numérico | raízes, derivadas, integrais, Monte Carlo, equações diferenciais e séries |
-| {{cap:34-algebra-linear}} | Álgebra linear | vetores, matrizes, eliminação de Gauss, mínimos quadrados e cadeias de Markov |
-| {{cap:35-estatistica}} | Estatística e probabilidade | descrição, dispersão, correlação, probabilidade, intervalos e testes de hipótese |
-| {{cap:36-analise-de-dados}} | Análise de dados: um estudo de caso | um estudo de caso completo, da planilha com defeitos ao relatório |
-| {{cap:37-engenharia-de-dados}} | Engenharia de dados | contratos, qualidade, idempotência, carga incremental, lago e orquestração |
-| {{cap:38-aprendizado-de-maquina}} | Aprendizado de máquina | classificação, regressão, agrupamento, validação e responsabilidade |
+| {{cap:30-matematica}} | Matemática no computador | os tipos numéricos, o ponto flutuante, Decimal, frações, funções e juros |
+| {{cap:31-calculo-numerico}} | Cálculo numérico | raízes, derivadas, integrais, Monte Carlo, equações diferenciais e séries |
+| {{cap:32-algebra-linear}} | Álgebra linear | vetores, matrizes, eliminação de Gauss, mínimos quadrados e cadeias de Markov |
+| {{cap:33-estatistica}} | Estatística e probabilidade | descrição, dispersão, correlação, probabilidade, intervalos e testes de hipótese |
+| {{cap:34-analise-de-dados}} | Análise de dados: um estudo de caso | um estudo de caso completo, da planilha com defeitos ao relatório |
+| {{cap:35-engenharia-de-dados}} | Engenharia de dados | contratos, qualidade, idempotência, carga incremental, lago e orquestração |
+| {{cap:36-aprendizado-de-maquina}} | Aprendizado de máquina | classificação, regressão, agrupamento, validação e responsabilidade |
 
 ## Parte VI — Por dentro da linguagem
 
@@ -79,8 +79,8 @@ Do texto à execução, e um sistema completo construído do zero.
 
 | Cap. | Título | O que traz |
 |---|---|---|
-| {{cap:30-interpretador}} | Por dentro do interpretador | o caminho de um programa visto de perto, e uma linguagem construída do zero |
-| {{cap:31-projeto-final}} | Projeto final: um sistema completo | domínio, repositório, API, testes e regras de negócio, num sistema completo |
+| {{cap:37-interpretador}} | Por dentro do interpretador | o caminho de um programa visto de perto, e uma linguagem construída do zero |
+| {{cap:38-projeto-final}} | Projeto final: um sistema completo | domínio, repositório, API, testes e regras de negócio, num sistema completo |
 
 ## Os apêndices
 
@@ -101,9 +101,9 @@ Os apêndices são referência, para consultar e não para ler em sequência. Qu
 
 A Parte I é a base de tudo. A Parte II pressupõe a I. As Partes III e IV podem ser lidas em qualquer ordem depois da II, e cada capítulo da IV é quase independente dos outros, com duas exceções: o capítulo {{cap:24-quadro}} usa o {{cap:22-arquivos-e-dados}}, e o {{cap:27-vitrine}} usa o {{cap:26-kiln}}.
 
-A Parte V pressupõe os capítulos {{cap:16-funcional}}, {{cap:22-arquivos-e-dados}}, {{cap:23-banco-de-dados}} e {{cap:24-quadro}}. Dentro dela, os capítulos {{cap:32-matematica}} a {{cap:35-estatistica}} formam a base matemática, e os três últimos a aplicam: quem tem pressa de chegar à prática pode ler o {{cap:36-analise-de-dados}} logo depois do {{cap:35-estatistica}}, e voltar aos anteriores quando uma conta pedir explicação.
+A Parte V pressupõe os capítulos {{cap:16-funcional}}, {{cap:22-arquivos-e-dados}}, {{cap:23-banco-de-dados}} e {{cap:24-quadro}}. Dentro dela, os capítulos {{cap:30-matematica}} a {{cap:33-estatistica}} formam a base matemática, e os três últimos a aplicam: quem tem pressa de chegar à prática pode ler o {{cap:34-analise-de-dados}} logo depois do {{cap:33-estatistica}}, e voltar aos anteriores quando uma conta pedir explicação.
 
-A Parte VI usa um pouco de tudo, e o projeto final do capítulo {{cap:31-projeto-final}} é a melhor revisão do livro inteiro.
+A Parte VI usa um pouco de tudo, e o projeto final do capítulo {{cap:38-projeto-final}} é a melhor revisão do livro inteiro.
 
 ## Em cada capítulo
 

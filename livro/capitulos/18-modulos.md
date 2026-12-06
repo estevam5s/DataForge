@@ -351,8 +351,8 @@ vale: `adopt Python.numpy as np`. Se a biblioteca não estiver instalada,
 a mensagem diz o comando exato para instalá-la **no Python que o
 DataForge usa**, que pode não ser o mesmo do seu terminal.
 
-O capítulo {{cap:28-interop}} apresenta as pontes para JavaScript, TypeScript, Rust, Go,
-C e C++, que funcionam pelo mesmo `adopt`.
+O capítulo {{cap:28-interop}} apresenta as pontes para JavaScript,
+TypeScript, Rust, Go, C, C++ e Java, que funcionam pelo mesmo `adopt`.
 
 ## Na prática: separar regra, entrada e saída
 
@@ -377,7 +377,7 @@ action aliquota(base: Float) -> Float:
 relay aliquota
 ```
 
-```dataforge arquivo=relatorio.df
+```dataforge arquivo=apresentacao.df
 // só apresentação
 action linha(nome: String, base: Float, taxa: Float) -> String:
     yield $"{nome:<8} base R$ {base:>9.2f}   alíquota {taxa:>6.1%}"
@@ -385,9 +385,9 @@ action linha(nome: String, base: Float, taxa: Float) -> String:
 relay linha
 ```
 
-```dataforge titulo=main.df
+```dataforge titulo=folha.df
 adopt ./regras as R
-adopt ./relatorio as Rel
+adopt ./apresentacao as Rel
 
 funcionarios := {"Ana": 2100.0, "Bia": 3200.0, "Caio": 5400.0}
 cycle nome, base in funcionarios:
@@ -397,7 +397,7 @@ cycle nome, base in funcionarios:
 As faixas da tabela são um exemplo didático. O que importa é a forma: se
 a tabela mudar, muda um arquivo; se o relatório virar uma página web,
 troca-se outro; e o `dataforge check` confere, antes de rodar, que
-`main.df` chama `R.aliquota` com o número certo de argumentos, mesmo
+`folha.df` chama `R.aliquota` com o número certo de argumentos, mesmo
 estando em outro arquivo.
 
 ## Resumo

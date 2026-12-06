@@ -5,11 +5,40 @@ interpretador* — 38 capítulos em seis partes, oito apêndices, e as páginas
 de abertura (agradecimentos, prefácio, introdução, para quem é, estrutura,
 sobre o livro) e de encerramento (sobre o autor, contato).
 
-A Parte V, "Dados, matemática e ciência" (capítulos 32 a 38 nos
-arquivos), também vira sete páginas do site:
+A Parte V, "Dados, matemática e ciência" (capítulos 30 a 36), também vira sete páginas do site:
 `site/scripts/conteudo/livro_dados.py` as converte do Markdown daqui.
 
 O PDF pronto fica em `saida/dataforge-o-livro.pdf`.
+
+## O livro no site
+
+`/docs/livro` mostra o livro: o PDF para baixar, a versão para ler no
+navegador e uma página por capítulo, com os exemplos executáveis. Tudo
+sai daqui:
+
+| O quê | De onde |
+|---|---|
+| as páginas dos capítulos | `site/scripts/conteudo/livro_site.py`, convertendo `capitulos/*.md` |
+| a ordem, as páginas do PDF e quantos programas rodaram | `saida/resumo.json`, gravado pela construção completa |
+| o PDF e a versão web em `site/public/livro/` | `site/scripts/gerar_livro.py` |
+
+Depois de mudar o livro:
+
+```bash
+python3 livro/construir.py              # executa tudo e grava o resumo.json
+python3 site/scripts/gerar_livro.py     # publica o PDF e o HTML no site
+cd site/scripts && python3 gerar_conteudo.py
+```
+
+O `gerar_livro.py` **recusa** publicar um PDF mais velho que os
+capítulos. Os sete capítulos da Parte V já eram páginas do site (em
+`/docs/matematica` e `/docs/dados`) e não são repetidos: o sumário aponta
+para elas.
+
+Cada bloco das páginas é executado de novo pelo `tools/executar_docs.py`,
+que segue as regras do livro: um bloco `arquivo=` passado a um comando
+(`dataforge check conta.df`) é **gravado e não executado** — ele está ali
+para o comando acusar os erros dele.
 
 ## Como o livro é feito
 

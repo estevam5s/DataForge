@@ -87,11 +87,11 @@ PARTES = [
         "25-concorrencia", "26-kiln", "27-vitrine", "28-interop",
         "29-seguranca"]),
     ("Parte V", "Dados, matemática e ciência", [
-        "32-matematica", "33-calculo-numerico", "34-algebra-linear",
-        "35-estatistica", "36-analise-de-dados", "37-engenharia-de-dados",
-        "38-aprendizado-de-maquina"]),
+        "30-matematica", "31-calculo-numerico", "32-algebra-linear",
+        "33-estatistica", "34-analise-de-dados", "35-engenharia-de-dados",
+        "36-aprendizado-de-maquina"]),
     ("Parte VI", "Por dentro da linguagem", [
-        "30-interpretador", "31-projeto-final"]),
+        "37-interpretador", "38-projeto-final"]),
     ("Apêndices", None, [
         "a-palavras", "b-gramatica", "c-armadilhas", "d-embutidas",
         "e-biblioteca", "f-cli", "g-sobre-a-linguagem", "h-glossario"]),
@@ -660,6 +660,48 @@ def localizar(capitulos, paginas_txt):
 
 # ---------------------------------------------------------------- principal
 
+def gravar_resumo(capitulos, total_blocos, paginas=None, paginas_pdf=None):
+    """O que a construção sabe, para o site ler: 'saida/resumo.json'.
+
+    A página do livro no site mostra quantos programas rodaram e em que
+    página cada capítulo começa. Escrito à mão, esse número envelheceria
+    no primeiro exemplo novo — como o '38 modulos' do .deb já envelheceu.
+    Só a construção COMPLETA grava: uma parcial contaria só os capítulos
+    pedidos.
+    """
+    import datetime
+    from dataforge import __version__
+    anterior = {}
+    destino = os.path.join(SAIDA, "resumo.json")
+    if paginas is None and os.path.isfile(destino):
+        with open(destino, encoding="utf-8") as f:
+            anterior = json.load(f)
+    resumo = {
+        "versao_da_linguagem": __version__,
+        "construido_em": datetime.date.today().isoformat(),
+        "capitulos": NUMEROS.get("CAPITULOS"),
+        "apendices": NUMEROS.get("APENDICES"),
+        "programas_executados": total_blocos,
+        "paginas": paginas_pdf or anterior.get("paginas"),
+        "partes": [],
+    }
+    paginas = paginas or {c["nome"]: c["pagina"] for p in anterior.get("partes", [])
+                          for c in p["capitulos"] if c.get("pagina")}
+    for c in capitulos:
+        if not resumo["partes"] or resumo["partes"][-1]["parte"] != c["parte"]:
+            resumo["partes"].append({"parte": c["parte"],
+                                     "titulo": c["parte_titulo"] or "",
+                                     "descricao": DESCRICAO_PARTE.get(c["parte"], ""),
+                                     "capitulos": []})
+        resumo["partes"][-1]["capitulos"].append({
+            "nome": c["nome"], "numero": c["numero"], "rotulo": c["rotulo"],
+            "titulo": c["titulo"], "executados": c["executados"],
+            "pagina": int(paginas[c["id"]]) if c["id"] in paginas else
+                      paginas.get(c["nome"])})
+    with open(destino, "w", encoding="utf-8") as f:
+        json.dump(resumo, f, ensure_ascii=False, indent=1)
+
+
 def main(argv):
     os.makedirs(SAIDA, exist_ok=True)
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
@@ -738,11 +780,13 @@ def main(argv):
                 str(num_cap)
         titulo, h, secoes = capitulo_html(n, textos[n], resultados[n],
                                           numero, prefixo)
-        total_blocos += sum(1 for r in resultados[n] if r.get("saida")
-                            is not None or r.get("console"))
+        executados = sum(1 for r in resultados[n] if r.get("saida")
+                         is not None or r.get("console"))
+        total_blocos += executados
         capitulos.append({"parte": parte, "parte_titulo": sub, "numero": numero,
                           "rotulo": rotulo, "titulo": titulo, "html": h,
-                          "secoes": secoes, "id": "cap-" + n})
+                          "secoes": secoes, "id": "cap-" + n, "nome": n,
+                          "executados": executados})
 
     NUMEROS.update({
         "CAPITULOS": sum(1 for c in capitulos if c["numero"].isdigit()),
@@ -753,6 +797,7 @@ def main(argv):
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(montar_html(capitulos))
     print(f"{len(capitulos)} capítulos, {total_blocos} blocos executados")
+    gravar_resumo(capitulos, total_blocos)
     if "--so-html" in argv:
         return 0
 
@@ -772,6 +817,8 @@ def main(argv):
     pags = re.search(r"Pages:\s+(\d+)", info.stdout)
     print(f"PDF: {pdf} · {pags.group(1) if pags else total} páginas · "
           f"{len(paginas)} entradas do sumário localizadas")
+    gravar_resumo(capitulos, total_blocos, paginas,
+                  int(pags.group(1)) if pags else None)
     return 0
 
 
