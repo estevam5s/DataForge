@@ -1,14 +1,14 @@
 adopt Arcane.Crucible as Crucible
 adopt Arcane.Lavra as Lavra
-adopt Arcane.IO as IO
-adopt Arcane.OS as OS
 adopt ../src/dominio as D
 adopt ../src/banco as Banco
 adopt ../src/consulta as Consulta
 
-base := $"{OS.temp_dir()}/df-int-test-{randint(100000, 999999)}"
-IO.mkdir(base)
-conexao := Banco.abrir($"{base}/t.db")
+// Em memória: nenhum arquivo para apagar no fim. Um arquivo em disco
+// precisava ser apagado DEPOIS do último trial, e o 'dataforge test' roda
+// os trials depois que o arquivo termina — no Windows o arquivo ainda
+// aberto não sai do disco ("being used by another process").
+conexao := Banco.abrir(":memory:")
 esq := Consulta.montar(conexao)
 
 _ := Banco.criar_pedido(conexao, 1, [D.Item("A", 2, 1000)])
@@ -73,4 +73,3 @@ busca:
         assert len(r["erros"]) is 0, "esta dentro do limite"
 
 Crucible.run()
-IO.remove_tree(base)
