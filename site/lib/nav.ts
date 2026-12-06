@@ -1156,7 +1156,7 @@ const ORDEM_DOS_GRUPOS: { title: string; secoes: string[] }[] = [
       'IoT e Arduino',
     ],
   },
-  { title: 'Dados', secoes: ['Banco de dados', 'Dados, ETL e SQLite'] },
+  { title: 'Dados', secoes: ['Banco de dados', 'Dados, ETL e SQLite', 'Matemática e ciência'] },
   {
     title: 'Engenharia',
     secoes: ['Crucible — testes', 'Técnicas', 'Complexidade', 'Domínio e DDD', 'Reativo'],
