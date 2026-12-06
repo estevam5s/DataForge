@@ -1,0 +1,7 @@
+# A Vercel constrói o site do zero (next build): o que sai do build
+# local não precisa subir. Sem este arquivo, a pasta 'out' (3750 arquivos,
+# ~435 MB) ia junto em todo deploy, e três deploys num dia estouraram o
+# limite do plano gratuito — 5000 arquivos enviados por dia.
+out
+.next
+node_modules
