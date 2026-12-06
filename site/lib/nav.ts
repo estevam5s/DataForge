@@ -343,6 +343,7 @@ const secoes: NavSection[] = [
       { title: 'Arquivos estáticos', href: '/docs/kiln/estaticos' },
       { title: 'Receber arquivos', href: '/docs/kiln/uploads' },
       { title: 'Tempo real', href: '/docs/kiln/tempo-real' },
+      { title: 'HTTPS e HTTP/2', href: '/docs/kiln/https' },
       { title: 'Levar para produção', href: '/docs/kiln/producao' },
       { title: 'Referência', href: '/docs/kiln/referencia' },
     ],
@@ -431,6 +432,7 @@ const secoes: NavSection[] = [
       { title: 'O aparelho', href: '/docs/mobile/aparelho' },
       { title: 'Testar', href: '/docs/mobile/testar' },
       { title: 'PWA e publicação', href: '/docs/mobile/pwa' },
+      { title: 'O APK', href: '/docs/mobile/apk' },
       { title: 'Limites', href: '/docs/mobile/limites' },
       { title: 'Uma regra, três plataformas', href: '/docs/multiplataforma' },
     ],
@@ -716,6 +718,7 @@ const secoes: NavSection[] = [
       { title: 'Número exato (Decimal)', href: '/docs/tecnicas/decimal' },
       { title: 'A ponte para o Python', href: '/docs/tecnicas/ponte' },
       { title: 'Interoperabilidade', href: '/docs/tecnicas/interoperabilidade' },
+      { title: 'Um programa num arquivo', href: '/docs/tecnicas/empacotar' },
     ],
   },
   {
@@ -930,6 +933,8 @@ const secoes: NavSection[] = [
       { title: 'Tipos literais', href: '/docs/exercicios/59-tipos-literais' },
       { title: 'Fluxo e coleções', href: '/docs/exercicios/60-fluxo-e-colecoes' },
       { title: 'Projeto modular', href: '/docs/exercicios/61-projeto-modular' },
+      { title: 'Programas completos', href: '/docs/exercicios/62-programas-completos' },
+      { title: 'Processos e a ponte para Java', href: '/docs/exercicios/63-processos-e-pontes' },
     ],
   },
   {

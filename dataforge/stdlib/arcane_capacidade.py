@@ -69,6 +69,8 @@ CAPACIDADES = {
               "alcança. É capacidade própria por isso, e nunca vem junto",
     "javascript": "a ponte para o Node (adopt de .js/.mjs/.ts e JS.pacote, "
                   "Arcane.JS): um processo com toda a autoridade do Node",
+    "java": "a ponte para a JVM (adopt de .java): um processo java com toda "
+            "a autoridade da JVM — disco, rede e reflexão",
 }
 
 #: Módulo -> capacidade exigida. Só o que carrega autoridade entra: um
@@ -111,7 +113,8 @@ _EXIGE = {
 _EXTENSOES = {".rs": "nativo", ".go": "nativo", ".c": "nativo",
               ".cpp": "nativo", ".cc": "nativo", ".cxx": "nativo",
               ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript",
-              ".ts": "javascript", ".mts": "javascript", ".cts": "javascript"}
+              ".ts": "javascript", ".mts": "javascript", ".cts": "javascript",
+              ".java": "java"}
 
 
 class _Fronteira:

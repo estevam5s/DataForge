@@ -651,7 +651,7 @@ def test_nenhum_numero_global_da_documentacao_esta_defasado():
         "modulos": len(dados["modulos"]),
         "simbolos": sum(len(m["funcoes"]) for m in dados["modulos"].values()),
         "palavras": len(dados["palavras"]),
-        "exemplos": len(glob.glob(os.path.join(raiz, "examples", "*.df"))),
+        "exemplos": len(glob.glob(os.path.join(raiz, "exercicios", "62-programas-completos", "[0-9]*.df"))),
     }
 
     # A negativa antes do numero e necessaria: sem ela, o comando

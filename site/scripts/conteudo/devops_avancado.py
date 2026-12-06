@@ -498,7 +498,7 @@ sudo certbot --nginx -d loja.exemplo.com""", "lang": "bash"},
    ["`Restart=on-failure`", "a queda às 3h volta sozinha, e o log diz por quê"]]}},
 
  {"h2": "Por que o nginx na frente"},
- {"p": "O Kiln roda sobre o `http.server` do Python: não tem **HTTP/2 nem TLS**. Em produção pública, o nginx (ou Caddy) termina o TLS, serve os estáticos, limita o corpo e repassa para o Kiln em `127.0.0.1`. O gerador já escreve o repasse de WebSocket e de SSE — sem os cabeçalhos de `Upgrade`, o tempo real para de funcionar atrás do proxy."},
+ {"p": "O Kiln fala HTTPS e HTTP/2 sozinho (`Kiln.https`), e para um serviço interno isso basta. Num serviço público, o nginx (ou Caddy) faz o trabalho de borda: renova o certificado, serve os estáticos, limita o corpo e repassa para o Kiln em `127.0.0.1`. O gerador já escreve o repasse de WebSocket e de SSE — sem os cabeçalhos de `Upgrade`, o tempo real para de funcionar atrás do proxy."},
 
  {"callout": {"tipo": "dica", "titulo": "Confira antes de subir", "texto": "`dataforge devops doctor` lê o projeto — sem executá-lo — e diz o que falta: porta, variáveis de ambiente, `0.0.0.0`, banco sem sonda. Ele funciona num projeto que não compila, que é quando ele é mais útil."}},
 

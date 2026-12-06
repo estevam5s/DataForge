@@ -1639,6 +1639,7 @@ Um falso alarme é pior que um silêncio.
 | `parallel: bloco` | roda cada **tarefa** numa thread e **espera todas**; um erro volta na linha do bloco |
 | `thread:` dentro de `parallel` | agrupa instruções numa tarefa só, que roda em ordem |
 | nome criado **numa** tarefa do `parallel` | vale depois do bloco: `parallel:` com `vendas := baixar("vendas")` deixa `vendas` pronto para a linha seguinte. Um nome criado por **duas** tarefas continua local a cada uma |
+| `parallel processos: bloco` | cada linha (`nome := acao(args)`, `acao(args)` ou `M.acao(args)`) roda num **processo** — usa os núcleos; os argumentos são avaliados antes, em ordem; `processos` é contextual |
 | `channel nome` | cria uma fila FIFO com trava |
 | `nome.send(v)` / `nome.receive()` | escreve / lê — devolve `void` **na hora** se vazio |
 | `nome.receive(ms)` | espera até `ms` milissegundos pelo próximo item; expirado, `void` |
@@ -2046,7 +2047,7 @@ bloco_erro     = "monitor" ":" bloco
                | "defer" ":" bloco ;
 
 concorrência   = "thread" ":" bloco
-               | "parallel" ":" bloco
+               | "parallel" [ "processos" | "processes" ] ":" bloco
                | "channel" identificador
                | "observe" identificador "in" expressão ":" bloco
                | "pulse" expressão [ "," expressão ] ;

@@ -49,8 +49,19 @@ action cronometrar(f):
     valor := f()
     yield {"ms": (Time.monotonic() - inicio) * 1000, "valor": valor}
 
+// Serie e threads sao medidas tres vezes, ALTERNADAS, e vale o menor
+// tempo de cada uma. Uma medida so mede o momento: numa maquina
+// ocupada, a serie caia num pico de disputa, as threads num vale, e
+// "as threads ganharam" sem o GIL ter ido a lugar nenhum.
 serie := cronometrar(lambda => [cpu(b) cycle b in BLOCOS])
 threads := cronometrar(lambda => P.map(cpu, BLOCOS))
+cycle volta from 2 to 3:
+    s := cronometrar(lambda => [cpu(b) cycle b in BLOCOS])
+    t := cronometrar(lambda => P.map(cpu, BLOCOS))
+    given s["ms"] smaller serie["ms"]:
+        serie := s
+    given t["ms"] smaller threads["ms"]:
+        threads := t
 processos := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
 
 // ── O resultado tem de ser o mesmo pelos tres caminhos ──────

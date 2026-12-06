@@ -3,7 +3,7 @@
 
 Os exercícios, os exemplos, a trilha, os projetos e os pacotes tinham
 cada um o seu jeito de rodar — `exercicios/run_all.py`, `trilha/run_all.py`,
-um laço de shell para `examples/` e um `dataforge test` à mão em cada
+um laço de shell para os exemplos e um `dataforge test` à mão em cada
 projeto —, e por isso a pergunta "a linguagem inteira roda?" exigia cinco
 comandos e somar os números de cabeça. Um grupo esquecido não falhava:
 simplesmente não era rodado, e o `check` sobre `projetos/` já deixou
@@ -80,10 +80,6 @@ def descobrir():
         pasta = os.path.dirname(arquivo)
         trabalhos.append(_programa("exercicios", arquivo, pasta,
                                    os.path.basename(arquivo), "--no-color"))
-
-    for arquivo in sorted(glob.glob(os.path.join(RAIZ, "examples", "*.df"))):
-        trabalhos.append(_programa("exemplos", arquivo, RAIZ,
-                                   os.path.relpath(arquivo, RAIZ), "--no-color"))
 
     for arquivo in sorted(glob.glob(os.path.join(RAIZ, "trilha", "[0-9]*.df"))):
         trabalhos.append(_programa("trilha", arquivo, RAIZ,

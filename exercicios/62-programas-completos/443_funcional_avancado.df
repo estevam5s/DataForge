@@ -1,0 +1,82 @@
+// Exercicio 443 — Programação funcional avançada
+//
+// Enunciado: componha funções (compose e pipe_fn), negue um predicado,
+// teste todos/algum, achate com flat_map, acumule com scan, procure o
+// primeiro e o último, memorize uma ação cara, rode uma só vez (once) e
+// observe um valor no meio de um pipeline (tap).
+
+action dobro(x):
+    yield x * 2
+
+action mais_um(x):
+    yield x + 1
+
+action quadrado(x):
+    yield x * x
+
+// compose aplica da direita para a esquerda; pipe_fn, da esquerda para a direita
+composta := compose(quadrado, mais_um, dobro)
+encanada := pipe_fn(dobro, mais_um, quadrado)
+out $"compose(...)(3) = {composta(3)}   pipe_fn(...)(3) = {encanada(3)}"
+
+action e_par(n):
+    yield n % 2 is 0
+
+e_impar := complement(e_par)
+out $"identidade(42) = {identity(42)}, e_impar(3) = {e_impar(3)}"
+out $"todos pares: {every(e_par, [2, 4, 6])}, algum par: {some(e_par, [1, 3, 4])}"
+
+action expandir(x):
+    yield [x, x * 10]
+achatado := flat_map(expandir, [1, 2, 3])
+out "flat_map: " + achatado
+
+action somar(a, b):
+    yield a + b
+corrida := scan(somar, [1, 2, 3, 4, 5], 0)
+out "scan: " + corrida
+
+dados := [1, 4, 7, 12, 15, 20]
+primeiro := find_first(lambda x: x bigger 10, dados)
+ultimo := find_last(lambda x: x bigger 10, dados)
+out $"primeiro > 10: {primeiro}, último > 10: {ultimo}"
+
+// memoize: a mesma entrada não roda a ação de novo
+chamadas := {"n": 0}
+action cara(n):
+    chamadas["n"] += 1
+    yield n * n * n
+
+em_cache := memoize(cara)
+resultados := [em_cache(5), em_cache(5), em_cache(3), em_cache(5)]
+out $"resultados {resultados}, chamadas de verdade: {chamadas["n"]}"
+
+// once: só a primeira chamada roda
+inicios := {"n": 0}
+action iniciar():
+    inicios["n"] += 1
+    yield $"iniciado #{inicios["n"]}"
+
+iniciar_uma_vez := once(iniciar)
+respostas := [iniciar_uma_vez(), iniciar_uma_vez(), iniciar_uma_vez()]
+out respostas
+
+// tap: olha o valor sem mudá-lo
+vistos := []
+devolvido := tap(lambda x: vistos.append(x), 42)
+out $"tap devolveu {devolvido}, viu {vistos}"
+
+notas := [85, 92, 78, 95, 88, 72, 91, 68, 97, 83]
+reforcadas := notas >> sift x: x bigger_eq 80 >> morph x: round(x * 1.1, 1)
+out $"notas reforçadas: {reforcadas}, média {round(sum(reforcadas) / len(reforcadas), 1)}"
+
+assert composta(3) is 49 and encanada(3) is 49
+assert e_impar(3) and not e_impar(4)
+assert every(e_par, [2, 4, 6]) and not every(e_par, [2, 3, 6])
+assert achatado is [1, 10, 2, 20, 3, 30]
+assert corrida[-1] is 15
+assert primeiro is 12 and ultimo is 20
+assert resultados is [125, 125, 27, 125] and chamadas["n"] is 2
+assert respostas is ["iniciado #1", "iniciado #1", "iniciado #1"]
+assert devolvido is 42 and vistos is [42]
+assert len(reforcadas) is 7

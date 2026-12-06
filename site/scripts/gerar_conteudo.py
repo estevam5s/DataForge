@@ -20,6 +20,7 @@ MODULOS = [
     "faq",
     "livro_dados",
     "interoperabilidade",
+    "empacotar_programa",
     "vitrine_dados",
     "idiomas",
     "tipos_literais",

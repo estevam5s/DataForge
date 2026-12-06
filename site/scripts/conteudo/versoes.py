@@ -100,7 +100,7 @@ PAGINAS = [
  {"p": "Declarado, para não haver surpresa. Esta lista é conferida **rodando** a cada revisão: cinco itens que estavam aqui saíram porque passaram a existir, e deixá-los seria a documentação mentindo sobre a linguagem — o defeito mais caro que uma página destas pode ter."},
  {"list": [
    "**Bytecode** — é interpretador de árvore com **compilação para fechamentos** (1,5× a 1,8×, medido). Uma VM de bytecode escrita em Python tem teto de ~6,5%, porque continua sendo Python rodando o laço de despacho; o resto exigiria sair do Python. Para CPU pesada a resposta é `P.map_processos` (4,71× em 10 núcleos) ou a ponte para o `numpy`.",
-   "**HTTP/2 e TLS no Kiln** — ele roda sobre o `http.server` do Python, e implementá-los é reescrever um servidor de produção. Em produção pública: nginx ou Caddy na frente. **WebSocket existe** (`Kiln.ws`, `Kiln.sala`), com o RFC 6455 falado à mão, e SSE também.",
+   "**HTTP/3 no Kiln** — HTTPS e HTTP/2 existem (`Kiln.https`, HPACK conferido contra a RFC 7541, h2c na mesma porta), e WebSocket e SSE também. QUIC exige UDP e um TLS que o `ssl` do Python não oferece.",
    "**`Cluster<T>` e `Vault<K,V>`** — o limite de um parâmetro de tipo é cobrado; o tipo do **conteúdo** de uma coleção, não.",
    "**Sincronização automática** — `mutex`, `semaforo`, `barreira`, `contador` e canal bloqueante existem, mas nada é aplicado sozinho: o `check` **avisa** sobre escrita concorrente, e recusar proibiria o uso correto com mutex.",
    "**Um *shim* de versão no PATH** — versões lado a lado e pino por projeto existem e são cobrados; o que não há é um atalho que resolva a versão antes de o Python subir."]},

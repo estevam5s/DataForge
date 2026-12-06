@@ -1,0 +1,78 @@
+// Exercicio 411 — Decisões
+//
+// Enunciado: classifique uma idade em faixas com given/orif/otherwise,
+// combine condições com and/not, escolha pelo valor com match e dê uma
+// nota a uma pontuação, guardando cada resposta para conferir no fim.
+
+// ── given / orif / otherwise ──
+idade := 25
+faixa := ""
+given idade smaller 13:
+    faixa := "criança"
+orif idade smaller 18:
+    faixa := "adolescente"
+orif idade smaller 65:
+    faixa := "adulto"
+otherwise:
+    faixa := "idoso"
+out "Faixa: " + faixa
+
+// ── Comparações ──
+x := 10
+y := 20
+given x is 10:
+    out "x é exatamente 10"
+given x isnt y:
+    out "x é diferente de y"
+given y bigger x:
+    out "y é maior que x"
+given x smaller y:
+    out "x é menor que y"
+
+// ── Operadores lógicos ──
+tem_ingresso := yes
+e_vip := no
+acesso := ""
+given tem_ingresso and e_vip:
+    acesso := "VIP"
+orif tem_ingresso and not e_vip:
+    acesso := "comum"
+otherwise:
+    acesso := "negado"
+out "Acesso: " + acesso
+
+// ── match: escolher pelo valor ──
+dia := "segunda"
+mensagem := ""
+match dia:
+    point "segunda":
+        mensagem := "Começo da semana de trabalho!"
+    point "sexta":
+        mensagem := "Quase fim de semana!"
+    point "sábado":
+        mensagem := "Fim de semana!"
+    point "domingo":
+        mensagem := "Dia de descanso"
+    default:
+        mensagem := "Dia comum: " + dia
+out mensagem
+
+// ── Condições aninhadas ──
+pontos := 85
+conceito := ""
+given pontos bigger_eq 90:
+    conceito := "A"
+orif pontos bigger_eq 80:
+    conceito := "B"
+    given pontos bigger_eq 85:
+        conceito := "B+"
+orif pontos bigger_eq 70:
+    conceito := "C"
+otherwise:
+    conceito := "F"
+out "Conceito: " + conceito
+
+assert faixa is "adulto"
+assert acesso is "comum"
+assert mensagem is "Começo da semana de trabalho!"
+assert conceito is "B+"

@@ -65,13 +65,14 @@ $ dataforge mobile rodar src/main.df
   neste computador:  http://localhost:8600
   no celular:        http://192.168.0.12:8600   (mesma rede Wi-Fi)''', "lang": "bash"},
  {"p": "Abra o endereço do celular no navegador dele: o aplicativo funciona na hora. Para **instalar** na tela inicial, o endereço precisa ser HTTPS — ver [PWA e publicação](/docs/mobile/pwa)."},
- {"callout": {"tipo": "atencao", "titulo": "Não há APK", "texto": "O que a Brasa entrega é um PWA: uma página que o sistema instala como aplicativo. Empacotar o interpretador num APK exigiria python-for-android ou Chaquopy, e as duas trazem a cadeia de dependências que a linguagem não tem. O que existe e o que não existe está em [Limites](/docs/mobile/limites)."}},
+ {"callout": {"tipo": "atencao", "titulo": "O app roda no servidor", "texto": "A Brasa entrega um PWA (uma página que o sistema instala como aplicativo) e um **APK** (`dataforge mobile apk`): a casca nativa que abre o app publicado, assinada e pronta para a Play Store — ver [O APK](/docs/mobile/apk). Nos dois, o programa DataForge roda no **servidor**: levar o interpretador para dentro do celular exigiria python-for-android ou Chaquopy, e a cadeia de dependências que a linguagem não tem. O que existe e o que não existe está em [Limites](/docs/mobile/limites)."}},
  {"cards": [
    {"title": "Telas e navegação", "desc": "abas, topo, voltar e parâmetros.", "href": "/docs/mobile/telas-e-navegacao"},
    {"title": "Componentes", "desc": "lista, vazio, seção e botão flutuante.", "href": "/docs/mobile/componentes"},
    {"title": "O aparelho", "desc": "compartilhar, ligar, mapa e localização.", "href": "/docs/mobile/aparelho"},
    {"title": "Testar", "desc": "a Sonda, e o PWA conferido servindo.", "href": "/docs/mobile/testar"},
    {"title": "PWA e publicação", "desc": "instalar exige HTTPS — as formas que funcionam.", "href": "/docs/mobile/pwa"},
+   {"title": "O APK", "desc": "a casca nativa, assinada, montada com o SDK.", "href": "/docs/mobile/apk"},
    {"title": "Limites", "desc": "o que não existe, e a decisão.", "href": "/docs/mobile/limites"}]},
 ]},
 
@@ -336,13 +337,55 @@ out [i["sizes"] cycle i in m["icons"]]''', "lang": "df"},
 
 # ══════════════════════════════════════════════════════════════
 {
+"href": "/docs/mobile/apk",
+"title": "O APK",
+"description": "dataforge mobile apk monta, com o SDK do Android e sem Gradle, um APK assinado que abre o app Brasa publicado.",
+"blocos": [
+ {"p": "Um app Brasa roda no **servidor** — é uma aplicação Vitrine. O APK é a casca nativa: uma tela cheia com uma WebView que abre o endereço publicado, com ícone, nome, botão voltar do Android e assinatura. É o mesmo modelo das *Trusted Web Activities* que a Play Store aceita."},
+ {"code": """$ dataforge mobile apk --url=https://tarefas.exemplo.com --nome="Tarefas"
+✓ tarefas.apk  (12 KB)
+  pacote com.dataforge.tarefas · versão 1.0 · Android 24+ · assinado: sim
+  instale com: adb install -r tarefas.apk""", "lang": "bash"},
+ {"table": {"head": ["Opção", "Padrão", "O quê"], "rows": [
+   ["`--url`", "—", "o endereço do app publicado; **HTTPS** (HTTP só para endereço local de teste)"],
+   ["`--nome`", "App DataForge", "o nome que aparece no celular"],
+   ["`--pacote`", "`com.dataforge.<nome>`", "o identificador Android — dois segmentos ou mais, minúsculos"],
+   ["`--versao` / `--codigo`", "1.0 / 1", "a versão exibida e a que a loja compara"],
+   ["`--cor`", "#E8453C", "a cor do ícone (o mesmo PNG do PWA)"],
+   ["`--chave`", "a de desenvolvimento", "o keystore de publicação; a senha vem de `DATAFORGE_SENHA_DA_CHAVE`"]]}},
+
+ {"h2": "Como ele é montado"},
+ {"p": "Com as ferramentas do próprio SDK, na ordem que o Gradle usa por dentro — e sem o Gradle, que baixaria centenas de megabytes na primeira vez:"},
+ {"table": {"head": ["Passo", "Ferramenta", "Sai"], "rows": [
+   ["a Activity em Java 8", "`javac` contra o `android.jar`", "`.class`"],
+   ["Dalvik", "`d8`", "`classes.dex`"],
+   ["manifesto e ícone", "`aapt2 compile` + `aapt2 link`", "o APK sem código"],
+   ["alinhamento de 4 bytes", "`zipalign`", "exigido para instalar"],
+   ["assinatura v2/v3", "`apksigner`", "o APK final"]]}},
+ {"p": "O resultado é conferido no fim: a assinatura pelo `apksigner verify`, e o pacote, a versão, o nome e o SDK mínimo pelo `aapt2 dump badging`. `dataforge mobile doctor` mostra onde achou o SDK, os build-tools, a plataforma e o JDK."},
+
+ {"h2": "A chave"},
+ {"p": "Sem `--chave`, o APK é assinado com uma chave de **desenvolvimento**, gerada uma vez em `~/.dataforge/android/`. Ela serve para instalar no seu aparelho; para a Play Store, use a sua, com a senha numa variável de ambiente — a linha de comando fica no histórico do terminal:"},
+ {"code": """$ export DATAFORGE_SENHA_DA_CHAVE='…'
+$ dataforge mobile apk --url=https://tarefas.exemplo.com --nome=Tarefas \\
+      --chave=publicacao.keystore --versao=1.2 --codigo=3""", "lang": "bash"},
+
+ {"h2": "O que o APK não é"},
+ {"list": [
+   "**Não leva o interpretador.** O programa roda no servidor; sem rede, o app mostra o que o service worker do PWA guardou.",
+   "**Não acessa câmera, GPS ou notificação nativa** pelo DataForge — a WebView alcança o que o navegador alcança.",
+   "**Não recusa HTTP por capricho**: o Android bloqueia texto claro desde a versão 9, e um app que abre `http://` público exporia o tráfego. O comando recusa antes de montar."]},
+]},
+
+# ══════════════════════════════════════════════════════════════
+{
 "href": "/docs/mobile/limites",
 "title": "Limites",
 "description": "O que a Brasa não faz, por que, e quando esta linguagem não é a ferramenta.",
 "blocos": [
  {"h2": "O que NÃO existe"},
  {"list": [
-   "**APK** e publicação na Play Store ou na App Store.",
+   "**O interpretador dentro do celular** — o [APK](/docs/mobile/apk) é a casca nativa de um app que roda no servidor. Publicar na App Store exigiria o Xcode e uma conta de desenvolvedor da Apple.",
    "**Widget nativo** (Material, Compose, SwiftUI) — os componentes são HTML com o CSS ajustado ao dedo.",
    "**Notificação push** — exigiria um servidor de push e chaves VAPID, e no iPhone só funciona com o aplicativo instalado.",
    "**Bluetooth, NFC e sensores** — as APIs da web para eles são parciais, e só no Chrome.",
@@ -350,7 +393,7 @@ out [i["sizes"] cycle i in m["icons"]]''', "lang": "df"},
  {"h2": "O iPhone tem limites próprios"},
  {"p": "O Safari instala o PWA na tela inicial, mas descarta o service worker com mais frequência, e a notificação só existe com o aplicativo instalado. O que a Brasa gera funciona nos dois — o que muda é quanto do cache sobrevive."},
  {"h2": "A decisão, escrita"},
- {"p": "Um APK que empacota o CPython é possível, e custa a promessa central do projeto: **zero dependência**. O PWA entrega o caso de uso real — uma ferramenta no celular de quem trabalha: o estoque, a entrega, o chamado, o painel — sem quebrar nada. Quando o caso for um aplicativo de loja, com widget nativo e notificação, a resposta honesta é que esta linguagem não é a ferramenta."},
+ {"p": "Um APK que leva o CPython **dentro** é possível, e custa a promessa central do projeto: **zero dependência**. O PWA e o [APK](/docs/mobile/apk) que abre o app publicado entregam o caso de uso real — uma ferramenta no celular de quem trabalha: o estoque, a entrega, o chamado, o painel — sem quebrar nada. Quando o caso for um aplicativo de loja, com widget nativo e notificação, a resposta honesta é que esta linguagem não é a ferramenta."},
  {"code": '''$ dataforge mobile doctor''', "lang": "bash"},
  {"p": "O `doctor` repete, no terminal, o que existe e o que não existe — para ninguém precisar abrir esta página para descobrir."},
 ]},

@@ -3,13 +3,13 @@
 Nenhuma linguagem vive sozinha. O código que resolve o seu problema pode
 já existir: uma biblioteca de aprendizado de máquina em Python, um pacote
 do npm, uma rotina numérica rápida em C, um módulo em Rust. O DataForge
-conversa com sete outras linguagens pelo mesmo `adopt`: Python,
-JavaScript, TypeScript, Rust, Go, C e C++. Este capítulo mostra como cada
+conversa com oito outras linguagens pelo mesmo `adopt`: Python,
+JavaScript, TypeScript, Rust, Go, C, C++ e Java. Este capítulo mostra como cada
 ponte funciona, o que atravessa de um lado para o outro, e os limites de
 cada uma.
 
-Os exemplos deste capítulo foram executados com os compiladores e o
-Node instalados na máquina em que o livro foi composto. Na sua, cada
+Os exemplos deste capítulo foram executados com os compiladores, o
+Node e o JDK instalados na máquina em que o livro foi composto. Na sua, cada
 ponte precisa da ferramenta correspondente, e o `adopt` diz qual falta.
 
 ## Por que integrar
@@ -240,6 +240,102 @@ JavaScript chamar de volta (`lista.map(lambda x: ...)` não funciona),
 porque o Node teria de chamar um processo que está parado, esperando a
 resposta dele.
 
+## Java
+
+A ponte para Java segue o desenho da ponte do Node. O arquivo `.java` é
+compilado pelo `javac` da máquina, e o resultado fica num cache nomeado
+pelo resumo da fonte: mudou uma vírgula, compila de novo; não mudou, não
+compila. Um processo `java` sobe no primeiro `adopt` e conversa com o
+DataForge por linhas de texto em JSON.
+
+A classe pública do arquivo vira o módulo. Os métodos e os campos
+**estáticos** viram nomes do módulo, e a própria classe, chamada como
+uma ação, **constrói** um objeto — o `new` do Java:
+
+```java arquivo=Juros.java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Juros {
+    public static final int CASAS = 2;
+
+    public static double montante(double capital, double taxa,
+                                  int meses) {
+        double bruto = capital * Math.pow(1 + taxa, meses);
+        return Math.round(bruto * 100.0) / 100.0;
+    }
+
+    public static List<Double> evolucao(double capital, double taxa,
+                                        int meses) {
+        List<Double> saida = new ArrayList<>();
+        for (int m = 1; m <= meses; m++) {
+            saida.add(montante(capital, taxa, m));
+        }
+        return saida;
+    }
+
+    public static int somar(int a, int b) { return a + b; }
+    public static double somar(double a, double b) { return a + b; }
+
+    private double saldo;
+    public Juros(double inicial) { saldo = inicial; }
+
+    public double depositar(double valor) {
+        if (valor <= 0) {
+            throw new IllegalArgumentException(
+                "depósito precisa ser positivo");
+        }
+        System.out.println("  (Java) depositou " + valor);
+        saldo += valor;
+        return saldo;
+    }
+
+    public String toString() { return "Poupança(" + saldo + ")"; }
+}
+```
+
+```dataforge titulo=juros.df
+adopt ./Juros.java as J
+
+out J.CASAS
+out J.montante(1000.0, 0.01, 12)
+out J.evolucao(100.0, 0.1, 3)
+out J.somar(2, 3), J.somar(2.5, 0.25)
+
+conta := J.Juros(500.0)
+out conta.depositar(250.0)
+out conta
+
+monitor:
+    conta.depositar(-1.0)
+handle Error as e:
+    out "recusado:", e.mensagem
+```
+
+Repare em quatro coisas. A `List<Double>` do Java chegou como uma lista
+do DataForge. Os dois métodos `somar` são **sobrecarregados**, e a ponte
+escolhe o que converte menos: dois inteiros vão para `somar(int, int)`,
+dois decimais para `somar(double, double)`. O `System.out.println` do
+Java saiu na ordem certa, entre os `out` do DataForge. E a exceção do
+Java virou um erro comum, que o `handle` pega, com o nome da classe da
+exceção na mensagem.
+
+| Do DataForge | No Java | De volta |
+|---|---|---|
+| `Integer` | `int`, `long`, `short`, `byte` | `Integer` |
+| `Float` | `double`, `float` | `Float` |
+| `String` | `String`, `char` | `String` |
+| `Cluster` | array do tipo do parâmetro | `Cluster` (de array e de `List`) |
+| — | `Map` | `Vault` |
+| objeto Java | a mesma referência | o objeto |
+
+Os limites são os da ponte do Node, pelo mesmo motivo: uma ação do
+DataForge não vira um `Function<>` do Java, e um `Vault` não atravessa
+para o Java, porque não há um tipo de destino que o receba sem
+adivinhação. A ponte procura o JDK em `JAVA_HOME`, no `PATH` e nos
+lugares de instalação mais comuns; um `java` sem `javac` (só o ambiente
+de execução, sem o compilador) não basta.
+
 ## Descobrir o que a máquina tem
 
 `Arcane.Interop` responde, sem levantar erros, quais pontes estão
@@ -256,12 +352,12 @@ out I.extensoes()["nativo"]
 
 ## Segurança: pontes exigem permissão
 
-Adotar código nativo ou JavaScript dá a esse código todo o poder do
+Adotar código nativo, JavaScript ou Java dá a esse código todo o poder do
 sistema operacional: ele pode ler qualquer arquivo e abrir qualquer
 conexão. Um programa que roda código de terceiros dentro do cofre de
 capacidades (`Arcane.Capacidade`, capítulo {{cap:29-seguranca}}) não pode adotar `.c`,
-`.rs` ou `JS.child_process` sem que a capacidade `nativo` ou
-`javascript` tenha sido concedida explicitamente.
+`.rs`, `.java` ou `JS.child_process` sem que a capacidade `nativo`,
+`javascript` ou `java` tenha sido concedida explicitamente.
 
 ## Na prática: a biblioteca estatística do Python
 
@@ -302,6 +398,9 @@ código de adaptação.
   cada chamada faz muito trabalho.
 - `adopt ./x.mjs`, `./x.ts` e `JS.pacote` conversam com um processo do
   Node; funções e classes chegam por referência; Promises são esperadas.
+- `adopt ./Classe.java` compila com o `javac` e conversa com um processo
+  `java`: estáticos viram nomes, a classe chamada constrói, e a exceção
+  do Java vira erro da linguagem.
 - `Arcane.Interop.linguagens()` mostra o que a máquina tem.
 
 ## Para revisar
@@ -309,6 +408,7 @@ código de adaptação.
 1. O que a ponte com o Python faz com um objeto que atravessa a fronteira?
 2. Quando usar a ponte nativa (C, Rust) em vez da ponte com o Python?
 3. Por que uma ação do DataForge não pode ser passada para o JavaScript chamar de volta?
+4. Como a ponte para Java escolhe entre dois métodos sobrecarregados com o mesmo nome?
 
 ## Exercícios
 
@@ -322,3 +422,6 @@ código de adaptação.
    partir do DataForge.
 5. Explique por que uma função Rust que recebe `String` não pode ser
    chamada pela ponte, e como reescrevê-la para que possa.
+6. Escreva em Java uma classe `Estoque` com um `Map<String, Integer>` de
+   quantidades e os métodos `entrada`, `saida` e `saldo`, e use-a a
+   partir do DataForge, tratando com `handle` a saída maior que o saldo.

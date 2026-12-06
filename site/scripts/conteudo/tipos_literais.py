@@ -116,7 +116,7 @@ out "o mesmo erro, o mesmo tratamento"
    ["um objeto vindo de `adopt Python.x`", "ali o membro é resolvido pelo Python, e a análise não sabe quais são"],
    ["um nome começando com `_`", "é combinado entre quem escreveu, não um engano"],
    ["um tipo que ele não conseguiu inferir", "a regra de sempre: sem prova, silêncio"]]}},
- {"callout": {"tipo": "nota", "titulo": "Zero falso alarme em 532 arquivos", "texto": "A calibragem foi feita rodando o `check` sobre `examples`, `exercicios`, `projetos`, `packages` e `trilha` — as cinco pastas do repositório. Nenhum arquivo que funciona passou a ser acusado."}},
+ {"callout": {"tipo": "nota", "titulo": "Zero falso alarme em 532 arquivos", "texto": "A calibragem foi feita rodando o `check` sobre `exercicios`, `projetos`, `packages` e `trilha` — as cinco pastas do repositório. Nenhum arquivo que funciona passou a ser acusado."}},
  {"cards": [
    {"href": "/docs/faq/tipos", "title": "FAQ: tipos", "desc": "o que é conferido, e quando"},
    {"href": "/docs/biblioteca", "title": "A biblioteca", "desc": "os métodos de cada tipo"},

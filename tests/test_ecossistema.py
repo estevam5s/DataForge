@@ -320,11 +320,11 @@ def test_percorrer_mede_as_nove_e_nao_executa_a_decima():
 def test_a_fase_ausente_continua_no_mapa():
     """Apagá-la faria o desenho parecer completo."""
     assert any(not f["percorrida"] for f in perc.percorrer(
-        os.path.join(RAIZ, "examples", "01_hello.df"))["fases"])
+        os.path.join(RAIZ, "exercicios", "62-programas-completos", "409_ola_mundo.df"))["fases"])
 
 
 def test_as_nove_fases_percorridas_dizem_o_que_produziram():
-    r = perc.percorrer(os.path.join(RAIZ, "examples", "01_hello.df"))
+    r = perc.percorrer(os.path.join(RAIZ, "exercicios", "62-programas-completos", "409_ola_mundo.df"))
     percorridas = [f for f in r["fases"] if f["percorrida"]]
     assert len(percorridas) == 9
     for f in percorridas:
@@ -345,7 +345,7 @@ def test_o_import_nao_e_cobrado_da_fase_que_o_toca():
     A trava e estrutural, e nao um limite de tempo: o `lir` de um
     arquivo minusculo nao pode ser a fase dominante.
     """
-    r = perc.percorrer(os.path.join(RAIZ, "examples", "01_hello.df"))
+    r = perc.percorrer(os.path.join(RAIZ, "exercicios", "62-programas-completos", "409_ola_mundo.df"))
     lir = [f for f in r["fases"] if f["fase"] == "lir"][0]
     assert lir["fatia"] < 60.0, (
         f"o 'lir' ficou com {lir['fatia']}% num arquivo minusculo: o "
@@ -353,7 +353,7 @@ def test_o_import_nao_e_cobrado_da_fase_que_o_toca():
 
 
 def test_sem_tipos_pula_a_fase_mais_cara_de_um_projeto():
-    r = perc.percorrer(os.path.join(RAIZ, "examples", "01_hello.df"),
+    r = perc.percorrer(os.path.join(RAIZ, "exercicios", "62-programas-completos", "409_ola_mundo.df"),
                        com_tipos=False)
     tipos = [f for f in r["fases"] if f["fase"] == "tipos"][0]
     assert tipos["ms"] == 0.0
@@ -389,7 +389,7 @@ def test_toda_divergencia_tem_motivo():
 
 def test_o_aviso_sobre_a_medida_esta_no_resultado():
     """A medida é uma vez, nesta máquina — e o resultado diz isso."""
-    r = perc.percorrer(os.path.join(RAIZ, "examples", "01_hello.df"))
+    r = perc.percorrer(os.path.join(RAIZ, "exercicios", "62-programas-completos", "409_ola_mundo.df"))
     assert "UMA vez" in r["aviso"]
     assert "Bench" in r["aviso"]
 
@@ -430,7 +430,7 @@ def test_o_comando_do_percurso_desenha_e_percorre():
     assert r.returncode == 0
     assert "NAO EXISTE" in r.stdout
 
-    r = _cli("percurso", os.path.join("examples", "01_hello.df"))
+    r = _cli("percurso", os.path.join("exercicios", "62-programas-completos", "409_ola_mundo.df"))
     assert r.returncode == 0, r.stdout[-800:]
     assert "não percorrida" in r.stdout
     assert "fase mais cara" in r.stdout
@@ -439,7 +439,7 @@ def test_o_comando_do_percurso_desenha_e_percorre():
 def test_os_tres_saem_como_json():
     import json
     for args in (("ecossistema", "--json"), ("principios", "--json"),
-                 ("percurso", os.path.join("examples", "01_hello.df"),
+                 ("percurso", os.path.join("exercicios", "62-programas-completos", "409_ola_mundo.df"),
                   "--json")):
         r = _cli(*args)
         assert r.returncode == 0, f"{args}: {r.stdout[-400:]}"

@@ -233,7 +233,7 @@ V.rodar(painel, porta := 8501)`, lang: 'df' },
   {"p": "**`V.html` não escapa nada.** É a única porta de XSS da Vitrine, e ela existe porque às vezes não há alternativa. Nunca passe por ali algo que veio do usuário — para isso, `V.texto`, que escapa."},
   {"h3": "Para ver no navegador"},
   { code: `dataforge run exercicios/28-vitrine/218_vitrine.df    # os testes
-dataforge run examples/vitrine_dashboard.df -- --servir`, lang: 'bash' },
+dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir`, lang: 'bash' },
   {"p": "Ou comece do zero, com um projeto que já passa nos próprios testes:"},
   { code: `dataforge vitrine new meupainel
 cd meupainel

@@ -203,9 +203,6 @@ jobs:
           [ -f "$BIN.exe" ] && BIN="$BIN.exe"
           BIN="$PWD/$BIN"
           falhas=0
-          for f in examples/*.df; do
-            "$BIN" run "$f" > /dev/null || { echo "FALHOU $f"; falhas=1; }
-          done
           for d in exercicios/*/; do
             for f in "$d"[0-9]*.df; do
               [ -f "$f" ] || continue

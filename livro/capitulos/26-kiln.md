@@ -329,15 +329,54 @@ Quatro cuidados ao publicar um servidor Kiln:
    `127.0.0.1` significa "só esta máquina", e dentro de um contêiner isso
    é o próprio contêiner: o log diz que o servidor subiu, e ninguém de
    fora consegue acessá-lo.
-2. **Ponha um proxy na frente.** O Kiln não fala HTTPS nem HTTP/2; um
-   nginx ou Caddy na frente cuida do certificado, da compressão e dos
-   arquivos estáticos. `dataforge devops nginx` gera a configuração.
+2. **Cifre a conexão.** `Kiln.https(app, certificado, chave)` liga o
+   HTTPS, e o HTTP/2 vem junto (veja a seção abaixo). Num serviço
+   público grande, um nginx ou Caddy na frente ainda cuida da renovação
+   do certificado, da compressão e dos arquivos estáticos;
+   `dataforge devops nginx` gera a configuração.
 3. **Configure pelo ambiente.** Porta, URL do banco e segredos vêm de
    variáveis de ambiente.
 4. **Gere os artefatos.** `dataforge devops` gera Dockerfile, compose,
    manifestos do Kubernetes e o pipeline de integração contínua,
    seguindo boas práticas (usuário sem privilégio, verificação de saúde,
    limites de recursos).
+
+## HTTPS e HTTP/2
+
+Duas linhas transformam um servidor Kiln em HTTPS:
+
+```dataforge arquivo=https.df
+adopt Kiln
+
+server loja on 8443:
+    route GET "/":
+        respond text "olá, com cadeado"
+
+par := Kiln.certificado_local("certs")
+Kiln.https(loja, par["certificado"], par["chave"])
+ignite loja
+```
+
+`Kiln.certificado_local` gera, com o `openssl` da máquina, um par
+autoassinado para desenvolvimento. Ele prova que a conexão é cifrada, mas
+não **quem** está do outro lado — por isso o navegador desconfia dele.
+Em produção, o certificado vem de uma autoridade certificadora (a Let's
+Encrypt é gratuita). O TLS é o do módulo `ssl` do Python, sobre o
+OpenSSL do sistema: o framework não traz criptografia própria, que é o
+pior tipo de código para se escrever à mão.
+
+Com o HTTPS ligado, o HTTP/2 vem de graça. O navegador e o servidor
+combinam o protocolo no próprio aperto de mão do TLS (o mecanismo se
+chama ALPN): quem fala HTTP/2 o usa, e quem não fala continua no
+HTTP/1.1, na mesma porta. As rotas, os middlewares e a sessão são os
+mesmos nos dois. O HTTP/2 permite vários pedidos ao mesmo tempo numa
+única conexão e comprime os cabeçalhos (com o HPACK, conferido contra os
+exemplos da própria especificação). Sem TLS, o servidor ainda aceita
+HTTP/2 de quem já sabe que ele fala (o h2c), que é o caso de um Kiln
+atrás de um proxy.
+
+O que continua de fora: o HTTP/3, que roda sobre UDP, e a renovação
+automática de certificado.
 
 ## Na prática: uma API de indicadores
 

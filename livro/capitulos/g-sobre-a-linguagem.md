@@ -99,17 +99,27 @@ ela faz. Os do DataForge, na versão deste livro:
   interpretador de árvore, com uma etapa que transforma a árvore em
   funções Python uma única vez (o que o torna de 1,5 a 1,8 vez mais
   rápido). Laços numéricos pesados devem ir para o numpy, pela ponte com
-  o Python, ou para uma função em C ou Rust, pela ponte nativa.
+  o Python, ou para uma função em C ou Rust, pela ponte nativa. Para
+  entregar um programa, `dataforge empacotar` monta um único arquivo
+  `.pyz` com o interpretador dentro — ele ainda precisa de um Python no
+  destino.
 - **O paralelismo de CPU usa processos.** Por causa do interpretador
   global do Python, `thread` e `parallel` sobrepõem entrada e saída, mas
-  não contas. Para usar vários núcleos, há `map_processos`.
+  não contas. Para usar vários núcleos há `parallel processos:`, com a
+  mesma forma do `parallel`, e `map_processos`.
 - **A linguagem não sincroniza sozinha.** Duas threads que escrevem na
   mesma variável perdem atualizações; o analisador avisa, e os mutex,
   semáforos e canais do `Arcane.Concurrent` são a solução.
-- **O framework web não fala HTTP/2 nem TLS.** Em produção pública, ele
-  fica atrás de um servidor como nginx ou Caddy.
-- **Não há ponte para Java.** As pontes cobrem Python, JavaScript,
-  TypeScript, Rust, Go, C e C++.
+- **O framework web não fala HTTP/3.** HTTPS e HTTP/2 ele fala
+  (`Kiln.https`); a renovação automática de certificado e o trabalho de
+  borda de um serviço público grande continuam sendo de um nginx ou de
+  um Caddy na frente.
+- **O interpretador não roda dentro do celular.** O APK que
+  `dataforge mobile apk` monta é a casca nativa de um aplicativo que roda
+  no servidor.
+- **Não há ponte para a JVM além do Java.** As pontes cobrem Python,
+  JavaScript, TypeScript, Rust, Go, C, C++ e Java; Kotlin e Scala
+  compilados para `.class` não são lidos.
 - **Não há alocador de memória próprio.** O controle disponível é o do
   coletor do Python (ligar, desligar, congelar), e não o da alocação.
 

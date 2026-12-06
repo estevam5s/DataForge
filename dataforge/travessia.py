@@ -979,10 +979,14 @@ class Chamada:
     feito.
     """
 
-    __slots__ = ("marca", "pacote")
+    __slots__ = ("marca", "pacote", "espalhar")
 
-    def __init__(self, marca, pacote=None):
+    def __init__(self, marca, pacote=None, espalhar=False):
         self.marca = marca
+        #: Com 'espalhar', o item é a LISTA de argumentos: 'f(a, b)' e não
+        #: 'f([a, b])'. É o que 'P.processo(f, a, b)' e 'parallel
+        #: processos:' precisam; 'map' continua com um item por chamada.
+        self.espalhar = espalhar
         #: So o pool REAPROVEITADO leva o pacote junto.
         #:
         #: 'map_processos' abre o proprio pool e manda o pacote pelo
@@ -994,15 +998,15 @@ class Chamada:
         self.pacote = pacote
 
     def __reduce__(self):
-        return (Chamada, (self.marca, self.pacote))
+        return (Chamada, (self.marca, self.pacote, self.espalhar))
 
     def __call__(self, item):
         if self.pacote is not None and self.marca not in _ABERTOS:
             _ABERTOS[self.marca] = _abrir(self.pacote)
-        return aplicar(self.marca, item)
+        return aplicar(self.marca, item, self.espalhar)
 
 
-def aplicar(marca, item):
+def aplicar(marca, item, espalhar=False):
     """Chama a acao com um item, do outro lado da fronteira."""
     from .errors import DataForgeError, NameError_
 
@@ -1015,7 +1019,8 @@ def aplicar(marca, item):
     abridor, acao, faltas = aberto
 
     try:
-        valor = acao(abridor.valor(item))
+        valor = (acao(*abridor.valor(item)) if espalhar
+                 else acao(abridor.valor(item)))
     except NameError_ as e:
         citada = _falta_citada(faltas, e)
         if citada:

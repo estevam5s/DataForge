@@ -449,7 +449,7 @@ action f():
 
 
 def test_o_repositorio_nao_ganha_falso_alarme():
-    for pasta in ("examples", "exercicios", "projetos", "packages", "trilha"):
+    for pasta in ("exercicios", "projetos", "packages", "trilha"):
         r = subprocess.run([sys.executable, "-m", "dataforge", "check", pasta],
                            cwd=RAIZ, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",

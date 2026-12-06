@@ -480,9 +480,9 @@ instalar_exemplos() {
     # um segundo arquivo só para isso dobraria o tempo de instalação
     # de quem só quer olhar dois programas.
     destino="$PREFIXO/exemplos"
-    if [ -d "$FONTE/examples" ]; then
+    if [ -d "$FONTE/exercicios/62-programas-completos" ]; then
         mkdir -p "$destino"
-        cp -R "$FONTE/examples/." "$destino/" 2>/dev/null || true
+        cp -R "$FONTE/exercicios/62-programas-completos/." "$destino/" 2>/dev/null || true
         [ -d "$FONTE/exercicios" ] && \
             cp -R "$FONTE/exercicios" "$PREFIXO/" 2>/dev/null || true
         ok "exemplos em $destino"

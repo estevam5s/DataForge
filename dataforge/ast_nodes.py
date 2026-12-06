@@ -455,6 +455,9 @@ class BlueprintDeclaration(ASTNode):
     constructor_defaults: dict = field(default_factory=dict)  # 'x' -> expressao
     # campo -> {'readonly', 'internal', …} — os modificadores de cada campo
     field_modifiers: dict = field(default_factory=dict)
+    # 'blueprint Circulo(Forma):' — a forma antiga de herdar, entre
+    # parênteses. Vale, e o lint sugere 'extends'/'with'.
+    heranca_entre_parenteses: bool = False
 
 
 @dataclass
@@ -665,8 +668,9 @@ class StreamExpression(ASTNode):
 
 @dataclass
 class ParallelBlock(ASTNode):
-    """parallel: blocks"""
+    """parallel: blocks   |   parallel processos: chamadas em processos"""
     blocks: list = field(default_factory=list)
+    processos: bool = False
 
 
 # ═══════════════════════════════════════════════════════════

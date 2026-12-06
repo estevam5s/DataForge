@@ -1,0 +1,11 @@
+// Exercicio 409 — Olá, mundo
+//
+// Enunciado: o menor programa DataForge. 'out' escreve uma linha na
+// saída; um texto entre aspas é um valor do tipo String.
+
+saudacao := "Olá, mundo!"
+out saudacao
+out "Bem-vindo à linguagem DataForge."
+
+assert typeof saudacao is "String"
+assert len(saudacao) is 11

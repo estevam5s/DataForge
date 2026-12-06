@@ -11,8 +11,8 @@ placa := IoT.conectar_simulada("uno")
 
 out "== 1. o modo nao basta =="
 
-placa.modo(14, "analogico")                 // o A0 e o pino 14
-placa.simulador.definir_analogico(0, 900)   // o sensor "vale" 900
+placa.modo(14, "analogico")  // o A0 e o pino 14
+placa.simulador.definir_analogico(0, 900)  // o sensor "vale" 900
 sleep(120)
 assert placa.analogico(0) is 0
 out "   modo declarado, sensor em 900, leitura 0 — e nada acusa"

@@ -1,0 +1,47 @@
+// Exercicio 441 — Expressões regulares
+//
+// Enunciado: valide e-mails, ache datas, limpe espaços, mascare telefones,
+// separe por vários delimitadores e extraia números, palavras, tags e
+// pares chave=valor de um texto.
+
+email := "ana@exemplo.com.br"
+out $"e-mail válido: {regex_test("[\\w.+-]+@[\\w-]+\\.\\w+", email)}"
+
+texto := "Hoje é 2026-01-15 e amanhã é 2026-01-16"
+datas := regex_findall("\\d{4}-\\d{2}-\\d{2}", texto)
+out "datas: " + datas
+
+limpo := regex_sub("\\s+", " ", "Olá    mundo     DataForge")
+mascarado := regex_sub("\\d{4}-\\d{4}", "****-****", "Ligue 3456-7890 ou 9876-5432")
+out limpo
+out mascarado
+
+partes := regex_split("[;,|]", "maçã;banana,caju|manga")
+out "partes: " + partes
+
+relatorio := "Vendemos 150 itens a R$ 25.99 cada, total R$ 3898.50"
+numeros := regex_findall("\\d+\\.?\\d*", relatorio)
+out "números: " + numeros + " (" + regex_count("\\d+", relatorio) + " grupos de dígitos)"
+
+validacao := {}
+cycle e in ["ana@teste.com", "ruim@", "bia@mundo.org", "nao-e-email"]:
+    validacao[e] := regex_test("^[\\w.+-]+@[\\w-]+\\.[a-zA-Z]{2,}$", e)
+out validacao
+
+palavras := regex_findall("[a-zA-Z]+", "O rato123 roeu42 a roupa")
+tags := regex_findall("<(\\w+)>", "<h1>Título</h1><p>Texto com <b>negrito</b></p>")
+config := "nome=DataForge, versao=1, idioma=pt"
+chaves := regex_findall("(\\w+)=", config)
+valores := regex_findall("=(\\w+)", config)
+out palavras
+out tags
+out chaves, valores
+
+assert datas is ["2026-01-15", "2026-01-16"]
+assert limpo is "Olá mundo DataForge"
+assert mascarado is "Ligue ****-**** ou ****-****"
+assert partes is ["maçã", "banana", "caju", "manga"]
+assert numeros is ["150", "25.99", "3898.50"]
+assert validacao["ana@teste.com"] and not validacao["ruim@"]
+assert tags is ["h1", "p", "b"]
+assert chaves is ["nome", "versao", "idioma"] and valores[0] is "DataForge"

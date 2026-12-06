@@ -14,7 +14,7 @@
     {
       "titulo": "Aplicações",
       "texto": "Web, banco, testes, dados, tempo real, serviços, bots e hardware: cada módulo é uma peça que se usa num sistema de verdade.",
-      "modulos": ["22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "56", "57", "58"]
+      "modulos": ["22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "56", "57", "58", "62", "63"]
     },
     {
       "titulo": "Sistemas e arquitetura",

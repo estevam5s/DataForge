@@ -65,7 +65,7 @@ A lista está em `CLAUDE.md`, seção "O que é gerado".
 python3 -m pytest tests/ -q
 python3 exercicios/run_all.py
 python3 tools/verificar_docs.py
-python3 -m dataforge fmt exercicios/ examples/ packages/ projetos/ --check
+python3 -m dataforge fmt exercicios/ packages/ projetos/ --check
 ```
 
 E se você mexeu em algo público — palavra reservada, função embutida,

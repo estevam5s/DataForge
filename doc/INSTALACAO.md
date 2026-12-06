@@ -317,7 +317,7 @@ python3 exercicios/run_all.py
 python3 exercicios/run_all.py 03
 
 # Os 43 exemplos
-for f in examples/*.df; do dataforge run "$f" > /dev/null || echo "FALHOU: $f"; done
+python3 exercicios/run_all.py      # inclui os 50 programas completos
 ```
 
 ---

@@ -871,7 +871,7 @@ def test_o_comando_nao_acusa_nada_nao_silenciado_no_repositorio():
     """
     saida = subprocess.run(
         [sys.executable, "-m", "dataforge", "seguranca", "--json",
-         "exercicios", "examples", "projetos", "packages", "trilha"],
+         "exercicios", "projetos", "packages", "trilha"],
         cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", timeout=300)
     assert saida.returncode == 0, saida.stderr[-2000:]
     relatorio = json.loads(saida.stdout)

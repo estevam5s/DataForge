@@ -39,7 +39,7 @@ out "== 3. por que isso quebra =="
 // devolve a metade baixa, e o defeito fica escondido ate a primeira
 // mensagem em portugues.
 bytes_de_c := len("ç")
-assert bytes_de_c is 1               // um caractere...
+assert bytes_de_c is 1  // um caractere...
 out "   um caractere, dois bytes no fio, quatro no Firmata"
 
 out ""

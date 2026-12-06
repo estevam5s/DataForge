@@ -3969,7 +3969,22 @@ class Interpreter:
             return difflib.get_close_matches(
                 str(chave), [str(k) for k in chaves], n=1, cutoff=0.6)
 
+        # A mesma chave com OUTRO tipo: 4 contra "4". As aspas da mensagem
+        # faziam o leitor ver duas chaves iguais e não entender o erro —
+        # o caso mais comum é contar com chaves de texto (um CSV, um
+        # 'str(n)') e ler com o número.
+        def _outro_tipo():
+            for k in chaves:
+                if type(k) is not type(chave) and str(k) == str(chave):
+                    return k
+            return None
+
         def nota():
+            gemea = _outro_tipo()
+            if gemea is not None:
+                return (f"asked for {self._nome_do_tipo(chave)}, "
+                        f"and the vault has this value as "
+                        f"{self._nome_do_tipo(gemea)}: {self._repr_curto(gemea)}")
             achado = _perto()
             if achado:
                 return f"there is a similar key: \"{achado[0]}\""
@@ -3981,6 +3996,10 @@ class Interpreter:
                     f"{'key' if len(chaves) == 1 else 'keys'}: {amostra}{resto}")
 
         def dica():
+            gemea = _outro_tipo()
+            if gemea is not None:
+                return (f"read it with vault[{self._repr_curto(gemea)}], or "
+                        f"convert the key where the vault is filled")
             achado = _perto()
             if achado:
                 return f"did you mean vault[\"{achado[0]}\"]?"
@@ -3989,6 +4008,11 @@ class Interpreter:
             return ("use  valor ?? padrao  for a fallback, or check first "
                     "with  vault.has(chave)")
 
+        if not isinstance(chave, str):
+            return KeyError_(
+                f'Key {texto_chave} is not in this vault.',
+                node.line, node.column, nota=nota, dica=dica, doc="colecoes",
+                rotulo="key read here")
         return KeyError_(
             f'Key "{texto_chave}" is not in this vault.',
             node.line, node.column, nota=nota, dica=dica, doc="colecoes",
@@ -4214,10 +4238,15 @@ class Interpreter:
                 nota="something before this returned 'void'",
                 dica=f"use  ?.  to stop safely:  x?.{node.method}(…)",
                 doc="operadores")
+        # O membro EXISTE e não é ação: é um campo, e o engano é o par de
+        # parênteses — 'lista.total()' onde 'total' guarda um número.
         raise NotCallableError(
             f"Cannot call method '{node.method}' on "
             f"{self._nome_do_tipo(obj)}.",
-            node.line, node.column)
+            node.line, node.column,
+            nota=f"'{node.method}' is a field holding a value of type "
+                 f"{self._type_of(member)}, not an action",
+            dica=f"read it without parentheses: .{node.method}")
 
     @staticmethod
     def _copiar_padrao(valor):
@@ -5434,18 +5463,86 @@ class Interpreter:
             msg = "Assertion failed"
             if node.message:
                 msg = self._to_str(self.evaluate(node.message, env))
-            raise RuntimeError_(msg, node.line, node.column)
+            raise RuntimeError_(msg, node.line, node.column,
+                                nota=self._explicar_assert(node.condition, env))
+
+    #: Nós que se podem avaliar de novo sem efeito colateral: reavaliar uma
+    #: CHAMADA para explicar a falha repetiria o que ela faz (um contador
+    #: subiria duas vezes, um arquivo seria lido de novo).
+    _PUROS = ("Identifier", "IntegerLiteral", "FloatLiteral", "DecimalLiteral",
+              "StringLiteral", "BooleanLiteral", "VoidLiteral", "ListLiteral",
+              "TupleLiteral", "DictLiteral", "MemberAccess", "IndexAccess",
+              "UnaryOp", "BinaryOp")
+
+    #: Embutidas que só calculam: reavaliá-las é seguro.
+    _EMBUTIDAS_PURAS = {"len", "str", "int", "float", "abs", "round", "sum",
+                        "min", "max", "sorted", "typeof", "keys", "values",
+                        "unique", "reversed", "upper", "lower", "strip",
+                        "first", "last", "mean", "median"}
+
+    def _e_puro(self, no):
+        if no is None:
+            return False
+        if type(no).__name__ == "FunctionCall":
+            alvo = getattr(no, "callee", None)
+            return (type(alvo).__name__ == "Identifier"
+                    and alvo.name in self._EMBUTIDAS_PURAS
+                    and not getattr(no, "kwargs", None)
+                    and all(self._e_puro(a) for a in (no.args or [])))
+        if type(no).__name__ not in self._PUROS:
+            return False
+        for campo in ("left", "right", "operand", "object", "index",
+                      "elements", "items"):
+            filho = getattr(no, campo, None)
+            if isinstance(filho, list):
+                if not all(self._e_puro(f) if not isinstance(f, tuple)
+                           else all(self._e_puro(x) for x in f) for f in filho):
+                    return False
+            elif filho is not None and hasattr(filho, "line"):
+                if not self._e_puro(filho):
+                    return False
+        return True
+
+    def _explicar_assert(self, cond, env):
+        """O valor de cada lado de uma comparação que falhou.
+
+        'Assertion failed' sozinho obriga a pôr um 'out' antes do assert
+        para saber o que veio — e é a primeira coisa que se faz. Num 'and',
+        a explicação é a da PRIMEIRA parte que deu falso.
+        """
+        try:
+            if type(cond).__name__ == "LogicalOp" and cond.op == "and":
+                for parte in (cond.left, cond.right):
+                    if not self._e_puro(parte) and type(parte).__name__ != "ComparisonOp":
+                        return None
+                    if type(parte).__name__ == "ComparisonOp" and not (
+                            self._e_puro(parte.left) and self._e_puro(parte.right)):
+                        return None
+                    if not self.evaluate(parte, env):
+                        return self._explicar_assert(parte, env)
+                return None
+            if type(cond).__name__ == "ComparisonOp" and self._e_puro(
+                    cond.left) and self._e_puro(cond.right):
+                from .builtins import _df_repr
+                esquerda = _df_repr(self.evaluate(cond.left, env))
+                direita = _df_repr(self.evaluate(cond.right, env))
+                return f"left side: {esquerda}\nright side: {direita}"
+        except Exception:
+            return None
+        return None
 
     def exec_WaitStatement(self, node: ast.WaitStatement, env):
         duration = self.evaluate(node.duration, env)
         time.sleep(duration / 1000.0)  # milliseconds
 
     def exec_InspectStatement(self, node: ast.InspectStatement, env):
+        # O tipo e o valor como a LINGUAGEM os escreve: 'type=int' e
+        # 'value=True' eram nomes do Python, que quem escreve DataForge não
+        # tem como procurar. E a expressão é avaliada UMA vez — o caminho
+        # do nome a avaliava de novo para perguntar o tipo.
+        from .builtins import _df_repr
         value = self.evaluate(node.expression, env)
-        type_name = self.eval_TypeofExpression(
-            ast.TypeofExpression(operand=node.expression, line=node.line, column=node.column), env
-        ) if isinstance(node.expression, ast.Identifier) else type(value).__name__
-        print(f"[INSPECT] type={type_name} value={value!r}")
+        print(f"[INSPECT] type={self._type_of(value)} value={_df_repr(value)}")
 
     def eval_ValorPronto(self, node, env):
         return node.value
@@ -8796,6 +8893,81 @@ class Interpreter:
         data = self.evaluate(node.source, env)
         return {"__type__": "Stream", "data": data if isinstance(data, list) else [data]}
 
+    def _parallel_em_processos(self, node, env):
+        """'parallel processos:' — cada chamada num processo, todas juntas.
+
+            parallel processos:
+                a := contar_primos(1, 2_000_000)
+                b := contar_primos(2_000_001, 4_000_000)
+            out a + b
+
+        Os argumentos são avaliados AQUI, em ordem, antes de qualquer
+        processo começar — um argumento com efeito ('proximo()') não pode
+        depender de qual processo chegou primeiro. Depois as chamadas
+        viajam juntas para um pool do tamanho do bloco (até o número de
+        núcleos), o bloco espera todas, e só então os nomes recebem os
+        resultados. Um erro volta como no 'parallel' de threads: o
+        primeiro viaja, os outros em '.outros', e só depois de todas
+        terminarem.
+        """
+        from .stdlib.arcane_paralelo import PoolDeProcessos, PADRAO_PROCESSOS
+        pedidos = []
+        for stmt in node.blocks:
+            chamada = stmt.value if isinstance(stmt, ast.Assignment) else stmt
+            if isinstance(chamada, ast.MethodCall):
+                # 'M.acao(…)': a ação de um módulo adotado (ou o método de
+                # um objeto, que atravessa se a travessia souber levá-lo)
+                acao = self.evaluate(ast.MemberAccess(
+                    object=chamada.object, member=chamada.method,
+                    line=chamada.line, column=chamada.column), env)
+            else:
+                acao = self.evaluate(chamada.callee, env)
+            argumentos = []
+            for arg in chamada.args:
+                if isinstance(arg, ast.SpreadElement):
+                    argumentos.extend(self.evaluate(arg.value, env))
+                else:
+                    argumentos.append(self.evaluate(arg, env))
+            pedidos.append((stmt, acao, argumentos))
+        pool = PoolDeProcessos(min(len(pedidos), PADRAO_PROCESSOS) or 1)
+        falhas, resultados = [], []
+        try:
+            tarefas = []
+            for stmt, acao, argumentos in pedidos:
+                try:
+                    tarefas.append(pool.enviar(acao, *argumentos))
+                except DataForgeError as erro:
+                    tarefas.append(erro)
+            for (stmt, _acao, _args), tarefa in zip(pedidos, tarefas):
+                if isinstance(tarefa, DataForgeError):
+                    falhas.append(self._com_linha(tarefa, stmt))
+                    resultados.append(None)
+                    continue
+                try:
+                    resultados.append(tarefa.esperar())
+                except DataForgeError as erro:
+                    falhas.append(self._com_linha(erro, stmt))
+                    resultados.append(None)
+        finally:
+            pool.fechar()
+        if falhas:
+            primeiro = falhas[0]
+            if len(falhas) > 1:
+                primeiro.outros = list(getattr(primeiro, "outros", []) or []) + falhas[1:]
+            raise primeiro
+        for (stmt, _acao, _args), valor in zip(pedidos, resultados):
+            if isinstance(stmt, ast.Assignment):
+                env.set(stmt.target.name, valor)
+        return None
+
+    def _com_linha(self, erro, stmt):
+        if not getattr(erro, "line", 0):
+            erro.line = getattr(stmt, "line", 0)
+            erro.column = getattr(stmt, "column", 0)
+        if not getattr(erro, "filename", None):
+            erro.filename = self.filename
+        return erro
+
     def exec_ParallelBlock(self, node: ast.ParallelBlock, env):
         """Roda cada TAREFA numa thread, espera TODAS, e so entao segue.
 
@@ -8838,6 +9010,8 @@ class Interpreter:
           — cada instrucao roda na propria thread, e nao ha um laco ou uma
           acao para eles encerrarem —, entao viram erro da linguagem.
         """
+        if getattr(node, "processos", False):
+            return self._parallel_em_processos(node, env)
         threads = []
         falhas = []
         trava = threading.Lock()
@@ -8967,6 +9141,12 @@ class Interpreter:
                   f"    tasks := [{tarefa.nome}(x) cycle x in source]\n"
                   f"    values := await tasks"),
             doc="tecnicas/concorrencia")
+
+    def _repr_curto(self, valor):
+        """Um valor como se escreve no código: texto entre aspas, número nu."""
+        if isinstance(valor, str):
+            return f'"{valor}"'
+        return self._to_str(valor)
 
     def _nome_do_tipo(self, valor):
         """Descreve o tipo de um valor com o vocabulario da linguagem."""
@@ -10909,7 +11089,11 @@ class Interpreter:
         # Outra linguagem: o 'adopt' decide pela extensao. JavaScript e
         # TypeScript vao ao Node; Rust, Go, C e C++ sao compilados para
         # biblioteca dinamica e chamados pela ABI do C.
-        from . import ponte_js, ponte_nativa
+        from . import ponte_js, ponte_nativa, ponte_java
+        if ponte_java.e_arquivo_java(real):
+            objeto = ponte_java.importar(real, module_name)
+            self.modules[real] = objeto
+            return objeto
         if ponte_js.e_arquivo_js(real):
             objeto = ponte_js.importar(real, os.path.dirname(real), module_name)
             self.modules[real] = objeto

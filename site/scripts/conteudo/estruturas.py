@@ -162,7 +162,7 @@ out Valor.ler(caixa)["inteiro"]     // 1065353216 — o IEEE 754 de 1.0""", "lan
  {"p": "Todos os campos no mesmo deslocamento zero, e o tamanho é o do maior. Escrever um e ler outro devolve a reinterpretação dos bytes — que é o ponto de uma união, e também o que a torna perigosa quando o tipo escrito não é registrado em algum lugar."},
 
  {"h2": "O exemplo completo"},
- {"p": "`examples/estrutura_binaria.df` monta um arquivo com cabeçalho e três registros, percorre com janelas, escreve por ponteiro e demonstra as cinco recusas — com `assert` em cada afirmação."},
+ {"p": "`exercicios/62-programas-completos/454_estrutura_binaria.df` monta um arquivo com cabeçalho e três registros, percorre com janelas, escreve por ponteiro e demonstra as cinco recusas — com `assert` em cada afirmação."},
 ]},
 ]
 

@@ -248,7 +248,7 @@ def test_o_repositorio_inteiro_continua_sem_erro():
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     r = subprocess.run(
         [sys.executable, "-m", "dataforge", "check",
-         "exercicios/", "examples/", "packages/", "projetos/"],
+         "exercicios/", "packages/", "projetos/"],
         capture_output=True, text=True, encoding="utf-8", cwd=raiz,
         env={**os.environ, "PYTHONPATH": raiz, "NO_COLOR": "1"}, timeout=180)
 

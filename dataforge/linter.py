@@ -71,7 +71,28 @@ class Linter:
         self._checar_numeros_magicos()
         self._checar_caminhos_de_windows()
         self._checar_comentarios()
+        self._checar_heranca_antiga(program.body)
         return sorted(self.diagnostics, key=lambda d: (d.line, d.column))
+
+    def _checar_heranca_antiga(self, nos):
+        """'blueprint Circulo(Forma):' herda — a forma antiga, que se lê
+        igual aos parâmetros do construtor. Achado em três programas do
+        repositório, escritos achando que os parênteses eram outra coisa."""
+        for no in nos:
+            if isinstance(no, ast.BlueprintDeclaration):
+                if no.heranca_entre_parenteses:
+                    nomes = ", ".join(no.parents)
+                    self.warn(
+                        f"'{no.name}({nomes})' herda pela forma antiga, entre "
+                        f"parênteses, que se confunde com os parâmetros do "
+                        f"construtor",
+                        no,
+                        f"escreva 'blueprint {no.name} extends {nomes}:' para "
+                        f"um blueprint, ou 'with {nomes}' para um trait",
+                        "heranca-entre-parenteses")
+                self._checar_heranca_antiga(no.body)
+            elif isinstance(no, ast.ActionDeclaration):
+                self._checar_heranca_antiga(no.body)
 
     # ── Percurso ───────────────────────────────────────────
 
@@ -542,6 +563,7 @@ REGRAS = {
     "empty-block", "magic-number", "long-action", "deep-nesting",
     "naming-convention", "redundant-else", "double-negation",
     "comparison-to-bool", "todo-comment", "windows-path",
+    "heranca-entre-parenteses",
 }
 
 

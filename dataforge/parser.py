@@ -1875,6 +1875,7 @@ class Parser:
         if tipos:
             self._tipos_genericos[name] = len(tipos)
         parents = []
+        heranca_antiga = False
         traits = []
         constructor_params = []
         tipos_do_cabecalho = {}
@@ -1926,8 +1927,21 @@ class Parser:
             has_upper = any(n[0].isupper() for n in paren_names)
             if has_lower and not has_upper:
                 constructor_params = paren_names
-            else:
+            elif has_upper and not has_lower:
+                # A forma antiga de herdar: 'blueprint Circulo(Forma)'. Ela
+                # continua valendo, e o 'lint' sugere 'extends'/'with'.
                 parents = paren_names
+                heranca_antiga = True
+            else:
+                # Misturar maiúscula e minúscula não tem leitura possível:
+                # antes, um único nome com maiúscula fazia a lista INTEIRA
+                # virar mãe — 'blueprint Ponto(X, y)' herdava de 'X' e 'y'.
+                self.error(
+                    f"Blueprint '{name}' mixes names that look like parents "
+                    f"and names that look like parameters in '(…)'. Write "
+                    f"parameters in lowercase and inherit with 'extends'/'with', "
+                    f"as in 'blueprint {name}(x, y) extends Mae with Trait:'.",
+                    tok)
 
         # 'with' (traits e contratos) e 'using' (metaclasse), em qualquer ordem
         while self.current().type in (TokenType.WITH, TokenType.USING):
@@ -1952,6 +1966,7 @@ class Parser:
         decoradores_de_campo = self._ultimos_decos_de_campo
 
         return ast.BlueprintDeclaration(
+            heranca_entre_parenteses=heranca_antiga,
             name=name, parents=parents, body=body, traits=traits,
             constructor_params=constructor_params,
             fields_decl=campos, is_abstract=abstrato, type_params=tipos,
@@ -3211,10 +3226,50 @@ class Parser:
     def parse_parallel(self):
         """parallel: block1 block2 ..."""
         tok = self.advance()  # consume 'parallel'
+        # 'parallel processos:' — a palavra é contextual: só conta logo
+        # depois de 'parallel' e antes do ':', e 'processos' continua um
+        # nome livre em todo o resto do programa.
+        processos = False
+        atual = self.current()
+        if (atual.type == TokenType.IDENTIFIER and atual.value in ("processos", "processes")
+                and self.peek(1).type == TokenType.COLON):
+            self.advance()
+            processos = True
         self.expect(TokenType.COLON)
         self.match(TokenType.NEWLINE)
         body = self.parse_block()
-        return ast.ParallelBlock(blocks=body, line=tok.line, column=tok.column)
+        if processos:
+            for stmt in body:
+                self._conferir_tarefa_de_processo(stmt)
+        return ast.ParallelBlock(blocks=body, processos=processos,
+                                 line=tok.line, column=tok.column)
+
+    def _conferir_tarefa_de_processo(self, stmt):
+        """Em 'parallel processos:', cada linha é UMA chamada de ação.
+
+        O que atravessa para outro processo é a declaração da ação e os
+        argumentos (ver travessia.py). Uma instrução qualquer — um 'out',
+        um 'cycle' — não tem declaração para atravessar, e aceitá-la
+        exigiria copiar o escopo inteiro, que é justamente o que não se
+        copia.
+        """
+        chamada = stmt
+        if isinstance(stmt, ast.Assignment):
+            if stmt.compound_op or not isinstance(stmt.target, ast.Identifier):
+                chamada = None
+            else:
+                chamada = stmt.value
+        if not isinstance(chamada, (ast.FunctionCall, ast.MethodCall)) or chamada.kwargs:
+            raise ParseError(
+                "Each line of 'parallel processos:' must be a call of an "
+                "action: 'name := action(args)' or 'action(args)'.",
+                getattr(stmt, "line", 0), getattr(stmt, "column", 0),
+                nota="what crosses into the other process is the action's "
+                     "declaration and its arguments; a loose statement has "
+                     "no declaration to send",
+                dica="move the work into an action declared at the top of "
+                     "the file, and call it here",
+                doc="tecnicas/concorrencia")
 
     #: As instrucoes que valem como corpo de lambda.
     #:

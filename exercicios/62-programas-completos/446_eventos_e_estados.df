@@ -1,0 +1,84 @@
+// Exercicio 446 — Eventos e estados
+//
+// Enunciado: observe uma coleção, encadeie etapas de pipeline, monte um
+// barramento de eventos com ações registradas por nome, uma máquina de
+// estados de semáforo e uma agregação de vendas por produto.
+
+vistos := []
+observe item in [10, 20, 30]:
+    vistos.append(item)
+out "observados: " + vistos
+
+numeros := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+quadrados_pares := numeros >> sift x: x % 2 is 0 >> morph x: x * x
+out "quadrados dos pares: " + quadrados_pares
+
+// ── Barramento de eventos ──
+blueprint Barramento:
+    action setup():
+        self.tratadores := {}
+        self.historico := []
+
+    action ao(evento, tratador):
+        self.tratadores[evento] := tratador
+
+    action publicar(evento, dado):
+        given evento in self.tratadores:
+            self.historico.append(self.tratadores[evento](dado))
+
+barramento := spawn Barramento()
+barramento.ao("login", lambda nome: $"{nome} entrou")
+barramento.ao("compra", lambda valor: $"compra de R$ {valor}")
+barramento.publicar("login", "Ana")
+barramento.publicar("compra", 49.9)
+barramento.publicar("logout", "Ana")
+out barramento.historico
+
+// ── Máquina de estados ──
+blueprint Maquina:
+    action setup(inicial):
+        self.estado := inicial
+        self.transicoes := {}
+        self.historico := [inicial]
+
+    action permitir(de, evento, para):
+        self.transicoes[de + ":" + evento] := para
+
+    action enviar(evento):
+        chave := self.estado + ":" + evento
+        given chave in self.transicoes:
+            self.estado := self.transicoes[chave]
+            self.historico.append(self.estado)
+            yield yes
+        yield no
+
+semaforo := spawn Maquina("vermelho")
+semaforo.permitir("vermelho", "proximo", "verde")
+semaforo.permitir("verde", "proximo", "amarelo")
+semaforo.permitir("amarelo", "proximo", "vermelho")
+cycle i from 1 to 3:
+    semaforo.enviar("proximo")
+recusado := semaforo.enviar("quebrar")
+out "estados: " + semaforo.historico
+
+// ── Vendas por produto ──
+vendas := [
+    {"produto": "caneta", "qtd": 5, "preco": 10.0},
+    {"produto": "caderno", "qtd": 3, "preco": 25.0},
+    {"produto": "caneta", "qtd": 8, "preco": 10.0},
+    {"produto": "mochila", "qtd": 2, "preco": 50.0},
+    {"produto": "caderno", "qtd": 6, "preco": 25.0},
+]
+por_produto := {}
+cycle v in vendas:
+    por_produto[v["produto"]] := (por_produto[v["produto"]] ?? 0.0) + v["qtd"] * v["preco"]
+total := sum(values(por_produto))
+out $"por produto {por_produto}, total R$ {total}"
+
+assert vistos is [10, 20, 30]
+assert quadrados_pares is [4, 16, 36, 64, 100]
+assert barramento.historico is ["Ana entrou", "compra de R$ 49.9"]
+assert semaforo.historico is ["vermelho", "verde", "amarelo", "vermelho"]
+assert not recusado
+assert por_produto is {"caneta": 130.0, "caderno": 225.0, "mochila": 100.0}
+assert total is 455.0

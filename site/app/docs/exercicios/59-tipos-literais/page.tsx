@@ -23,7 +23,7 @@ const blocos: Bloco[] = [
 // cobra o resto, e 'yes' nao se confunde com 1.
 
 type Estado := "ativo" | "inativo" | "suspenso"
-type Nivel  := 1 | 2 | 3
+type Nivel := 1 | 2 | 3
 type Ligado := yes
 
 out "== 1. a fronteira confere =="

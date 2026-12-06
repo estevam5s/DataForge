@@ -429,7 +429,7 @@ def test_todo_exemplo_da_doc_roda(onde, codigo):
 
 
 def test_o_repositorio_continua_limpo():
-    for pasta in ("examples", "exercicios", "projetos", "packages", "trilha"):
+    for pasta in ("exercicios", "projetos", "packages", "trilha"):
         r = subprocess.run([sys.executable, "-m", "dataforge", "check", pasta],
                            cwd=RAIZ, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",

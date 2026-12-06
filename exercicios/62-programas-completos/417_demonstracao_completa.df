@@ -1,0 +1,112 @@
+// Exercicio 417 — Demonstração completa
+//
+// Enunciado: um catálogo de produtos que usa trait e blueprint, regra
+// de negócio com erro próprio, análise de vendas com pipeline, um
+// algoritmo de ordenação escrito à mão, texto, o triângulo de Pascal e
+// uma ação que fabrica ações — e confira cada resultado.
+
+// ── 1. Trait e blueprint ('with' adota o trait) ──
+trait Exibivel:
+    action exibir()
+
+blueprint Produto(nome, preco, estoque) with Exibivel:
+    action exibir():
+        yield $"{self.nome} - R$ {self.preco:.2f} ({self.estoque} em estoque)"
+
+    action aplicar_desconto(percentual):
+        self.preco := round(self.preco * (1 - percentual / 100), 2)
+
+    action disponivel():
+        yield self.estoque bigger 0
+
+notebook := Produto("Notebook Forja", 999.99, 50)
+celular := Produto("DataFone", 699.99, 100)
+tablet := Produto("ArcaneTab", 449.99, 0)
+produtos := [notebook, celular, tablet]
+
+cycle p in produtos:
+    out "  " + p.exibir()
+
+// ── 2. Regra de negócio ──
+notebook.aplicar_desconto(10)
+disponiveis := [p.nome cycle p in produtos given p.disponivel()]
+out "Disponíveis: " + disponiveis
+
+// ── 3. Erro próprio ──
+action vender(produto, quantidade):
+    given produto.estoque smaller quantidade:
+        trigger "estoque insuficiente de " + produto.nome
+    produto.estoque := produto.estoque - quantidade
+    yield round(produto.preco * quantidade, 2)
+
+vendido := []
+falhou := ""
+monitor:
+    vendido.append(vender(notebook, 2))
+    vendido.append(vender(celular, 5))
+    vendido.append(vender(tablet, 1))
+handle Error as e:
+    falhou := e.mensagem
+out "Vendido: " + vendido + " · falha: " + falhou
+
+// ── 4. Análise de vendas ──
+vendas := [120, 340, 89, 450, 210, 380, 95, 520, 175, 410]
+bons_meses := vendas >> sift v: v bigger 200
+out $"total {sum(vendas)}, média {sum(vendas) / len(vendas)}, melhor {max(vendas)}"
+out "Meses acima de 200: " + bons_meses
+
+// ── 5. Ordenação por bolha ──
+action bolha(lista):
+    v := [...lista]
+    n := len(v)
+    cycle i from 0 to n - 1:
+        cycle j from 0 to n - i - 2:
+            given v[j] bigger v[j + 1]:
+                troca := v[j]
+                v[j] := v[j + 1]
+                v[j + 1] := troca
+    yield v
+
+desordenada := [64, 34, 25, 12, 22, 11, 90]
+ordenada := bolha(desordenada)
+out "Ordenada: " + ordenada
+
+// ── 6. Texto ──
+frase := "DataForge é o futuro da programação"
+out upper(frase)
+out "palavras: " + len(split(frase))
+
+// ── 7. Triângulo de Pascal ──
+action pascal(linhas):
+    todas := []
+    linha := [1]
+    cycle i from 1 to linhas:
+        todas.append(linha)
+        nova := [1]
+        cycle j from 0 to len(linha) - 2:
+            nova.append(linha[j] + linha[j + 1])
+        nova.append(1)
+        linha := nova
+    yield todas
+
+cycle linha in pascal(6):
+    out "  " + linha
+
+// ── 8. Ações que fabricam ações ──
+action multiplicador(fator):
+    yield lambda x: x * fator
+
+dobro := multiplicador(2)
+triplo := multiplicador(3)
+out $"dobro(5) = {dobro(5)}, triplo(5) = {triplo(5)}"
+
+assert notebook.preco is 899.99
+assert disponiveis is ["Notebook Forja", "DataFone"]
+assert vendido is [1799.98, 3499.95]
+assert falhou is "estoque insuficiente de ArcaneTab"
+assert notebook.estoque is 48 and celular.estoque is 95
+assert len(bons_meses) is 6
+assert ordenada is [11, 12, 22, 25, 34, 64, 90]
+assert desordenada[0] is 64
+assert pascal(6)[5] is [1, 5, 10, 10, 5, 1]
+assert dobro(5) is 10 and triplo(5) is 15

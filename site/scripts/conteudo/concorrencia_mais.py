@@ -231,11 +231,32 @@ action pesado(n):
 
 resultados := P.map_processos(pesado, [1000, 2000, 3000])
 assert resultados[0] is 333833500                  // na ordem da entrada''', "lang": "df"},
+ {"h2": "`parallel processos:` — a mesma forma do parallel"},
+ {"p": "O `parallel:` comum põe cada instrução numa thread, e para conta isso não ajuda. Com uma palavra a mais, cada linha roda num **processo**, e o bloco espera todas:"},
+ {"code": '''action pesado(de, ate):
+    total := 0
+    cycle i from de to ate:
+        total += i * i
+    yield total
+
+parallel processos:
+    a := pesado(1, 200000)
+    b := pesado(200001, 400000)
+out a + b
+assert a + b is pesado(1, 400000)''', "lang": "df"},
+ {"table": {"head": ["Regra", "Por quê"], "rows": [
+   ["cada linha é `nome := acao(args)` ou `acao(args)` (inclusive `M.acao(args)` de um módulo)", "o que atravessa é a declaração da ação; uma instrução solta é recusada na leitura"],
+   ["os argumentos são avaliados antes, em ordem", "um argumento com efeito não depende de qual processo chegou primeiro"],
+   ["os nomes valem depois do bloco", "como no `parallel` de threads"],
+   ["um erro chega ao `handle`, os outros em `e.outros`", "o mesmo contrato do `parallel` de threads"],
+   ["`processos` é contextual", "só conta entre `parallel` e `:` — `processos := 3` continua valendo"]]}},
+ {"p": "Medido, quatro faixas de números primos até 240 mil em 10 núcleos: **3,9 s** contra **11,5 s** em série. O exercício [459](/docs/exercicios/63-processos-e-pontes) confere a conta."},
  {"h2": "O que atravessa"},
  {"p": "Um processo não vê a memória do outro. O que vai é a **declaração** da ação — a árvore, os parâmetros, os records e blueprints que ela usa — e os dados, copiados. Uma conexão de banco ou um arquivo aberto não atravessam: abra do lado de lá."},
  {"table": {"head": ["Use", "Quando"], "rows": [
    ["`P.map`", "trabalho que **espera** (rede, disco): threads bastam"],
-   ["`P.map_processos`", "conta pesada, uma vez"],
+   ["`parallel processos:`", "poucas chamadas diferentes, cada uma pesada"],
+   ["`P.map_processos`", "a mesma ação sobre muitos itens, uma vez"],
    ["`P.pool_processos()`", "conta pesada **repetida**: a partida (~100 ms) é paga uma vez"],
    ["nada disso", "trabalho pequeno: a partida de um processo custa mais que a conta"]]}},
  {"p": "O detalhe completo — o que é copiado, a nota de erro que diz que ele aconteceu no outro processo, o `forkserver` — está em [Paralelismo](/docs/tecnicas/processos)."},

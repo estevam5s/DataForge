@@ -761,7 +761,10 @@ def _afirmar(interp, no):
     def executar(env):
         if not condicao(env):
             texto = para_texto(mensagem(env)) if mensagem else "Assertion failed"
-            raise RuntimeError_(texto, no.line, no.column)
+            # O mesmo auxiliar do interpretador: os dois caminhos explicam
+            # a falha do mesmo jeito.
+            raise RuntimeError_(texto, no.line, no.column,
+                                nota=interp._explicar_assert(no.condition, env))
     return executar
 
 

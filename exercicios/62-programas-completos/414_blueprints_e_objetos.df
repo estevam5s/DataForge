@@ -1,0 +1,114 @@
+// Exercicio 414 — Blueprints e objetos
+//
+// Enunciado: crie objetos a partir de blueprints, guarde estado por
+// instância e por blueprint (static), use herança com 'extends' e monte
+// uma lista de tarefas, conferindo o estado de cada objeto no fim.
+
+// ── Um blueprint simples ──
+blueprint Animal:
+    action setup(nome, som):
+        self.nome := nome
+        self.som := som
+
+    action falar():
+        yield self.nome + " faz: " + self.som
+
+gato := spawn Animal("Gato", "Miau!")
+cachorro := spawn Animal("Cachorro", "Au au!")
+out gato.falar()
+out cachorro.falar()
+
+// ── Estado por instância e por blueprint ──
+blueprint Contador:
+    static total := 0
+
+    action setup(nome):
+        self.nome := nome
+        self.contagem := 0
+        Contador.total := Contador.total + 1
+
+    action incrementar():
+        self.contagem := self.contagem + 1
+
+a := spawn Contador("A")
+b := spawn Contador("B")
+a.incrementar()
+a.incrementar()
+a.incrementar()
+b.incrementar()
+out "Contador A: " + a.contagem
+out "Contador B: " + b.contagem
+out "Contadores criados: " + Contador.total
+
+// ── Herança: 'extends' (a forma antiga, 'blueprint Circulo(Forma)', ainda
+//    vale, mas se confunde com os parâmetros do construtor) ──
+blueprint Forma:
+    // Cada forma concreta troca esta ação pela sua; a mãe a declara para
+    // que 'descrever' possa chamá-la — e o 'check' saber que ela existe.
+    action area():
+        yield 0
+
+    action descrever():
+        yield "uma forma de área " + round(self.area(), 2)
+
+blueprint Circulo extends Forma:
+    action setup(raio):
+        self.raio := raio
+
+    action area():
+        yield 3.14159 * self.raio * self.raio
+
+blueprint Retangulo extends Forma:
+    action setup(largura, altura):
+        self.largura := largura
+        self.altura := altura
+
+    action area():
+        yield self.largura * self.altura
+
+    action perimetro():
+        yield 2 * (self.largura + self.altura)
+
+circulo := spawn Circulo(5)
+retangulo := spawn Retangulo(4, 6)
+out "Círculo: " + circulo.descrever()
+out "Retângulo: " + retangulo.descrever()
+out "Perímetro do retângulo: " + retangulo.perimetro()
+
+// ── Um objeto com comportamento ──
+blueprint ListaDeTarefas:
+    action setup(titulo):
+        self.titulo := titulo
+        self.pendentes := []
+        self.feitas := []
+
+    action adicionar(tarefa):
+        self.pendentes.append(tarefa)
+
+    action concluir(tarefa):
+        given tarefa in self.pendentes:
+            self.pendentes.remove(tarefa)
+            self.feitas.append(tarefa)
+            yield yes
+        yield no
+
+    action mostrar():
+        out "── " + self.titulo + " ──"
+        cycle t in self.pendentes:
+            out "  [ ] " + t
+        cycle t in self.feitas:
+            out "  [x] " + t
+
+tarefas := spawn ListaDeTarefas("Minhas tarefas")
+tarefas.adicionar("Aprender DataForge")
+tarefas.adicionar("Fazer um projeto")
+tarefas.adicionar("Publicar")
+concluiu := tarefas.concluir("Aprender DataForge")
+nao_existe := tarefas.concluir("Tarefa que não existe")
+tarefas.mostrar()
+
+assert a.contagem is 3 and b.contagem is 1 and Contador.total is 2
+assert instanceof(circulo, Forma) and instanceof(retangulo, Forma)
+assert round(circulo.area(), 2) is 78.54 and retangulo.area() is 24
+assert concluiu and not nao_existe
+assert tarefas.feitas is ["Aprender DataForge"] and len(tarefas.pendentes) is 2

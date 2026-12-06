@@ -86,6 +86,8 @@ ASSUNTOS = {
     "59-tipos-literais": "tipos literais e o método que não existe, acusado antes",
     "60-fluxo-e-colecoes": "corpo na mesma linha, defer de uma linha, laço com rótulo e coleções por chave",
     "61-projeto-modular": "fachada com relay {…} from, plugins com adopt(expr), a raiz @/ e adopt * from",
+    "62-programas-completos": "cinquenta programas maiores — loja, banco, jogos, análise de log, DDD, painéis — que conferem o próprio resultado",
+    "63-processos-e-pontes": "parallel processos, que usa os núcleos com a forma do parallel, e a ponte para Java",
 }
 
 
@@ -341,6 +343,8 @@ TITULOS = {
     "59-tipos-literais": "Tipos literais",
     "60-fluxo-e-colecoes": "Fluxo e coleções",
     "61-projeto-modular": "Projeto modular",
+    "62-programas-completos": "Programas completos",
+    "63-processos-e-pontes": "Processos e a ponte para Java",
 }
 
 

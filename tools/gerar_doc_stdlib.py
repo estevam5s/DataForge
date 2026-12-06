@@ -207,7 +207,7 @@ def atualizar_estado():
     # contá-los fazia o número depender de quem rodou 'dataforge install'
     # — 570 numa máquina, 534 no CI, e a conferência do README reprovava.
     conferidos = sum(
-        1 for pasta in ("examples", "exercicios", "projetos", "packages", "trilha")
+        1 for pasta in ("exercicios", "projetos", "packages", "trilha")
         for f in glob.glob(os.path.join(RAIZ, pasta, "**", "*.df"), recursive=True)
         if "forge_modules" not in f.split(os.sep))
 
@@ -221,7 +221,7 @@ def atualizar_estado():
         f"| `pytest tests/` | {testes} funções de teste |",
         f"| `exercicios/run_all.py` | {exercicios}/{exercicios} |",
         f"| `trilha/run_all.py` | {_contar('trilha/*.df')} capítulos |",
-        f"| `examples/*.df` | {_contar('examples/*.df')} programas |",
+        f"| `exercicios/62-programas-completos/` | {_contar('exercicios/62-programas-completos/[0-9]*.df')} programas completos |",
         f"| Módulos da stdlib | {len(oficiais)} carregam, {simbolos} símbolos |",
         f"| Comandos da CLI | {len({c.nome for c in COMANDOS.values()})} |",
         f"| Códigos de erro | {len(ERROS)} |",

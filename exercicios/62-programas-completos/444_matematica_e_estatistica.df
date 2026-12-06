@@ -1,0 +1,52 @@
+// Exercicio 444 — Matemática e estatística
+//
+// Enunciado: use as funções matemáticas embutidas (raízes, logaritmos,
+// trigonometria, combinatória, limites), analise as notas de uma turma
+// e calcule o movimento de um projétil.
+
+out $"cbrt(27) = {cbrt(27)}, log2(1024) = {log2(1024)}, log10(10000) = {log10(10000)}"
+out $"exp(1) = {round(exp(1), 5)}, graus(PI) = {degrees(PI)}, hypot(3, 4) = {hypot(3, 4)}"
+out $"asen(1) = {round(asin(1), 5)}, atan2(1, 1) = {round(atan2(1, 1), 5)}"
+out $"10! = {factorial(10)}, mdc(48, 18) = {gcd(48, 18)}, mmc(12, 8) = {lcm(12, 8)}"
+out $"C(10, 3) = {comb(10, 3)}, P(5, 3) = {perm(5, 3)}"
+out $"clamp(15, 0, 10) = {clamp(15, 0, 10)}, lerp(0, 100, 0.75) = {lerp(0, 100, 0.75)}"
+out $"sinal: {sign(-42)} {sign(0)} {sign(7)}"
+out $"finito(INF) = {is_finite(INF)}, nan(NAN) = {is_nan(NAN)}"
+
+// ── Notas de uma turma ──
+notas := [85, 92, 78, 95, 88, 72, 91, 68, 97, 83]
+out $"média {round(mean(notas), 1)}, mediana {median(notas)}, desvio {round(stdev(notas), 2)}"
+out $"maior {max(notas)}, menor {min(notas)}, amplitude {max(notas) - min(notas)}"
+
+conceitos := {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
+cycle nota in notas:
+    given nota bigger_eq 90:
+        conceitos["A"] += 1
+    orif nota bigger_eq 80:
+        conceitos["B"] += 1
+    orif nota bigger_eq 70:
+        conceitos["C"] += 1
+    orif nota bigger_eq 60:
+        conceitos["D"] += 1
+    otherwise:
+        conceitos["F"] += 1
+out "Distribuição: " + conceitos
+
+// ── Física: lançamento oblíquo ──
+v0 := 50.0
+angulo := radians(45.0)
+g := 9.81
+vx := v0 * cos(angulo)
+vy := v0 * sin(angulo)
+tempo_de_voo := 2 * vy / g
+altura_maxima := vy * vy / (2 * g)
+alcance := vx * tempo_de_voo
+out $"tempo de voo {tempo_de_voo:.2f} s, altura máxima {altura_maxima:.2f} m, alcance {alcance:.2f} m"
+
+assert cbrt(27) is 3.0 and log2(1024) is 10.0
+assert factorial(10) is 3628800 and gcd(48, 18) is 6 and lcm(12, 8) is 24
+assert comb(10, 3) is 120 and perm(5, 3) is 60
+assert clamp(15, 0, 10) is 10 and lerp(0, 100, 0.75) is 75.0
+assert median(notas) is 86.5
+assert conceitos is {"A": 4, "B": 3, "C": 2, "D": 1, "F": 0}
+assert round(alcance, 1) is 254.8

@@ -41,7 +41,7 @@ out "== 3. e so alguns pinos fazem PWM =="
 
 // Num UNO: 3, 5, 6, 9, 10 e 11. E quem diz isso e a PLACA.
 assert "pwm" in placa.capacidades(9)
-assert not ("pwm" in placa.capacidades(13))
+assert not("pwm" in placa.capacidades(13))
 
 monitor:
     placa.modo(13, "pwm")

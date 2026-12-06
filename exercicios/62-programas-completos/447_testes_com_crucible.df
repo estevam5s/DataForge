@@ -1,0 +1,52 @@
+// Exercicio 447 — Testes com o Crucible
+//
+// Enunciado: escreva suítes de teste com as palavras da linguagem
+// (crucible, trial, expect) para funções de texto, de matemática, de
+// coleções e de validação de tipos, e rode todas com Crucible.run().
+// O run() DEVOLVE o resumo, e não imprime nem encerra: quem decide o que
+// fazer com uma falha é o programa (aqui, um 'assert'). Para o relatório
+// pronto e o código de saída do CI, use 'dataforge test' ou
+// 'dataforge crucible' sobre este arquivo.
+
+adopt Arcane.Crucible as C
+
+action normalizar_nome(nome):
+    yield title(strip(nome))
+
+crucible "texto":
+    trial "upper e lower":
+        expect upper("olá") is "OLÁ"
+        expect lower("MUNDO") is "mundo"
+    trial "normalizar nome apara e capitaliza":
+        expect normalizar_nome("  ana lima ") is "Ana Lima"
+    trial "substituir":
+        expect replace("abc", "b", "x") is "axc"
+
+crucible "matemática":
+    trial "arredondamentos":
+        expect floor(3.7) is 3
+        expect ceil(3.2) is 4
+    trial "combinatória":
+        expect factorial(5) is 120
+        expect gcd(48, 18) is 6
+
+crucible "coleções":
+    trial "soma, primeiro e último":
+        expect sum([1, 2, 3, 4]) is 10
+        expect first([10, 20, 30]) is 10
+        expect last([10, 20, 30]) is 30
+    trial "pertinência":
+        expect 2 in [1, 2, 3]
+        expect "c" not in {"a": 1, "b": 2}
+
+crucible "tipos":
+    trial "testes de tipo":
+        expect is_string("olá")
+        expect is_number(42)
+        expect is_void(void)
+        expect is_empty([])
+
+resultado := C.run()
+out C.report(no)
+assert resultado["verde"], "alguma suíte falhou"
+assert resultado["total"] is 8 and resultado["falhou"] is 0

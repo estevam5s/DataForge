@@ -25,11 +25,11 @@ from dataforge import __version__ as VERSAO  # noqa: E402
 # 'dataforge run'. Quem quer isso clona o repositorio.
 #: O que vai no tarball que o site serve.
 #:
-#: 'examples' e 'exercicios' entram porque o instalador oferece
+#: 'exercicios' (com os programas completos) entra porque o instalador oferece
 #: baixa-los, e baixar um segundo arquivo so para isso dobraria o
 #: tempo de instalacao de quem so quer olhar dois programas.
 INCLUIR = ["dataforge", "pyproject.toml", "README.md", "LICENSE",
-           "CLAUDE.md", "doc", "examples", "exercicios"]
+           "CLAUDE.md", "doc", "exercicios"]
 
 # A extensao do VS Code entra no MESMO lugar em que ela mora no
 # repositorio: 'editor/vscode', na raiz.

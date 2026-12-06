@@ -260,10 +260,13 @@ def executar(codigo, prazo, extras=(), arquivos=None):
                            env=ambiente)
         return r.returncode, (r.stdout + r.stderr)
     except subprocess.TimeoutExpired as e:
-        saida = (e.stdout or "") + (e.stderr or "")
-        if isinstance(saida, bytes):
-            saida = saida.decode("utf-8", "replace")
-        return "prazo", saida
+        # No prazo estourado o subprocess devolve o que juntou em BYTES,
+        # mesmo com 'text=True' — e um pode vir bytes e o outro None.
+        def _texto(v):
+            if isinstance(v, bytes):
+                return v.decode("utf-8", "replace")
+            return v or ""
+        return "prazo", _texto(e.stdout) + _texto(e.stderr)
     finally:
         subprocess.run(["rm", "-rf", pasta])
 
@@ -418,7 +421,7 @@ def main():
                  if b.get("titulo", "").startswith("contexto")}
     for b in todos:
         nome = (b.get("titulo", "").split() or [""])[0]
-        if re.fullmatch(r"[\w./-]+\.(df|rs|go|c|cpp|cc|js|mjs|cjs|ts|mts)", nome):
+        if re.fullmatch(r"[\w./-]+\.(df|rs|go|c|cpp|cc|js|mjs|cjs|ts|mts|java)", nome):
             ARQUIVOS_DA_PAGINA.setdefault(b["arquivo"], {})[nome] = b["codigo"]
     adotados = {}
     for b in todos:

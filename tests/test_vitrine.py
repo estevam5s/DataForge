@@ -2460,7 +2460,7 @@ def test_o_exemplo_do_painel_financeiro_roda():
     import subprocess
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvo = os.path.join(raiz, "examples", "vitrine_painel_financeiro.df")
+    alvo = os.path.join(raiz, "exercicios", "62-programas-completos", "458_vitrine_painel_financeiro.df")
     if not os.path.isfile(alvo):
         pytest.skip("o exemplo não está neste checkout")
     saida = subprocess.run([sys.executable, "-m", "dataforge", "run", alvo],
@@ -2720,7 +2720,7 @@ def test_todo_exemplo_de_painel_sobe_com_o_comando_do_framework():
     import glob
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvos = glob.glob(os.path.join(raiz, "examples", "vitrine_*.df"))
+    alvos = glob.glob(os.path.join(raiz, "exercicios", "62-programas-completos", "*_vitrine_*.df"))
     assert alvos, "nenhum exemplo de painel neste checkout"
     for alvo in alvos:
         fonte = open(alvo, encoding="utf-8").read()
@@ -2745,7 +2745,7 @@ def test_o_vitrine_dev_de_fato_serve(tmp_path):
     import urllib.request
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvo = os.path.join(raiz, "examples", "vitrine_painel_financeiro.df")
+    alvo = os.path.join(raiz, "exercicios", "62-programas-completos", "458_vitrine_painel_financeiro.df")
     if not os.path.isfile(alvo):
         pytest.skip("o exemplo não está neste checkout")
 

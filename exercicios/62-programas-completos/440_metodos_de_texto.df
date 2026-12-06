@@ -1,0 +1,50 @@
+// Exercicio 440 — Métodos de texto
+//
+// Enunciado: use as funções e os métodos de texto da linguagem para
+// aparar, mudar a caixa, alinhar, procurar, trocar, testar o conteúdo,
+// separar e juntar — e confira cada resultado.
+
+texto := "  Olá, mundo DataForge!  "
+out $"aparado: '{strip(texto)}'  à esquerda: '{lstrip(texto)}'"
+
+nome := "linguagem dataForge"
+out $"{upper(nome)} | {lower(nome)} | {title(nome)} | {capitalize(nome)}"
+
+palavra := "forja"
+out $"'{center(palavra, 15, "-")}' '{ljust(palavra, 10, ".")}' '{rjust(palavra, 10, ".")}'"
+out $"zfill: {zfill("42", 6)}"
+
+frase := "o rato roeu a roupa do rei de roma"
+out $"'rato' em {find(frase, "rato")}, último 'r' em {rfind(frase, "r")}"
+out $"'ro' aparece {count_str(frase, "ro")} vezes"
+out $"começa com 'o rato': {startswith(frase, "o rato")}, termina com 'roma': {endswith(frase, "roma")}"
+
+msg := "Olá mundo, olá DataForge"
+out replace(msg, "olá", "oi")
+out $"{removeprefix("TesteUnitario", "Teste")} {removesuffix("ArquivoLeitor", "Leitor")}"
+out $"{reverse_str("DataForge")} {repeat("na", 4)}"
+
+out $"isalpha('abc') {isalpha("abc")}, isdigit('123') {isdigit("123")}, isspace('  ') {isspace("  ")}"
+
+linha := "maçã,banana,caju,manga"
+partes := split(linha, ",")
+out partes
+out join(" | ", partes)
+out splitlines("linha 1\nlinha 2\nlinha 3")
+
+saudacao := "olá, mundo"
+out saudacao.upper(), saudacao.replace("mundo", "DataForge")
+out saudacao.length(), saudacao.substring(0, 3), saudacao.char_at(0)
+out $"char(65) = {char(65)}, ord('A') = {ord("A")}"
+out template("Olá, {nome}!", {"nome": "Ana"})
+
+assert strip(texto) is "Olá, mundo DataForge!"
+assert title(nome) is "Linguagem Dataforge"
+assert center(palavra, 9, "-") is "--forja--" and zfill("42", 6) is "000042"
+assert find(frase, "rato") is 2 and count_str(frase, "ro") is 3
+assert removeprefix("TesteUnitario", "Teste") is "Unitario"
+assert reverse_str("abc") is "cba" and repeat("na", 2) is "nana"
+assert partes is ["maçã", "banana", "caju", "manga"]
+assert join("-", ["a", "b"]) is "a-b"
+assert saudacao.length() is 10 and saudacao.substring(0, 3) is "olá"
+assert char(65) is "A" and ord("A") is 65

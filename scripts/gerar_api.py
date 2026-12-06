@@ -356,7 +356,7 @@ def conteudos():
             "modulos": exercicios,
             "total": sum(exercicios.values()),
         },
-        "exemplos": len(glob.glob(os.path.join(RAIZ, "examples", "*.df"))),
+        "exemplos": len(glob.glob(os.path.join(RAIZ, "exercicios", "62-programas-completos", "[0-9]*.df"))),
         "pacotes": len(glob.glob(os.path.join(RAIZ, "packages", "*", "forge.toml"))),
         "projetos": len(glob.glob(os.path.join(RAIZ, "projetos", "*", "forge.toml"))),
     }

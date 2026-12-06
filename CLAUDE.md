@@ -21,12 +21,12 @@ analisador estático e interpretador de árvore próprios.
 
 ```bash
 python3 -m pytest tests/ -q                          # mais de 2700 testes
-python3 exercicios/run_all.py                        # 408 exercícios
+python3 exercicios/run_all.py                        # 460 exercícios
 python3 trilha/run_all.py                            # 18 capítulos da trilha
 python3 tools/verificar_docs.py                      # os códigos do site compilam
 python3 tools/executar_docs.py                       # e RODAM: cada bloco, com 'dataforge run'
-for f in examples/*.df; do python3 -m dataforge run "$f" >/dev/null || echo "FALHOU $f"; done
-for d in examples exercicios projetos packages trilha; do dataforge check "$d"; done
+python3 tools/rodar_programas.py                     # exercícios, trilha, projetos e pacotes
+for d in exercicios projetos packages trilha; do dataforge check "$d"; done
 ```
 
 O portão completo é `bash scripts/verificar_tudo.sh`: ele roda o acima,
@@ -61,6 +61,9 @@ dataforge/
   interpreter.py 10487   interpretador de árvore — quase toda a semântica
   compilador.py    330   a árvore vira fechamentos, uma vez (1,5× a 1,8×)
   ponte.py         290   'adopt Python.numpy' — a ponte para o Python
+  ponte_java.py    330   'adopt ./X.java' — javac + um processo java (ponte_java.java)
+  apk.py           330   'dataforge mobile apk' — o APK montado com o SDK, sem Gradle
+  empacotar.py     230   'dataforge empacotar' — o programa num .pyz (zipapp)
   cauda.py         170   'yield f(…)' vira salto, e a recursão deixa de ter teto
   travessia.py     964   o que uma ação leva consigo para outro núcleo
   typechecker.py  5587   análise estática: nomes, aridade, tipos, alcance
@@ -93,7 +96,7 @@ dataforge/
   builtins.py     1224   231 funções globais, sem import (inclusive input e set)
   repl.py          409   console interativo
   cli.py          1055   CLI + templates de projeto
-  stdlib/                91 módulos (2375 símbolos), incluindo:
+  stdlib/                91 módulos (2377 símbolos), incluindo:
     catalogo.py          o nome, o apelido e o "para quê" de cada módulo
     kiln.py              Kiln — o framework web (73 símbolos)
     kiln_tempo_real.py   upload multipart, SSE e WebSocket (RFC 6455)
@@ -154,8 +157,7 @@ dataforge/
 
 doc/               INSTALACAO, TUTORIAL, REFERENCIA, BIBLIOTECA_PADRAO,
                    KILN, ANALISE_E_ROADMAP (todos em pt-BR)
-examples/          44 programas de demonstração
-exercicios/        408 exercícios em 61 módulos + run_all.py
+exercicios/        460 exercícios em 63 módulos + run_all.py
                    (os módulos 11-23 têm um .md explicativo por exercício)
 projetos/          4 programas completos com forge.toml e testes
 tools/             gerar_doc_stdlib, gerar_gramatica, gerar_ref_kiln
@@ -3580,6 +3582,38 @@ Acréscimos: `Text.moeda`/`numero`/`percentual` (pt-BR, as mesmas funções da
 Vitrine) e `Cortex.resumo` com os `coeficientes` de um modelo linear.
 Travas em `tests/test_achados_do_livro.py` e `tests/test_analytics_estatistica.py`.
 
+## HTTPS, HTTP/2, Java, APK e .pyz
+
+Cinco peças que a lista "o que não existe" tinha, e que passaram a
+existir. Cada uma com o que custou:
+
+| Peça | Onde | O cuidado |
+|---|---|---|
+| HTTPS | `stdlib/kiln_https.py`, `Kiln.https` | o TLS é o `ssl` do Python (OpenSSL), nunca criptografia caseira; o aperto de mão roda em `_ServidorKiln.finish_request`, na thread da conexão — no `accept` um cliente lento travaria todos |
+| HTTP/2 | `stdlib/kiln_http2.py`, `kiln_hpack_tabelas.py` | HPACK conferido contra a RFC 7541 (Apêndice C), não contra ele mesmo; o pedido passa por `kiln.executar_pedido`, a MESMA função do HTTP/1.1 — duas cópias divergiriam no primeiro middleware; h2c divide a porta espiando o prefácio (`MSG_PEEK`) |
+| ponte Java | `ponte_java.py` + `ponte_java.java` | o lado Java é Java 8 puro, com JSON escrito à mão; o `System.out` do usuário vira evento no mesmo canal (uma linha impressa no meio de uma resposta corromperia o protocolo); a fonte precisa estar no `package-data` |
+| `parallel processos:` | `exec_ParallelBlock` → `_parallel_em_processos` | `processos` é contextual; cada linha é uma chamada (recusado no parser); `PoolDeProcessos.enviar` levava SÓ O PRIMEIRO argumento — `P.processo(f, a, b)` virava `f(a)`. Hoje `Chamada(…, espalhar=True)` |
+| APK | `apk.py`, `dataforge mobile apk` | javac → d8 → aapt2 → zipalign → apksigner, sem Gradle; é uma casca (WebView) e diz isso; HTTP público é recusado; a senha da chave vem de `DATAFORGE_SENHA_DA_CHAVE`, nunca da linha de comando |
+| `.pyz` | `empacotar.py`, `dataforge empacotar` | extrai para `~/.dataforge/cache/pyz/<resumo>/` porque `open()` não lê dentro de zip; o `__main__.__file__` aponta um lançador de verdade, senão `parallel processos` morre com "main program that can be imported"; os argumentos passam depois de `--`; segredos (`.env`, `.pem`, `.key`) ficam de fora e são listados |
+
+Três armadilhas que só a execução mostrou:
+
+1. **O `javac` de `/usr/bin` no macOS é um atalho** que responde "Unable
+   to locate a Java Runtime" sem JDK. `ponte_java.jdk()` só aceita um
+   `javac -version` que funciona, e procura também no Homebrew (o
+   `openjdk@17` não entra no PATH sozinho).
+2. **A classe pública precisa morar num arquivo com o nome dela**:
+   `ponte_java.java` é copiado para `DataForgePonte.java` antes de
+   compilar.
+3. **A numeração dos exercícios é global por pasta**
+   (`test_nenhum_exercicio_divide_o_numero_com_outro`): um exercício novo
+   vai para o fim, num módulo novo se preciso — por isso o 459 e o 460
+   moram em `63-processos-e-pontes/`, e não em `35-paralelismo/`.
+
+O APK foi conferido por `apksigner verify`, `aapt2 dump badging` e
+`dexdump`; **não** foi instalado num aparelho (o AVD desta máquina não
+tem `system.img`).
+
 ## O que é gerado — não edite à mão
 
 | Arquivo | Gerador | Guardado por |
@@ -3881,9 +3915,9 @@ python3 scripts/gerar_tarball.py
 | `tests/test_regex_extra.py` | `pytest` | grupos nomeados, ancoramento nas duas pontas, troca que calcula, a explicação e os quatro desenhos de risco |
 | `tests/test_iot.py` | `pytest` | a placa: a serial contra um **PTY de verdade**, o Firmata contra o simulador, o MQTT contra um broker falado no proprio teste, os sketches contra o **arduino-cli** — e um teste de hardware que so roda com `DATAFORGE_ARDUINO` apontando uma placa |
 | `tests/test_ffi_c.py` | `pytest` | `Arcane.C`: a libm e a libc de verdade, o layout de uma struct conferido contra a ABI, aritmética de ponteiro, o nulo recusado, e o **`qsort` do C chamando uma ação DataForge** |
-| `exercicios/run_all.py` | script | 408 exercícios em 61 módulos, cada um com `assert` |
+| `exercicios/run_all.py` | script | 460 exercícios em 63 módulos, cada um com `assert` |
 | `projetos/*/tests/` | `dataforge test` | 61 testes nos 4 projetos completos |
-| `examples/*.df` | manual | 44 programas maiores |
+| `exercicios/62-programas-completos/` | `run_all.py` | os 50 programas maiores (eram `examples/`) |
 
 **Ao corrigir um bug, escreva primeiro o teste que falha.** Todos os bugs
 corrigidos no 3.1 e no 4.0 têm teste correspondente.
@@ -3957,8 +3991,9 @@ O que **ainda não existe** (não invente que existe):
   O Kiln atende um pedido por thread: o `Arcane.Database` serializa o acesso
   à conexão (sem isso, a primeira consulta de qualquer servidor estoura), mas
   estado em memória compartilhado entre rotas não é protegido.
-- **HTTP/2 e TLS** — o Kiln não tem. Ele roda sobre o `http.server` do
-  Python; em produção pública, ponha um nginx ou Caddy na frente.
+- **HTTP/3 e renovação automática de certificado** — o Kiln fala
+  **HTTPS e HTTP/2** (ver "HTTPS, HTTP/2, Java, APK e .pyz", abaixo); o
+  QUIC exige UDP e um TLS que o `ssl` do Python não oferece.
   **WebSocket e streaming de resposta existem** desde o
   `kiln_tempo_real.py` (`Kiln.ws`, `Kiln.sse`, `Kiln.stream`, `Kiln.sala`),
   com o RFC 6455 falado à mão — esta linha dizia que não, e era a própria
@@ -4257,7 +4292,7 @@ import sys, glob; sys.path.insert(0,'.')
 from dataforge.lexer import tokenize
 from dataforge.parser import parse
 from dataforge.typechecker import check_program
-for f in glob.glob('examples/*.df') + glob.glob('exercicios/*/*.df'):
+for f in glob.glob('exercicios/*/*.df'):
     for d in check_program(parse(tokenize(open(f,encoding='utf-8').read()), f), f):
         if d.severity == 'error': print(d.format(f, color=False))"
 ```

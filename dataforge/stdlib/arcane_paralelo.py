@@ -170,7 +170,7 @@ def _traduzir_erro_do_filho(e):
     classes = {c.__name__: c for c in _descendentes(DataForgeError)}
     classe = classes.get(e.tipo) or classes.get(e.tipo + "_") or RuntimeError_
     nota = e.nota or ""
-    aviso = "this happened inside another process, started by 'map_processos'"
+    aviso = "this happened inside another process (map_processos, a process pool or 'parallel processos')"
     return classe(e.texto, nota=(nota + "\n" + aviso) if nota else aviso,
                   dica=e.dica, doc="tecnicas/concorrencia")
 
@@ -314,10 +314,13 @@ class PoolDeProcessos:
         segue, e 'esperar()' entrega o resultado quando ele vier.
         """
         self._conferir()
-        pacote, traduzidos, emp = _empacotar_ou_explicar(acao, list(args))
+        # Os argumentos viajam JUNTOS, como um item só, e são espalhados
+        # do outro lado. Antes só o primeiro ia: 'P.processo(f, a, b)'
+        # chegava como 'f(a)' e falhava com "falta o argumento b".
+        pacote, traduzidos, emp = _empacotar_ou_explicar(acao, [list(args)])
         from ..travessia import Chamada
-        futuro = self._pool.submit(Chamada(pacote.marca, pacote),
-                                   traduzidos[0] if traduzidos else None)
+        futuro = self._pool.submit(Chamada(pacote.marca, pacote, espalhar=True),
+                                   traduzidos[0])
         return TarefaDeProcesso(futuro, emp, getattr(acao, "name", ""))
 
     def fechar(self, esperar=True):

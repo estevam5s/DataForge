@@ -67,7 +67,7 @@ falhas := vendas.publicar(D.evento("PedidoPago", {"pedido": "PED-7"}))
 out len(falhas)      // quantos ouvintes quebraram — os demais rodaram`, lang: 'df' },
   {"p": "Eles reagem a um fato que **já aconteceu**: derrubar os demais por causa de um deixaria o mundo parcialmente atualizado sem ninguém saber. As falhas voltam como dado, para quem quiser agir sobre elas."},
   {"h2": "O exemplo completo"},
-  {"p": "`examples/dominio_ddd.df` percorre as sete peças com `assert` em cada afirmação — inclusive as recusas."},
+  {"p": "`exercicios/62-programas-completos/453_dominio_ddd.df` percorre as sete peças com `assert` em cada afirmação — inclusive as recusas."},
 ];
 
 const headings = [{ id: 'a-regra-e-um-objeto-e-nao-um-given', text: "A regra é um objeto, e não um `given`", level: 2 as const }, { id: 'contexto-delimitado', text: "Contexto delimitado", level: 2 as const }, { id: 'um-ouvinte-que-estoura-nao-impede-os-outros', text: "Um ouvinte que estoura não impede os outros", level: 2 as const }, { id: 'o-exemplo-completo', text: "O exemplo completo", level: 2 as const }];

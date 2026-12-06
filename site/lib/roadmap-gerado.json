@@ -180,7 +180,7 @@
       "porque": ""
     },
     {
-      "aqui": "'forge.toml' descreve o projeto e 'dataforge devops' gera Dockerfile, compose, CI, manifestos e SBOM",
+      "aqui": "'forge.toml' descreve o projeto, 'dataforge devops' gera Dockerfile, compose, CI, manifestos e SBOM, e 'dataforge empacotar' poe o programa e o interpretador num .pyz que roda com 'python app.pyz'",
       "estado": "equivale",
       "grupo": "dfpm — pacotes",
       "no": "Build System",
@@ -188,7 +188,8 @@
       "onde": [
         "dataforge/project.py",
         "dataforge/devops.py",
-        "dataforge/devops_cli.py"
+        "dataforge/devops_cli.py",
+        "dataforge/empacotar.py"
       ],
       "porque": "nao havendo compilacao para binario, nao ha etapa de build a orquestrar: o artefato e o codigo mais o 'forge.lock'"
     },
@@ -446,6 +447,18 @@
       "porque": ""
     },
     {
+      "aqui": "o javac da maquina compila (cache pelo resumo da fonte) e um processo java fala JSON por linha: estaticos, campos publicos, construtor, objeto como referencia e a excecao do Java como erro da linguagem. O lado Java e Java 8 puro, sem jar de JSON",
+      "estado": "existe",
+      "grupo": "Interoperabilidade",
+      "no": "Ponte para Java",
+      "o_que_e": "'adopt ./Juros.java as J'",
+      "onde": [
+        "dataforge/ponte_java.py",
+        "dataforge/ponte_java.java"
+      ],
+      "porque": ""
+    },
+    {
       "aqui": "'Arcane.Janela' desenha com o Tk, que vem na biblioteca padrao — zero dependencia. A arvore e separada do desenho, como na Vitrine, e por isso uma tela se testa SEM display; 'dataforge desktop empacotar' chama o PyInstaller",
       "estado": "existe",
       "grupo": "Interoperabilidade",
@@ -458,15 +471,16 @@
       "porque": ""
     },
     {
-      "aqui": "o que existe e o PWA: 'dataforge mobile pwa' gera o manifesto, o icone e o service worker de uma aplicacao Vitrine, e o Android a instala na tela inicial. Termux roda o interpretador de verdade, para quem o tem",
-      "estado": "nao-existe",
+      "aqui": "'dataforge mobile apk' monta, com o SDK do Android e sem Gradle, um APK assinado: uma WebView em tela cheia que abre o app Brasa publicado — o modelo das TWAs. E 'dataforge mobile pwa' gera o PWA. Termux roda o interpretador de verdade, para quem o tem",
+      "estado": "equivale",
       "grupo": "Interoperabilidade",
       "no": "Aplicativo Android",
       "o_que_e": "um APK que roda a linguagem no celular",
       "onde": [
-        "dataforge/desktop_cli.py"
+        "dataforge/desktop_cli.py",
+        "dataforge/apk.py"
       ],
-      "porque": "empacotar o CPython num APK exigiria python-for-android ou Chaquopy, e as duas trazem uma cadeia de dependencias que a linguagem nao tem — o preco seria a unica promessa inegociavel do projeto"
+      "porque": "o programa roda no SERVIDOR, e nao dentro do celular: levar o CPython ao APK exigiria python-for-android ou Chaquopy, e a cadeia de dependencias que a linguagem nao tem"
     },
     {
       "aqui": "porta serial escrita aqui (termios e a API do Windows, sem pyserial), Firmata 2.x completo, MQTT 3.1.1 falado a mao, e um simulador de placa que fala os MESMOS bytes — e o que torna testavel um programa de hardware",
@@ -630,8 +644,8 @@
       "grupo": "Tooling"
     },
     {
-      "componentes": 8,
-      "existem": 6,
+      "componentes": 9,
+      "existem": 7,
       "grupo": "Interoperabilidade"
     },
     {
@@ -712,7 +726,7 @@
           "chave": "kiln",
           "desc": "Framework web: rotas, middleware, templates, sessão e arquivos estáticos",
           "nome": "Kiln",
-          "simbolos": 80
+          "simbolos": 82
         },
         {
           "chave": "vitrine",
@@ -1332,20 +1346,6 @@
       "porque": "'Arcane.Alvo' nomeia 'embarcado' com o que falta em cada capacidade, justamente para que a ausencia apareca antes de alguem tentar"
     },
     {
-      "aqui": "o que existe e o PWA: 'dataforge mobile pwa' gera o manifesto, o icone e o service worker de uma aplicacao Vitrine, e o Android a instala na tela inicial. Termux roda o interpretador de verdade, para quem o tem",
-      "estado": "nao-existe",
-      "grupo": "Interoperabilidade",
-      "no": "Aplicativo Android",
-      "no_disco": [
-        "dataforge/desktop_cli.py"
-      ],
-      "o_que_e": "um APK que roda a linguagem no celular",
-      "onde": [
-        "dataforge/desktop_cli.py"
-      ],
-      "porque": "empacotar o CPython num APK exigiria python-for-android ou Chaquopy, e as duas trazem uma cadeia de dependencias que a linguagem nao tem — o preco seria a unica promessa inegociavel do projeto"
-    },
-    {
       "aqui": "o interpretador nao roda na placa, e nao ha caminho para isso. O que ha e outra coisa, e ela e real: 'Arcane.IoT' CONTROLA a placa pelo cabo (Firmata) e GERA o C++ que roda nela — o codigo do metal existe, so nao e DataForge",
       "estado": "nao-existe",
       "grupo": "Alvos",
@@ -1362,15 +1362,15 @@
   ],
   "numeros": {
     "alvos": 6,
-    "comandos": 69,
-    "componentes": 46,
-    "equivalem": 6,
-    "existem": 34,
+    "comandos": 70,
+    "componentes": 47,
+    "equivalem": 7,
+    "existem": 35,
     "grupos_de_comando": 7,
     "modulos": 91,
-    "modulos_do_nucleo": 64,
-    "nao_existem": 6,
-    "simbolos": 2375
+    "modulos_do_nucleo": 67,
+    "nao_existem": 5,
+    "simbolos": 2377
   },
   "semGrupo": []
 }

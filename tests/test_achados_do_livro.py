@@ -118,3 +118,75 @@ def test_sonda_diz_que_a_pagina_falhou_quando_o_componente_some(tmp_path):
     saida = r.stdout + r.stderr
     assert "a página falhou ao rodar" in saida
     assert "seletor" in saida
+
+
+def test_chave_com_o_tipo_trocado_e_explicada(tmp_path):
+    # contar com chave de texto e ler com número: as aspas da mensagem
+    # mostravam "4" pedido contra "4" existente, e ninguém entendia
+    r = _rodar(tmp_path, 'c := {"4": 2}\nout c[4]\n')
+    saida = r.stdout + r.stderr
+    assert "Key 4 is not in this vault" in saida
+    assert 'vault["4"]' in saida and "Integer" in saida
+
+
+def test_inspect_fala_a_lingua_da_linguagem(tmp_path):
+    r = _rodar(tmp_path, 'inspect 42\ninspect {"k": yes}\n')
+    assert "[INSPECT] type=Integer value=42" in r.stdout
+    assert '[INSPECT] type=Vault value={"k": yes}' in r.stdout
+    assert "int" not in r.stdout.replace("[INSPECT]", "")
+
+
+def test_inspect_avalia_uma_vez_so(tmp_path):
+    r = _rodar(tmp_path, 'n := {"v": 0}\n'
+                         'action conta():\n'
+                         '    n["v"] += 1\n'
+                         '    yield n["v"]\n'
+                         'inspect conta()\n'
+                         'out n["v"]\n')
+    assert r.stdout.strip().endswith("1")
+
+
+def test_assert_que_falha_mostra_os_dois_lados(tmp_path):
+    r = _rodar(tmp_path, 'x := [1, 2]\nv := {"a": 3}\n'
+                         'assert len(x) is 2 and v["a"] is 4\n')
+    saida = r.stdout + r.stderr
+    assert r.returncode == 1
+    assert "left side: 3" in saida and "right side: 4" in saida
+
+
+def test_assert_nao_reavalia_chamada_com_efeito(tmp_path):
+    # a explicação não pode repetir o que a condição faz
+    r = _rodar(tmp_path, 'n := {"v": 0}\n'
+                         'action conta():\n'
+                         '    n["v"] += 1\n'
+                         '    yield n["v"]\n'
+                         'monitor:\n'
+                         '    assert conta() is 99\n'
+                         'handle Error:\n'
+                         '    out n["v"]\n')
+    assert r.stdout.strip() == "1"
+
+
+def test_assert_explica_igual_nos_dois_modos():
+    from dataforge.lexer import tokenize
+    from dataforge.parser import parse
+    from dataforge.interpreter import Interpreter
+    from dataforge.errors import RuntimeError_
+    fonte = 'a := 3\nassert a is 4\n'
+    notas = []
+    for compilar in (True, False):
+        it = Interpreter()
+        it.compilar_corpos = compilar
+        try:
+            it.run(parse(tokenize(fonte), "x.df"))
+        except RuntimeError_ as e:
+            notas.append(e.nota)
+    assert notas[0] == notas[1] and "left side: 3" in notas[0]
+
+
+def test_chamar_um_campo_diz_que_e_campo(tmp_path):
+    r = _rodar(tmp_path, 'blueprint L(nome):\n    this.total := 5.0\n'
+                         'l := forge L("x")\nout l.total()\n')
+    saida = r.stdout + r.stderr
+    assert "is a field holding a value of type Float" in saida
+    assert "read it without parentheses: .total" in saida

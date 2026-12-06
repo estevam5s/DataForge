@@ -10,7 +10,7 @@ export type Bloco =
   | { h2: string }
   | { h3: string }
   | { p: string }
-  | { code: string; lang?: 'df' | 'lavra' | 'bash' | 'powershell' | 'toml' | 'json' | 'text' | 'sql' | 'javascript' | 'typescript' | 'rust' | 'go' | 'c' | 'cpp' | 'yaml'; title?: string }
+  | { code: string; lang?: 'df' | 'lavra' | 'bash' | 'powershell' | 'toml' | 'json' | 'text' | 'sql' | 'javascript' | 'typescript' | 'rust' | 'go' | 'c' | 'cpp' | 'java' | 'yaml'; title?: string }
   | { list: string[]; ordered?: boolean }
   | { table: { head: string[]; rows: string[][] } }
   | { callout: { tipo?: 'dica' | 'nota' | 'atencao' | 'perigo'; titulo?: string; texto: string } }

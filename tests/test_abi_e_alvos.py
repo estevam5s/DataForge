@@ -451,7 +451,7 @@ def test_todo_exemplo_da_doc_roda(onde, codigo):
 
 
 def test_o_repositorio_continua_limpo():
-    for pasta_alvo in ("examples", "exercicios", "projetos", "packages",
+    for pasta_alvo in ("exercicios", "projetos", "packages",
                        "trilha"):
         r = _cli("check", pasta_alvo)
         assert r.returncode == 0, f"{pasta_alvo}: {r.stdout[-600:]}"

@@ -54,7 +54,7 @@ action produto():
 app := V.app("Painel")
 V.pagina("/", inicio, titulo := "Início")
 V.pagina("/produto/:id", produto, oculta := yes)`, lang: 'df', title: `contexto desta página` },
-  {"callout": {"tipo": "dica", "titulo": "O exemplo roda", "texto": "`examples/vitrine_painel_financeiro.df` monta o painel inteiro desta página e confere o resultado com os próprios `assert`. Para ver no navegador: `dataforge run examples/vitrine_painel_financeiro.df -- --servir`."}},
+  {"callout": {"tipo": "dica", "titulo": "O exemplo roda", "texto": "`exercicios/62-programas-completos/458_vitrine_painel_financeiro.df` monta o painel inteiro desta página e confere o resultado com os próprios `assert`. Para ver no navegador: `dataforge run exercicios/62-programas-completos/458_vitrine_painel_financeiro.df -- --servir`."}},
   {"h2": "O indicador"},
   {"p": "`V.metrica` mostra um número. O **indicador** é o bloco de que um painel é feito: faixa de cor à esquerda, nota embaixo, meta com barra de progresso e uma série miúda ao fundo."},
   { code: `adopt Arcane.Vitrine as V

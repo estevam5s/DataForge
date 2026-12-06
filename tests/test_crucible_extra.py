@@ -664,7 +664,7 @@ def test_o_exemplo_dos_cenarios_roda():
     import subprocess
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvo = os.path.join(raiz, "examples", "crucible_cenarios.df")
+    alvo = os.path.join(raiz, "exercicios", "62-programas-completos", "452_cenarios_de_teste.df")
     if not os.path.isfile(alvo):
         pytest.skip("o exemplo não está neste checkout")
     saida = subprocess.run([sys.executable, "-m", "dataforge", "run", alvo],

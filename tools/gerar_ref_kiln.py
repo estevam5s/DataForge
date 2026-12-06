@@ -52,6 +52,7 @@ GRUPOS = [
     ("Tempo real", ["sse", "evento", "stream", "ws", "sala", "Sala"]),
     ("API HTTP", ["problema", "negociar", "etiqueta", "precondicao",
                   "cursor", "ler_cursor", "links"]),
+    ("HTTPS e HTTP/2", ["https", "certificado_local"]),
     ("Ciclo de vida", ["listen", "serve", "stop", "test"]),
 ]
 
@@ -151,6 +152,13 @@ RESUMOS = {
     "salvar_upload": ("Grava um arquivo recebido. Recusa nome com `/` ou "
                       "`..`, tamanho acima do limite e extensão fora da "
                       "lista; o nome final leva prefixo aleatório."),
+
+    "https": ("Liga o HTTPS: `Kiln.https(app, certificado, chave)`. O "
+              "HTTP/2 vem junto pelo ALPN; os arquivos são conferidos na "
+              "hora, e não no `ignite`."),
+    "certificado_local": ("Gera, com o `openssl` da máquina, um par "
+                          "autoassinado para desenvolvimento e devolve "
+                          "`{certificado, chave}`."),
 
     "sse": ("Uma resposta que não termina: o servidor empurra evento por "
             "evento e o navegador reconecta sozinho. Prefira a WebSocket "

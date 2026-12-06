@@ -433,6 +433,20 @@ dataforge iot piscar                                 # o LED 13, por Firmata
 dataforge iot sketch pisca --em=/tmp/p               # escreve o .ino
 dataforge iot monitorar --velocidade=9600            # o monitor serial`, lang: 'bash' },
   {"p": "Também: `arduino`. Veja: `telegram`, `vitrine`, `devops`."},
+  {"h3": "empacotar"},
+  {"p": "Um programa num arquivo so, que roda com 'python app.pyz'."},
+  { code: `dataforge empacotar <arquivo.df> [--saida=app.pyz]`, lang: 'bash' },
+  { code: `Monta um zipapp (PEP 441) com o interpretador, o programa e
+a pasta dele (modulos vizinhos, forge_modules, dados) — sem
+dependencia nenhuma, nem para montar nem para rodar. Precisa
+de um Python 3.10+ onde for rodar; arquivos com cara de
+segredo (.env, .pem, .key) ficam de fora, e o comando lista
+quais. Sem Python no destino: 'dataforge desktop empacotar
+--terminal', que usa o PyInstaller.`, lang: 'text' },
+  {"table": {"head": ["Opção", "Efeito"], "rows": [["`--saida=<arquivo.pyz>`", "onde gravar (padrao: <nome>.pyz)"]]}},
+  { code: `dataforge empacotar src/main.df                      # gera main.pyz
+python main.pyz arg1                                 # roda, com argumentos`, lang: 'bash' },
+  {"p": "Também: `pack-app`, `bundle`. Veja: `desktop`, `run`."},
   {"h3": "desktop"},
   {"p": "Aplicacao de mesa nativa, com zero dependencia."},
   { code: `dataforge desktop <novo|rodar|empacotar|doctor>`, lang: 'bash' },
@@ -449,17 +463,21 @@ dataforge desktop empacotar src/main.df --nome=Caixa # .app, .exe ou binario
 dataforge desktop doctor                             # o que falta para empacotar`, lang: 'bash' },
   {"p": "Também: `janela`. Veja: `mobile`, `vitrine`, `devops`."},
   {"h3": "mobile"},
-  {"p": "Android: o que funciona, e o que nao existe."},
-  { code: `dataforge mobile <pwa|doctor>`, lang: 'bash' },
-  { code: `Nao ha APK — empacotar o interpretador num aplicativo
-Android exigiria python-for-android ou Chaquopy, e as duas
-trazem uma cadeia de dependencias que a linguagem nao tem.
+  {"p": "Android: o PWA, e o APK que abre o app publicado."},
+  { code: `dataforge mobile <novo|rodar|pwa|apk|doctor>`, lang: 'bash' },
+  { code: `Um app Brasa roda no servidor (é uma aplicação Vitrine). Ele
+chega ao celular de dois jeitos:
 
-O que funciona e o PWA: uma aplicacao Vitrine servida por
-HTTPS que o Android instala na tela inicial, abre em tela
-cheia e roda sem navegador visivel.`, lang: 'text' },
+  pwa  o navegador instala na tela inicial, sem loja
+  apk  a casca nativa (uma WebView em tela cheia) que abre o
+       endereço publicado — montada com o SDK do Android,
+       assinada, pronta para 'adb install' ou para a Play Store
+
+O interpretador não vai dentro do APK: ele roda no servidor.`, lang: 'text' },
+  {"table": {"head": ["Opção", "Efeito"], "rows": [["`--url=<https://…>`", "o endereço do app publicado (apk)"], ["`--nome=<texto>`", "o nome que aparece no celular"], ["`--pacote=<a.b.c>`", "o identificador Android (apk)"], ["`--versao=<x.y>`", "a versão exibida (apk)"], ["`--chave=<keystore>`", "a chave de publicação; a senha vem de DATAFORGE_SENHA_DA_CHAVE"]]}},
   { code: `dataforge mobile pwa --nome='Meu App'                # manifesto, icone e service worker
-dataforge mobile doctor                              # o que existe e o que NAO existe`, lang: 'bash' },
+dataforge mobile apk --url=https://app.exemplo.com --nome='Caixa' # o APK assinado
+dataforge mobile doctor                              # o que a máquina tem para montar o APK`, lang: 'bash' },
   {"p": "Também: `android`. Veja: `desktop`, `vitrine`."},
   {"h3": "vitrine"},
   {"p": "Sobe um painel feito com Arcane.Vitrine. Ver [a página](/docs/vitrine)."},
@@ -786,7 +804,7 @@ dataforge help add                                   # so o 'add'`, lang: 'bash'
   {"p": "Também: `--help`, `-h`."},
 ];
 
-const headings = [{ id: 'projeto', text: "Projeto", level: 2 as const }, { id: 'init', text: "init", level: 3 as const }, { id: 'api', text: "api", level: 3 as const }, { id: 'converter', text: "converter", level: 3 as const }, { id: 'new', text: "new", level: 3 as const }, { id: 'info', text: "info", level: 3 as const }, { id: 'executar', text: "Executar", level: 2 as const }, { id: 'run', text: "run", level: 3 as const }, { id: 'eval', text: "eval", level: 3 as const }, { id: 'watch', text: "watch", level: 3 as const }, { id: 'repl', text: "repl", level: 3 as const }, { id: 'qualidade', text: "Qualidade", level: 2 as const }, { id: 'check', text: "check", level: 3 as const }, { id: 'test', text: "test", level: 3 as const }, { id: 'fmt', text: "fmt", level: 3 as const }, { id: 'lint', text: "lint", level: 3 as const }, { id: 'seguranca', text: "seguranca", level: 3 as const }, { id: 'bench', text: "bench", level: 3 as const }, { id: 'pacotes', text: "Pacotes", level: 2 as const }, { id: 'add', text: "add", level: 3 as const }, { id: 'remove', text: "remove", level: 3 as const }, { id: 'install', text: "install", level: 3 as const }, { id: 'update', text: "update", level: 3 as const }, { id: 'list', text: "list", level: 3 as const }, { id: 'tree', text: "tree", level: 3 as const }, { id: 'why', text: "why", level: 3 as const }, { id: 'outdated', text: "outdated", level: 3 as const }, { id: 'search', text: "search", level: 3 as const }, { id: 'pack', text: "pack", level: 3 as const }, { id: 'publish', text: "publish", level: 3 as const }, { id: 'versions', text: "versions", level: 3 as const }, { id: 'use', text: "use", level: 3 as const }, { id: 'upgrade', text: "upgrade", level: 3 as const }, { id: 'workspace', text: "workspace", level: 3 as const }, { id: 'login', text: "login", level: 3 as const }, { id: 'logout', text: "logout", level: 3 as const }, { id: 'whoami', text: "whoami", level: 3 as const }, { id: 'analise', text: "Analise", level: 2 as const }, { id: 'stats', text: "stats", level: 3 as const }, { id: 'profile', text: "profile", level: 3 as const }, { id: 'fix', text: "fix", level: 3 as const }, { id: 'ambiente', text: "Ambiente", level: 2 as const }, { id: 'devops', text: "devops", level: 3 as const }, { id: 'telegram', text: "telegram", level: 3 as const }, { id: 'iot', text: "iot", level: 3 as const }, { id: 'desktop', text: "desktop", level: 3 as const }, { id: 'mobile', text: "mobile", level: 3 as const }, { id: 'vitrine', text: "vitrine", level: 3 as const }, { id: 'editor', text: "editor", level: 3 as const }, { id: 'debug', text: "debug", level: 3 as const }, { id: 'dap', text: "dap", level: 3 as const }, { id: 'lsp', text: "lsp", level: 3 as const }, { id: 'diagnostico', text: "Diagnostico", level: 2 as const }, { id: 'explain', text: "explain", level: 3 as const }, { id: 'crucible', text: "crucible", level: 3 as const }, { id: 'big-o', text: "big-o", level: 3 as const }, { id: 'oop', text: "oop", level: 3 as const }, { id: 'custo', text: "custo", level: 3 as const }, { id: 'gramatica', text: "gramatica", level: 3 as const }, { id: 'palavras', text: "palavras", level: 3 as const }, { id: 'idioma', text: "idioma", level: 3 as const }, { id: 'erros', text: "erros", level: 3 as const }, { id: 'doc', text: "doc", level: 3 as const }, { id: 'deps', text: "deps", level: 3 as const }, { id: 'tokens', text: "tokens", level: 3 as const }, { id: 'ast', text: "ast", level: 3 as const }, { id: 'abi', text: "abi", level: 3 as const }, { id: 'alvo', text: "alvo", level: 3 as const }, { id: 'percurso', text: "percurso", level: 3 as const }, { id: 'ecossistema', text: "ecossistema", level: 3 as const }, { id: 'principios', text: "principios", level: 3 as const }, { id: 'ir', text: "ir", level: 3 as const }, { id: 'completar', text: "completar", level: 3 as const }, { id: 'clean', text: "clean", level: 3 as const }, { id: 'version', text: "version", level: 3 as const }, { id: 'help', text: "help", level: 3 as const }];
+const headings = [{ id: 'projeto', text: "Projeto", level: 2 as const }, { id: 'init', text: "init", level: 3 as const }, { id: 'api', text: "api", level: 3 as const }, { id: 'converter', text: "converter", level: 3 as const }, { id: 'new', text: "new", level: 3 as const }, { id: 'info', text: "info", level: 3 as const }, { id: 'executar', text: "Executar", level: 2 as const }, { id: 'run', text: "run", level: 3 as const }, { id: 'eval', text: "eval", level: 3 as const }, { id: 'watch', text: "watch", level: 3 as const }, { id: 'repl', text: "repl", level: 3 as const }, { id: 'qualidade', text: "Qualidade", level: 2 as const }, { id: 'check', text: "check", level: 3 as const }, { id: 'test', text: "test", level: 3 as const }, { id: 'fmt', text: "fmt", level: 3 as const }, { id: 'lint', text: "lint", level: 3 as const }, { id: 'seguranca', text: "seguranca", level: 3 as const }, { id: 'bench', text: "bench", level: 3 as const }, { id: 'pacotes', text: "Pacotes", level: 2 as const }, { id: 'add', text: "add", level: 3 as const }, { id: 'remove', text: "remove", level: 3 as const }, { id: 'install', text: "install", level: 3 as const }, { id: 'update', text: "update", level: 3 as const }, { id: 'list', text: "list", level: 3 as const }, { id: 'tree', text: "tree", level: 3 as const }, { id: 'why', text: "why", level: 3 as const }, { id: 'outdated', text: "outdated", level: 3 as const }, { id: 'search', text: "search", level: 3 as const }, { id: 'pack', text: "pack", level: 3 as const }, { id: 'publish', text: "publish", level: 3 as const }, { id: 'versions', text: "versions", level: 3 as const }, { id: 'use', text: "use", level: 3 as const }, { id: 'upgrade', text: "upgrade", level: 3 as const }, { id: 'workspace', text: "workspace", level: 3 as const }, { id: 'login', text: "login", level: 3 as const }, { id: 'logout', text: "logout", level: 3 as const }, { id: 'whoami', text: "whoami", level: 3 as const }, { id: 'analise', text: "Analise", level: 2 as const }, { id: 'stats', text: "stats", level: 3 as const }, { id: 'profile', text: "profile", level: 3 as const }, { id: 'fix', text: "fix", level: 3 as const }, { id: 'ambiente', text: "Ambiente", level: 2 as const }, { id: 'devops', text: "devops", level: 3 as const }, { id: 'telegram', text: "telegram", level: 3 as const }, { id: 'iot', text: "iot", level: 3 as const }, { id: 'empacotar', text: "empacotar", level: 3 as const }, { id: 'desktop', text: "desktop", level: 3 as const }, { id: 'mobile', text: "mobile", level: 3 as const }, { id: 'vitrine', text: "vitrine", level: 3 as const }, { id: 'editor', text: "editor", level: 3 as const }, { id: 'debug', text: "debug", level: 3 as const }, { id: 'dap', text: "dap", level: 3 as const }, { id: 'lsp', text: "lsp", level: 3 as const }, { id: 'diagnostico', text: "Diagnostico", level: 2 as const }, { id: 'explain', text: "explain", level: 3 as const }, { id: 'crucible', text: "crucible", level: 3 as const }, { id: 'big-o', text: "big-o", level: 3 as const }, { id: 'oop', text: "oop", level: 3 as const }, { id: 'custo', text: "custo", level: 3 as const }, { id: 'gramatica', text: "gramatica", level: 3 as const }, { id: 'palavras', text: "palavras", level: 3 as const }, { id: 'idioma', text: "idioma", level: 3 as const }, { id: 'erros', text: "erros", level: 3 as const }, { id: 'doc', text: "doc", level: 3 as const }, { id: 'deps', text: "deps", level: 3 as const }, { id: 'tokens', text: "tokens", level: 3 as const }, { id: 'ast', text: "ast", level: 3 as const }, { id: 'abi', text: "abi", level: 3 as const }, { id: 'alvo', text: "alvo", level: 3 as const }, { id: 'percurso', text: "percurso", level: 3 as const }, { id: 'ecossistema', text: "ecossistema", level: 3 as const }, { id: 'principios', text: "principios", level: 3 as const }, { id: 'ir', text: "ir", level: 3 as const }, { id: 'completar', text: "completar", level: 3 as const }, { id: 'clean', text: "clean", level: 3 as const }, { id: 'version', text: "version", level: 3 as const }, { id: 'help', text: "help", level: 3 as const }];
 
 export default function Pagina() {
   return (

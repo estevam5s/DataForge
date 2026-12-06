@@ -40,7 +40,7 @@ Works immediately without PATH setup:
 # Run directly (always works)
 python -m dataforge version
 python -m dataforge repl
-python -m dataforge run examples/01_hello.df
+python -m dataforge run exercicios/62-programas-completos/409_ola_mundo.df
 ```
 
 ---
@@ -369,7 +369,7 @@ dataforge --help
 # Expected: Usage and command list
 
 # 3. Run hello world
-dataforge run examples/01_hello.df
+dataforge run exercicios/62-programas-completos/409_ola_mundo.df
 # Expected: "Hello, World!" output
 
 # 4. Test REPL

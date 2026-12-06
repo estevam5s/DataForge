@@ -252,7 +252,7 @@ assert cliques is 2, "a acao atualizou a global de proposito"
 // o aviso e silenciado porque o exercicio DEMONSTRA o efeito.
 soma := 100
 action somar(xs):
-    soma := 0     // df: permitir atribuicao-escreve-global
+    soma := 0  // df: permitir atribuicao-escreve-global
     cycle x in xs:
         soma += x
     yield soma

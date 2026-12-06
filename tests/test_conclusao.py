@@ -108,7 +108,7 @@ def test_os_exercicios_e_os_testes_sao_os_de_agora(dados):
     n = dados["N"]
     assert n["exercicios"] == sum(len(v) for v in gerados["exercicios"].values())
     assert n["testes"] == gerados["contagem"]["testes"]
-    assert n["exemplos"] == len(glob.glob(os.path.join(RAIZ, "examples", "*.df")))
+    assert n["exemplos"] == len(glob.glob(os.path.join(RAIZ, "exercicios", "62-programas-completos", "[0-9]*.df")))
 
 
 def test_o_que_nao_existe_vem_do_ECOSSISTEMA_e_nao_da_pagina(dados):

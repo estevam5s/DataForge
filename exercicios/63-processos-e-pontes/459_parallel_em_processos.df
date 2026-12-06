@@ -1,0 +1,37 @@
+// Exercicio 459 — 'parallel processos:', o parallel que usa os núcleos
+//
+// Enunciado: conte os números primos até 120 mil dividindo a faixa em
+// quatro pedaços, cada um num processo, e confira que a soma dos pedaços
+// é a mesma contagem feita de uma vez, em série.
+
+action contar_primos(inicio, fim):
+    total := 0
+    cycle n from inicio to fim:
+        given n smaller 2:
+            skip
+        primo := yes
+        divisor := 2
+        persist divisor * divisor smaller_eq n:
+            given n % divisor is 0:
+                primo := no
+                halt
+            divisor += 1
+        given primo:
+            total += 1
+    yield total
+
+// Cada linha é a CHAMADA de uma ação, e cada uma roda num processo
+// próprio. Os argumentos são avaliados aqui, antes de começar; o bloco
+// espera todas, e só então 'a', 'b', 'c' e 'd' passam a valer.
+parallel processos:
+    a := contar_primos(1, 30000)
+    b := contar_primos(30001, 60000)
+    c := contar_primos(60001, 90000)
+    d := contar_primos(90001, 120000)
+
+out $"por pedaço: {a}, {b}, {c}, {d}"
+out $"no total:   {a + b + c + d}"
+
+assert a is 3245, "há 3245 primos até 30 mil"
+assert a + b + c + d is contar_primos(1, 120000)
+assert a + b + c + d is 11301

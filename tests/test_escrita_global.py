@@ -94,7 +94,7 @@ def test_o_repositorio_nao_tem_acao_escrevendo_global_por_acidente():
     ensina a forma segura, e o aviso não vira ruído que se aprende a
     ignorar."""
     achados = []
-    for pasta in ("examples", "exercicios", "projetos", "packages", "trilha"):
+    for pasta in ("exercicios", "projetos", "packages", "trilha"):
         saida = subprocess.run(
             [sys.executable, "-m", "dataforge", "check", pasta, "--no-color"],
             cwd=RAIZ, capture_output=True, text=True, encoding="utf-8",

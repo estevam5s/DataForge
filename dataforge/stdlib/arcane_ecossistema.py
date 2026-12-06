@@ -184,10 +184,12 @@ ARVORE = (
          "porque": ""},
         {"no": "Build System", "estado": "equivale",
          "onde": ("dataforge/project.py", "dataforge/devops.py",
-                  "dataforge/devops_cli.py"),
+                  "dataforge/devops_cli.py", "dataforge/empacotar.py"),
          "o_que_e": "compilar o projeto e suas dependencias num artefato",
-         "aqui": "'forge.toml' descreve o projeto e 'dataforge devops' "
-                 "gera Dockerfile, compose, CI, manifestos e SBOM",
+         "aqui": "'forge.toml' descreve o projeto, 'dataforge devops' "
+                 "gera Dockerfile, compose, CI, manifestos e SBOM, e "
+                 "'dataforge empacotar' poe o programa e o interpretador "
+                 "num .pyz que roda com 'python app.pyz'",
          "porque": "nao havendo compilacao para binario, nao ha etapa de "
                    "build a orquestrar: o artefato e o codigo mais o "
                    "'forge.lock'"},
@@ -357,6 +359,15 @@ ARVORE = (
                  "simples atravessa convertido, funcao e objeto ficam la como "
                  "referencia. O TypeScript roda pelo type stripping do Node",
          "porque": ""},
+        {"no": "Ponte para Java", "estado": "existe",
+         "onde": ("dataforge/ponte_java.py", "dataforge/ponte_java.java"),
+         "o_que_e": "'adopt ./Juros.java as J'",
+         "aqui": "o javac da maquina compila (cache pelo resumo da fonte) e "
+                 "um processo java fala JSON por linha: estaticos, campos "
+                 "publicos, construtor, objeto como referencia e a excecao "
+                 "do Java como erro da linguagem. O lado Java e Java 8 puro, "
+                 "sem jar de JSON",
+         "porque": ""},
         {"no": "Interface de mesa", "estado": "existe",
          "onde": ("dataforge/stdlib/arcane_janela.py",
                   "dataforge/desktop_cli.py"),
@@ -366,17 +377,18 @@ ARVORE = (
                  "como na Vitrine, e por isso uma tela se testa SEM display; "
                  "'dataforge desktop empacotar' chama o PyInstaller",
          "porque": ""},
-        {"no": "Aplicativo Android", "estado": "nao-existe",
-         "onde": ("dataforge/desktop_cli.py",),
+        {"no": "Aplicativo Android", "estado": "equivale",
+         "onde": ("dataforge/desktop_cli.py", "dataforge/apk.py"),
          "o_que_e": "um APK que roda a linguagem no celular",
-         "aqui": "o que existe e o PWA: 'dataforge mobile pwa' gera o "
-                 "manifesto, o icone e o service worker de uma aplicacao "
-                 "Vitrine, e o Android a instala na tela inicial. Termux "
-                 "roda o interpretador de verdade, para quem o tem",
-         "porque": "empacotar o CPython num APK exigiria python-for-android "
-                   "ou Chaquopy, e as duas trazem uma cadeia de dependencias "
-                   "que a linguagem nao tem — o preco seria a unica promessa "
-                   "inegociavel do projeto"},
+         "aqui": "'dataforge mobile apk' monta, com o SDK do Android e sem "
+                 "Gradle, um APK assinado: uma WebView em tela cheia que "
+                 "abre o app Brasa publicado — o modelo das TWAs. E "
+                 "'dataforge mobile pwa' gera o PWA. Termux roda o "
+                 "interpretador de verdade, para quem o tem",
+         "porque": "o programa roda no SERVIDOR, e nao dentro do celular: "
+                   "levar o CPython ao APK exigiria python-for-android ou "
+                   "Chaquopy, e a cadeia de dependencias que a linguagem "
+                   "nao tem"},
         {"no": "Hardware e IoT", "estado": "existe",
          "onde": ("dataforge/stdlib/arcane_iot.py",
                   "dataforge/stdlib/iot_serial.py",

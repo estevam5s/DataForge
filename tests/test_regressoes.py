@@ -1123,14 +1123,17 @@ def test_tarball_publicado_traz_os_exemplos():
     import tarfile
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # O da versão ATUAL: o nome escrito à mão apontava o 1.1.0, que é um
+    # arquivo publicado e congelado — a trava conferia o passado.
+    from dataforge import __version__
     caminho = os.path.join(raiz, "site", "public", "dist",
-                           "dataforge-1.1.0.tar.gz")
+                           f"dataforge-{__version__}.tar.gz")
     if not os.path.isfile(caminho):
         pytest.skip("tarball ainda não foi gerado")
 
     with tarfile.open(caminho) as t:
         nomes = t.getnames()
-    assert any("/examples/" in n for n in nomes), "sem examples/"
+    assert any("/exercicios/62-programas-completos/" in n for n in nomes), "sem os programas completos"
     assert any("/exercicios/" in n for n in nomes), "sem exercicios/"
 
 
@@ -1913,7 +1916,7 @@ def _contagens_reais():
         "builtins": len(get_builtins()),
         "exercicios": len(glob.glob(os.path.join(raiz, "exercicios",
                                                  "*", "[0-9]*.df"))),
-        "exemplos": len(glob.glob(os.path.join(raiz, "examples", "*.df"))),
+        "exemplos": len(glob.glob(os.path.join(raiz, "exercicios", "62-programas-completos", "[0-9]*.df"))),
         "areas": len([
             d for d in glob.glob(os.path.join(raiz, "exercicios", "*"))
             if os.path.isdir(d) and os.path.basename(d)[:2].isdigit()
@@ -3215,7 +3218,7 @@ def test_nenhuma_ferramenta_estoura_traceback_em_arquivo_do_repositorio():
     import sys as _sys
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvos = [d for d in ("exercicios", "examples", "packages", "projetos",
+    alvos = [d for d in ("exercicios", "packages", "projetos",
                          "modelos")
              if os.path.isdir(os.path.join(raiz, d))]
     assert alvos
@@ -5537,7 +5540,7 @@ def test_um_contador_chamado_como_uma_embutida_termina_o_laco():
             count := count - 1  # cria um 'count' DO BLOCO
         # o de fora nunca sai de 5
 
-    `examples/04_loops.df` — do commit inicial — imprimia `5` até a
+    `exercicios/62-programas-completos/412_lacos.df` — do commit inicial — imprimia `5` até a
     máquina ser desligada. Havia um processo dele com **sete horas**
     nesta máquina.
 

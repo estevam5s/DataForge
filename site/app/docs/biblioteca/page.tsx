@@ -7,7 +7,7 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Biblioteca Arcane",
-  description: "91 módulos e 2375 símbolos, sem uma única dependência externa.",
+  description: "91 módulos e 2377 símbolos, sem uma única dependência externa.",
 };
 
 const blocos: Bloco[] = [
@@ -25,7 +25,7 @@ const blocos: Bloco[] = [
     "h2": "Os 91 módulos"
   },
   {
-    "p": "São **2375 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
+    "p": "São **2377 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
   },
   {
     "table": {
@@ -42,7 +42,7 @@ const blocos: Bloco[] = [
         ],
         [
           "[`Kiln`](/docs/kiln)",
-          "80",
+          "82",
           "Framework web: rotas, middleware, templates, sessão e arquivos estáticos."
         ],
         [
@@ -553,7 +553,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"Biblioteca Arcane"}
-      description={"91 módulos e 2375 símbolos, sem uma única dependência externa."}
+      description={"91 módulos e 2377 símbolos, sem uma única dependência externa."}
       href={"/docs/biblioteca"}
       headings={headings}
     >

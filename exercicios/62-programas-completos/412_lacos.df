@@ -1,0 +1,73 @@
+// Exercicio 412 — Laços
+//
+// Enunciado: conte com cycle from..to (com e sem step), percorra uma
+// lista, pare com halt, pule com skip, faça uma contagem regressiva com
+// persist e escreva o FizzBuzz, guardando os resultados para conferir.
+
+out "=== Contando de 1 a 5 ==="
+contados := []
+cycle i from 1 to 5:
+    contados.append(i)
+out contados
+
+out "=== Pares de 2 a 10 ==="
+pares := []
+cycle i from 2 to 10 step 2:
+    pares.append(i)
+out pares
+
+out "=== Percorrendo uma lista ==="
+cores := ["vermelho", "verde", "azul", "amarelo"]
+cycle cor in cores:
+    out "  cor: " + cor
+
+out "=== O primeiro número maior que 5 ==="
+numeros := [2, 4, 6, 8, 10]
+achado := void
+cycle n in numeros:
+    given n bigger 5:
+        achado := n
+        halt
+out $"  achado: {achado}"
+
+out "=== Só os ímpares (skip nos pares) ==="
+impares := []
+cycle i from 1 to 10:
+    given i % 2 is 0:
+        skip
+    impares.append(i)
+out impares
+
+out "=== Contagem regressiva ==="
+contagem := 5
+regressiva := []
+persist contagem bigger 0:
+    regressiva.append(contagem)
+    contagem := contagem - 1
+out regressiva
+out "  Decolar!"
+
+out "=== Tabuada (3x3) ==="
+cycle i from 1 to 3:
+    cycle j from 1 to 3:
+        out "  " + i + " x " + j + " = " + (i * j)
+
+out "=== FizzBuzz (1 a 15) ==="
+fizzbuzz := []
+cycle i from 1 to 15:
+    given i % 15 is 0:
+        fizzbuzz.append("FizzBuzz")
+    orif i % 3 is 0:
+        fizzbuzz.append("Fizz")
+    orif i % 5 is 0:
+        fizzbuzz.append("Buzz")
+    otherwise:
+        fizzbuzz.append(str(i))
+out ", ".join(fizzbuzz)
+
+assert contados is [1, 2, 3, 4, 5]
+assert pares is [2, 4, 6, 8, 10]
+assert achado is 6
+assert impares is [1, 3, 5, 7, 9]
+assert regressiva is [5, 4, 3, 2, 1]
+assert fizzbuzz[14] is "FizzBuzz" and fizzbuzz[2] is "Fizz" and fizzbuzz[4] is "Buzz"

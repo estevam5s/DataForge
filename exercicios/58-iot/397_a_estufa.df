@@ -7,10 +7,10 @@
 
 adopt Arcane.IoT as IoT
 
-steady TEMPERATURA := 0        // A0 — TMP36
-steady SOLO := 1               // A1 — sensor resistivo
-steady AQUECEDOR := 7          // rele
-steady BOMBA := 8              // rele
+steady TEMPERATURA := 0  // A0 — TMP36
+steady SOLO := 1  // A1 — sensor resistivo
+steady AQUECEDOR := 7  // rele
+steady BOMBA := 8  // rele
 
 record Estado:
     graus: Float
@@ -44,14 +44,14 @@ out "== 1. frio e seco: os dois ligam =="
 
 placa := abrir("uno")
 defer:
-    placa.fechar()              // os dois reles desligam ao sair
+    placa.fechar()  // os dois reles desligam ao sair
 
 suavizar := IoT.media_movel(5)
-aquecedor := IoT.histerese(18, 21)      // liga abaixo de 18
-bomba := IoT.histerese(30, 45)          // liga abaixo de 30% de umidade
+aquecedor := IoT.histerese(18, 21)  // liga abaixo de 18
+bomba := IoT.histerese(30, 45)  // liga abaixo de 30% de umidade
 
-placa.simulador.definir_analogico(TEMPERATURA, 123)   // ~10 graus
-placa.simulador.definir_analogico(SOLO, 200)          // ~20%
+placa.simulador.definir_analogico(TEMPERATURA, 123)  // ~10 graus
+placa.simulador.definir_analogico(SOLO, 200)  // ~20%
 sleep(150)
 
 estado := ciclo(placa, suavizar, aquecedor, bomba)
@@ -62,10 +62,10 @@ out $"   {estado.graus} graus, solo {estado.umidade}% — aquecedor e bomba liga
 out ""
 out "== 2. aqueceu e molhou: os dois desligam =="
 
-placa.simulador.definir_analogico(TEMPERATURA, 400)   // ~72 graus
-placa.simulador.definir_analogico(SOLO, 700)          // ~68%
+placa.simulador.definir_analogico(TEMPERATURA, 400)  // ~72 graus
+placa.simulador.definir_analogico(SOLO, 700)  // ~68%
 sleep(150)
-cycle i from 1 to 5:                                   // a janela da media
+cycle i from 1 to 5:  // a janela da media
     estado := ciclo(placa, suavizar, aquecedor, bomba)
     sleep(20)
 assert estado.aquecendo is no and estado.regando is no
@@ -75,11 +75,11 @@ out $"   {estado.graus} graus, solo {estado.umidade}% — os dois desligados"
 out ""
 out "== 3. no MEIO da faixa, a histerese segura =="
 
-placa.simulador.definir_analogico(SOLO, 400)          // ~39%: entre 30 e 45
+placa.simulador.definir_analogico(SOLO, 400)  // ~39%: entre 30 e 45
 sleep(120)
 cycle i from 1 to 3:
     estado := ciclo(placa, suavizar, aquecedor, bomba)
-assert estado.regando is no                            // estava desligada
+assert estado.regando is no  // estava desligada
 out "   entre as duas soleiras, ela mantem o estado"
 
 out ""
@@ -111,7 +111,7 @@ action limitador(maximo_ms):
 pode := limitador(30000)
 assert pode(yes, 10000) is yes
 assert pode(yes, 10000) is yes
-assert pode(yes, 20000) is no           // passou do teto da hora
+assert pode(yes, 20000) is no  // passou do teto da hora
 out "   30 s por hora, e nem o sensor quebrado alaga a casa"
 
 out ""

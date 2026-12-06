@@ -1,0 +1,49 @@
+// Exercicio 445 — Coleções e tipos
+//
+// Enunciado: use as funções e os métodos de lista e de vault (pegar
+// partes, fatiar, girar, intercalar, escolher e omitir chaves, mesclar,
+// contar frequências) e os testes de tipo, conferindo cada resultado.
+
+nums := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+out $"primeiro {first(nums)}, último {last(nums)}, take 3 {take(nums, 3)}, drop 7 {drop(nums, 7)}"
+out "chunk(3): " + chunk(nums, 3)
+
+frutas := ["maçã", "banana", "caju", "manga", "pitanga"]
+out $"fatia(1, 3) {frutas.slice(1, 3)}, tem caju: {frutas.contains("caju")}, índice de manga: {frutas.index_of("manga")}"
+out "invertida: " + frutas.reversed()
+out "juntas: " + frutas.join(", ")
+
+dados := [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
+out $"ordenados {sorted(dados)}, sem repetição {unique(dados)}"
+letras := ["a", "b", "c", "d", "e"]
+out $"girar 2: {rotate(letras, 2)}, girar -1: {rotate(letras, -1)}"
+out "intercalar: " + interleave([2, 4, 6], [1, 3, 5])
+
+pessoa := {"nome": "Ana", "idade": 30, "cidade": "Recife", "cargo": "Dev"}
+out $"chaves {keys(pessoa)}, tem e-mail: {pessoa.has("email")}"
+out "escolher: " + pick(pessoa, ["nome", "cidade"])
+out "omitir: " + omit(pessoa, ["idade", "cargo"])
+
+padrao := {"tema": "escuro", "idioma": "pt", "fonte": 14}
+escolhas := {"tema": "claro", "fonte": 16}
+mesclado := merge_dicts(padrao, escolhas)
+out "mesclado: " + mesclado
+
+votos := ["azul", "verde", "azul", "vermelho", "verde", "azul"]
+out "frequência: " + frequencies(votos)
+
+out $"is_string: {is_string("olá")}, is_integer: {is_integer(42)}, is_float: {is_float(3.14)}"
+out $"is_list: {is_list([1])}, is_dict: {is_dict({"a": 1})}, is_void: {is_void(void)}"
+out $"vazios: {is_empty("")} {is_empty([])} {is_empty({"a": 1})}"
+out $"coalesce: {coalesce(void, void, 42)}, padrão: {default_val(void, "reserva")}"
+
+assert take(nums, 3) is [1, 2, 3] and drop(nums, 7) is [8, 9, 10]
+assert chunk(nums, 3)[-1] is [10]
+assert frutas.slice(1, 3) is ["banana", "caju"] and frutas.index_of("manga") is 3
+assert unique(dados) is [3, 1, 4, 5, 9, 2, 6]
+assert rotate(letras, 2) is ["c", "d", "e", "a", "b"]
+assert interleave([2, 4, 6], [1, 3, 5]) is [2, 1, 4, 3, 6, 5]
+assert omit(pessoa, ["idade", "cargo"]) is {"nome": "Ana", "cidade": "Recife"}
+assert mesclado is {"tema": "claro", "idioma": "pt", "fonte": 16}
+assert frequencies(votos)["azul"] is 3
+assert coalesce(void, void, 42) is 42 and default_val("x", "y") is "x"

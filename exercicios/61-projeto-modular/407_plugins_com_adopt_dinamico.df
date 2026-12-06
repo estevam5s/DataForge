@@ -4,7 +4,7 @@
 // Cada formato e um arquivo em plugins/, carregado pelo nome — e um
 // formato inexistente vira erro tratado, nao um travamento.
 
-linhas := [{"nome": "caderno", "total": 25}, {"nome": "caneta", "total": 12}]
+linhas := [{"nome":"caderno", "total":25}, {"nome":"caneta", "total":12}]
 
 action relatorio(formato):
     plugin := adopt($"./plugins/{formato}")

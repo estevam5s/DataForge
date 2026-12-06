@@ -34,8 +34,8 @@ handle Error as e:
 out ""
 out "== 3. a tensao depende da PLACA =="
 
-assert IoT.tensao(1023) is 5.0                      // UNO: 10 bits, 5 V
-assert round(IoT.tensao(4095, 3.3, 12), 2) is 3.3   // ESP32: 12 bits
+assert IoT.tensao(1023) is 5.0  // UNO: 10 bits, 5 V
+assert round(IoT.tensao(4095, 3.3, 12), 2) is 3.3  // ESP32: 12 bits
 assert round(IoT.tensao(2048, 3.3, 12), 2) is 1.65
 out "   a mesma leitura em duas placas e duas tensoes"
 

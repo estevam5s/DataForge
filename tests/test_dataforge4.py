@@ -1172,7 +1172,7 @@ def test_o_corpo_do_blueprint_roda_mesmo_sem_parametros():
     para o corpo do construtor.
 
     A linha existia, estava certa, e não fazia nada — sem erro e sem
-    aviso. `examples/30_showcase_all_features.df` tem uma dessas e
+    aviso. `exercicios/62-programas-completos/439_vitrine_de_recursos.df` tem uma dessas e
     passa porque a filha sobrescreve o campo.
 
     E a forma DEPENDIA do formato do cabeçalho: com parâmetros era

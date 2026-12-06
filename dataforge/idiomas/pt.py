@@ -33,6 +33,12 @@ INTEIRAS = (
      "'{n}' foi lido antes de receber valor."),
 
     # ── Colecoes ──
+    (r"Key (?P<k>[^\x22].*) is not in this vault\.",
+     "A chave {k} não está neste vault."),
+    (r"asked for an? (?P<a>\w+), and the vault has this value as an? (?P<b>\w+): (?P<v>.+)",
+     "a chave pedida é do tipo {a}, e o vault tem esse valor como {b}: {v}"),
+    (r"read it with vault\[(?P<v>.+)\], or convert the key where the vault is filled",
+     "leia com vault[{v}], ou converta a chave onde o vault é preenchido"),
     (r"Key \"(?P<k>.*)\" is not in this vault\.",
      'A chave "{k}" não está neste vault.'),
     (r"Index (?P<i>-?\d+) is out of range for a cluster of (?P<n>\d+) items?\.",
@@ -399,6 +405,16 @@ INTEIRAS = (
      'Texto de várias linhas sem fechamento: faltam as três aspas finais'),
     ('Unterminated\\ string\\ literal',
      'Texto sem fechamento: falta a aspa final'),
+    ("Blueprint\\ '(?P<g1>.+?)'\\ mixes\\ names\\ that\\ look\\ like\\ parents\\ and\\ names\\ that\\ look\\ like\\ parameters\\ in\\ '\\(…\\)'\\.\\ Write\\ parameters\\ in\\ lowercase\\ and\\ inherit\\ with\\ 'extends'/'with',\\ as\\ in\\ 'blueprint\\ (?P<g2>.+?)\\(x,\\ y\\)\\ extends\\ Mae\\ with\\ Trait:'\\.",
+     "O blueprint '{g1}' mistura, entre '(…)', nomes que parecem mães e nomes que parecem parâmetros. Escreva os parâmetros em minúsculas e herde com 'extends'/'with', como em 'blueprint {g2}(x, y) extends Mae with Trait:'."),
+    ("Each line of 'parallel processos:' must be a call of an action: 'name := action\\(args\\)' or 'action\\(args\\)'\\.",
+     "Cada linha de 'parallel processos:' precisa ser a chamada de uma ação: 'nome := acao(args)' ou 'acao(args)'."),
+    ("what crosses into the other process is the action's declaration and its arguments; a loose statement has no declaration to send",
+     'o que atravessa para o outro processo é a declaração da ação e os argumentos; uma instrução solta não tem declaração para enviar'),
+    ('move the work into an action declared at the top of the file, and call it here',
+     'leve o trabalho para uma ação declarada no topo do arquivo, e chame-a aqui'),
+    ("this happened inside another process \\(map_processos, a process pool or 'parallel processos'\\)",
+     "isto aconteceu em outro processo (map_processos, um pool de processos ou 'parallel processos')"),
     (r"Expected (?P<q>.+) after (?P<onde>.+)",
      "Era esperado {q} depois de {onde}"),
     (r"Expected (?P<q>.+)",
@@ -744,4 +760,13 @@ PEDACOS = (
     # com regra ('where'); o começo da frase tem pedaço próprio.
     (r" declared as (?P<d>\S+) but (?P<v>.+?) breaks its rule: (?P<r>.+)$",
      " tem o tipo {d}, e {v} quebra a regra dele: {r}"),
+    # a explicação de um 'assert' que falhou: o valor de cada lado
+    (r"^Assertion failed$", "A asserção falhou"),
+    (r"\bleft side: ", "lado esquerdo: "),
+    (r"\bright side: ", "lado direito:  "),
+    # "… em an instance of 'Conta'": o tipo do receptor, quando é objeto
+    (r"\ban instance of '(?P<n>[^']+)'", "uma instância de '{n}'"),
+    (r"^'(?P<m>[^']+)' is a field holding a value of type (?P<t>\w+), not an action$",
+     "'{m}' é um campo que guarda um valor do tipo {t}, e não uma ação"),
+    (r"^read it without parentheses: (?P<m>\S+)$", "leia sem parênteses: {m}"),
 )

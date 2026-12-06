@@ -305,6 +305,73 @@ class _ServidorKiln(ThreadingHTTPServer):
         self.server_name = host
         self.server_port = porta
 
+    #: O App, para a conexão HTTP/2 (o handler HTTP/1.1 o leva na classe).
+    app = None
+    #: O contexto TLS, quando o servidor fala HTTPS.
+    contexto_tls = None
+
+    def finish_request(self, request, client_address):
+        """Cada conexão, na thread DELA: o aperto de mão do TLS e a escolha
+        do protocolo acontecem aqui, e não na thread que aceita conexões.
+
+        Feito no 'accept', um cliente lento no aperto de mão travaria a
+        porta para todos os outros.
+        """
+        if self.contexto_tls is not None:
+            import ssl
+            try:
+                request.settimeout(10)
+                request.do_handshake()
+                request.settimeout(None)
+            except (ssl.SSLError, OSError):
+                # Um 'http://' numa porta HTTPS, ou um cliente que desistiu:
+                # não é erro do servidor, e não pode derrubar nada.
+                try:
+                    request.close()
+                except OSError:
+                    pass
+                return
+            if request.selected_alpn_protocol() == "h2":
+                from .kiln_http2 import atender
+                atender(self.app, request, client_address)
+                return
+        elif self._fala_h2c(request):
+            from .kiln_http2 import atender
+            atender(self.app, request, client_address)
+            return
+        super().finish_request(request, client_address)
+
+    @staticmethod
+    def _fala_h2c(request):
+        """HTTP/2 sem TLS, com conhecimento prévio: o prefácio vem antes de
+        tudo. Espia sem consumir — se não for, o HTTP/1.1 lê do começo."""
+        import socket as _socket
+        from .kiln_http2 import PREFACIO
+        try:
+            request.settimeout(10)
+            visto = request.recv(len(PREFACIO), _socket.MSG_PEEK)
+            request.settimeout(None)
+        except OSError:
+            return False
+        return visto == PREFACIO[:len(visto)] and len(visto) >= 3 and visto.startswith(b"PRI")
+
+
+def _montar_servidor(app, host, porta):
+    """O servidor, com TLS quando o app pediu ('Kiln.https')."""
+    handler = type("KilnHandler", (_Handler,), {"app": app})
+    servidor = _ServidorKiln((host, int(porta)), handler)
+    servidor.daemon_threads = True
+    servidor.app = app
+    tls = app.config.get("tls")
+    if tls:
+        from .kiln_https import contexto
+        ctx = contexto(tls["certificado"], tls["chave"])
+        servidor.socket = ctx.wrap_socket(servidor.socket, server_side=True,
+                                          do_handshake_on_connect=False)
+        servidor.contexto_tls = ctx
+    app.servidor = servidor
+    return servidor
+
 
 class _Handler(BaseHTTPRequestHandler):
     """Ponte entre o http.server e o App."""
@@ -346,26 +413,7 @@ class _Handler(BaseHTTPRequestHandler):
         cabecalhos = {k.lower(): v for k, v in self.headers.items()}
         req = Requisicao(metodo, self.path, cabecalhos, bruto,
                          self.client_address[0])
-        _ligar_sessao(app, req)
-
-        try:
-            resp = _processar(app, req)
-        except Exception as erro:
-            app._contador["erros"] += 1
-            resp = _resposta_de_erro(app, req, erro)
-
-        for depois in app.depois:
-            try:
-                trocada = depois(req, resp)
-                if isinstance(trocada, dict) and trocada.get("__kiln__"):
-                    resp = trocada
-            except Exception as falha:                     # noqa: BLE001
-                # nao derruba a resposta — mas nao some mais
-                _avisar_falha(req, "o 'after'", falha)
-
-        resp["headers"].setdefault(
-            "X-Response-Time",
-            f"{(time.perf_counter() - inicio) * 1000:.1f}ms")
+        resp = executar_pedido(app, req, inicio)
 
         if resp.get("__fluxo__") is not None:
             self._enviar_fluxo(resp)
@@ -477,6 +525,37 @@ class _Handler(BaseHTTPRequestHandler):
 for _metodo in METODOS:
     setattr(_Handler, f"do_{_metodo}",
             lambda self, _m=_metodo: self._atender(_m))
+
+
+def executar_pedido(app, req, inicio=None):
+    """Um pedido, do começo ao fim: sessão, rota, erro, 'after'.
+
+    É a parte que não depende do PROTOCOLO. O HTTP/1.1 (o '_Handler') e o
+    HTTP/2 ('kiln_http2') chamam esta mesma função: duas cópias
+    divergiriam no primeiro middleware novo, e a mesma rota responderia
+    diferente conforme o navegador escolhesse o protocolo.
+    """
+    inicio = time.perf_counter() if inicio is None else inicio
+    _ligar_sessao(app, req)
+    try:
+        resp = _processar(app, req)
+    except Exception as erro:
+        app._contador["erros"] += 1
+        resp = _resposta_de_erro(app, req, erro)
+
+    for depois in app.depois:
+        try:
+            trocada = depois(req, resp)
+            if isinstance(trocada, dict) and trocada.get("__kiln__"):
+                resp = trocada
+        except Exception as falha:                     # noqa: BLE001
+            # nao derruba a resposta — mas nao some mais
+            _avisar_falha(req, "o 'after'", falha)
+
+    resp["headers"].setdefault(
+        "X-Response-Time",
+        f"{(time.perf_counter() - inicio) * 1000:.1f}ms")
+    return resp
 
 
 def _processar(app, req):
@@ -1723,14 +1802,12 @@ class ArcaneKiln:
         for prefixo, filho in app.config.pop("__grupos__", []):
             app.montar(prefixo, filho)
 
-        handler = type("KilnHandler", (_Handler,), {"app": app})
-        servidor = _ServidorKiln((host, int(porta)), handler)
-        servidor.daemon_threads = True
-        app.servidor = servidor
+        servidor = _montar_servidor(app, host, porta)
 
         if not silencioso:
+            esquema = "https" if servidor.contexto_tls else "http"
             print(f"\n  \033[1;33m▲ Kiln\033[0m  {app.nome}")
-            print(f"  \033[2mno ar em\033[0m  http://{host}:{int(porta)}")
+            print(f"  \033[2mno ar em\033[0m  {esquema}://{host}:{int(porta)}")
             print(f"  \033[2m{len(app.rotas)} rota(s) · Ctrl-C para parar\033[0m\n")
         try:
             servidor.serve_forever()
@@ -1747,12 +1824,21 @@ class ArcaneKiln:
         (util com porta 0, que deixa o SO escolher)."""
         for prefixo, filho in app.config.pop("__grupos__", []):
             app.montar(prefixo, filho)
-        handler = type("KilnHandler", (_Handler,), {"app": app})
-        servidor = _ServidorKiln((host, int(porta)), handler)
-        servidor.daemon_threads = True
-        app.servidor = servidor
+        servidor = _montar_servidor(app, host, porta)
         threading.Thread(target=servidor.serve_forever, daemon=True).start()
         return servidor.server_address[1]
+
+    @staticmethod
+    def _https(app, certificado, chave):
+        """Liga o HTTPS (e com ele o HTTP/2, combinado pelo ALPN)."""
+        from .kiln_https import ligar
+        return ligar(app, certificado, chave)
+
+    @staticmethod
+    def _certificado_local(pasta="certs", nome="localhost", dias=365):
+        """Um certificado autoassinado para desenvolvimento (usa o openssl)."""
+        from .kiln_https import certificado_local
+        return certificado_local(pasta, nome, dias)
 
     @staticmethod
     def _stop(app):
@@ -1918,6 +2004,9 @@ class ArcaneKiln:
 
             "listen": cls._listen,
             "serve": cls._serve,
+            # ── HTTPS e HTTP/2 ──
+            "https": cls._https,
+            "certificado_local": cls._certificado_local,
             "stop": cls._stop,
             "stats": cls._stats,
             "test": cls._test,

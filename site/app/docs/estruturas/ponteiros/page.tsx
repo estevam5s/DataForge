@@ -84,7 +84,7 @@ Valor.escrever(caixa, {"flutuante": 1.0})
 out Valor.ler(caixa)["inteiro"]     // 1065353216 — o IEEE 754 de 1.0`, lang: 'df' },
   {"p": "Todos os campos no mesmo deslocamento zero, e o tamanho é o do maior. Escrever um e ler outro devolve a reinterpretação dos bytes — que é o ponto de uma união, e também o que a torna perigosa quando o tipo escrito não é registrado em algum lugar."},
   {"h2": "O exemplo completo"},
-  {"p": "`examples/estrutura_binaria.df` monta um arquivo com cabeçalho e três registros, percorre com janelas, escreve por ponteiro e demonstra as cinco recusas — com `assert` em cada afirmação."},
+  {"p": "`exercicios/62-programas-completos/454_estrutura_binaria.df` monta um arquivo com cabeçalho e três registros, percorre com janelas, escreve por ponteiro e demonstra as cinco recusas — com `assert` em cada afirmação."},
 ];
 
 const headings = [{ id: 'andar-por-elemento-e-nao-por-byte', text: "Andar por elemento, e não por byte", level: 2 as const }, { id: 'o-cast', text: "O cast", level: 2 as const }, { id: 'as-duas-formas-de-nao-valer-nada', text: "As duas formas de não valer nada", level: 2 as const }, { id: 'o-ponteiro-segura-o-bloco-e-isso-e-uma-decisao', text: "O ponteiro segura o bloco — e isso é uma decisão", level: 2 as const }, { id: 'uniao', text: "União", level: 2 as const }, { id: 'o-exemplo-completo', text: "O exemplo completo", level: 2 as const }];

@@ -97,8 +97,8 @@ placa := IoT.conectar_simulada("uno")
 
 out "== 1. o modo nao basta =="
 
-placa.modo(14, "analogico")                 // o A0 e o pino 14
-placa.simulador.definir_analogico(0, 900)   // o sensor "vale" 900
+placa.modo(14, "analogico")  // o A0 e o pino 14
+placa.simulador.definir_analogico(0, 900)  // o sensor "vale" 900
 sleep(120)
 assert placa.analogico(0) is 0
 out "   modo declarado, sensor em 900, leitura 0 — e nada acusa"
@@ -199,8 +199,8 @@ handle Error as e:
 out ""
 out "== 3. a tensao depende da PLACA =="
 
-assert IoT.tensao(1023) is 5.0                      // UNO: 10 bits, 5 V
-assert round(IoT.tensao(4095, 3.3, 12), 2) is 3.3   // ESP32: 12 bits
+assert IoT.tensao(1023) is 5.0  // UNO: 10 bits, 5 V
+assert round(IoT.tensao(4095, 3.3, 12), 2) is 3.3  // ESP32: 12 bits
 assert round(IoT.tensao(2048, 3.3, 12), 2) is 1.65
 out "   a mesma leitura em duas placas e duas tensoes"
 
@@ -260,7 +260,7 @@ media := IoT.media_movel(3)
 assert media(10) is 10
 assert media(20) is 15
 assert media(30) is 20
-assert media(40) is 30              // o 10 saiu da janela
+assert media(40) is 30  // o 10 saiu da janela
 out "   janela de 3: a quarta leitura empurra a primeira para fora"
 
 out ""
@@ -297,9 +297,9 @@ out ""
 out "== 4. ela SEGURA o estado no meio =="
 
 termostato := IoT.histerese(30, 28)
-assert termostato(29) is no         // subindo, ainda nao
+assert termostato(29) is no  // subindo, ainda nao
 assert termostato(31) is yes
-assert termostato(29) is yes        // no meio, segura
+assert termostato(29) is yes  // no meio, segura
 assert termostato(27) is no
 out "   liga em 30, so desliga em 28"
 
@@ -374,7 +374,7 @@ out "== 3. e so alguns pinos fazem PWM =="
 
 // Num UNO: 3, 5, 6, 9, 10 e 11. E quem diz isso e a PLACA.
 assert "pwm" in placa.capacidades(9)
-assert not ("pwm" in placa.capacidades(13))
+assert not("pwm" in placa.capacidades(13))
 
 monitor:
     placa.modo(13, "pwm")
@@ -434,7 +434,7 @@ out ""
 out "== 2. o PWM nao esta em todo pino =="
 
 assert 11 in m["uno"]["pwm"]
-assert not (4 in m["uno"]["pwm"])
+assert not(4 in m["uno"]["pwm"])
 out $"   numa UNO: {m['uno']['pwm']}"
 
 out ""
@@ -443,7 +443,7 @@ out "== 3. e a PLACA confirma, pelo protocolo =="
 uno := IoT.conectar_simulada("uno")
 assert "pwm" in uno.capacidades(9)
 assert "servo" in uno.capacidades(9)
-assert not ("pwm" in uno.capacidades(13))
+assert not("pwm" in uno.capacidades(13))
 assert "saida" in uno.capacidades(13)
 
 // Um pino que nao existe e outro erro, com outra mensagem.
@@ -459,13 +459,13 @@ out "== 4. uma Mega tem mais, e o Firmata os ve =="
 
 mega := IoT.conectar_simulada("mega")
 assert mega.info()["pinos"] is 70
-mega.modo(53, "saida")                  // um pino que a UNO nao tem
+mega.modo(53, "saida")  // um pino que a UNO nao tem
 mega.escrever(53, yes)
 assert mega.simulador.pino(53) is 1
 out "   o pino 53 respondeu"
 
 monitor:
-    uno.modo(53, "saida")               // e na UNO, nao
+    uno.modo(53, "saida")  // e na UNO, nao
     assert no
 handle Error as e:
     out $"   na UNO: {e.message}"
@@ -502,8 +502,8 @@ placa.i2c_configurar()
 out "== 1. ler um registro =="
 
 // O MPU6050 em 0x68, registro 0x3B: seis bytes de aceleracao.
-placa.simulador.definir_i2c(0x68, 0x3B, [0, 100, 255, 200, 1, 44])
-dados := placa.i2c_ler(0x68, 0x3B, 6, 2)
+placa.simulador.definir_i2c(104, 59, [0, 100, 255, 200, 1, 44])
+dados := placa.i2c_ler(104, 59, 6, 2)
 assert len(dados) is 6
 assert dados is [0, 100, 255, 200, 1, 44]
 
@@ -518,7 +518,7 @@ out "== 2. silencio devolve void, e NAO levanta =="
 // Endereco errado, fio solto ou sensor sem alimentacao dao o mesmo
 // resultado: nada. Levantar aqui obrigaria um 'monitor' em volta de
 // cada leitura de um laco que roda mil vezes.
-resposta := placa.i2c_ler(0x77, 0xD0, 1, 0.3)
+resposta := placa.i2c_ler(119, 208, 1, 0.3)
 assert resposta is void
 out "   ninguem em 0x77 — e o programa decide o que fazer"
 
@@ -530,17 +530,17 @@ out "== 3. escrever num registro =="
 
 // Quase todo sensor nasce em modo de repouso: acordar e a primeira
 // escrita de qualquer driver.
-assert placa.i2c_escrever(0x68, [0x6B, 0x00]) is 2
+assert placa.i2c_escrever(104, [107, 0]) is 2
 out "   dois bytes: o registro e o valor"
 
 out ""
 out "== 4. dois dispositivos no MESMO par de fios =="
 
-placa.simulador.definir_i2c(0x76, 0xF7, [80, 0, 0])     // BMP280
-placa.simulador.definir_i2c(0x68, 0x75, [104])          // WHO_AM_I
+placa.simulador.definir_i2c(118, 247, [80, 0, 0])  // BMP280
+placa.simulador.definir_i2c(104, 117, [104])  // WHO_AM_I
 
-assert placa.i2c_ler(0x76, 0xF7, 3, 2) is [80, 0, 0]
-assert placa.i2c_ler(0x68, 0x75, 1, 2) is [104]
+assert placa.i2c_ler(118, 247, 3, 2) is [80, 0, 0]
+assert placa.i2c_ler(104, 117, 1, 2) is [104]
 out "   o endereco e o que os separa"
 
 out ""
@@ -548,7 +548,7 @@ out "== 5. o endereco da folha de dados as vezes vem DESLOCADO =="
 
 // 0xD0 e 0x68 escrito com o bit de leitura/escrita junto. Se o
 // sensor nao responde em nenhum endereco, tente a metade.
-assert 0xD0 ~/ 2 is 0x68
+assert 208 ~/ 2 is 104
 out "   0xD0 / 2 = 0x68"
 
 placa.fechar()
@@ -601,7 +601,7 @@ out "== 3. por que isso quebra =="
 // devolve a metade baixa, e o defeito fica escondido ate a primeira
 // mensagem em portugues.
 bytes_de_c := len("ç")
-assert bytes_de_c is 1               // um caractere...
+assert bytes_de_c is 1  // um caractere...
 out "   um caractere, dois bytes no fio, quatro no Firmata"
 
 out ""
@@ -656,7 +656,7 @@ cycle nome in keys(modelos):
     codigo := IoT.sketch(nome)
     assert "void setup()" in codigo
     assert "void loop()" in codigo
-    assert not ("{led}" in codigo)      // nada por substituir
+    assert not("{led}" in codigo)  // nada por substituir
 out "   setup, loop, e nenhum marcador esquecido"
 
 out ""
@@ -732,10 +732,10 @@ out "exercicio 396 ok"`, lang: 'df', title: `exercicios/58-iot/396_sketch_gerado
 
 adopt Arcane.IoT as IoT
 
-steady TEMPERATURA := 0        // A0 — TMP36
-steady SOLO := 1               // A1 — sensor resistivo
-steady AQUECEDOR := 7          // rele
-steady BOMBA := 8              // rele
+steady TEMPERATURA := 0  // A0 — TMP36
+steady SOLO := 1  // A1 — sensor resistivo
+steady AQUECEDOR := 7  // rele
+steady BOMBA := 8  // rele
 
 record Estado:
     graus: Float
@@ -769,14 +769,14 @@ out "== 1. frio e seco: os dois ligam =="
 
 placa := abrir("uno")
 defer:
-    placa.fechar()              // os dois reles desligam ao sair
+    placa.fechar()  // os dois reles desligam ao sair
 
 suavizar := IoT.media_movel(5)
-aquecedor := IoT.histerese(18, 21)      // liga abaixo de 18
-bomba := IoT.histerese(30, 45)          // liga abaixo de 30% de umidade
+aquecedor := IoT.histerese(18, 21)  // liga abaixo de 18
+bomba := IoT.histerese(30, 45)  // liga abaixo de 30% de umidade
 
-placa.simulador.definir_analogico(TEMPERATURA, 123)   // ~10 graus
-placa.simulador.definir_analogico(SOLO, 200)          // ~20%
+placa.simulador.definir_analogico(TEMPERATURA, 123)  // ~10 graus
+placa.simulador.definir_analogico(SOLO, 200)  // ~20%
 sleep(150)
 
 estado := ciclo(placa, suavizar, aquecedor, bomba)
@@ -787,10 +787,10 @@ out $"   {estado.graus} graus, solo {estado.umidade}% — aquecedor e bomba liga
 out ""
 out "== 2. aqueceu e molhou: os dois desligam =="
 
-placa.simulador.definir_analogico(TEMPERATURA, 400)   // ~72 graus
-placa.simulador.definir_analogico(SOLO, 700)          // ~68%
+placa.simulador.definir_analogico(TEMPERATURA, 400)  // ~72 graus
+placa.simulador.definir_analogico(SOLO, 700)  // ~68%
 sleep(150)
-cycle i from 1 to 5:                                   // a janela da media
+cycle i from 1 to 5:  // a janela da media
     estado := ciclo(placa, suavizar, aquecedor, bomba)
     sleep(20)
 assert estado.aquecendo is no and estado.regando is no
@@ -800,11 +800,11 @@ out $"   {estado.graus} graus, solo {estado.umidade}% — os dois desligados"
 out ""
 out "== 3. no MEIO da faixa, a histerese segura =="
 
-placa.simulador.definir_analogico(SOLO, 400)          // ~39%: entre 30 e 45
+placa.simulador.definir_analogico(SOLO, 400)  // ~39%: entre 30 e 45
 sleep(120)
 cycle i from 1 to 3:
     estado := ciclo(placa, suavizar, aquecedor, bomba)
-assert estado.regando is no                            // estava desligada
+assert estado.regando is no  // estava desligada
 out "   entre as duas soleiras, ela mantem o estado"
 
 out ""
@@ -836,7 +836,7 @@ action limitador(maximo_ms):
 pode := limitador(30000)
 assert pode(yes, 10000) is yes
 assert pode(yes, 10000) is yes
-assert pode(yes, 20000) is no           // passou do teto da hora
+assert pode(yes, 20000) is no  // passou do teto da hora
 out "   30 s por hora, e nem o sensor quebrado alaga a casa"
 
 out ""

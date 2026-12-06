@@ -198,13 +198,13 @@ def contar_o_repositorio():
                         re.findall(r"^def test_", f.read(), re.M))
 
     arquivos_df = 0
-    for dentro in ("exercicios", "examples", "projetos", "packages",
+    for dentro in ("exercicios", "projetos", "packages",
                    "dataforge", "doc"):
         arquivos_df += contar(r".*\.df", dentro)
 
     return {
         "testes": funcoes_de_teste,
-        "exemplos": contar(r".*\.df", "examples"),
+        "exemplos": contar(r"\d.*\.df", "exercicios/62-programas-completos"),
         "arquivosDf": arquivos_df,
     }
 

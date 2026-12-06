@@ -289,6 +289,27 @@ variáveis, de membros e de módulos, e salta para a definição de uma ação
 mesmo em outro arquivo. Como é o mesmo analisador, o que o editor diz e o
 que o `check` diz nunca divergem.
 
+## Entregar um programa: `dataforge empacotar`
+
+Para entregar um programa a quem não instalou o DataForge, o comando
+`dataforge empacotar` monta **um único arquivo** com o interpretador, o
+programa e a pasta dele (os módulos vizinhos, os pacotes instalados, os
+arquivos de dados):
+
+```text
+$ dataforge empacotar src/main.df
+✓ main.pyz  (1735 KB, 3 arquivo(s) do programa)
+  rode com: python3 main.pyz   (ou ./main.pyz no macOS e no Linux)
+  ficaram de fora, por parecerem segredo: .env
+```
+
+O arquivo é um *zipapp*, um formato que o próprio Python sabe executar:
+basta ter um Python 3.10 ou mais novo no destino. Os argumentos depois do
+nome chegam ao programa por `OS.argv()`. Arquivos com cara de segredo
+(`.env`, chaves `.pem` e `.key`) ficam de fora, e o comando diz quais.
+Para um executável que dispensa até o Python, há `dataforge desktop
+empacotar --terminal`, que usa o PyInstaller.
+
 ## Um fluxo de trabalho
 
 Combinando as ferramentas, um fluxo que funciona bem para qualquer

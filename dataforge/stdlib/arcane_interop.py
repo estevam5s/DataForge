@@ -11,7 +11,7 @@ import os
 import shutil
 import sys
 
-from .. import ponte_js, ponte_nativa
+from .. import ponte_java, ponte_js, ponte_nativa
 from ..errors import RuntimeError_
 
 
@@ -30,6 +30,7 @@ def linguagens():
         "go": nativos["go"],
         "c": nativos["c"],
         "cpp": nativos["cpp"],
+        "java": (ponte_java.jdk() or (None,))[0],
     }
 
 
@@ -58,9 +59,11 @@ def carregar(caminho):
         return ponte_js.importar(alvo, os.path.dirname(alvo))
     if ponte_nativa.e_arquivo_nativo(alvo):
         return ponte_nativa.importar(alvo)
+    if ponte_java.e_arquivo_java(alvo):
+        return ponte_java.importar(alvo)
     raise RuntimeError_(
         f"'{caminho}' não é de uma linguagem que a ponte conhece",
-        dica="extensões: .js .mjs .cjs .ts .mts .rs .go .c .cpp .cc",
+        dica="extensões: .js .mjs .cjs .ts .mts .rs .go .c .cpp .cc .java",
         doc="tecnicas/interoperabilidade")
 
 
@@ -77,6 +80,7 @@ class ArcaneInterop:
             "extensoes": lambda: {
                 "javascript": list(ponte_js.EXTENSOES),
                 "nativo": sorted(ponte_nativa.EXTENSOES),
+                "java": list(ponte_java.EXTENSOES),
             },
         }
 

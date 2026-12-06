@@ -1,0 +1,19 @@
+// Módulo auxiliar do exercício 448: funções de texto e de validação.
+// (Arquivos que começam com letra são módulos: o run_all não os executa.)
+
+action e_palindromo(texto):
+    limpo := lower(texto).replace(" ", "")
+    yield limpo is reverse_str(limpo)
+
+action encurtar(texto, maximo):
+    given len(texto) bigger maximo:
+        yield texto[:maximo] + "..."
+    yield texto
+
+action e_email(texto):
+    yield "@" in texto and "." in texto.split("@")[-1]
+
+action no_intervalo(n, baixo, alto):
+    yield n bigger_eq baixo and n smaller_eq alto
+
+relay e_palindromo, encurtar, e_email, no_intervalo

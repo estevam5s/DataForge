@@ -183,7 +183,7 @@ class Environment:
                     # 'persist' nao achava o nome ao subir, criava um
                     # 'count' local do bloco, e o de fora ficava em 5
                     # PARA SEMPRE. O laco nunca terminava, sem nenhum
-                    # erro: 'examples/04_loops.df' imprimia '5' ate a
+                    # erro: 'exercicios/62-programas-completos/412_lacos.df' imprimia '5' ate a
                     # maquina ser desligada.
                     #
                     # Sao 228 nomes, e 'count', 'sum', 'min', 'max',

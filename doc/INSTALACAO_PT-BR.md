@@ -45,10 +45,10 @@ python -m dataforge version
 ### Executar Programas DataForge
 ```bash
 # Executar arquivo .df
-dataforge run examples/01_hello.df
+dataforge run exercicios/62-programas-completos/409_ola_mundo.df
 
 # Ou usando módulo Python
-python -m dataforge run examples/01_hello.df
+python -m dataforge run exercicios/62-programas-completos/409_ola_mundo.df
 ```
 
 ### REPL Interativo
@@ -230,7 +230,7 @@ dataforge version
 
 ## 📖 Próximos Passos
 
-1. **Explore os Exemplos**: `cd examples/` e execute os arquivos `.df`
+1. **Explore os Exemplos**: `cd exercicios/62-programas-completos/` e execute os arquivos `.df`
 2. **Leia a Documentação**: [README.md](README.md) completo
 3. **Pratique no REPL**: `dataforge repl` para experimentar
 4. **Crie Projetos**: Comece com programas simples

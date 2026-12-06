@@ -103,7 +103,7 @@ def medir():
         "testes": dados["contagem"]["testes"],
         "exercicios": exercicios,
         "modulos_de_exercicio": len(dados["exercicios"]),
-        "exemplos": len(glob.glob(os.path.join(RAIZ, "examples", "*.df"))),
+        "exemplos": len(glob.glob(os.path.join(RAIZ, "exercicios", "62-programas-completos", "[0-9]*.df"))),
         "arquivos_df": dados["contagem"]["arquivosDf"],
         "paginas": len(glob.glob(os.path.join(RAIZ, "site", "app", "docs",
                                               "**", "page.tsx"), recursive=True)),
@@ -118,7 +118,7 @@ def medir():
 
 def conferido():
     """Quantos arquivos o `check` cobre, e o que ele diz sobre eles."""
-    pastas = ["examples", "exercicios", "projetos", "packages", "trilha"]
+    pastas = ["exercicios", "projetos", "packages", "trilha"]
     # Sem 'forge_modules/', pelo mesmo motivo de 'gerar_doc_stdlib': o
     # 'check' não entra nos pacotes instalados, e o número mudaria conforme
     # a máquina de quem gerou.
@@ -896,7 +896,7 @@ def gerar():
          "<code>assert</code> errado", "verde"],
         ["<code>dataforge check</code> × 5 pastas",
          f"{cobertura['arquivos']} arquivos: 0 erros", "verde"],
-        ["<code>examples/*.df</code>",
+        ["<code>exercicios/62-programas-completos/</code>",
          f"{n['exemplos']} programas maiores executados", "verde"],
         ["<code>npm run build</code>",
          f"{n['paginas']} páginas de doc geradas e compiladas", "verde"],

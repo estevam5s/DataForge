@@ -18,5 +18,5 @@ out $"bruto {bruto}, com imposto {total}"
 assert bruto is 37.0, "2 x 12,50 + 4 x 3,00"
 assert total bigger 40.6 and total smaller 40.8, "10% de imposto"
 assert Precos.IMPOSTO is 0.1
-assert not ("_arredondar" in Precos), "o interno ficou de fora da fachada"
+assert not("_arredondar" in Precos), "o interno ficou de fora da fachada"
 assert "total_com_imposto" in Precos, "o nome de fora e o da fachada"

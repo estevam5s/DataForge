@@ -266,6 +266,41 @@ Medido num computador de dez núcleos, oito blocos de cálculo levaram
 1,6 s em série, 1,65 s com threads (o GIL impediu qualquer ganho) e
 0,47 s com processos.
 
+### `parallel processos:`
+
+Quando o trabalho não é **a mesma ação sobre muitos itens**, mas
+algumas chamadas diferentes, cada uma pesada, há a forma que lembra o
+`parallel` comum. Com uma palavra a mais, cada linha do bloco roda num
+processo, e o bloco espera todas:
+
+```dataforge
+action soma_dos_quadrados(de, ate):
+    total := 0
+    cycle n from de to ate:
+        total += n * n
+    yield total
+
+action contar_multiplos(de, ate, divisor):
+    yield len([n cycle n in range(de, ate + 1) given n % divisor is 0])
+
+parallel processos:
+    quadrados := soma_dos_quadrados(1, 300000)
+    multiplos := contar_multiplos(1, 300000, 7)
+
+out quadrados
+out multiplos
+```
+
+Cada linha precisa ser a **chamada de uma ação** — `nome := acao(…)` ou
+só `acao(…)` —, porque o que atravessa para o outro processo é a
+declaração da ação e os argumentos. Uma linha qualquer, como um `out`, é
+recusada já na leitura do arquivo, com a explicação. Os argumentos são
+avaliados antes de qualquer processo começar, na ordem em que aparecem;
+os nomes passam a valer depois do bloco; e um erro numa das chamadas
+chega ao `handle` como no `parallel` comum, com os demais em
+`e.outros`. A palavra `processos` só tem esse sentido entre `parallel` e
+os dois-pontos: fora dali, continua um nome livre.
+
 ## Outras ferramentas
 
 `Arcane.Concurrent` traz também:

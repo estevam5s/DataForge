@@ -330,7 +330,7 @@ def test_analisa_os_exemplos_sem_estourar():
     import glob
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for caminho in glob.glob(os.path.join(raiz, "examples", "*.df")):
+    for caminho in glob.glob(os.path.join(raiz, "exercicios", "62-programas-completos", "*.df")):
         with open(caminho, encoding="utf-8") as f:
             analisar_fonte(f.read(), caminho)
 

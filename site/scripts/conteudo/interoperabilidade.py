@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Interoperabilidade: o mesmo 'adopt' para Rust, Go, C, C++, JS, TS e Python."""
+"""Interoperabilidade: o mesmo 'adopt' para Rust, Go, C, C++, Java, JS, TS e Python."""
 
 PAGINAS = [
 {
 "href": "/docs/tecnicas/interoperabilidade",
 "title": "Interoperabilidade",
-"description": "Rust, Go, C, C++, JavaScript, TypeScript e Python pelo mesmo adopt — compilados e chamados de verdade, sem reescrever nada.",
+"description": "Rust, Go, C, C++, Java, JavaScript, TypeScript e Python pelo mesmo adopt — compilados e chamados de verdade, sem reescrever nada.",
 "blocos": [
  {"p": "Um projeto real usa o que já existe. O `adopt` decide pela **extensão do arquivo**: um `.rs`, `.go`, `.c` ou `.cpp` é compilado como biblioteca dinâmica pelo compilador de verdade e chamado pela ABI do C; um `.js`, `.mjs` ou `.ts` vai a um processo do Node. Para pacotes, `JS.lodash` e `Python.numpy` são espaços de nomes reservados."},
  {"table": {"head": ["Linguagem", "Como se adota", "Precisa de", "O que atravessa"], "rows": [
@@ -13,6 +13,7 @@ PAGINAS = [
    ["Go", "`adopt ./fib.go as G`", "`go` (cgo)", "número, `bool`, `*C.char`"],
    ["C", "`adopt ./mat.c as M`", "`cc`/`clang`/`gcc`", "número, `bool`, `const char*`"],
    ["C++", "`adopt ./vet.cpp as V`", "`c++`", "o que está em `extern \"C\"`"],
+   ["Java", "`adopt ./Juros.java as J`", "um JDK 8+ (`javac` e `java`)", "número, texto, booleano, array e `List`/`Map`; objeto por referência"],
    ["JavaScript", "`adopt ./calc.mjs as J` · `adopt JS.lodash as _`", "Node 22.6+", "valor JSON; função, classe e objeto por referência"],
    ["TypeScript", "`adopt ./tipos.ts as T`", "Node 23.6+", "o mesmo do JS — os tipos são apagados"],
    ["Python", "`adopt Python.numpy as np`", "o pacote instalado", "o objeto, sem cópia ([a ponte](/docs/tecnicas/ponte))"]]}},
@@ -116,6 +117,64 @@ out JS.versao() is not void
  {"p": "O TypeScript roda pelo próprio Node, que apaga os tipos (*type stripping*): `interface`, anotações e genéricos passam; `enum` e `namespace` com código precisam de compilação e o Node recusa, com a mensagem dele. Pacotes do npm são procurados a partir da pasta de quem escreve o `adopt`, subindo até um `node_modules` — a mesma regra do Node."},
  {"callout": {"tipo": "atencao", "titulo": "Uma ação não atravessa para o JS", "texto": "`arr.map(lambda x: x * 2)` não funciona: o Node teria de chamar de volta um processo que está parado esperando a resposta. Traga o dado com `JS.valor(objeto)` e use o pipeline daqui. Um erro lançado no JS volta como erro do DataForge (`TypeError no JavaScript: …`) e é pego por `handle Error`."}},
 
+ {"h2": "Java"},
+ {"p": "O arquivo é compilado pelo `javac` da máquina — com cache pelo resumo da fonte em `~/.dataforge/cache/java/` — e um processo `java` sobe no primeiro `adopt`, falando JSON por linha, como a ponte do Node. A classe pública do arquivo vira o módulo: os métodos e campos **estáticos** viram nomes, e a própria classe, chamada, **constrói** o objeto."},
+ {"code": """import java.util.ArrayList;
+import java.util.List;
+
+public class Juros {
+    public static final int CASAS = 2;
+
+    public static double montante(double capital, double taxa, int meses) {
+        return Math.round(capital * Math.pow(1 + taxa, meses) * 100.0) / 100.0;
+    }
+
+    public static List<Double> evolucao(double capital, double taxa, int meses) {
+        List<Double> saida = new ArrayList<>();
+        for (int m = 1; m <= meses; m++) saida.add(montante(capital, taxa, m));
+        return saida;
+    }
+
+    public static int somar(int a, int b) { return a + b; }
+    public static double somar(double a, double b) { return a + b; }
+
+    private double saldo;
+    public Juros(double inicial) { saldo = inicial; }
+    public double depositar(double valor) {
+        if (valor <= 0) throw new IllegalArgumentException("depósito precisa ser positivo");
+        System.out.println("(Java) depositou " + valor);
+        saldo += valor;
+        return saldo;
+    }
+    public String toString() { return "Poupança(" + saldo + ")"; }
+}
+""", "lang": "java", "title": "Juros.java"},
+ {"code": """adopt ./Juros.java as J
+
+out J.CASAS
+out J.montante(1000.0, 0.01, 12)
+assert J.evolucao(100.0, 0.1, 3) is [110.0, 121.0, 133.1]
+// sobrecarga: vence o método que converte menos
+assert J.somar(2, 3) is 5
+assert J.somar(2.5, 0.25) is 2.75
+
+conta := J.Juros(500.0)
+out conta.depositar(250.0)        // o System.out do Java sai na ordem
+out conta
+monitor:
+    conta.depositar(-1.0)
+handle Error as e:
+    assert "IllegalArgumentException" in e.mensagem""", "lang": "df", "title": "juros.df"},
+ {"table": {"head": ["do DataForge", "no Java", "de volta"], "rows": [
+   ["Integer", "`int`, `long`, `short`, `byte` — o que couber", "Integer"],
+   ["Float", "`double`, `float`", "Float"],
+   ["String", "`String`, `char` (um caractere)", "String"],
+   ["Cluster", "array do tipo do parâmetro", "Cluster — de array e de `List`"],
+   ["—", "`Map`", "Vault"],
+   ["objeto Java", "a mesma referência", "o objeto, que responde a métodos"]]}},
+ {"p": "Um erro de compilação sai com a mensagem do `javac`, na linha do `adopt`; uma exceção do Java vira erro da linguagem com o nome da classe (`ArithmeticException no Java: / by zero`). A ponte procura o JDK em `JAVA_HOME`, no `PATH`, no `java_home` do macOS e no Homebrew — um `java` sem `javac` (só o JRE) não basta. O lado Java é Java 8 puro, sem um jar de JSON."},
+ {"callout": {"tipo": "atencao", "titulo": "O que não atravessa", "texto": "Uma ação do DataForge não vira um `Function<>` do Java — a JVM teria de chamar de volta um processo parado esperando por ela. E um Vault não vai para o Java: não há um tipo de destino que o receba sem adivinhação. Passe os valores, ou um Cluster."}},
+
  {"h2": "Arcane.Interop"},
  {"code": """adopt Arcane.Interop as I
 
@@ -132,7 +191,7 @@ out I.extensoes()["nativo"]
    ["`extensoes()`", "as extensões de cada ponte"]]}},
 
  {"h2": "Por que um processo, e não um motor embutido"},
- {"p": "A DataForge promete zero dependência no runtime. Um motor JavaScript embutido seria uma dependência binária enorme e, ainda assim, um JavaScript **diferente** do Node — sem `node:fs`, sem npm. A ponte usa o Node e os compiladores que a máquina já tem, e diz quando não há. Java ainda não tem ponte: sem uma JVM para testar cada caso, uma ponte escrita aqui seria uma promessa sem prova."},
+ {"p": "A DataForge promete zero dependência no runtime. Um motor JavaScript embutido seria uma dependência binária enorme e, ainda assim, um JavaScript **diferente** do Node — sem `node:fs`, sem npm. A ponte usa o Node, a JVM e os compiladores que a máquina já tem, e diz quando não há. Java ainda não tem ponte: sem uma JVM para testar cada caso, uma ponte escrita aqui seria uma promessa sem prova."},
 ]
 },
 ]

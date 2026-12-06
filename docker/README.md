@@ -98,8 +98,8 @@ A tabela completa está em
 | **Diretório** | `/app` |
 | **Entrypoint** | `dataforge` |
 | **CMD padrão** | `repl` |
-| **Biblioteca** | 91 módulos, 2375 símbolos |
-| **Comandos** | 69, de `run` a `mobile` |
+| **Biblioteca** | 91 módulos, 2377 símbolos |
+| **Comandos** | 70, de `run` a `mobile` |
 
 ### Zero dependência, de verdade
 

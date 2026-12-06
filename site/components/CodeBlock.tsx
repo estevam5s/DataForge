@@ -8,7 +8,7 @@ import { chaveDoBloco, execucoesDaRota, MOTIVOS, type Execucao } from '@/lib/exe
 type Props = {
   code: string;
   /** 'df' realça DataForge; 'bash'/'powershell', 'toml', 'json' e 'text' têm tratamento próprio. */
-  lang?: 'df' | 'lavra' | 'bash' | 'powershell' | 'toml' | 'json' | 'text' | 'sql' | 'javascript' | 'typescript' | 'rust' | 'go' | 'c' | 'cpp' | 'yaml';
+  lang?: 'df' | 'lavra' | 'bash' | 'powershell' | 'toml' | 'json' | 'text' | 'sql' | 'javascript' | 'typescript' | 'rust' | 'go' | 'c' | 'cpp' | 'java' | 'yaml';
   /** Rótulo exibido no topo do bloco — normalmente o nome do arquivo. */
   title?: string;
 };
@@ -115,11 +115,11 @@ function realceSimples(code: string, lang: string) {
       );
     });
   }
-  if (lang === 'javascript' || lang === 'typescript' || lang === 'rust' || lang === 'go' || lang === 'c' || lang === 'cpp') {
-    // Um realce só de palavra-chave e comentário, compartilhado: as seis
+  if (lang === 'javascript' || lang === 'typescript' || lang === 'rust' || lang === 'go' || lang === 'c' || lang === 'cpp' || lang === 'java') {
+    // Um realce só de palavra-chave e comentário, compartilhado: as sete
     // linguagens da ponte aparecem em blocos curtos, e o que importa ali
     // é ver a assinatura exportada, não a gramática completa de cada uma.
-    const chaves = /\b(const|let|var|function|return|if|else|for|while|new|await|async|class|import|export|from|interface|type|fn|pub|extern|use|mut|unsafe|impl|struct|package|func|int|int64_t|int32_t|double|float|bool|void|char|include|string|number)\b/g;
+    const chaves = /\b(const|let|var|function|return|if|else|for|while|new|await|async|class|import|export|from|interface|type|fn|pub|extern|use|mut|unsafe|impl|struct|package|func|int|int64_t|int32_t|double|float|bool|void|char|include|string|number|public|private|static|final|throw|throws|long|boolean|String|List|Map)\b/g;
     return code.split('\n').map((linha, i) => {
       const comentario = linha.indexOf('//');
       const corpo = comentario >= 0 ? linha.slice(0, comentario) : linha;

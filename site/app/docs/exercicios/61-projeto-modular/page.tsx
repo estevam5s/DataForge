@@ -36,7 +36,7 @@ out $"bruto {bruto}, com imposto {total}"
 assert bruto is 37.0, "2 x 12,50 + 4 x 3,00"
 assert total bigger 40.6 and total smaller 40.8, "10% de imposto"
 assert Precos.IMPOSTO is 0.1
-assert not ("_arredondar" in Precos), "o interno ficou de fora da fachada"
+assert not("_arredondar" in Precos), "o interno ficou de fora da fachada"
 assert "total_com_imposto" in Precos, "o nome de fora e o da fachada"`, lang: 'df', title: `exercicios/61-projeto-modular/406_fachada_com_relay.df` },
   {"p": "Uma biblioteca de verdade tem arquivos internos e uma **API**. A fachada é o arquivo que diz qual é a API: `lib/precos/main.df` tem uma linha só."},
   { code: `relay {Item, subtotal, com_imposto as total_com_imposto, IMPOSTO} from ./regras`, lang: 'df', title: `trecho de lib/precos/main.df` },
@@ -54,7 +54,7 @@ assert "total_com_imposto" in Precos, "o nome de fora e o da fachada"`, lang: 'd
   { code: `// Cada formato e um arquivo em plugins/, carregado pelo nome — e um
 // formato inexistente vira erro tratado, nao um travamento.
 
-linhas := [{"nome": "caderno", "total": 25}, {"nome": "caneta", "total": 12}]
+linhas := [{"nome":"caderno", "total":25}, {"nome":"caneta", "total":12}]
 
 action relatorio(formato):
     plugin := adopt($"./plugins/{formato}")

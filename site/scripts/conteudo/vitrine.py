@@ -80,9 +80,9 @@ V.rodar(porta := 8501)""", "lang": "df"},
 cd meupainel
 dataforge vitrine dev        # http://127.0.0.1:8501""", "lang": "bash"},
  {"p": "O projeto criado já tem página, dados, testes e um `forge.toml` — e passa nos próprios testes antes de você tocar em qualquer coisa."},
- {"p": "O painel completo do exemplo está em `examples/vitrine_dashboard.df`, e ele também se testa sozinho:"},
- {"code": """dataforge run examples/vitrine_dashboard.df              # os testes
-dataforge run examples/vitrine_dashboard.df -- --servir  # no navegador""", "lang": "bash"},
+ {"p": "O painel completo do exemplo está em `exercicios/62-programas-completos/457_vitrine_dashboard.df`, e ele também se testa sozinho:"},
+ {"code": """dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df              # os testes
+dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir  # no navegador""", "lang": "bash"},
 
  {"h2": "De onde vêm os dados"},
  {"p": "De lugar nenhum especial. A Vitrine desenha; quem lê os dados é o módulo que você já usaria num script — e é por isso que não há um \"conector\" a aprender."},
@@ -798,7 +798,7 @@ V.plugin("tema-empresa", tema_da_empresa)""", "lang": "df"},
  {"p": "Um plugin é uma ação que recebe a aplicação e acrescenta algo. Registrar duas vezes o mesmo nome é **erro**, e não substituição silenciosa: quase sempre é um `adopt` duplicado, e descobrir isso por um comportamento que sumiu é caro."},
 
  {"h2": "O que colocar na frente"},
- {"callout": {"tipo": "atencao", "titulo": "Em produção pública, ponha um nginx ou Caddy na frente", "texto": "A Vitrine roda sobre o Kiln, que roda sobre o `http.server` do Python: não há HTTP/2, TLS nem streaming de resposta. O proxy cuida de TLS, compressão e arquivos estáticos; a Vitrine cuida da aplicação."}},
+ {"callout": {"tipo": "atencao", "titulo": "Em produção pública, ponha um nginx ou Caddy na frente", "texto": "A Vitrine roda sobre o Kiln, que fala HTTPS e HTTP/2 (`Kiln.https`). Num serviço público, o proxy faz o trabalho de borda — renovar o certificado, comprimir, servir estáticos e conter abuso —, e a Vitrine cuida da aplicação."}},
  {"h3": "Mais de um processo: a sessão num lugar comum"},
  {"p": "Por padrão a sessão vive **na memória do processo**. Com dois processos atrás de um balanceador, o segundo pedido da mesma pessoa cai numa memória que nunca a viu: o contador volta a 1 e o login \"cai\". Dê às sessões um lugar que todos os processos veem:"},
  {"code": """adopt Arcane.Vitrine as V
@@ -1257,7 +1257,7 @@ V.subir(porta := 8501, host := "127.0.0.1")""", "lang": "df"},
 "blocos": [
  {"p": "Os componentes da página anterior montam um **relatório**. O que faz um **painel** é o que vem aqui: a faixa de indicadores, o bloco com título discreto, a tabela que pagina sem recarregar a tela, e os gráficos que respondem às perguntas que uma linha e uma barra não respondem."},
  {"callout": {"tipo": "dica", "titulo": "O exemplo roda",
-              "texto": "`examples/vitrine_painel_financeiro.df` monta o painel inteiro desta página e confere o resultado com os próprios `assert`. Para ver no navegador: `dataforge run examples/vitrine_painel_financeiro.df -- --servir`."}},
+              "texto": "`exercicios/62-programas-completos/458_vitrine_painel_financeiro.df` monta o painel inteiro desta página e confere o resultado com os próprios `assert`. Para ver no navegador: `dataforge run exercicios/62-programas-completos/458_vitrine_painel_financeiro.df -- --servir`."}},
 
  {"h2": "O indicador"},
  {"p": "`V.metrica` mostra um número. O **indicador** é o bloco de que um painel é feito: faixa de cor à esquerda, nota embaixo, meta com barra de progresso e uma série miúda ao fundo."},

@@ -12,7 +12,7 @@ media := IoT.media_movel(3)
 assert media(10) is 10
 assert media(20) is 15
 assert media(30) is 20
-assert media(40) is 30              // o 10 saiu da janela
+assert media(40) is 30  // o 10 saiu da janela
 out "   janela de 3: a quarta leitura empurra a primeira para fora"
 
 out ""
@@ -49,9 +49,9 @@ out ""
 out "== 4. ela SEGURA o estado no meio =="
 
 termostato := IoT.histerese(30, 28)
-assert termostato(29) is no         // subindo, ainda nao
+assert termostato(29) is no  // subindo, ainda nao
 assert termostato(31) is yes
-assert termostato(29) is yes        // no meio, segura
+assert termostato(29) is yes  // no meio, segura
 assert termostato(27) is no
 out "   liga em 30, so desliga em 28"
 

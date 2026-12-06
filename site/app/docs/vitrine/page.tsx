@@ -76,9 +76,9 @@ V.rodar(porta := 8501)`, lang: 'df' },
 cd meupainel
 dataforge vitrine dev        # http://127.0.0.1:8501`, lang: 'bash' },
   {"p": "O projeto criado já tem página, dados, testes e um `forge.toml` — e passa nos próprios testes antes de você tocar em qualquer coisa."},
-  {"p": "O painel completo do exemplo está em `examples/vitrine_dashboard.df`, e ele também se testa sozinho:"},
-  { code: `dataforge run examples/vitrine_dashboard.df              # os testes
-dataforge run examples/vitrine_dashboard.df -- --servir  # no navegador`, lang: 'bash' },
+  {"p": "O painel completo do exemplo está em `exercicios/62-programas-completos/457_vitrine_dashboard.df`, e ele também se testa sozinho:"},
+  { code: `dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df              # os testes
+dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir  # no navegador`, lang: 'bash' },
   {"h2": "De onde vêm os dados"},
   {"p": "De lugar nenhum especial. A Vitrine desenha; quem lê os dados é o módulo que você já usaria num script — e é por isso que não há um \"conector\" a aprender."},
   { code: `adopt Arcane.Vitrine as V

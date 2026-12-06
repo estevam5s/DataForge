@@ -1,0 +1,68 @@
+// Exercicio 449 — Análise de um log de servidor
+//
+// Enunciado: um servidor escreveu um log de acesso. Extraia cada linha
+// com uma expressão regular, separe as linhas malformadas sem derrubar a
+// análise, e responda: quantas requisições por código de status, qual a
+// taxa de erro, quais os caminhos mais pedidos, e a média, a mediana e o
+// percentil 90 do tempo de resposta.
+
+log := """2026-03-01 10:23:45 GET /produtos 200 120ms
+2026-03-01 10:23:46 GET /produtos/7 200 85ms
+2026-03-01 10:23:48 POST /pedidos 201 310ms
+2026-03-01 10:23:50 GET /produtos 200 95ms
+linha truncada pelo rodízio do log
+2026-03-01 10:24:02 GET /carrinho 500 1840ms
+2026-03-01 10:24:05 GET /produtos 200 110ms
+2026-03-01 10:24:09 GET /admin 403 12ms
+2026-03-01 10:24:15 GET /produtos/9 404 18ms
+2026-03-01 10:24:20 POST /pedidos 201 290ms
+2026-03-01 10:24:31 GET /carrinho 200 140ms"""
+
+steady PADRAO := "^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (GET|POST|PUT|DELETE) (\\S+) (\\d{3}) (\\d+)ms$"
+
+action ler(linha):
+    partes := regex_findall(PADRAO, linha)
+    guard len(partes) is 1 otherwise:
+        trigger $"linha fora do formato: '{linha}'"
+    p := partes[0]
+    yield {"hora": p[1], "metodo": p[2], "caminho": p[3],
+        "status": int(p[4]), "ms": int(p[5])}
+
+requisicoes := []
+rejeitadas := []
+cycle linha in splitlines(log):
+    monitor:
+        requisicoes.append(ler(linha))
+    handle Error as e:
+        rejeitadas.append(e.mensagem)
+
+out $"{len(requisicoes)} requisições lidas, {len(rejeitadas)} rejeitada(s)"
+cycle r in rejeitadas:
+    out "  " + r
+
+// ── Por status ──
+por_status := frequencies([r["status"] cycle r in requisicoes])
+erros := [r cycle r in requisicoes given r["status"] bigger_eq 500]
+taxa_de_erro := len(erros) / len(requisicoes)
+out $"por status: {por_status}"
+out $"taxa de erro (5xx): {taxa_de_erro:.1%}"
+
+// ── Caminhos mais pedidos ──
+contagem := frequencies([r["caminho"] cycle r in requisicoes])
+ranking := sorted(items(contagem), lambda par: -par[1])
+out "mais pedidos:"
+cycle par in ranking[:3]:
+    out $"  {par[0]:<14} {par[1]}"
+
+// ── Tempo de resposta ──
+tempos := [r["ms"] cycle r in requisicoes]
+out $"média {mean(tempos):.0f} ms, mediana {median(tempos)} ms, P90 {percentile(tempos, 90):.0f} ms"
+lentas := [r["caminho"] cycle r in requisicoes given r["ms"] bigger 1000]
+out $"lentas (> 1 s): {lentas}"
+
+assert len(requisicoes) is 10 and len(rejeitadas) is 1
+assert por_status[200] is 5 and por_status[201] is 2
+assert round(taxa_de_erro, 2) is 0.1
+assert ranking[0][0] is "/produtos" and ranking[0][1] is 3
+assert median(tempos) is 115.0
+assert lentas is ["/carrinho"]

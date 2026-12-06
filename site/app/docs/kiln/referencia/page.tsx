@@ -7,12 +7,12 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Referência do Kiln",
-  description: "As 80 funções do módulo e as dez palavras da linguagem.",
+  description: "As 82 funções do módulo e as dez palavras da linguagem.",
 };
 
 const blocos: Bloco[] = [
   {
-    "p": "Esta página é gerada a partir de `dataforge/stdlib/kiln.py`. São **80 funções** — a sintaxe da linguagem (`server`, `route`, `respond`…) chama estas mesmas."
+    "p": "Esta página é gerada a partir de `dataforge/stdlib/kiln.py`. São **82 funções** — a sintaxe da linguagem (`server`, `route`, `respond`…) chama estas mesmas."
   },
   {
     "h2": "As palavras da linguagem"
@@ -557,6 +557,27 @@ const blocos: Bloco[] = [
     }
   },
   {
+    "h2": "HTTPS e HTTP/2"
+  },
+  {
+    "table": {
+      "head": [
+        "Função",
+        "Faz"
+      ],
+      "rows": [
+        [
+          "`Kiln.https(app, certificado, chave)`",
+          "Liga o HTTPS: `Kiln.https(app, certificado, chave)`. O HTTP/2 vem junto pelo ALPN; os arquivos são conferidos na hora, e não no `ignite`."
+        ],
+        [
+          "`Kiln.certificado_local(pasta='certs', nome='localhost', dias=365)`",
+          "Gera, com o `openssl` da máquina, um par autoassinado para desenvolvimento e devolve `{certificado, chave}`."
+        ]
+      ]
+    }
+  },
+  {
     "h2": "Ciclo de vida"
   },
   {
@@ -650,13 +671,13 @@ const blocos: Bloco[] = [
   }
 ];
 
-const headings = [{ id: 'as-palavras-da-linguagem', text: "As palavras da linguagem", level: 2 as const }, { id: 'aplicacao', text: "Aplicação", level: 2 as const }, { id: 'rotas', text: "Rotas", level: 2 as const }, { id: 'middleware', text: "Middleware", level: 2 as const }, { id: 'seguranca', text: "Segurança", level: 2 as const }, { id: 'validacao', text: "Validação", level: 2 as const }, { id: 'listagem', text: "Listagem", level: 2 as const }, { id: 'transferencia', text: "Transferência", level: 2 as const }, { id: 'observabilidade', text: "Observabilidade", level: 2 as const }, { id: 'respostas', text: "Respostas", level: 2 as const }, { id: 'sessao', text: "Sessão", level: 2 as const }, { id: 'views', text: "Views", level: 2 as const }, { id: 'upload', text: "Upload", level: 2 as const }, { id: 'tempo-real', text: "Tempo real", level: 2 as const }, { id: 'api-http', text: "API HTTP", level: 2 as const }, { id: 'ciclo-de-vida', text: "Ciclo de vida", level: 2 as const }, { id: 'a-requisicao', text: "A requisição", level: 2 as const }, { id: 'os-status-com-frase-pronta', text: "Os status com frase pronta", level: 2 as const }];
+const headings = [{ id: 'as-palavras-da-linguagem', text: "As palavras da linguagem", level: 2 as const }, { id: 'aplicacao', text: "Aplicação", level: 2 as const }, { id: 'rotas', text: "Rotas", level: 2 as const }, { id: 'middleware', text: "Middleware", level: 2 as const }, { id: 'seguranca', text: "Segurança", level: 2 as const }, { id: 'validacao', text: "Validação", level: 2 as const }, { id: 'listagem', text: "Listagem", level: 2 as const }, { id: 'transferencia', text: "Transferência", level: 2 as const }, { id: 'observabilidade', text: "Observabilidade", level: 2 as const }, { id: 'respostas', text: "Respostas", level: 2 as const }, { id: 'sessao', text: "Sessão", level: 2 as const }, { id: 'views', text: "Views", level: 2 as const }, { id: 'upload', text: "Upload", level: 2 as const }, { id: 'tempo-real', text: "Tempo real", level: 2 as const }, { id: 'api-http', text: "API HTTP", level: 2 as const }, { id: 'https-e-http2', text: "HTTPS e HTTP/2", level: 2 as const }, { id: 'ciclo-de-vida', text: "Ciclo de vida", level: 2 as const }, { id: 'a-requisicao', text: "A requisição", level: 2 as const }, { id: 'os-status-com-frase-pronta', text: "Os status com frase pronta", level: 2 as const }];
 
 export default function Page() {
   return (
     <DocPage
       title="Referência do Kiln"
-      description="As 80 funções do módulo e as dez palavras da linguagem."
+      description="As 82 funções do módulo e as dez palavras da linguagem."
       href="/docs/kiln/referencia"
       headings={headings}
     >

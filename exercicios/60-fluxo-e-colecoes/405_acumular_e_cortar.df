@@ -26,7 +26,7 @@ assert [1, -1, 1].take_while(lambda x: x bigger 0) is [1]
 
 out ""
 out "== 3. flat_map: um item vira varios =="
-pedidos := [{"itens": ["pao", "leite"]}, {"itens": ["cafe"]}]
+pedidos := [{"itens":["pao", "leite"]}, {"itens":["cafe"]}]
 todos := pedidos.flat_map(lambda p: p["itens"])
 assert todos is ["pao", "leite", "cafe"]
 out $"   {todos}"

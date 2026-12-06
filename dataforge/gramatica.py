@@ -302,6 +302,11 @@ PRODUCOES = [
        'paralelo      = "parallel" bloco ;',
        "parallel:\n    out 1\n    out 2", ["ParallelBlock"],
        "`parallel` espera todas, e levanta na linha do bloco se alguma falhou."),
+    _p("parallel-processos", "concorrencia",
+       'paralelo_proc = "parallel" "processos" ":" { chamada } ;',
+       "action f(x):\n    yield x\nparallel processos:\n    a := f(1)\n    b := f(2)",
+       ["ParallelBlock"],
+       "cada linha é a chamada de uma ação, e roda num processo; `processos` é contextual."),
 
     # ── domínios ────────────────────────────────────────────
     _p("crucible", "dominios",

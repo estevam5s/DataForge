@@ -1,6 +1,6 @@
 # Exercícios DataForge
 
-**408 exercícios em 61 módulos**, do `out "Ola"` a um interpretador de expressões
+**460 exercícios em 63 módulos**, do `out "Ola"` a um interpretador de expressões
 com lexer, parser e avaliador próprios — passando por OOP, banco, web, testes,
 concorrência, FFI, domínio, reativo e uma placa Arduino.
 
@@ -11,7 +11,7 @@ com enunciado, conceitos, saída esperada e sugestões para experimentar.
 ## Como rodar
 
 ```bash
-python3 exercicios/run_all.py          # todos os 408
+python3 exercicios/run_all.py          # todos os 460
 python3 exercicios/run_all.py 14       # só o módulo 14
 python3 exercicios/run_all.py 03 07    # módulos 03 e 07
 
@@ -886,9 +886,75 @@ Do módulo 11 em diante, abra o `.md` de mesmo nome para a explicação completa
 | 407 | [`407_plugins_com_adopt_dinamico.df`](61-projeto-modular/407_plugins_com_adopt_dinamico.df) · [doc](61-projeto-modular/407_plugins_com_adopt_dinamico.md) | Plugins: 'adopt(expr)' escolhe o modulo em execucao |
 | 408 | [`408_raiz_e_curinga.df`](61-projeto-modular/408_raiz_e_curinga.df) · [doc](61-projeto-modular/408_raiz_e_curinga.md) | '@/' a partir da raiz, e 'adopt * from' |
 
+## 62 — Programas completos
+
+*50 exercícios · com documentação `.md`*
+
+| # | Exercício | Assunto |
+|---|-----------|---------|
+| 409 | [`409_ola_mundo.df`](62-programas-completos/409_ola_mundo.df) · [doc](62-programas-completos/409_ola_mundo.md) | Olá, mundo |
+| 410 | [`410_variaveis_e_tipos.df`](62-programas-completos/410_variaveis_e_tipos.df) · [doc](62-programas-completos/410_variaveis_e_tipos.md) | Variáveis e tipos |
+| 411 | [`411_decisoes.df`](62-programas-completos/411_decisoes.df) · [doc](62-programas-completos/411_decisoes.md) | Decisões |
+| 412 | [`412_lacos.df`](62-programas-completos/412_lacos.df) · [doc](62-programas-completos/412_lacos.md) | Laços |
+| 413 | [`413_acoes.df`](62-programas-completos/413_acoes.df) · [doc](62-programas-completos/413_acoes.md) | Ações |
+| 414 | [`414_blueprints_e_objetos.df`](62-programas-completos/414_blueprints_e_objetos.df) · [doc](62-programas-completos/414_blueprints_e_objetos.md) | Blueprints e objetos |
+| 415 | [`415_tratar_erros.df`](62-programas-completos/415_tratar_erros.df) · [doc](62-programas-completos/415_tratar_erros.md) | Tratar erros |
+| 416 | [`416_pipelines_de_dados.df`](62-programas-completos/416_pipelines_de_dados.df) · [doc](62-programas-completos/416_pipelines_de_dados.md) | Pipelines de dados |
+| 417 | [`417_demonstracao_completa.df`](62-programas-completos/417_demonstracao_completa.df) · [doc](62-programas-completos/417_demonstracao_completa.md) | Demonstração completa |
+| 418 | [`418_matematica.df`](62-programas-completos/418_matematica.df) · [doc](62-programas-completos/418_matematica.md) | Matemática |
+| 419 | [`419_manipulacao_de_texto.df`](62-programas-completos/419_manipulacao_de_texto.df) · [doc](62-programas-completos/419_manipulacao_de_texto.md) | Manipulação de texto |
+| 420 | [`420_colecoes_avancadas.df`](62-programas-completos/420_colecoes_avancadas.df) · [doc](62-programas-completos/420_colecoes_avancadas.md) | Coleções avançadas |
+| 421 | [`421_recursao_e_algoritmos.df`](62-programas-completos/421_recursao_e_algoritmos.df) · [doc](62-programas-completos/421_recursao_e_algoritmos.md) | Recursão e algoritmos |
+| 422 | [`422_tratamento_de_erros_avancado.df`](62-programas-completos/422_tratamento_de_erros_avancado.df) · [doc](62-programas-completos/422_tratamento_de_erros_avancado.md) | Tratamento de Erros Avançado |
+| 423 | [`423_programacao_funcional.df`](62-programas-completos/423_programacao_funcional.df) · [doc](62-programas-completos/423_programacao_funcional.md) | Programação funcional |
+| 424 | [`424_heranca_e_polimorfismo.df`](62-programas-completos/424_heranca_e_polimorfismo.df) · [doc](62-programas-completos/424_heranca_e_polimorfismo.md) | Herança e polimorfismo |
+| 425 | [`425_padroes_de_projeto.df`](62-programas-completos/425_padroes_de_projeto.df) · [doc](62-programas-completos/425_padroes_de_projeto.md) | Padrões de projeto |
+| 426 | [`426_estruturas_de_dados.df`](62-programas-completos/426_estruturas_de_dados.df) · [doc](62-programas-completos/426_estruturas_de_dados.md) | Estruturas de dados |
+| 427 | [`427_processamento_de_dados.df`](62-programas-completos/427_processamento_de_dados.df) · [doc](62-programas-completos/427_processamento_de_dados.md) | Processamento de dados |
+| 428 | [`428_match_e_controle.df`](62-programas-completos/428_match_e_controle.df) · [doc](62-programas-completos/428_match_e_controle.md) | Match e controle de fluxo |
+| 429 | [`429_constantes_e_utilitarios.df`](62-programas-completos/429_constantes_e_utilitarios.df) · [doc](62-programas-completos/429_constantes_e_utilitarios.md) | Constantes e utilitários |
+| 430 | [`430_closures_avancadas.df`](62-programas-completos/430_closures_avancadas.df) · [doc](62-programas-completos/430_closures_avancadas.md) | Closures avançadas |
+| 431 | [`431_sistema_de_notas.df`](62-programas-completos/431_sistema_de_notas.df) · [doc](62-programas-completos/431_sistema_de_notas.md) | Sistema de notas |
+| 432 | [`432_matematica_e_ciencia.df`](62-programas-completos/432_matematica_e_ciencia.df) · [doc](62-programas-completos/432_matematica_e_ciencia.md) | Matemática e ciência |
+| 433 | [`433_jogos_e_simulacoes.df`](62-programas-completos/433_jogos_e_simulacoes.df) · [doc](62-programas-completos/433_jogos_e_simulacoes.md) | Jogos e simulações |
+| 434 | [`434_banco_em_memoria.df`](62-programas-completos/434_banco_em_memoria.df) · [doc](62-programas-completos/434_banco_em_memoria.md) | Um banco de dados em memória |
+| 435 | [`435_loja_virtual.df`](62-programas-completos/435_loja_virtual.df) · [doc](62-programas-completos/435_loja_virtual.md) | Loja virtual |
+| 436 | [`436_gerenciador_de_tarefas.df`](62-programas-completos/436_gerenciador_de_tarefas.df) · [doc](62-programas-completos/436_gerenciador_de_tarefas.md) | Gerenciador de tarefas |
+| 437 | [`437_calculadora_cientifica.df`](62-programas-completos/437_calculadora_cientifica.df) · [doc](62-programas-completos/437_calculadora_cientifica.md) | Calculadora científica |
+| 438 | [`438_sistema_bancario.df`](62-programas-completos/438_sistema_bancario.df) · [doc](62-programas-completos/438_sistema_bancario.md) | Sistema bancário |
+| 439 | [`439_vitrine_de_recursos.df`](62-programas-completos/439_vitrine_de_recursos.df) · [doc](62-programas-completos/439_vitrine_de_recursos.md) | Uma vitrine de recursos |
+| 440 | [`440_metodos_de_texto.df`](62-programas-completos/440_metodos_de_texto.df) · [doc](62-programas-completos/440_metodos_de_texto.md) | Métodos de texto |
+| 441 | [`441_expressoes_regulares.df`](62-programas-completos/441_expressoes_regulares.df) · [doc](62-programas-completos/441_expressoes_regulares.md) | Expressões regulares |
+| 442 | [`442_erros_avancados.df`](62-programas-completos/442_erros_avancados.df) · [doc](62-programas-completos/442_erros_avancados.md) | Erros avançados |
+| 443 | [`443_funcional_avancado.df`](62-programas-completos/443_funcional_avancado.df) · [doc](62-programas-completos/443_funcional_avancado.md) | Programação funcional avançada |
+| 444 | [`444_matematica_e_estatistica.df`](62-programas-completos/444_matematica_e_estatistica.df) · [doc](62-programas-completos/444_matematica_e_estatistica.md) | Matemática e estatística |
+| 445 | [`445_colecoes_e_tipos.df`](62-programas-completos/445_colecoes_e_tipos.df) · [doc](62-programas-completos/445_colecoes_e_tipos.md) | Coleções e tipos |
+| 446 | [`446_eventos_e_estados.df`](62-programas-completos/446_eventos_e_estados.df) · [doc](62-programas-completos/446_eventos_e_estados.md) | Eventos e estados |
+| 447 | [`447_testes_com_crucible.df`](62-programas-completos/447_testes_com_crucible.df) · [doc](62-programas-completos/447_testes_com_crucible.md) | Testes com o Crucible |
+| 448 | [`448_programacao_modular.df`](62-programas-completos/448_programacao_modular.df) · [doc](62-programas-completos/448_programacao_modular.md) | Programação modular |
+| 449 | [`449_analise_de_log.df`](62-programas-completos/449_analise_de_log.df) · [doc](62-programas-completos/449_analise_de_log.md) | Análise de um log de servidor |
+| 450 | [`450_cofre_e_arquivos.df`](62-programas-completos/450_cofre_e_arquivos.df) · [doc](62-programas-completos/450_cofre_e_arquivos.md) | Cofre e arquivos |
+| 451 | [`451_aprendizado.df`](62-programas-completos/451_aprendizado.df) · [doc](62-programas-completos/451_aprendizado.md) | Aprendizado de máquina, do dado ao modelo salvo |
+| 452 | [`452_cenarios_de_teste.df`](62-programas-completos/452_cenarios_de_teste.df) · [doc](62-programas-completos/452_cenarios_de_teste.md) | Cenários de teste com o Crucible |
+| 453 | [`453_dominio_ddd.df`](62-programas-completos/453_dominio_ddd.df) · [doc](62-programas-completos/453_dominio_ddd.md) | Arcane.Dominio — DDD com as distincoes COBRADAS |
+| 454 | [`454_estrutura_binaria.df`](62-programas-completos/454_estrutura_binaria.df) · [doc](62-programas-completos/454_estrutura_binaria.md) | Arcane.Estrutura — layout binario com nome, e o ponteiro |
+| 455 | [`455_reativo_carrinho.df`](62-programas-completos/455_reativo_carrinho.df) · [doc](62-programas-completos/455_reativo_carrinho.md) | Arcane.Reativo — valores que avisam quando mudam |
+| 456 | [`456_telegram_bot.df`](62-programas-completos/456_telegram_bot.df) · [doc](62-programas-completos/456_telegram_bot.md) | Arcane.Telegram — um bot completo, testado sem token e sem rede |
+| 457 | [`457_vitrine_dashboard.df`](62-programas-completos/457_vitrine_dashboard.df) · [doc](62-programas-completos/457_vitrine_dashboard.md) | Vitrine — um painel de vendas completo |
+| 458 | [`458_vitrine_painel_financeiro.df`](62-programas-completos/458_vitrine_painel_financeiro.df) · [doc](62-programas-completos/458_vitrine_painel_financeiro.md) | Vitrine — um painel financeiro de verdade |
+
+## 63 — Processos e pontes
+
+*2 exercícios · com documentação `.md`*
+
+| # | Exercício | Assunto |
+|---|-----------|---------|
+| 459 | [`459_parallel_em_processos.df`](63-processos-e-pontes/459_parallel_em_processos.df) · [doc](63-processos-e-pontes/459_parallel_em_processos.md) | 'parallel processos:', o parallel que usa os núcleos |
+| 460 | [`460_ponte_para_java.df`](63-processos-e-pontes/460_ponte_para_java.df) · [doc](63-processos-e-pontes/460_ponte_para_java.md) | A ponte para Java |
+
 ---
 
-**Total: 408 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
+**Total: 460 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
 [`../CLAUDE.md`](../CLAUDE.md).
 
 <!-- indice:fim -->
@@ -898,4 +964,4 @@ Do módulo 11 em diante, abra o `.md` de mesmo nome para a explicação completa
 - [`../doc/REFERENCIA.md`](../doc/REFERENCIA.md) — a gramática completa
 - [`../doc/BIBLIOTECA_PADRAO.md`](../doc/BIBLIOTECA_PADRAO.md) — os 20 módulos
 - [`../doc/ANALISE_E_ROADMAP.md`](../doc/ANALISE_E_ROADMAP.md) — o que falta implementar
-- [`../examples/`](../examples) — 42 programas maiores
+- [`62-programas-completos/`](62-programas-completos) — 50 programas maiores, que antes ficavam em `examples/`

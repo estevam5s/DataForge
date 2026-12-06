@@ -1559,7 +1559,7 @@ bloqueado: estoque insuficiente para Monitor
   interpretador com lexer, parser e avaliador. Cada um verifica o próprio
   resultado com `assert`, e os 60 do 4.0 têm um `.md` explicativo ao lado.
   Rode todos com `python3 exercicios/run_all.py`.
-- **[`examples/`](../examples)** — 43 programas maiores: banco, loja, jogos,
+- **[`exercicios/62-programas-completos/`](../exercicios/62-programas-completos)** — 50 programas maiores: banco, loja, jogos,
   calculadora científica.
 - **[`REFERENCIA.md`](REFERENCIA.md)** — a gramática e todas as palavras-chave.
 - **[`BIBLIOTECA_PADRAO.md`](BIBLIOTECA_PADRAO.md)** — os módulos `Arcane.*`.

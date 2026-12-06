@@ -23,7 +23,7 @@ cycle nome in keys(modelos):
     codigo := IoT.sketch(nome)
     assert "void setup()" in codigo
     assert "void loop()" in codigo
-    assert not ("{led}" in codigo)      // nada por substituir
+    assert not("{led}" in codigo)  // nada por substituir
 out "   setup, loop, e nenhum marcador esquecido"
 
 out ""

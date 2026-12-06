@@ -298,9 +298,14 @@ A Vitrine é um framework de aplicações de dados, e não só de gráficos:
 
 E dois irmãos usam o mesmo modelo de "a tela roda de novo": a **Bigorna**,
 para aplicações de mesa (janelas nativas, com menus e atalhos), e a
-**Brasa**, para aplicativos de celular instaláveis pelo navegador (PWA).
-Uma regra de negócio escrita num módulo sem interface pode ser usada pelos
-três.
+**Brasa**, para aplicativos de celular. Um app Brasa chega ao celular de
+dois jeitos: como PWA, que o navegador instala na tela inicial
+(`dataforge mobile pwa`), ou como **APK**, a casca nativa que abre o app
+publicado em tela cheia (`dataforge mobile apk --url=https://…`). O APK é
+montado com as ferramentas do SDK do Android, sem o Gradle, e sai
+assinado. Nos dois casos o programa DataForge roda no **servidor** — o
+celular mostra o que ele desenha. Uma regra de negócio escrita num módulo
+sem interface pode ser usada pelos três.
 
 ## Na prática: testar um painel como se testa uma função
 

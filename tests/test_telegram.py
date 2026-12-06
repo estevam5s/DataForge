@@ -709,7 +709,7 @@ def test_o_exemplo_do_bot_roda():
     import subprocess
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    alvo = os.path.join(raiz, "examples", "telegram_bot.df")
+    alvo = os.path.join(raiz, "exercicios", "62-programas-completos", "456_telegram_bot.df")
     if not os.path.isfile(alvo):
         pytest.skip("o exemplo não está neste checkout")
     saida = subprocess.run([sys.executable, "-m", "dataforge", "run", alvo],

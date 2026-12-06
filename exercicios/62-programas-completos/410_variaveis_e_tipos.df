@@ -1,0 +1,56 @@
+// Exercicio 410 — Variáveis e tipos
+//
+// Enunciado: dê nomes a valores de cada tipo básico, declare constantes,
+// pergunte o tipo de cada um com 'typeof' e converta texto em número.
+
+// Atribuição direta: sem let, var ou const
+nome := "DataForge"
+versao := 2
+pi := 3.14159
+e_otima := yes
+nada := void
+
+out "Linguagem: " + nome
+out "Versão: " + versao
+out "Pi: " + pi
+out "Ótima? " + e_otima
+// 'void' é o único valor que '+' não transforma em texto: um valor
+// ausente imprimiria a palavra "void" onde devia estar o de verdade, e
+// isso seria um defeito sem mensagem nenhuma. A interpolação mostra o
+// que houver, de propósito:
+out $"Nada: {nada}"
+// ...ou dê um padrão:  "Nada: " + (nada ?? "-")
+
+// Constantes (não podem receber outro valor)
+steady MAX_USUARIOS := 1000
+steady NOME_DO_APP := "MeuApp"
+out "Máximo de usuários: " + MAX_USUARIOS
+out "App: " + NOME_DO_APP
+
+// Os tipos
+out "tipo de nome: " + typeof nome
+out "tipo de versao: " + typeof versao
+out "tipo de pi: " + typeof pi
+out "tipo de e_otima: " + typeof e_otima
+out "tipo de nada: " + typeof nada
+
+// Conversão
+texto := "42"
+numero := cast texto as int
+out "texto convertido em inteiro: " + numero
+out "tipo depois da conversão: " + typeof numero
+
+// Clusters (listas)
+frutas := ["maçã", "banana", "caju", "manga"]
+out "Frutas: " + frutas
+out "Primeira fruta: " + frutas[0]
+out "Quantas: " + len(frutas)
+
+// Vaults (dicionários)
+pessoa := {"nome": "Ana", "idade": 30, "cidade": "Recife"}
+out "Pessoa: " + pessoa
+
+assert typeof versao is "Integer" and typeof pi is "Float"
+assert typeof e_otima is "Boolean" and typeof nada is "Void"
+assert numero + 1 is 43
+assert frutas[-1] is "manga" and pessoa["cidade"] is "Recife"

@@ -1,0 +1,60 @@
+// Exercicio 415 — Tratar erros
+//
+// Enunciado: capture um erro com monitor/handle, garanta a limpeza com
+// ensure, levante erros próprios com trigger, aninhe tratamentos e trate
+// o erro de cada volta de um laço sem interromper as outras.
+
+registro := []
+
+out "=== monitor, handle e ensure ==="
+monitor:
+    resultado := 10 / 0
+    registro.append("não chega aqui")
+handle Error as e:
+    out "capturado: " + e.mensagem
+    registro.append("capturou a divisão")
+ensure:
+    registro.append("limpeza")
+
+out "=== Erros próprios ==="
+action validar_idade(idade):
+    given idade smaller 0:
+        trigger "a idade não pode ser negativa"
+    given idade bigger 150:
+        trigger "idade fora do plausível"
+    yield idade
+
+monitor:
+    valida := validar_idade(25)
+    out "idade válida: " + valida
+    validar_idade(-5)
+handle Error as e:
+    out "validação falhou: " + e.mensagem
+    registro.append("idade negativa")
+
+out "=== Tratamento aninhado ==="
+monitor:
+    monitor:
+        trigger "erro de dentro"
+    handle Error as e:
+        registro.append("dentro: " + e.mensagem)
+    registro.append("fora continua")
+handle Error as e:
+    registro.append("fora não deveria capturar")
+
+out "=== Um erro por volta ==="
+itens := [10, 20, 0, 30, 40]
+resultados := []
+cycle item in itens:
+    monitor:
+        resultados.append(100 / item)
+    handle Error:
+        resultados.append(void)
+out resultados
+out registro
+
+assert registro[0] is "capturou a divisão" and registro[1] is "limpeza"
+assert "idade negativa" in registro
+assert "dentro: erro de dentro" in registro and "fora continua" in registro
+assert "fora não deveria capturar" not in registro
+assert resultados[2] is void and resultados[0] is 10.0 and len(resultados) is 5

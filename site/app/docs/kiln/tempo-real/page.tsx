@@ -103,7 +103,7 @@ assert "event: progresso" in r["body"]
 
 Kiln.stop(app)`, lang: 'df' },
   {"h2": "O que o Kiln continua não tendo"},
-  {"p": "HTTP/2 e TLS. Ele roda sobre o `http.server` do Python; em produção pública, ponha um nginx ou Caddy na frente — e o WebSocket atravessa proxy reverso sem configuração especial em nenhum dos dois."},
+  {"p": "HTTP/3 e a renovação automática de certificado. HTTPS e HTTP/2 ele tem ([HTTPS e HTTP/2](/docs/kiln/https)); o WebSocket, hoje, anda no HTTP/1.1 — o *Extended CONNECT* do HTTP/2 (RFC 8441) não foi feito, e um navegador que abre `wss://` cai no HTTP/1.1 sozinho, pelo ALPN."},
   {"p": "Para um painel que só precisa mostrar dado fresco, a [Vitrine](/docs/vitrine/producao) tem `V.atualizar_a_cada(n)`, que é por pergunta e mais simples que os dois."},
 ];
 

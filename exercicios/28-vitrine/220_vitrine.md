@@ -84,7 +84,7 @@ veio do usuário — para isso, `V.texto`, que escapa.
 
 ```bash
 dataforge run exercicios/28-vitrine/218_vitrine.df    # os testes
-dataforge run examples/vitrine_dashboard.df -- --servir
+dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir
 ```
 
 Ou comece do zero, com um projeto que já passa nos próprios testes:

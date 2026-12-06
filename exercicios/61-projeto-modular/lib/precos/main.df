@@ -1,4 +1,4 @@
 // A fachada: um modulo so, com os nomes de fora. '_arredondar' fica
 // interno — ele nao esta na lista.
 
-relay {Item, subtotal, com_imposto as total_com_imposto, IMPOSTO} from ./regras
+relay {Item, subtotal, com_imposto as total_com_imposto, IMPOSTO} from./ regras

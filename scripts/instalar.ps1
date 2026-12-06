@@ -173,8 +173,8 @@ if ($ComEditor) {
 if ($ComExemplos) {
     # Do pacote já baixado: um segundo download só para isto dobraria
     # o tempo de instalação de quem só quer olhar dois programas.
-    if (Test-Path "$Fonte\examples") {
-        Copy-Item "$Fonte\examples" "$Prefixo\exemplos" -Recurse -Force
+    if (Test-Path "$Fonte\exercicios\62-programas-completos") {
+        Copy-Item "$Fonte\exercicios\62-programas-completos" "$Prefixo\exemplos" -Recurse -Force
         if (Test-Path "$Fonte\exercicios") {
             Copy-Item "$Fonte\exercicios" "$Prefixo\exercicios" -Recurse -Force
         }

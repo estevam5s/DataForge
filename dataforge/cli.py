@@ -518,6 +518,20 @@ GRUPOS = [
                       ("dataforge iot sketch pisca --em=/tmp/p", "escreve o .ino"),
                       ("dataforge iot monitorar --velocidade=9600", "o monitor serial")],
             veja=("telegram", "vitrine", "devops")),
+        Cmd("empacotar", "dataforge empacotar <arquivo.df> [--saida=app.pyz]",
+            "Um programa num arquivo so, que roda com 'python app.pyz'.",
+            "Monta um zipapp (PEP 441) com o interpretador, o programa e\n"
+            "a pasta dele (modulos vizinhos, forge_modules, dados) — sem\n"
+            "dependencia nenhuma, nem para montar nem para rodar. Precisa\n"
+            "de um Python 3.10+ onde for rodar; arquivos com cara de\n"
+            "segredo (.env, .pem, .key) ficam de fora, e o comando lista\n"
+            "quais. Sem Python no destino: 'dataforge desktop empacotar\n"
+            "--terminal', que usa o PyInstaller.",
+            apelidos=("pack-app", "bundle"),
+            opcoes=[("--saida=<arquivo.pyz>", "onde gravar (padrao: <nome>.pyz)")],
+            exemplos=[("dataforge empacotar src/main.df", "gera main.pyz"),
+                      ("python main.pyz arg1", "roda, com argumentos")],
+            veja=("desktop", "run")),
         Cmd("desktop", "dataforge desktop <novo|rodar|empacotar|doctor>",
             "Aplicacao de mesa nativa, com zero dependencia.",
             "O Tk vem na biblioteca padrao do Python, e e a unica forma\n"
@@ -533,19 +547,27 @@ GRUPOS = [
                        ".app, .exe ou binario"),
                       ("dataforge desktop doctor", "o que falta para empacotar")],
             veja=("mobile", "vitrine", "devops")),
-        Cmd("mobile", "dataforge mobile <pwa|doctor>",
-            "Android: o que funciona, e o que nao existe.",
-            "Nao ha APK — empacotar o interpretador num aplicativo\n"
-            "Android exigiria python-for-android ou Chaquopy, e as duas\n"
-            "trazem uma cadeia de dependencias que a linguagem nao tem.\n"
-            "\nO que funciona e o PWA: uma aplicacao Vitrine servida por\n"
-            "HTTPS que o Android instala na tela inicial, abre em tela\n"
-            "cheia e roda sem navegador visivel.",
+        Cmd("mobile", "dataforge mobile <novo|rodar|pwa|apk|doctor>",
+            "Android: o PWA, e o APK que abre o app publicado.",
+            "Um app Brasa roda no servidor (é uma aplicação Vitrine). Ele\n"
+            "chega ao celular de dois jeitos:\n"
+            "\n  pwa  o navegador instala na tela inicial, sem loja\n"
+            "  apk  a casca nativa (uma WebView em tela cheia) que abre o\n"
+            "       endereço publicado — montada com o SDK do Android,\n"
+            "       assinada, pronta para 'adb install' ou para a Play Store\n"
+            "\nO interpretador não vai dentro do APK: ele roda no servidor.",
             apelidos=("android",),
+            opcoes=[("--url=<https://…>", "o endereço do app publicado (apk)"),
+                    ("--nome=<texto>", "o nome que aparece no celular"),
+                    ("--pacote=<a.b.c>", "o identificador Android (apk)"),
+                    ("--versao=<x.y>", "a versão exibida (apk)"),
+                    ("--chave=<keystore>", "a chave de publicação; a senha vem de DATAFORGE_SENHA_DA_CHAVE")],
             exemplos=[("dataforge mobile pwa --nome='Meu App'",
                        "manifesto, icone e service worker"),
+                      ("dataforge mobile apk --url=https://app.exemplo.com --nome='Caixa'",
+                       "o APK assinado"),
                       ("dataforge mobile doctor",
-                       "o que existe e o que NAO existe")],
+                       "o que a máquina tem para montar o APK")],
             veja=("desktop", "vitrine")),
         Cmd("vitrine", "dataforge vitrine <run|dev|doctor|new>",
             "Sobe um painel feito com Arcane.Vitrine",
@@ -5302,6 +5324,32 @@ def editor_command(args, flags=()):
     return 0
 
 
+def empacotar_command(alvos, flags):
+    """dataforge empacotar <arquivo.df> — o programa num .pyz."""
+    from .empacotar import empacotar
+    if not alvos:
+        print(color("erro:", "1;31"), "falta o arquivo: dataforge empacotar src/main.df")
+        return 2
+    saida = next((f.split("=", 1)[1] for f in flags if f.startswith("--saida=")), None)
+    try:
+        r = empacotar(alvos[0], saida)
+    except DataForgeError as erro:
+        print(color("erro:", "1;31"), erro.message)
+        if erro.dica:
+            print(f"  dica: {erro.dica}")
+        return 1
+    print(color("✓", "1;32"), f"{r['caminho']}  ({r['bytes'] // 1024} KB, "
+          f"{r['arquivos']} arquivo(s) do programa)")
+    nome = os.path.basename(r['caminho'])
+    print(f"  rode com: python3 {nome}   (ou ./{nome} no macOS e no Linux)")
+    print(color("  precisa de um Python 3.10+ onde for rodar; sem ele, use "
+                "'dataforge desktop empacotar --terminal'", "0;90"))
+    if r["de_fora"]:
+        print(color("  ficaram de fora, por parecerem segredo:", "1;33"),
+              ", ".join(r["de_fora"]))
+    return 0
+
+
 def main():
     """Main CLI entry point."""
     # Antes de qualquer coisa: garantir que o terminal aceita o que a
@@ -5419,6 +5467,8 @@ def main():
         from .desktop_cli import executar as executar_desktop
         sys.exit(executar_desktop(args[1:], flags))
 
+    elif command in ('empacotar', 'pack-app', 'bundle'):
+        sys.exit(empacotar_command(args[1:], flags))
     elif command in ('mobile', 'android'):
         from .desktop_cli import executar_mobile
         sys.exit(executar_mobile(args[1:], flags))

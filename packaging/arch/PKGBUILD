@@ -47,5 +47,5 @@ package() {
 
   # Os exemplos e exercícios, para quem quer aprender sem baixar o repo.
   install -dm755 "$pkgdir/usr/share/doc/$pkgname/examples"
-  cp -r examples/. "$pkgdir/usr/share/doc/$pkgname/examples/"
+  cp -r exercicios/62-programas-completos/. "$pkgdir/usr/share/doc/$pkgname/examples/"
 }

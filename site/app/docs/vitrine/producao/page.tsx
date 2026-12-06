@@ -123,7 +123,7 @@ action tema_da_empresa(app):
 V.plugin("tema-empresa", tema_da_empresa)`, lang: 'df' },
   {"p": "Um plugin é uma ação que recebe a aplicação e acrescenta algo. Registrar duas vezes o mesmo nome é **erro**, e não substituição silenciosa: quase sempre é um `adopt` duplicado, e descobrir isso por um comportamento que sumiu é caro."},
   {"h2": "O que colocar na frente"},
-  {"callout": {"tipo": "atencao", "titulo": "Em produção pública, ponha um nginx ou Caddy na frente", "texto": "A Vitrine roda sobre o Kiln, que roda sobre o `http.server` do Python: não há HTTP/2, TLS nem streaming de resposta. O proxy cuida de TLS, compressão e arquivos estáticos; a Vitrine cuida da aplicação."}},
+  {"callout": {"tipo": "atencao", "titulo": "Em produção pública, ponha um nginx ou Caddy na frente", "texto": "A Vitrine roda sobre o Kiln, que fala HTTPS e HTTP/2 (`Kiln.https`). Num serviço público, o proxy faz o trabalho de borda — renovar o certificado, comprimir, servir estáticos e conter abuso —, e a Vitrine cuida da aplicação."}},
   {"h3": "Mais de um processo: a sessão num lugar comum"},
   {"p": "Por padrão a sessão vive **na memória do processo**. Com dois processos atrás de um balanceador, o segundo pedido da mesma pessoa cai numa memória que nunca a viu: o contador volta a 1 e o login \"cai\". Dê às sessões um lugar que todos os processos veem:"},
   { code: `adopt Arcane.Vitrine as V

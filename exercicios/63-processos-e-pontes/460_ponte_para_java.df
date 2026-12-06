@@ -1,0 +1,39 @@
+// Exercicio 460 — A ponte para Java
+//
+// Enunciado: use uma classe Java (java/Juros.java) a partir do DataForge:
+// chame os métodos estáticos, leia uma constante, construa um objeto, chame
+// os métodos dele, e pegue com 'handle' uma exceção lançada no Java.
+//
+// A ponte precisa de um JDK (javac e java). Sem ele, o exercício diz isso e
+// termina sem falhar — 'Arcane.Interop.linguagens()' responde sem levantar.
+
+adopt Arcane.Interop as Interop
+
+given Interop.linguagens()["java"] is void:
+    out "sem JDK nesta máquina: a ponte para Java não tem como rodar aqui"
+otherwise:
+    J := adopt("./java/Juros.java")
+
+    // métodos estáticos e uma constante pública
+    out J.CASAS
+    out J.montante(1000.0, 0.01, 12)
+    assert J.montante(1000.0, 0.01, 12) is 1126.83
+    // uma List<Double> do Java chega como Cluster
+    meses := J.evolucao(100.0, 0.1, 3)
+    out meses
+    assert meses is [110.0, 121.0, 133.1]
+
+    // a classe, chamada, constrói o objeto ('new Juros(500.0)')
+    conta := J.Juros(500.0)
+    conta.depositar(250.0)
+    conta.render(0.02)
+    out conta
+    assert conta.getSaldo() is 765.0
+
+    // a exceção do Java vira um erro da linguagem
+    monitor:
+        conta.depositar(-1.0)
+        assert no, "não devia chegar aqui"
+    handle Error as e:
+        out "recusado:", e.mensagem
+        assert "IllegalArgumentException" in e.mensagem

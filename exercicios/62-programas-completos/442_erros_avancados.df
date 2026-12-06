@@ -1,0 +1,86 @@
+// Exercicio 442 — Erros avançados
+//
+// Enunciado: use guard e validate para sair cedo, retry para tentar de
+// novo, defer para limpar na saída, propagate para repassar um erro, e
+// ensure em cada nível de um tratamento.
+
+eventos := []
+
+// guard: se a condição falha, roda o bloco e SAI da ação
+action conferir_idade(idade):
+    guard idade bigger_eq 0 otherwise:
+        eventos.append("idade negativa")
+    guard idade smaller_eq 150 otherwise:
+        eventos.append("idade alta demais")
+    yield idade
+
+out conferir_idade(25), conferir_idade(-5), conferir_idade(200)
+
+// validate: a mesma forma, para regras de entrada
+action pedido(item, qtd, preco):
+    validate qtd bigger 0 otherwise:
+        eventos.append("quantidade inválida")
+    validate preco bigger_eq 0 otherwise:
+        eventos.append("preço inválido")
+    yield $"{qtd}x {item} = R$ {qtd * preco:.2f}"
+
+out pedido("caneta", 5, 2.5), pedido("lápis", 0, 1.0), pedido("borracha", 3, -1.0)
+
+// retry: tenta de novo até dar certo (ou até acabarem as tentativas)
+tentativas := 0
+retry 3:
+    tentativas += 1
+    given tentativas smaller 3:
+        trigger "falha simulada"
+recover err:
+    eventos.append("todas as tentativas falharam")
+out $"deu certo na tentativa {tentativas}"
+
+// defer: roda na saída da ação, aconteça o que acontecer
+action usar_recurso():
+    eventos.append("abriu")
+    defer:
+        eventos.append("fechou")
+    eventos.append("usou")
+
+usar_recurso()
+
+// propagate: tratar em parte e repassar o mesmo erro
+action interna():
+    monitor:
+        trigger "erro profundo"
+    handle err:
+        eventos.append("interna viu")
+        propagate err
+
+action externa():
+    monitor:
+        interna()
+    handle err:
+        yield "externa pegou: " + err.mensagem
+
+out externa()
+
+// ensure em cada nível
+action operacao(nivel):
+    monitor:
+        given nivel bigger 2:
+            trigger $"nível {nivel} profundo demais"
+        eventos.append($"nível {nivel} ok")
+    handle err:
+        eventos.append("tratado: " + err.mensagem)
+    ensure:
+        eventos.append($"limpeza {nivel}")
+
+operacao(1)
+operacao(3)
+out eventos
+
+assert conferir_idade(25) is 25 and conferir_idade(-5) is void
+assert pedido("caneta", 5, 2.5) is "5x caneta = R$ 12.50"
+assert pedido("lápis", 0, 1.0) is void
+assert tentativas is 3 and "todas as tentativas falharam" not in eventos
+assert eventos.index("abriu") smaller eventos.index("usou")
+assert eventos.index("usou") smaller eventos.index("fechou")
+assert externa() is "externa pegou: erro profundo"
+assert "tratado: nível 3 profundo demais" in eventos and "limpeza 3" in eventos

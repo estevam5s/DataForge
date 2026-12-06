@@ -1,0 +1,49 @@
+// Exercicio 418 — Matemática
+//
+// Enunciado: use as constantes e as funções matemáticas embutidas,
+// sorteie com semente fixa (o mesmo resultado a cada execução), ache os
+// primos até 50 e gere a sequência de Fibonacci.
+
+adopt Arcane.Math as M
+
+out $"PI = {PI:.5f}   E = {E:.5f}   TAU = {TAU:.5f}"
+out $"raiz de 144 = {sqrt(144)}, 2^10 = {pow(2, 10)}, |-42| = {abs(-42)}"
+out $"round(3.7) = {round(3.7)}, floor(3.7) = {floor(3.7)}, ceil(3.2) = {ceil(3.2)}"
+out $"sen(0) = {sin(0)}, cos(0) = {cos(0)}"
+
+// Sorteio reproduzível: a semente fixa a sequência
+M.random.seed(42)
+sorteados := [randint(1, 100) cycle i in range(5)]
+cores := ["vermelho", "verde", "azul", "amarelo"]
+cor := choice(cores)
+out $"sorteados: {sorteados}, cor: {cor}"
+
+action e_primo(n):
+    given n smaller 2:
+        yield no
+    i := 2
+    persist i * i smaller_eq n:
+        given n % i is 0:
+            yield no
+        i += 1
+    yield yes
+
+primos := [n cycle n in range(2, 51) given e_primo(n)]
+out "Primos até 50: " + primos
+
+action fibonacci(quantos):
+    seq := [0, 1]
+    cycle i from 2 to quantos - 1:
+        seq.append(seq[i - 1] + seq[i - 2])
+    yield seq
+
+fib := fibonacci(15)
+out "15 primeiros de Fibonacci: " + fib
+
+assert sqrt(144) is 12.0 and pow(2, 10) is 1024 and abs(-42) is 42
+assert floor(3.7) is 3 and ceil(3.2) is 4
+assert len(sorteados) is 5 and cor in cores
+M.random.seed(42)
+assert [randint(1, 100) cycle i in range(5)] is sorteados
+assert len(primos) is 15 and primos[-1] is 47
+assert fib[-1] is 377 and len(fib) is 15

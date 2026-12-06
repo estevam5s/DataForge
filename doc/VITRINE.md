@@ -643,5 +643,5 @@ Os 115 símbolos, com assinatura extraída do código-fonte:
 <https://dataforge-lang.vercel.app/docs/vitrine/referencia>.
 
 Um painel completo que roda e se testa sozinho está em
-`examples/vitrine_dashboard.df`; o exercício comentado, em
+`exercicios/62-programas-completos/457_vitrine_dashboard.df`; o exercício comentado, em
 `exercicios/28-vitrine/`.

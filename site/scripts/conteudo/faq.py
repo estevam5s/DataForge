@@ -30,18 +30,18 @@ PAGINAS = [
    ["rede, disco, banco", "sim — `async`/`await` sobrepõe de verdade"]]}},
  {"callout": {"tipo": "atencao", "titulo": "0,97× não é um número ruim, é o número certo", "texto": "Oito blocos de CPU em dez núcleos: série 1607 ms, threads 1654 ms. Threads **perderam** da série, porque o GIL serializa o trabalho e ainda cobra a troca de contexto. Quem espera ganho de `thread` em CPU vai medir isso mesmo."}},
 
- {"h2": "Não use como servidor público sem algo na frente"},
- {"p": "O Kiln roda sobre o `http.server` do Python. Ele **não tem TLS e não tem HTTP/2** — e isso não é uma pendência de roadmap, é uma decisão: refazer TLS em Python puro seria a pior escolha de segurança possível. Em produção pública, ponha um nginx ou um Caddy na frente."},
+ {"h2": "Pense antes de expor direto na internet"},
+ {"p": "O Kiln fala **HTTPS e HTTP/2** (`Kiln.https`, [HTTPS e HTTP/2](/docs/kiln/https)): o TLS é o do módulo `ssl` do Python, sobre o OpenSSL do sistema — nada de criptografia caseira —, e o HTTP/2 é combinado pelo ALPN. O que ele não faz é o trabalho de borda: renovar certificado sozinho, comprimir, servir estático em escala, limitar abuso por IP. Para um serviço público grande, um nginx ou um Caddy na frente continua sendo a escolha certa."},
  {"p": "E ele atende **um pedido por thread**, sem sincronizar nada por você. Uma rota que lê, decide e escreve num estado em memória perde atualizações — medido: seis pedidos simultâneos entregaram **1 de 6**. O `check` avisa (`escrita-concorrente`), e a resposta é `Arcane.Concurrent`."},
 
  {"h2": "Não use onde o ecossistema é o produto"},
- {"p": "A biblioteca padrão tem 91 módulos e 2375 símbolos, sem uma única dependência externa. Isso cobre muito — e não cobre o PyTorch, o Kubernetes client, o driver do seu ERP. A ponte para o Python existe (`adopt Python.pandas as pd`) e é real, mas se **a maior parte** do seu sistema vai ser Python chamado de dentro, escreva em Python."},
+ {"p": "A biblioteca padrão tem 91 módulos e 2377 símbolos, sem uma única dependência externa. Isso cobre muito — e não cobre o PyTorch, o Kubernetes client, o driver do seu ERP. A ponte para o Python existe (`adopt Python.pandas as pd`) e é real, mas se **a maior parte** do seu sistema vai ser Python chamado de dentro, escreva em Python."},
 
  {"h2": "Não use se você precisa de um destes"},
  {"list": [
    "**Binário nativo** — não há backend LLVM, e não haverá: amarrar o LLVM tiraria a única propriedade inegociável do projeto, que é zero dependência externa.",
    "**Bare-metal / microcontrolador rodando a linguagem** — `Arcane.IoT` fala *com* a placa pela serial; a linguagem não roda *dentro* dela.",
-   "**Aplicativo Android empacotado** — há PWA (`dataforge mobile pwa`), não há APK.",
+   "**O interpretador dentro do celular** — há PWA (`dataforge mobile pwa`) e um APK (`dataforge mobile apk`) que é a casca nativa de um app que roda no **servidor**; a linguagem não roda dentro do Android.",
    "**Alocador próprio** — o alocador é o do CPython. Há controle do **coletor** (`Arcane.Memoria`), que é outra coisa, e o projeto prefere nomear a diferença."]},
 
  {"h2": "Onde ela é uma boa escolha"},
@@ -248,10 +248,10 @@ out "a regra vale na linha, ou na de cima"
 
  {"h2": "O que o Kiln não tem, e por quê"},
  {"table": {"head": ["Falta", "Motivo", "O que fazer"], "rows": [
-   ["**TLS**", "refazer TLS em Python puro seria a pior escolha de segurança possível", "nginx, Caddy ou o proxy da nuvem"],
-   ["**HTTP/2**", "ele roda sobre o `http.server` do Python", "o mesmo proxy resolve"],
+   ["**renovação automática de certificado**", "o TLS existe (`Kiln.https`), mas buscar e renovar o certificado é tarefa de borda", "Caddy, ou certbot com o certificado apontado para o Kiln"],
+   ["**HTTP/3 (QUIC)**", "o HTTP/2 existe, com ALPN e h2c; QUIC exige UDP e um TLS que o `ssl` do Python não oferece", "um proxy que fale HTTP/3 na frente"],
    ["**sincronização automática**", "a linguagem não aplica trava por você", "`Arcane.Concurrent`, e leia o aviso do `check`"]]}},
- {"p": "O que **tem**, e costuma surpreender: WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
+ {"p": "O que **tem**, e costuma surpreender: HTTPS e HTTP/2 (com HPACK, controle de fluxo e h2c na mesma porta), WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
 
  {"h2": "O que o `devops` gera"},
  {"code": """$ dataforge devops dockerfile
@@ -404,7 +404,7 @@ $ python3 -c "import dataforge; print(dataforge.__file__)\"""", "lang": "bash"},
    ["completar", "**olha o contexto**: depois de `p.`, os membros de `p`"],
    ["diagnósticos", "os mesmos do `dataforge check`, enquanto você digita"],
    ["`// df: permitir <regra>`", "silencia ali, lido do **texto do editor**"]]}},
- {"p": "Os nomes do **próprio arquivo** vêm antes dos 2375 símbolos da biblioteca — é o que se procura em nove de cada dez vezes. E o comentário que silencia uma regra é lido do buffer, não do disco: num arquivo não salvo, ler do disco silenciaria a regra errada — ou nenhuma."},
+ {"p": "Os nomes do **próprio arquivo** vêm antes dos 2377 símbolos da biblioteca — é o que se procura em nove de cada dez vezes. E o comentário que silencia uma regra é lido do buffer, não do disco: num arquivo não salvo, ler do disco silenciaria a regra errada — ou nenhuma."},
 
  {"h2": "Depurar"},
  {"code": """$ dataforge debug programa.df      # no terminal, e serve por ssh

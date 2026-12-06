@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const blocos: Bloco[] = [
   {"p": "A resposta curta: **para ferramenta interna, painel e serviço atrás de um proxy, sim**. Para um serviço público exposto direto na internet, **não sem um servidor na frente**. As condições abaixo são todas concretas."},
   {"h2": "O que o Kiln não tem, e por quê"},
-  {"table": {"head": ["Falta", "Motivo", "O que fazer"], "rows": [["**TLS**", "refazer TLS em Python puro seria a pior escolha de segurança possível", "nginx, Caddy ou o proxy da nuvem"], ["**HTTP/2**", "ele roda sobre o `http.server` do Python", "o mesmo proxy resolve"], ["**sincronização automática**", "a linguagem não aplica trava por você", "`Arcane.Concurrent`, e leia o aviso do `check`"]]}},
-  {"p": "O que **tem**, e costuma surpreender: WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
+  {"table": {"head": ["Falta", "Motivo", "O que fazer"], "rows": [["**renovação automática de certificado**", "o TLS existe (`Kiln.https`), mas buscar e renovar o certificado é tarefa de borda", "Caddy, ou certbot com o certificado apontado para o Kiln"], ["**HTTP/3 (QUIC)**", "o HTTP/2 existe, com ALPN e h2c; QUIC exige UDP e um TLS que o `ssl` do Python não oferece", "um proxy que fale HTTP/3 na frente"], ["**sincronização automática**", "a linguagem não aplica trava por você", "`Arcane.Concurrent`, e leia o aviso do `check`"]]}},
+  {"p": "O que **tem**, e costuma surpreender: HTTPS e HTTP/2 (com HPACK, controle de fluxo e h2c na mesma porta), WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
   {"h2": "O que o `devops` gera"},
   { code: `$ dataforge devops dockerfile
 $ dataforge devops compose

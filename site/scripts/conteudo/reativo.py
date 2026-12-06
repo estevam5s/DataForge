@@ -178,7 +178,7 @@ assert vistos is [20, 40]""", "lang": "df"},
  {"p": "`R.juntar(a, b)` intercala os dois fluxos. `R.combinar(a, b)` emite uma tupla com o **último de cada** sempre que qualquer um emite — e só depois que todos já emitiram ao menos uma vez, porque antes disso não há \"último\" para um deles."},
 
  {"h2": "O exemplo completo"},
- {"p": "`examples/reativo_carrinho.df` percorre sinal, derivado, efeito, lote e observável num carrinho de compras, com `assert` em cada afirmação — inclusive as contagens que **provam** a preguiça."},
+ {"p": "`exercicios/62-programas-completos/455_reativo_carrinho.df` percorre sinal, derivado, efeito, lote e observável num carrinho de compras, com `assert` em cada afirmação — inclusive as contagens que **provam** a preguiça."},
 ]},
 ]
 

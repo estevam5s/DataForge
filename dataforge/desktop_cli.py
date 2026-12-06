@@ -662,21 +662,34 @@ def mobile_doctor(_argumentos, _flags):
     print("  ✓ Termux: o interpretador roda num Android com Termux instalado")
     print("    — é o Python de verdade, com a linguagem inteira")
     print()
+    from .apk import ferramentas
+    f = ferramentas()
+    tem = all(f.get(k) and os.path.exists(f[k]) for k in
+              ("android_jar", "aapt2", "d8", "zipalign", "apksigner", "javac"))
+    marca = "✓" if tem else "·"
+    print(f"  {marca} APK: a casca nativa (uma WebView em tela cheia) que abre o")
+    print("    app publicado — montada com o SDK, assinada e pronta para")
+    print("    instalar ou enviar à Play Store")
+    print("    dataforge mobile apk --url=https://… --nome='Meu App'")
+    print(f"      SDK:        {f.get('sdk') or 'não encontrado'}")
+    print(f"      build-tools: {f.get('build_tools') or 'não encontrado'}")
+    print(f"      plataforma: {f.get('plataforma') or 'não encontrada'}")
+    print(f"      JDK:        {f.get('javac') or 'não encontrado'}")
+    print()
     print(color("O que NÃO existe", "1;31"))
-    print("  ✗ APK — empacotar o interpretador num aplicativo Android")
-    print("    exigiria python-for-android ou Chaquopy, e as duas trazem")
-    print("    uma cadeia de dependências que a linguagem não tem")
+    print("  ✗ o interpretador DENTRO do celular — o APK abre o app que roda")
+    print("    no servidor; levar o CPython ao Android exigiria")
+    print("    python-for-android ou Chaquopy, e a cadeia de dependências")
+    print("    que a linguagem não tem")
     print("  ✗ widget nativo (Material, Compose)")
     print("  ✗ acesso a câmera, GPS ou notificação nativa pelo DataForge")
-    print("    (o PWA alcança parte disso pelo navegador)")
-    print("  ✗ publicação na Play Store")
+    print("    (o PWA e a WebView alcançam parte disso pelo navegador)")
     print()
     print(color("A decisão, escrita", "0;90"))
-    print("  Um APK que empacota o CPython é possível e custa a promessa")
-    print("  central do projeto: zero dependência. O PWA entrega o caso de")
-    print("  uso real — uma ferramenta interna no celular de quem trabalha")
-    print("  — sem quebrar nada. Dizer 'dá para fazer app Android' sem essa")
-    print("  distinção seria a documentação mentindo sobre a linguagem.")
+    print("  O APK é uma casca, e diz isso: o programa DataForge roda no")
+    print("  servidor, que é onde ele roda numa aplicação Vitrine. É o mesmo")
+    print("  modelo das TWAs da Play Store, sem quebrar a promessa de zero")
+    print("  dependência do interpretador.")
     return 0
 
 
@@ -689,10 +702,57 @@ SUBCOMANDOS_DESKTOP = {
     "doctor": doctor,
 }
 
+def mobile_apk(argumentos, flags):
+    """dataforge mobile apk --url=https://… --nome="Meu App" [--pacote=…]"""
+    from .apk import construir, conferir
+    from .errors import DataForgeError
+    soltos = [a for a in argumentos if not a.startswith("--")]
+    url = _valor(argumentos, flags, "url") or (soltos[0] if soltos else None)
+    if not url:
+        print(color("erro:", "1;31"), "falta a URL do app publicado: --url=https://…")
+        return 2
+    nome = _valor(argumentos, flags, "nome") or "App DataForge"
+    base = "".join(c for c in nome.lower() if c.isalnum()) or "app"
+    pacote = _valor(argumentos, flags, "pacote") or f"com.dataforge.{base}"
+    saida = _valor(argumentos, flags, "saida") or f"{base}.apk"
+    chave = _valor(argumentos, flags, "chave")
+    senha = os.environ.get("DATAFORGE_SENHA_DA_CHAVE") if chave else None
+    if chave and not senha:
+        print(color("erro:", "1;31"), "com --chave, a senha vem da variável "
+              "DATAFORGE_SENHA_DA_CHAVE (nunca da linha de comando, que fica "
+              "no histórico)")
+        return 2
+    try:
+        caminho = construir(url, nome, pacote, saida,
+                            versao=_valor(argumentos, flags, "versao", "1.0"),
+                            codigo=int(_valor(argumentos, flags, "codigo", 1)),
+                            cor=_valor(argumentos, flags, "cor", "#E8453C"),
+                            chave=chave, senha=senha)
+        info = conferir(caminho)
+    except DataForgeError as erro:
+        # Um erro de COMANDO não tem arquivo nem linha: a mensagem e a dica
+        # bastam, e um 'arquivo:0:0' só confundiria.
+        from . import idioma
+        print(color("erro:", "1;31"), idioma.traduzir(str(erro.message)))
+        for rotulo, texto in (("nota", erro.nota), ("dica", erro.dica)):
+            if texto:
+                print(f"  {rotulo}: {idioma.traduzir(str(texto))}")
+        return 1
+    print(color("✓", "1;32"), f"{caminho}  ({info['bytes'] // 1024} KB)")
+    print(f"  pacote {info['pacote']} · versão {info['versao']} · "
+          f"Android {info['sdk_minimo']}+ · assinado: {'sim' if info['assinado'] else 'não'}")
+    print("  instale com: adb install -r " + os.path.basename(caminho))
+    if not chave:
+        print(color("  assinado com a chave de DESENVOLVIMENTO; para a Play "
+                    "Store, passe --chave=<keystore>", "0;90"))
+    return 0
+
+
 SUBCOMANDOS_MOBILE = {
     "novo": mobile_novo, "new": mobile_novo,
     "rodar": mobile_rodar, "run": mobile_rodar,
     "pwa": pwa,
+    "apk": mobile_apk,
     "doctor": mobile_doctor,
 }
 

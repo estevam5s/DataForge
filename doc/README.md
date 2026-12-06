@@ -18,8 +18,8 @@
 
 Além destes:
 
-- [`../exercicios/`](../exercicios) — 408 exercícios; os dos módulos 11-23 com `.md` explicativo
-- [`../examples/`](../examples) — 44 programas maiores
+- [`../exercicios/`](../exercicios) — 460 exercícios; os dos módulos 11-23 com `.md` explicativo
+- [`../exercicios/62-programas-completos/`](../exercicios/62-programas-completos) — 50 programas maiores
 - [`../CLAUDE.md`](../CLAUDE.md) — contexto para trabalhar no interpretador
 
 ## Manutenção

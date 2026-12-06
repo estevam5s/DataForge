@@ -1,0 +1,47 @@
+// Exercicio 416 — Pipelines de dados
+//
+// Enunciado: filtre com sift, transforme com morph e encadeie os dois
+// com >>; use as embutidas de coleção (sum, min, max, sorted, unique,
+// flatten) sobre números, palavras e notas de uma turma.
+
+numeros := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+pares := numeros >> sift n: n % 2 is 0
+quadrados := numeros >> morph n: n * n
+pares_dobrados := numeros >> sift n: n % 2 is 0 >> morph n: n * 2
+out "Pares: " + pares
+out "Quadrados: " + quadrados
+out "Pares dobrados: " + pares_dobrados
+
+palavras := ["olá", "mundo", "dataforge", "é", "ótima"]
+maiusculas := palavras >> morph p: upper(p)
+longas := palavras >> sift p: len(p) bigger 4
+out "Maiúsculas: " + maiusculas
+out "Longas: " + longas
+
+dados := [23, 45, 12, 67, 34, 89, 56, 78, 91, 15]
+out $"soma {sum(dados)}, mínimo {min(dados)}, máximo {max(dados)}"
+out "Ordenados: " + sorted(dados)
+altos := dados >> sift x: x bigger 50
+out "Acima de 50: " + altos
+
+notas := [85, 92, 78, 95, 88, 76, 91, 83, 97, 72]
+aprovados := notas >> sift g: g bigger_eq 80
+destaque := notas >> sift g: g bigger_eq 90
+com_bonus := notas >> morph g: min(100, g + 5)
+out "Aprovados: " + aprovados
+out "Destaque: " + destaque
+out "Com bônus: " + com_bonus
+
+itens := [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
+aninhada := [[1, 2], [3, [4, 5]], [6]]
+out "Sem repetição: " + sorted(unique(itens))
+out "Achatada: " + flatten(aninhada)
+
+assert pares is [2, 4, 6, 8, 10] and pares_dobrados is [4, 8, 12, 16, 20]
+assert quadrados[-1] is 100
+assert longas is ["mundo", "dataforge", "ótima"]
+assert sum(dados) is 510 and altos is [67, 89, 56, 78, 91]
+assert len(aprovados) is 7 and destaque is [92, 95, 91, 97]
+assert max(com_bonus) is 100
+assert sorted(unique(itens)) is [1, 2, 3, 4, 5, 6, 9]
+assert flatten(aninhada) is [1, 2, 3, 4, 5, 6]

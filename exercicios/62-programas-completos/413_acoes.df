@@ -1,0 +1,78 @@
+// Exercicio 413 — Ações
+//
+// Enunciado: declare ações com e sem retorno, com parâmetro padrão,
+// recursivas e passadas como valor, e confira cada resultado.
+
+// ── Uma ação simples ──
+action saudar(nome):
+    out "Olá, " + nome + "!"
+
+saudar("mundo")
+saudar("DataForge")
+
+// ── Com valor de retorno (yield) ──
+action somar(a, b):
+    yield a + b
+
+resultado := somar(10, 20)
+out "10 + 20 = " + resultado
+
+// ── Com parâmetro padrão ──
+action potencia(base, expoente := 2):
+    yield base ** expoente
+
+out "3^2 = " + potencia(3)
+out "2^8 = " + potencia(2, 8)
+
+// ── Recursiva ──
+action fatorial(n):
+    given n smaller_eq 1:
+        yield 1
+    yield n * fatorial(n - 1)
+
+out "5! = " + fatorial(5)
+out "10! = " + fatorial(10)
+
+// ── Ações são valores ──
+action aplicar(funcao, valor):
+    yield funcao(valor)
+
+action dobro(x):
+    yield x * 2
+
+action quadrado(x):
+    yield x * x
+
+out "dobro(5) = " + aplicar(dobro, 5)
+out "quadrado(5) = " + aplicar(quadrado, 5)
+
+// ── Fibonacci, com laço ──
+action fibonacci(n):
+    given n smaller_eq 0:
+        yield 0
+    given n is 1:
+        yield 1
+    a := 0
+    b := 1
+    cycle i from 2 to n:
+        proximo := a + b
+        a := b
+        b := proximo
+    yield b
+
+out "fibonacci(10) = " + fibonacci(10)
+out "fibonacci(20) = " + fibonacci(20)
+
+// ── Várias contas de uma vez ──
+action contas(x, y):
+    yield {"soma": x + y, "diferenca": x - y, "produto": x * y,
+        "divisao": x / y}
+
+out "Contas com 15 e 4: " + contas(15, 4)
+
+assert resultado is 30
+assert potencia(3) is 9 and potencia(2, 8) is 256
+assert fatorial(10) is 3628800
+assert aplicar(dobro, 5) is 10 and aplicar(quadrado, 5) is 25
+assert fibonacci(20) is 6765
+assert contas(15, 4)["divisao"] is 3.75
