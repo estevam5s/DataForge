@@ -412,3 +412,23 @@ def test_nenhum_caminho_CURTO_pode_derrubar_o_empacotador():
         "'os.path.relpath(x, RAIZ)' pode levantar ValueError no Windows "
         "quando 'x' está em outra unidade — use '_curto':\n  "
         + "\n  ".join(ruins))
+
+
+def test_o_windows_powershell_5_le_os_scripts_sem_aspa_fantasma():
+    """O Windows PowerShell 5.1 lê um .ps1 sem BOM como Windows-1252.
+
+    Em UTF-8 o travessão '—' é E2 80 94, e em Windows-1252 o byte 0x94 é
+    uma ASPA CURVA, que o PowerShell trata como fim de texto: um
+    travessão dentro de uma mensagem fechava a string no meio, e o
+    instalador inteiro deixava de ser lido ("Unexpected token"). O
+    'irm | iex' não sofria disso — decodifica como UTF-8 —, mas quem
+    baixa e roda '.\\instalar.ps1' sofria, e a CI também. Acentos (á, ç,
+    ã) não produzem aspas; '—', '–', '─', 'Ó', 'Ô', 'Ñ' e 'Ò' produzem.
+    """
+    for nome in ("instalar.ps1", "diagnostico.ps1"):
+        bruto = open(os.path.join(RAIZ, "scripts", nome), "rb").read()
+        lido = bruto.decode("cp1252", errors="replace")
+        fantasmas = [n for n, linha in enumerate(lido.split("\n"), 1)
+                     if any(c in linha for c in "‘’“”")]
+        assert not fantasmas, (
+            f"scripts/{nome}: o PowerShell 5.1 veria aspa nas linhas {fantasmas[:8]}")

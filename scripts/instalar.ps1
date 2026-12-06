@@ -15,15 +15,15 @@
         --abrir-docs      abre a documentação ao terminar
 
     Vão por variável de ambiente porque `irm ... | iex` não repassa
-    argumentos — é o mesmo motivo do instalador de shell.
+    argumentos - é o mesmo motivo do instalador de shell.
 #>
 
 $ErrorActionPreference = 'Stop'
 
 # TLS 1.2, antes de qualquer download.
 #
-# 'powershell.exe' e o Windows PowerShell 5.1 — o que existe em toda
-# instalacao de Windows 10 e 11 — e ele negocia
+# 'powershell.exe' e o Windows PowerShell 5.1 - o que existe em toda
+# instalacao de Windows 10 e 11 - e ele negocia
 # 'SecurityProtocol = Ssl3, Tls', isto e, TLS 1.0. O host do site recusa
 # TLS 1.0 e 1.1 (medido), entao TODO download falha com
 #
@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 #
 # E o mesmo motivo pelo qual o comando publicado na pagina traz esta
 # linha: sem ela o 'irm' morre antes de o script chegar a rodar. No
-# PowerShell 7 a linha e inofensiva — quem negocia ali e o sistema.
+# PowerShell 7 a linha e inofensiva - quem negocia ali e o sistema.
 try {
     [Net.ServicePointManager]::SecurityProtocol =
         [Net.ServicePointManager]::SecurityProtocol -bor 3072
@@ -50,7 +50,7 @@ function Info($m)  { Write-Host "==> " -ForegroundColor Cyan -NoNewline; Write-H
 function Ok($m)    { Write-Host "  ok " -ForegroundColor Green -NoNewline; Write-Host $m }
 function Aviso($m) { Write-Host "  !  " -ForegroundColor Yellow -NoNewline; Write-Host $m }
 # 'throw', e nao 'exit': quem rodou 'irm … | iex' esta na PROPRIA
-# sessao, e um 'exit' ali fecha a janela — levando junto a mensagem que
+# sessao, e um 'exit' ali fecha a janela - levando junto a mensagem que
 # explica o que houve, que e justamente o que a pessoa precisa ler.
 function Erro($m)  { Write-Host "erro: $m" -ForegroundColor Red; throw $m }
 
@@ -59,7 +59,7 @@ Write-Host "  DataForge" -ForegroundColor Cyan -NoNewline
 Write-Host " · linguagem de programação · v$Versao" -ForegroundColor DarkGray
 Write-Host ""
 
-# ── Python ──────────────────────────────────────────────────
+# -- Python --------------------------------------------------
 
 $Python = $null
 foreach ($candidato in @('python', 'python3', 'py')) {
@@ -72,11 +72,11 @@ foreach ($candidato in @('python', 'python3', 'py')) {
     } catch { }
 }
 
-# ── Python portátil ─────────────────────────────────────────
+# -- Python portátil -----------------------------------------
 #
 # Sem Python 3.10+ (o Windows não traz nenhum, e o 'python' da Microsoft
 # Store é só um atalho que abre a loja), o instalador baixa o
-# python-build-standalone — o mesmo que o 'uv' usa — para dentro de
+# python-build-standalone - o mesmo que o 'uv' usa - para dentro de
 # $Prefixo. Não pede administrador, não mexe no sistema, e desinstalar
 # continua sendo apagar uma pasta. A versão é FIXADA: a mesma URL baixa
 # o mesmo arquivo amanhã.
@@ -110,7 +110,7 @@ function Obter-PythonPortatil {
 $Portatil = $false
 Info "instalando em $Prefixo"
 if (Test-Path $Prefixo) {
-    Aviso "já existe — substituindo"
+    Aviso "já existe - substituindo"
     Remove-Item -Recurse -Force $Prefixo
 }
 New-Item -ItemType Directory -Path $Prefixo -Force | Out-Null
@@ -135,12 +135,12 @@ abra um terminal novo e rode este instalador de novo.
     Ok "python: $(& $Python --version)"
 }
 
-# ── Ambiente virtual ────────────────────────────────────────
+# -- Ambiente virtual ----------------------------------------
 
 & $Python -m venv "$Prefixo\venv"
 if ($LASTEXITCODE -ne 0) {
     if ($Portatil) { Erro "não consegui criar o ambiente virtual" }
-    Aviso "o Python desta máquina não criou o ambiente virtual — usando um portátil"
+    Aviso "o Python desta máquina não criou o ambiente virtual - usando um portátil"
     Remove-Item -Recurse -Force "$Prefixo\venv" -ErrorAction SilentlyContinue
     $Python = Obter-PythonPortatil
     if (-not $Python) { Erro "não consegui criar o ambiente virtual" }
@@ -151,10 +151,10 @@ Ok "ambiente virtual criado"
 
 $Pip = "$Prefixo\venv\Scripts\pip.exe"
 
-# ── Download ────────────────────────────────────────────────
+# -- Download ------------------------------------------------
 
 # DATAFORGE_FONTE=<pasta>: instala DESTA cópia, sem baixar nada. É o que
-# deixa a CI testar o commit em prova, e não o que já está publicado —
+# deixa a CI testar o commit em prova, e não o que já está publicado -
 # a mesma razão do '--local' do instalador de shell.
 if ($env:DATAFORGE_FONTE) {
     $Fonte = $env:DATAFORGE_FONTE
@@ -194,7 +194,7 @@ if ($env:DATAFORGE_FONTE) {
     Ok "código baixado"
 }
 
-# ── Instalação ──────────────────────────────────────────────
+# -- Instalação ----------------------------------------------
 
 Info "instalando"
 & $Pip install --quiet $Fonte
@@ -210,7 +210,7 @@ foreach ($nome in @('dataforge', 'df')) {
 }
 Ok "comandos: dataforge, df"
 
-# ── PATH do usuário ─────────────────────────────────────────
+# -- PATH do usuário -----------------------------------------
 
 $PathUsuario = [Environment]::GetEnvironmentVariable('Path', 'User')
 if ($PathUsuario -notlike "*$Prefixo\bin*") {
@@ -223,7 +223,7 @@ if ($PathUsuario -notlike "*$Prefixo\bin*") {
 $env:Path = "$Prefixo\bin;$env:Path"
 $versaoInstalada = & "$Prefixo\bin\dataforge.cmd" version 2>&1 | Select-Object -First 1
 
-# Coloracao no VS Code. Sem editor instalado o comando avisa e sai — nao
+# Coloracao no VS Code. Sem editor instalado o comando avisa e sai - nao
 # e motivo para a instalacao inteira falhar.
 if ($ComEditor) {
     & "$Prefixo\bin\dataforge.cmd" editor *> $null
@@ -263,7 +263,7 @@ Write-Host ""
 # Avisa que houve mais uma instalacao.
 #
 # O que vai: origem, versao, sistema e arquitetura. O que NAO vai: nada
-# que identifique quem instalou. Silencioso e opcional —
+# que identifique quem instalou. Silencioso e opcional -
 # $env:DATAFORGE_SEM_TELEMETRIA=1 desliga, e falha de rede nunca derruba
 # uma instalacao bem-sucedida.
 #
