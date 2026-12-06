@@ -44,7 +44,13 @@ cycle volta from 2 to 3:
         serie := s
     given t["ms"] smaller threads["ms"]:
         threads := t
+// Os processos também valem pelo menor de duas medidas: comparar o
+// melhor de três da série com uma medida só dos processos é a mesma
+// injustiça ao contrário, e reprovou um runner de quatro núcleos.
 processos := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
+outra := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
+given outra["ms"] smaller processos["ms"]:
+    processos := outra
 
 // ── O resultado tem de ser o mesmo pelos tres caminhos ──────
 

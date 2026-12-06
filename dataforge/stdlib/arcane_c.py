@@ -281,7 +281,15 @@ def _dica_do_sistema(nome):
 def padrao():
     """A biblioteca C do sistema — `libc`, ou o equivalente."""
     if sys.platform.startswith("win"):
-        return Biblioteca(_abrir("msvcrt"), "msvcrt", "msvcrt")
+        # A 'ucrtbase' é a C runtime que o próprio Python usa desde o 3.5.
+        # Com a 'msvcrt' (outra runtime), o 'errno' que o ctypes guarda é
+        # o de uma, e a função que falhou escreveu no da outra: C.errno()
+        # voltava vazio depois de um 'open' que falhou.
+        for nome in ("ucrtbase", "msvcrt"):
+            try:
+                return Biblioteca(_abrir(nome), nome, nome)
+            except Exception:                          # noqa: BLE001
+                continue
     return carregar("c")
 
 

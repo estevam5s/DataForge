@@ -137,7 +137,10 @@ def compilar(caminho, linguagem=None):
             # caminho do Python: o 'adopt' falhava com "não consegui abrir
             # a biblioteca" numa DLL que existe. Ligadas por dentro, ela
             # abre sozinha.
-            cmd[1:1] = ["-static-libgcc"] + (["-static-libstdc++"] if linguagem == "cpp" else [])
+            # '-static' também leva a libwinpthread, de que a libstdc++ do
+            # MinGW depende: só as duas primeiras não bastaram (medido na CI).
+            cmd[1:1] = ["-static", "-static-libgcc"] + (
+                ["-static-libstdc++"] if linguagem == "cpp" else [])
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=ambiente, cwd=temporario, timeout=300)
         if r.returncode != 0 or not os.path.isfile(saida):
