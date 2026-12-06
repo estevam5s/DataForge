@@ -58,7 +58,7 @@ def test_a_foto_cobre_o_que_a_politica_promete(foto):
 
 
 def test_a_foto_e_da_versao_atual(foto):
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     assert foto["versao"] == __version__, (
         f"a foto e da {foto['versao']} e a linguagem esta na "
         f"{__version__} — rode scripts/gerar_superficie.py")

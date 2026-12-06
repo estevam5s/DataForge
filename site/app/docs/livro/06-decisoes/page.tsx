@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 6 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 105 do PDF."},
+  {"p": "*Capítulo 6 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 106 do PDF."},
   {"p": "Um programa que faz sempre a mesma coisa serve para pouco. A graça está em reagir: cobrar frete só abaixo de um valor, recusar uma senha curta, mostrar uma mensagem diferente para cada situação. Este capítulo apresenta as formas de **decidir** em DataForge: o `given` com seus ramos, o ternário, a seleção com `match`, e as guardas."},
   {"h2": "given: se"},
   {"p": "`given` executa um bloco quando uma condição é verdadeira:"},

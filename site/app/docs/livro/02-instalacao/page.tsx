@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 2 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 50 do PDF."},
+  {"p": "*Capítulo 2 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 51 do PDF."},
   {"p": "Este capítulo deixa o DataForge funcionando na sua máquina, mostra como escrever, rodar e conferir um programa, e apresenta as ferramentas que você vai usar no resto do livro: o terminal, o console interativo, o analisador e o editor."},
   {"h2": "O terminal"},
   {"p": "O DataForge é usado pelo **terminal**, a janela em que se digitam comandos. No macOS ele se chama Terminal (em Aplicativos › Utilitários); no Linux, quase toda distribuição tem um atalho, em geral Ctrl+Alt+T; no Windows, use o PowerShell ou o Windows Terminal."},
@@ -37,16 +37,16 @@ $ irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex`, lang: 'bash' },
   {"p": "O nome do pacote é `dataforge-lang`, mas os comandos instalados são `dataforge` e o atalho `df`, que fazem a mesma coisa. Este livro usa sempre `dataforge`, por clareza."},
   {"p": "Para conferir:"},
   { code: `$ dataforge --version
-DataForge v1.1.1
+DataForge v1.0.0
 Python 3.13.9 ...`, lang: 'text' },
   {"p": "A primeira linha é a versão da linguagem; a segunda, a do Python sobre o qual ela roda, que varia de máquina para máquina."},
   {"h2": "Atualizando"},
   {"p": "Quando sair uma versão nova da linguagem, um comando a atualiza, no macOS, no Linux e no Windows:"},
   { code: `$ dataforge atualizar
-  instalada:  1.1.1  (pelo instalador do site)
-  publicada:  1.2.0
-  atualizando para a 1.2.0…
-  ✓ DataForge 1.2.0`, lang: 'text' },
+  instalada:  DataForge 1.0.0  (pelo instalador do site)
+  Há uma versão nova publicada.
+  atualizando…
+  ✓ DataForge 1.0.1 instalado`, lang: 'text' },
   {"p": "O comando descobre **como** a linguagem foi instalada — pelo instalador, pelo `pip`, pelo `pipx` ou como executável — e atualiza pelo mesmo caminho. `dataforge atualizar --check` só mostra a versão publicada e o que faria, sem mudar nada. No Windows, a troca roda num processo à parte, porque um programa em execução não pode substituir o próprio arquivo."},
   {"callout": {"tipo": "nota", "titulo": "Cuidado com instalações antigas", "texto": "Se você instalou o DataForge mais de uma vez, por caminhos diferentes, pode haver duas versões no computador, e o terminal pode encontrar a errada. Um sintoma típico é um erro de sintaxe num recurso que o livro diz que existe. `dataforge --version` mostra qual está sendo usada, e `which dataforge` (ou `Get-Command dataforge` no Windows) mostra onde ela mora."}},
   {"h2": "O primeiro programa"},
@@ -133,7 +133,7 @@ forge> :exit
 name = "loja"
 version = "0.1.0"
 entry = "src/main.df"
-dataforge = ">=1.1.1"
+dataforge = ">=1.0.0"
 
 [dependencies]
 

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 7 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 116 do PDF."},
+  {"p": "*Capítulo 7 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 117 do PDF."},
   {"p": "Computadores são bons em repetir: somar mil valores, conferir cada linha de um arquivo, tentar de novo até dar certo. Uma estrutura que repete um bloco se chama **laço** (*loop*). O DataForge tem quatro: o `cycle` com contador, o `cycle` sobre uma coleção, o `persist` (enquanto) e o `perform … persist` (faça enquanto). Este capítulo apresenta os quatro, as formas de interromper uma repetição e os padrões de uso que aparecem em quase todo programa."},
   {"h2": "Contar: cycle … from … to"},
   {"p": "O laço mais simples repete um bloco para cada número de um intervalo:"},

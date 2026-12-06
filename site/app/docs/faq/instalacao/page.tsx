@@ -22,7 +22,7 @@ $ dataforge --version
 $ python3 -c "import dataforge; print(dataforge.__file__)"`, lang: 'bash' },
   {"p": "Se as três respostas não concordarem, é isso. Num checkout de desenvolvimento, a venv deve estar em modo editável (`pip install -e .`), que aponta para o repositório e nunca envelhece."},
   {"h2": "O pino do projeto pode trocar a versão por baixo"},
-  {"p": "O `forge.toml` declara `dataforge = \">=1.1\"`, e o pino **é cobrado**: `dataforge run` troca por `os.execve` quando a versão pedida está instalada, e **recusa** quando não está. Um pino que não é cobrado é um comentário com sintaxe."},
+  {"p": "O `forge.toml` declara `dataforge = \">=1.0\"`, e o pino **é cobrado**: `dataforge run` troca por `os.execve` quando a versão pedida está instalada, e **recusa** quando não está. Um pino que não é cobrado é um comentário com sintaxe."},
   {"table": {"head": ["Variável", "O que faz"], "rows": [["`DATAFORGE_SEM_TROCA=1`", "ignora o pino"], ["`DATAFORGE_RAIZ`", "troca a raiz das instalações"], ["`DF_IDIOMA=en`", "as mensagens voltam ao inglês"], ["`NO_COLOR=1`", "sem cor, em toda a CLI"]]}},
   {"h2": "A ponte para o Python instala noutro lugar"},
   {"p": "`adopt Python.numpy as np` procura o numpy **no Python que está rodando a linguagem**. O instalador cria uma venv em `~/.dataforge`, e um `pip install numpy` no terminal costuma instalar em outro. A mensagem de ausência nomeia o Python exato — e no executável único, onde não há `pip` nenhum, ela aponta `pip install dataforge-lang` em vez de um comando que nunca funcionaria."},

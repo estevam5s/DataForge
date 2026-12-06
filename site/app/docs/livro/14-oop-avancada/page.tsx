@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 14 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 219 do PDF."},
+  {"p": "*Capítulo 14 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 225 do PDF."},
   {"p": "O capítulo anterior cobriu o que se usa todos os dias. Este cobre o que se usa quando um sistema cresce e passa a ter várias pessoas mexendo nele: **contratos** que tornam explícito o que cada método promete, modificadores que impedem usos errados, sobrecarga, extensão de blueprints existentes, reflexão e metaclasses. Cada recurso aqui existe para que um erro de projeto apareça como mensagem, e não como defeito em produção."},
   {"h2": "Design por contrato"},
   {"p": "Um método tem, implicitamente, três tipos de acordo com quem o usa:"},
@@ -68,7 +68,7 @@ monitor:
 handle PreconditionError as e:
     out "recusado antes de mudar:", e.mensagem
 out c.saldo`, lang: 'df' },
-  {"p": "A pré-condição protege o estado; a invariante garante que um erro de programação num método qualquer (um que esqueceu a pré-condição) seja descoberto na hora, e não semanas depois, num relatório com saldo negativo. Para operações que precisam ser desfeitas por inteiro quando falham, o módulo `Arcane.Dominio` oferece agregados com reversão automática, apresentados no [capítulo 38, “Projeto final: um sistema completo”](/docs/livro/38-projeto-final)."},
+  {"p": "A pré-condição protege o estado; a invariante garante que um erro de programação num método qualquer (um que esqueceu a pré-condição) seja descoberto na hora, e não semanas depois, num relatório com saldo negativo. Para operações que precisam ser desfeitas por inteiro quando falham, o módulo `Arcane.Dominio` oferece agregados com reversão automática, apresentados no [capítulo 40, “Projeto final: um sistema completo”](/docs/livro/40-projeto-final)."},
   {"h2": "Contratos e classes abstratas"},
   {"p": "Um `contract` declara **só assinaturas**, sem implementação. Ele define uma interface: qualquer blueprint que diga `with Contrato` precisa ter cada método, com uma aridade compatível. Um contrato também serve como **tipo** de parâmetro:"},
   { code: `contract Repositorio:
@@ -242,6 +242,168 @@ handle Error as e:
   {"p": "Os recursos deste capítulo servem a alguns princípios que vale ter em mente ao desenhar blueprints:"},
   {"list": ["**Responsabilidade única.** Cada blueprint faz uma coisa. Um `Pedido` que também envia e-mails e gera PDFs tem três motivos para mudar.", "**Aberto para extensão, fechado para modificação.** Um sistema novo de pagamento entra como um blueprint novo que cumpre o contrato `Pagamento`, e não como mais um `orif` dentro de uma ação gigante.", "**Substituição.** Uma filha deve poder ser usada onde a mãe é esperada, sem surpresas. Se `Quadrado extends Retangulo` quebra quem muda a largura sem mudar a altura, a herança está errada.", "**Dependa de contratos.** Ações recebem `Repositorio`, não `RepositorioPostgres`.", "**Prefira composição a herança** quando a relação não for \"é um\"."]},
   {"p": "O comando `dataforge oop` mede um projeto segundo essas ideias: calcula métricas clássicas (profundidade de herança, acoplamento, coesão) e aponta os sinais de problema, como blueprints grandes demais ou filhas que ignoram a mãe."},
+  {"h2": "Padrões de projeto com blueprints"},
+  {"p": "Um **padrão de projeto** é uma solução conhecida para um problema que aparece em quase todo sistema. Não é uma biblioteca: é uma forma de organizar blueprints que outros programadores reconhecem pelo nome. O método modelo, visto acima com `abstract blueprint`, é um deles. Os cinco abaixo são os que mais aparecem em sistemas de negócio e de dados."},
+  {"table": {"head": ["Padrão", "O problema", "A ideia"], "rows": [["Strategy", "uma regra que varia (frete, desconto, imposto)", "cada variação é um objeto, trocável"], ["Observer", "várias partes precisam saber de um acontecimento", "quem muda avisa a uma lista de interessados"], ["Factory", "escolher qual classe criar a partir de um dado", "uma ação decide e devolve o objeto pronto"], ["Decorator", "acrescentar um comportamento sem mexer na classe", "um objeto embrulha o outro, com a mesma interface"], ["Repository", "a regra de negócio não deve saber onde os dados moram", "um contrato para guardar e buscar, várias implementações"]]}},
+  {"h3": "Strategy: a regra que varia"},
+  {"p": "O cálculo do frete muda conforme a loja, a promoção ou o cliente. Em vez de um `given` que cresce a cada regra nova, cada regra é um objeto, e o checkout recebe a que estiver valendo:"},
+  { code: `contract Frete:
+    action custo(peso_kg, distancia_km)
+
+blueprint FretePorPeso with Frete:
+    action custo(peso_kg, _distancia_km):
+        yield 5.0 + peso_kg * 2.0
+
+blueprint FretePorDistancia with Frete:
+    action custo(_peso_kg, distancia_km):
+        yield 8.0 + distancia_km * 0.12
+
+blueprint FreteGratis with Frete:
+    action custo(_peso_kg, _distancia_km):
+        yield 0.0
+
+blueprint Checkout(frete):
+    action total(subtotal, peso_kg, distancia_km):
+        yield subtotal + self.frete.custo(peso_kg, distancia_km)
+
+cycle estrategia in [FretePorPeso(), FretePorDistancia(), FreteGratis()]:
+    c := Checkout(estrategia)
+    out $"{typeof estrategia:<18} R$ {c.total(150.0, 3.0, 400.0):.2f}"`, lang: 'df' },
+  {"p": "Uma regra nova de frete é um blueprint novo; o `Checkout` não muda. Os parâmetros que uma regra não usa começam com `_`, e é assim que se diz ao `lint` que a omissão é de propósito."},
+  {"h3": "Observer: avisar quem se interessa"},
+  {"p": "O estoque não deveria saber que existe um alerta de reposição ou um log: ele só avisa que mudou, a quem tiver se inscrito:"},
+  { code: `blueprint Estoque:
+    quantidades := {}
+    ouvintes := []
+
+    action assinar(ouvinte):
+        self.ouvintes.append(ouvinte)
+
+    action baixar(produto, quantidade):
+        atual := (self.quantidades[produto] ?? 0) - quantidade
+        self.quantidades[produto] := atual
+        cycle o in self.ouvintes:
+            o(produto, atual)
+
+avisos := []
+e := Estoque()
+e.quantidades["café"] := 12
+action alertar_reposicao(produto, quantidade):
+    given quantidade smaller 5:
+        avisos.append($"repor {produto}")
+
+e.assinar(alertar_reposicao)
+e.assinar(lambda p, q: out $"  [log] {p}: {q} em estoque")
+e.baixar("café", 4)
+e.baixar("café", 5)
+out avisos
+assert avisos is ["repor café"]`, lang: 'df' },
+  {"p": "Os ouvintes são ações comuns: uma ação com nome (`alertar_reposicao`) e um `lambda` de uma linha. Ação com nome vale a pena quando a reação tem uma decisão dentro. Acrescentar um terceiro interessado (um e-mail, um painel) não muda o `Estoque`."},
+  {"h3": "Factory: criar a partir de um dado"},
+  {"p": "O formato de exportação chega como texto, de um menu ou de um parâmetro de linha de comando. Uma **fábrica** traduz o texto no objeto certo, e recusa o que não conhece — num lugar só:"},
+  { code: `blueprint Csv:
+    action exportar(linhas):
+        texto := [", ".join([str(c) cycle c in l]) cycle l in linhas]
+        yield "\\n".join(texto)
+
+blueprint Markdown:
+    action exportar(linhas):
+        linha := lambda l: "| " + " | ".join([str(c) cycle c in l]) + " |"
+        corpo := [linha(l) cycle l in linhas[1:]]
+        yield "\\n".join([linha(linhas[0]), "|---|---|"] + corpo)
+
+action exportador(formato):
+    fabricas := {"csv": Csv, "md": Markdown}
+    given formato not in fabricas:
+        trigger $"formato desconhecido: {formato}; use {keys(fabricas)}"
+    yield fabricas[formato]()
+
+dados := [["produto", "vendas"], ["café", 120], ["chá", 45]]
+out exportador("csv").exportar(dados)
+out exportador("md").exportar(dados)
+monitor:
+    exportador("pdf")
+handle Error as e:
+    out "recusado:", e.message`, lang: 'df' },
+  {"p": "O vault `fabricas` guarda os **blueprints**, e não objetos: chamar `fabricas[formato]()` cria um objeto novo a cada pedido."},
+  {"h3": "Decorator: um comportamento a mais, sem mexer na classe"},
+  {"p": "Um serviço lento (uma consulta de CEP pela rede, aqui simulada) ganha um cache sem que o serviço seja alterado: um objeto o **embrulha**, oferece o mesmo método `buscar`, e só repassa o que ainda não sabe:"},
+  { code: `blueprint ServicoDeCep:
+    chamadas := 0
+
+    action buscar(cep):
+        self.chamadas += 1
+        cidade := "Recife" given cep.starts_with("50") otherwise "Natal"
+        yield {"cep": cep, "cidade": cidade}
+
+// o embrulho tem a MESMA interface, e acrescenta um comportamento
+blueprint ComCache(servico):
+    guardados := {}
+
+    action buscar(cep):
+        given cep not in self.guardados:
+            self.guardados[cep] := self.servico.buscar(cep)
+        yield self.guardados[cep]
+
+real := ServicoDeCep()
+servico := ComCache(real)
+cycle cep in ["50000-000", "59000-000", "50000-000", "50000-000"]:
+    out servico.buscar(cep)["cidade"]
+out "chamadas de verdade:", real.chamadas
+assert real.chamadas is 2`, lang: 'df' },
+  {"p": "Quem usa `servico` não sabe que existe um cache. O mesmo embrulho serviria para medir tempo, registrar log ou tentar de novo numa falha — e embrulhos se empilham: `ComLog(ComCache(ServicoDeCep()))`."},
+  {"h3": "Repository: a regra não sabe onde os dados moram"},
+  {"p": "O contrato do repositório, visto no começo do capítulo, rende de verdade quando há duas implementações. A mesma regra de reajuste roda contra a memória (nos testes) e contra um banco SQLite (em produção):"},
+  { code: `adopt Arcane.Database as DB
+
+record Produto:
+    sku: String
+    nome: String
+    preco: Float
+
+contract RepositorioDeProdutos:
+    action salvar(p)
+    action buscar(sku)
+
+blueprint EmMemoria with RepositorioDeProdutos:
+    dados := {}
+
+    action salvar(p):
+        self.dados[p.sku] := p
+
+    action buscar(sku):
+        yield self.dados[sku] ?? void
+
+blueprint EmSqlite(conexao) with RepositorioDeProdutos:
+    action setup():
+        _ := DB.execute(self.conexao, """CREATE TABLE produtos
+            (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)""", [])
+
+    action salvar(p):
+        _ := DB.execute(self.conexao,
+            "INSERT OR REPLACE INTO produtos VALUES (?, ?, ?)",
+            [p.sku, p.nome, p.preco])
+
+    action buscar(sku):
+        linhas := DB.query(self.conexao,
+            "SELECT * FROM produtos WHERE sku = ?", [sku])
+        given len(linhas) is 0:
+            yield void
+        l := linhas[0]
+        yield Produto(l["sku"], l["nome"], l["preco"])
+
+// a regra de negócio não sabe onde os produtos moram
+action reajustar(repo, sku, percentual):
+    p := repo.buscar(sku)
+    novo := p with {"preco": round(p.preco * (1 + percentual / 100), 2)}
+    repo.salvar(novo)
+    yield novo
+
+cycle repo in [EmMemoria(), EmSqlite(DB.connect(":memory:"))]:
+    repo.salvar(Produto("CAF-1", "café 500 g", 18.90))
+    out typeof repo, reajustar(repo, "CAF-1", 10).preco
+    assert repo.buscar("CAF-1").preco is 20.79`, lang: 'df' },
+  {"p": "`reajustar` só conhece o contrato: `buscar` e `salvar`. Trocar o SQLite por PostgreSQL seria escrever um terceiro blueprint, e a regra de negócio, os testes dela e quem a chama ficariam como estão. É o padrão que mais se paga num sistema de dados, porque é onde a tecnologia de armazenamento mais muda ao longo dos anos."},
   {"h2": "Na prática: herança ou composição?"},
   {"p": "A pergunta de projeto mais comum em orientação a objetos é se uma classe deve **herdar** de outra ou **conter** outra. A regra prática: herança quando a filha **é um** tipo da mãe e pode ser usada em qualquer lugar onde a mãe é usada; composição quando a classe **tem um** comportamento que pode ser trocado. Um exemplo de cálculo de frete mostra a diferença:"},
   { code: `trait Frete:
@@ -269,16 +431,16 @@ cycle frete in [spawn Correio(), spawn Transportadora()]:
     out $"{class_name(frete):<15} total R$ {p.total(120.0):.2f}"`, lang: 'df' },
   {"p": "O pedido **tem** um frete, que se escolhe na criação e se troca sem mexer em `Pedido`. Com herança (`PedidoCorreio extends Pedido`, `PedidoTransportadora extends Pedido`), cada forma nova de frete exigiria uma classe nova de pedido, e um pedido com frete e embalagem especiais exigiria a combinação das duas. Composição cresce somando peças; herança cresce multiplicando classes."},
   {"h2": "Resumo"},
-  {"list": ["`expects`, `promises` (com `before` e `outcome`) e `invariant` escrevem os contratos de um método; uma invariante violada desfaz a mudança.", "`contract` declara uma interface; `abstract blueprint` deixa lacunas para as filhas.", "`readonly`, `override`, `final`, `sealed`, `lazy` e companhia transformam intenções em regras cobradas.", "`overload` escolhe a variante pelos argumentos; `augment` acrescenta métodos.", "`Arcane.Reflexo` e `Arcane.Objetos` examinam e serializam objetos; `meta blueprint` controla a criação.", "`slots` fecha a lista de campos e economiza memória."]},
+  {"list": ["`expects`, `promises` (com `before` e `outcome`) e `invariant` escrevem os contratos de um método; uma invariante violada desfaz a mudança.", "`contract` declara uma interface; `abstract blueprint` deixa lacunas para as filhas.", "`readonly`, `override`, `final`, `sealed`, `lazy` e companhia transformam intenções em regras cobradas.", "`overload` escolhe a variante pelos argumentos; `augment` acrescenta métodos.", "`Arcane.Reflexo` e `Arcane.Objetos` examinam e serializam objetos; `meta blueprint` controla a criação.", "`slots` fecha a lista de campos e economiza memória.", "Padrões de projeto dão nome a soluções conhecidas: Strategy (a regra que varia), Observer (avisar interessados), Factory (criar a partir de um dado), Decorator (embrulhar sem mexer) e Repository (a regra não sabe onde os dados moram)."]},
   {"h2": "Para revisar"},
-  {"list": ["Explique, com o exemplo do frete, a diferença entre \"é um\" e \"tem um\".", "Por que composição cresce somando e herança multiplicando?", "O que um `trait` garante sobre os blueprints que o implementam?"]},
+  {"list": ["Explique, com o exemplo do frete, a diferença entre \"é um\" e \"tem um\".", "Por que composição cresce somando e herança multiplicando?", "O que um `trait` garante sobre os blueprints que o implementam?", "Qual padrão você usaria para trocar a forma de calcular um imposto conforme o estado do cliente? E para acrescentar log a um serviço sem alterá-lo?", "Por que a fábrica de exportadores guarda blueprints, e não objetos?"]},
   {"h2": "Exercícios"},
-  {"list": ["Acrescente a um blueprint `Estoque` uma invariante de que nenhuma quantidade é negativa, e uma pós-condição em `retirar` garantindo que a quantidade diminuiu exatamente o pedido.", "Escreva um contrato `Notificador` com `enviar(destino, mensagem)` e duas implementações (`PorEmail`, `PorSMS`) que só imprimem. Escreva uma ação que receba um `Notificador`.", "Use `override` numa hierarquia e renomeie o método da mãe para ver o erro aparecer.", "Escreva três variantes `overload` de uma ação `formatar` para `Integer`, `Float` e `Cluster`.", "Escreva uma metaclasse que conte quantas instâncias de cada blueprint foram criadas, usando o gancho `on_ready`."]},
-  {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 13 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
+  {"list": ["Acrescente a um blueprint `Estoque` uma invariante de que nenhuma quantidade é negativa, e uma pós-condição em `retirar` garantindo que a quantidade diminuiu exatamente o pedido.", "Escreva um contrato `Notificador` com `enviar(destino, mensagem)` e duas implementações (`PorEmail`, `PorSMS`) que só imprimem. Escreva uma ação que receba um `Notificador`.", "Use `override` numa hierarquia e renomeie o método da mãe para ver o erro aparecer.", "Escreva três variantes `overload` de uma ação `formatar` para `Integer`, `Float` e `Cluster`.", "Escreva uma metaclasse que conte quantas instâncias de cada blueprint foram criadas, usando o gancho `on_ready`.", "Escreva um decorador `ComTentativas(servico, vezes)` que repita `buscar` quando ele levantar um erro, e empilhe-o com o `ComCache`.", "Acrescente ao repositório de produtos uma terceira implementação que grave num arquivo JSON, e rode a mesma `reajustar` contra as três."]},
+  {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 18 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
   {"cards": [{"title": "← Capítulo 13", "desc": "Blueprints: objetos e classes", "href": "/docs/livro/13-blueprints"}, {"title": "Capítulo 15 →", "desc": "O sistema de tipos", "href": "/docs/livro/15-tipos"}]},
 ];
 
-const headings = [{ id: 'design-por-contrato', text: "Design por contrato", level: 2 as const }, { id: 'contratos-e-classes-abstratas', text: "Contratos e classes abstratas", level: 2 as const }, { id: 'modificadores', text: "Modificadores", level: 2 as const }, { id: 'sobrecarga-de-acoes', text: "Sobrecarga de ações", level: 2 as const }, { id: 'estender-o-que-ja-existe-augment', text: "Estender o que já existe: augment", level: 2 as const }, { id: 'reflexao', text: "Reflexão", level: 2 as const }, { id: 'metaclasses', text: "Metaclasses", level: 2 as const }, { id: 'memoria-e-desempenho-slots', text: "Memória e desempenho: slots", level: 2 as const }, { id: 'principios-de-projeto', text: "Princípios de projeto", level: 2 as const }, { id: 'na-pratica-heranca-ou-composicao', text: "Na prática: herança ou composição?", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
+const headings = [{ id: 'design-por-contrato', text: "Design por contrato", level: 2 as const }, { id: 'contratos-e-classes-abstratas', text: "Contratos e classes abstratas", level: 2 as const }, { id: 'modificadores', text: "Modificadores", level: 2 as const }, { id: 'sobrecarga-de-acoes', text: "Sobrecarga de ações", level: 2 as const }, { id: 'estender-o-que-ja-existe-augment', text: "Estender o que já existe: augment", level: 2 as const }, { id: 'reflexao', text: "Reflexão", level: 2 as const }, { id: 'metaclasses', text: "Metaclasses", level: 2 as const }, { id: 'memoria-e-desempenho-slots', text: "Memória e desempenho: slots", level: 2 as const }, { id: 'principios-de-projeto', text: "Princípios de projeto", level: 2 as const }, { id: 'padroes-de-projeto-com-blueprints', text: "Padrões de projeto com blueprints", level: 2 as const }, { id: 'strategy-a-regra-que-varia', text: "Strategy: a regra que varia", level: 3 as const }, { id: 'observer-avisar-quem-se-interessa', text: "Observer: avisar quem se interessa", level: 3 as const }, { id: 'factory-criar-a-partir-de-um-dado', text: "Factory: criar a partir de um dado", level: 3 as const }, { id: 'decorator-um-comportamento-a-mais-sem-mexer-na-classe', text: "Decorator: um comportamento a mais, sem mexer na classe", level: 3 as const }, { id: 'repository-a-regra-nao-sabe-onde-os-dados-moram', text: "Repository: a regra não sabe onde os dados moram", level: 3 as const }, { id: 'na-pratica-heranca-ou-composicao', text: "Na prática: herança ou composição?", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
 
 export default function Pagina() {
   return (

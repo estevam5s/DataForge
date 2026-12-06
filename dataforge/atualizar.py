@@ -35,7 +35,7 @@ import subprocess
 import sys
 import urllib.request
 
-from . import __version__
+from . import VERSAO, __version__
 
 PACOTE = "dataforge-lang"
 PYPI = f"https://pypi.org/pypi/{PACOTE}/json"
@@ -177,11 +177,14 @@ def executar(alvo=None, so_mostrar=False, voltar=False, saida=print):
     nomes = {"instalador": "pelo instalador do site", "pip": "pelo pip",
              "pip-usuario": "pelo pip, só para este usuário", "pipx": "pelo pipx",
              "executavel": "como executável pronto"}
-    saida(f"  instalada:  {__version__}  ({nomes.get(i['modo'], i['modo'])})")
-    saida(f"  publicada:  {alvo}")
+    # Quem lê vê a versão da LINGUAGEM. A comparação é com o número do
+    # PACOTE no PyPI, que tem contagem própria e não aparece aqui.
+    saida(f"  instalada:  DataForge {VERSAO}  ({nomes.get(i['modo'], i['modo'])})")
     if _numero(alvo) == _numero(__version__):
-        saida("  Já está na versão mais nova.")
+        saida("  Já está na versão mais nova publicada.")
         return 0
+    if _numero(alvo) > _numero(__version__):
+        saida("  Há uma versão nova publicada.")
     if _numero(alvo) < _numero(__version__) and not voltar:
         saida(f"  A {alvo} é mais velha que a instalada. Para voltar a ela, peça "
               f"explicitamente: dataforge atualizar {alvo} --voltar")
@@ -199,11 +202,11 @@ def executar(alvo=None, so_mostrar=False, voltar=False, saida=print):
         saida(f"  Atualizando para a {alvo} em segundo plano.")
         saida(f"  Em alguns segundos, rode 'dataforge --version'. O registro fica em {registro}")
         return 0
-    saida(f"  atualizando para a {alvo}…")
+    saida("  atualizando…")
     r = subprocess.run(comando)
     if r.returncode != 0:
-        saida(f"  A atualização falhou (código {r.returncode}). A versão {__version__} "
-              "continua instalada e funcionando.")
+        saida(f"  A atualização falhou (código {r.returncode}). O DataForge {VERSAO} "
+              "continua instalado e funcionando.")
         return r.returncode
     if i["python"]:
         # '-I': sem ele o Python importaria o 'dataforge' da pasta ATUAL,
@@ -214,8 +217,13 @@ def executar(alvo=None, so_mostrar=False, voltar=False, saida=print):
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace").stdout.strip()
         if nova and _numero(nova) == _numero(alvo):
-            saida(f"  ✓ DataForge {nova}")
+            exibida = subprocess.run(
+                [i["python"], "-I", "-c",
+                 "import dataforge; print(getattr(dataforge, 'VERSAO', dataforge.__version__))"],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace").stdout.strip()
+            saida(f"  ✓ DataForge {exibida or nova} instalado")
         else:
-            saida(f"  O pip terminou, mas a versão instalada é '{nova or '?'}', e não a {alvo}.")
+            saida("  O pip terminou, mas a versão instalada não é a que foi pedida.")
             return 1
     return 0

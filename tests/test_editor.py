@@ -75,7 +75,7 @@ def test_manifesto_forca_espacos_na_indentacao():
 
 
 def test_versao_do_manifesto_acompanha_a_da_linguagem():
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     pkg = carregar("package.json")
     assert pkg["version"].split(".")[:2] == __version__.split(".")[:2]
 
@@ -392,7 +392,7 @@ def test_a_pasta_da_extensao_casa_com_o_que_a_loja_instala():
     esperado = f"{pkg['publisher'].lower()}.{pkg['name']}-{pkg['version']}"
     assert _obter_nome_extensao() == esperado
 
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     assert pkg["version"] == __version__, (
         "a extensao e a linguagem precisam andar na mesma versao")
 

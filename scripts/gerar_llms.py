@@ -47,7 +47,7 @@ SITE = "https://dataforge-lang-phi.vercel.app"
 
 
 def _linguagem():
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     from dataforge.builtins import get_builtins
     from dataforge.stdlib import get_module, list_modules
     from dataforge.stdlib.catalogo import DESCRICOES

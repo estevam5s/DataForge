@@ -101,11 +101,11 @@ def marca_colorida(compacta: bool = False) -> str:
 
 def cabecalho(subtitulo: str = "", versao: str = "") -> str:
     """A marca com o nome e a versão ao lado, para abrir um comando."""
-    from dataforge import __version__
+    from dataforge import VERSAO
 
     partes = [marca_colorida(), ""]
     nome = cor("DataForge", "1;37")
-    v = cor(f"v{versao or __version__}", "0;90")
+    v = cor(f"v{versao or VERSAO}", "0;90")
     partes.append(f"  {nome} {v}")
     if subtitulo:
         partes.append("  " + cor(subtitulo, "0;90"))

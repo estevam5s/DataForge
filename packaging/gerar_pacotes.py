@@ -30,7 +30,7 @@ import time
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
-from dataforge import __version__, marca  # noqa: E402
+from dataforge import VERSAO as __version__, marca  # noqa: E402  (a versão da linguagem)
 
 marca.preparar_saida()
 

@@ -194,7 +194,7 @@ dataforge info                   # o manifesto: nome, versao, entrada, dependenc
   .gitignore     forge_modules/, .env, *.db
   src/           o codigo
   tests/         os testes — dataforge test tests/""", "lang": "text"},
- {"p": "Quem aprendeu um projeto sabe se achar em qualquer outro. E o `forge.toml` já fixa a versão da linguagem (`dataforge = \">=1.1\"`), que `dataforge run` **cobra** — ver [Versões](/docs/cli/versoes)."},
+ {"p": "Quem aprendeu um projeto sabe se achar em qualquer outro. E o `forge.toml` já fixa a versão da linguagem (`dataforge = \">=1.0\"`), que `dataforge run` **cobra** — ver [Versões](/docs/cli/versoes)."},
  {"p": "Continue em [Os vinte e dois tipos de projeto](/docs/projetos)."},
 ]},
 

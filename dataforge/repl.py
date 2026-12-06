@@ -11,7 +11,6 @@ from .lexer import tokenize
 from .parser import parse
 from .interpreter import Interpreter
 from .errors import DataForgeError
-from . import __version__
 
 
 BANNER = r"""
@@ -166,8 +165,8 @@ class REPL:
             print("\033[1;32m✓ interpretador zerado\033[0m")
             return True
         if simples == 'version':
-            from . import __version__
-            print(f"DataForge v{__version__}")
+            from . import VERSAO
+            print(f"DataForge v{VERSAO}")
             return True
         if simples == 'modules':
             self._listar_modulos()

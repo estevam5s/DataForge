@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 16 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 245 do PDF."},
+  {"p": "*Capítulo 16 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 257 do PDF."},
   {"p": "A programação funcional trata o programa como **composição de transformações**: dados entram, passam por uma série de funções, e saem transformados, sem que nada seja modificado no caminho. O estilo evita uma classe inteira de defeitos (estado alterado por quem não devia) e produz código que se lê como uma descrição do que acontece com os dados. Este capítulo apresenta os pipelines do DataForge, as três operações fundamentais (filtrar, transformar e reduzir), as ferramentas para compor funções, e os verbos de tabela para trabalhar com dados tabulares."},
   {"h2": "Três operações fundamentais"},
   {"p": "Quase todo processamento de uma coleção é uma combinação de três operações:"},

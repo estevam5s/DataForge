@@ -80,7 +80,7 @@ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | DATAFORGE_BINARIO
   {"p": "Um comando, nos três sistemas:"},
   { code: `dataforge atualizar            # a versão mais nova publicada
 dataforge atualizar --check    # só mostra a versão e o comando que rodaria
-dataforge atualizar 1.1.0 --voltar   # volta a uma versão anterior`, lang: 'bash' },
+dataforge atualizar --voltar <versão>   # volta a uma versão anterior`, lang: 'bash' },
   {"p": "Ele descobre **como** a linguagem foi instalada e atualiza pelo mesmo caminho — usar o caminho errado deixaria duas cópias, com o `dataforge` do terminal apontando para a velha:"},
   {"table": {"head": ["Instalada", "Atualiza com"], "rows": [
     ["pelo instalador do site (`~/.dataforge`)", "`pip`, dentro da venv do instalador"],
@@ -91,7 +91,7 @@ dataforge atualizar 1.1.0 --voltar   # volta a uma versão anterior`, lang: 'bas
   {"p": "A versão mais nova vem do PyPI. No **Windows**, um `.exe` em uso não pode ser trocado por ele mesmo: a atualização roda num processo à parte, que espera o comando terminar, e o registro fica em `~/.dataforge/atualizar.log`. Rodar o instalador de novo também atualiza — ele substitui a instalação inteira."},
 
   {"h3": "Ajustar a instalação"},
-  {"table": {"head": ["Variável", "Padrão", "Para que serve"], "rows": [["`DATAFORGE_PREFIX`", "`~/.dataforge`", "onde instalar"], ["`DATAFORGE_VERSION`", "`1.1.1`", "qual versão"], ["`DATAFORGE_SITE`", "o site oficial", "de onde baixar"], ["`DATAFORGE_BINARIO`", "`0`", "`1` força o executável, sem Python"], ["`DATAFORGE_PYTHON_PORTATIL`", "`0`", "`1` força o Python portátil"], ["`DATAFORGE_FONTE`", "—", "instala de uma pasta local (Windows); no shell, `--local`"]]}},
+  {"table": {"head": ["Variável", "Padrão", "Para que serve"], "rows": [["`DATAFORGE_PREFIX`", "`~/.dataforge`", "onde instalar"], ["`DATAFORGE_VERSION`", "`1.0.0`", "qual versão"], ["`DATAFORGE_SITE`", "o site oficial", "de onde baixar"], ["`DATAFORGE_BINARIO`", "`0`", "`1` força o executável, sem Python"], ["`DATAFORGE_PYTHON_PORTATIL`", "`0`", "`1` força o Python portátil"], ["`DATAFORGE_FONTE`", "—", "instala de uma pasta local (Windows); no shell, `--local`"]]}},
   { code: `# instalar em outro lugar
 DATAFORGE_PREFIX=/opt/dataforge curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 

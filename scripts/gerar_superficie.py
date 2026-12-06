@@ -42,7 +42,7 @@ DESTINO = os.path.join(RAIZ, "doc", "superficie.json")
 
 def fotografar():
     """O que um programa de fora pode tocar, hoje."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     from dataforge.builtins import get_builtins
     from dataforge.stdlib import get_module, _CANONICO
     from dataforge.tokens import KEYWORDS

@@ -107,7 +107,7 @@ def arquivos_da_pagina():
     with open(caminho, encoding="utf-8") as f:
         fonte = f.read()
 
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     achados = re.findall(r"\$\{RELEASES\}/([A-Za-z0-9_.${}-]+)", fonte)
     return sorted({n.replace("${VERSAO}", __version__) for n in achados})
 

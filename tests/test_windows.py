@@ -31,7 +31,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(RAIZ, "packaging"))
 
-from dataforge import __version__                              # noqa: E402
+from dataforge import VERSAO as __version__  # a versão da linguagem  # noqa: E402
 
 JANELAS = os.path.join(RAIZ, "packaging", "windows")
 

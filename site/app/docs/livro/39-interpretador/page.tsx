@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 37 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 517 do PDF."},
+  {"p": "*Capítulo 39 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 549 do PDF."},
   {"p": "O [capítulo 1, “O que é uma linguagem de programação”](/docs/livro/01-linguagens) apresentou o caminho que um programa percorre: texto, tokens, árvore, análise, execução. Este capítulo abre cada etapa. Primeiro olhamos o que o próprio DataForge faz com um programa, usando as ferramentas que mostram as representações intermediárias. Depois construímos, em DataForge, um interpretador completo para uma linguagem pequena, com as mesmas peças do interpretador de verdade: lexer, parser, árvore e avaliador. Ao fim, você saberá como uma linguagem de programação funciona, e terá escrito uma."},
   {"h2": "O caminho de um programa, visto de perto"},
   {"p": "O comando `dataforge ir` mostra cada fase do processamento de um arquivo. Para este programa de três linhas:"},
@@ -366,7 +366,7 @@ cycle f in r["fases"]:
   {"h2": "Exercícios"},
   {"list": ["Use `dataforge ir --fase=mir` num programa com um `cycle` e desenhe o grafo de fluxo à mão.", "Acrescente à Calc o operador de resto `%`, com a mesma precedência de `*` e `/`.", "Acrescente à Calc a instrução `mostre a, b`, que mostra vários valores separados por espaço.", "Acrescente à Calc funções de uma linha: `dobro(x) = x * 2` e `mostre dobro(21)`.", "Escreva um analisador para a Calc que, antes de executar um programa inteiro, liste as variáveis usadas antes de serem definidas."]},
   {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 8 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
-  {"cards": [{"title": "← Capítulo 36", "desc": "Aprendizado de máquina", "href": "/docs/dados/aprendizado-de-maquina"}, {"title": "Capítulo 38 →", "desc": "Projeto final: um sistema completo", "href": "/docs/livro/38-projeto-final"}]},
+  {"cards": [{"title": "← Capítulo 38", "desc": "Modelando dados com classes", "href": "/docs/livro/38-dados-com-classes"}, {"title": "Capítulo 40 →", "desc": "Projeto final: um sistema completo", "href": "/docs/livro/40-projeto-final"}]},
 ];
 
 const headings = [{ id: 'o-caminho-de-um-programa-visto-de-perto', text: "O caminho de um programa, visto de perto", level: 2 as const }, { id: 'fase-1-o-lexer-e-os-tokens', text: "Fase 1: o lexer e os tokens", level: 3 as const }, { id: 'fase-2-o-parser-e-a-arvore', text: "Fase 2: o parser e a árvore", level: 3 as const }, { id: 'fase-3-o-grafo-de-fluxo', text: "Fase 3: o grafo de fluxo", level: 3 as const }, { id: 'fase-4-ssa', text: "Fase 4: SSA", level: 3 as const }, { id: 'fase-5-a-execucao', text: "Fase 5: a execução", level: 3 as const }, { id: 'o-compilador-de-fechamentos', text: "O compilador de fechamentos", level: 3 as const }, { id: 'construindo-uma-linguagem-a-calc', text: "Construindo uma linguagem: a Calc", level: 2 as const }, { id: 'os-tokens', text: "Os tokens", level: 3 as const }, { id: 'a-arvore', text: "A árvore", level: 3 as const }, { id: 'o-parser', text: "O parser", level: 3 as const }, { id: 'o-avaliador', text: "O avaliador", level: 3 as const }, { id: 'juntando-tudo', text: "Juntando tudo", level: 3 as const }, { id: 'para-ir-alem', text: "Para ir além", level: 3 as const }, { id: 'na-pratica-medir-as-fases-de-um-programa', text: "Na prática: medir as fases de um programa", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
@@ -376,7 +376,7 @@ export default function Pagina() {
     <DocPage
       title={"Por dentro do interpretador"}
       description={"O [capítulo 1, “O que é uma linguagem de programação”](/docs/livro/01-linguagens) apresentou o caminho que um programa percorre:"}
-      href={"/docs/livro/37-interpretador"}
+      href={"/docs/livro/39-interpretador"}
       headings={headings}
     >
       <Renderer blocos={blocos} />

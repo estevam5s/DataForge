@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 26 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 363 do PDF."},
+  {"p": "*Capítulo 26 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 375 do PDF."},
   {"p": "A web é a forma mais comum de entregar um sistema: um navegador, ou outro programa, faz pedidos a um servidor, e o servidor responde. O DataForge traz o **Kiln** (forno, em inglês), um framework web completo com palavras próprias na linguagem: `server`, `route`, `respond`, `render`. Este capítulo apresenta o protocolo HTTP, mostra como construir uma API JSON e páginas HTML, e como proteger, testar e publicar um servidor."},
   {"h2": "Como a web funciona: HTTP"},
   {"p": "Quando você abre um endereço no navegador, ele envia ao servidor um **pedido** (*request*) HTTP, que tem:"},

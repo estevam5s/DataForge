@@ -12,6 +12,13 @@ cada número significa, e o que pode quebrar entre versões, está em
 
 ---
 
+
+> **Sobre os números.** A linguagem é apresentada como **DataForge 1.0.0**
+> — é o número do `--version`, do livro e do site. As entradas 1.1.0 e
+> 1.1.1 abaixo são da numeração do **pacote** `dataforge-lang` no PyPI,
+> que não deixa reaproveitar um número já publicado e por isso segue a
+> própria contagem (`pyproject.toml`).
+
 ## Não lançado
 
 ### Corrigido — defeitos da linguagem achados escrevendo a documentação

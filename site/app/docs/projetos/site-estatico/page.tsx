@@ -29,7 +29,7 @@ name = "blog"
 version = "0.1.0"
 description = "Gerador de site"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

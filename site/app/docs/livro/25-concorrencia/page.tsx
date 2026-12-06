@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 25 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 352 do PDF."},
+  {"p": "*Capítulo 25 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 364 do PDF."},
   {"p": "Até aqui, todo programa fez uma coisa de cada vez. Mas muitas tarefas passam a maior parte do tempo **esperando**: a resposta de um servidor, a leitura de um disco, o resultado de um banco. Enquanto uma espera, outra poderia avançar. E um computador moderno tem vários núcleos, que um programa sequencial usa um de cada vez. Este capítulo apresenta as ferramentas do DataForge para fazer várias coisas ao mesmo tempo, e os cuidados que isso exige."},
   {"h2": "Concorrência e paralelismo não são a mesma coisa"},
   {"p": "**Concorrência** é lidar com várias tarefas cujas execuções se sobrepõem no tempo: enquanto uma espera a rede, outra avança. Ela é sobre **estrutura**, e funciona até num processador de um núcleo."},

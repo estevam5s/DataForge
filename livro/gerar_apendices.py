@@ -309,7 +309,7 @@ def apendice_b():
          "As regras de expressão vão da precedência mais baixa (`pipeline`) "
          "para a mais alta (`primário`): cada uma lê os seus operandos pela "
          "regra seguinte, exatamente como o parser recursivo descendente do "
-         "capítulo {{cap:37-interpretador}}.", "",
+         "capítulo {{cap:39-interpretador}}.", "",
          "## A gramática completa", "",
          "```text", ebnf, "```", "",
          "## Precedência dos operadores", "",

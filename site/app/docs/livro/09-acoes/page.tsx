@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 9 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 145 do PDF."},
+  {"p": "*Capítulo 9 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 146 do PDF."},
   {"p": "À medida que um programa cresce, os mesmos trechos aparecem em vários lugares, e um único bloco faz coisas demais para caber na cabeça. A saída é dar **nome** a um trabalho: escrevê-lo uma vez, e chamá-lo pelo nome sempre que for preciso. Em DataForge, um trabalho com nome é uma **ação** (o que outras linguagens chamam de função, procedimento ou método). Este capítulo mostra como declarar ações, passar valores para elas, receber resultados, e as ideias que tornam as ações tão poderosas: escopo, closures, ações que recebem ações, decoradores e recursão."},
   {"h2": "Declarar e chamar"},
   {"p": "Uma ação é declarada com `action`, um nome, a lista de **parâmetros** entre parênteses, e um bloco. `yield` devolve um resultado:"},

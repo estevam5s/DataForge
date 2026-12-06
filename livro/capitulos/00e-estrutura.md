@@ -28,7 +28,7 @@ Como dar forma a um programa que cresce: tipos próprios, objetos, contratos e m
 | {{cap:11-records-e-enums}} | Records e enums | tipos de dados imutáveis e enumerações, com igualdade estrutural |
 | {{cap:12-pattern-matching}} | Casamento de padrões | match e point: desmontar dados pela forma, com guardas e exaustividade |
 | {{cap:13-blueprints}} | Blueprints: objetos e classes | construção, encapsulamento, propriedades, herança, traits e sobrecarga de operadores |
-| {{cap:14-oop-avancada}} | Orientação a objetos avançada | contratos, modificadores, sobrecarga, `augment`, reflexão, metaclasses e princípios de projeto |
+| {{cap:14-oop-avancada}} | Orientação a objetos avançada | contratos, modificadores, sobrecarga, `augment`, reflexão, metaclasses, princípios e padrões de projeto |
 | {{cap:15-tipos}} | O sistema de tipos | tipagem gradual, uniões, tipos literais, refinamentos, opacos e genéricos |
 | {{cap:16-funcional}} | Pipelines e programação funcional | `sift`, `morph`, `distill`, ordem superior, composição, pureza e verbos de tabela |
 | {{cap:17-generators}} | Sequências preguiçosas | stream action e emit: sequências preguiçosas e infinitas |
@@ -72,6 +72,8 @@ O trabalho para o qual a linguagem foi pensada, com a matemática por trás de c
 | {{cap:34-analise-de-dados}} | Análise de dados: um estudo de caso | um estudo de caso completo, da planilha com defeitos ao relatório |
 | {{cap:35-engenharia-de-dados}} | Engenharia de dados | contratos, qualidade, idempotência, carga incremental, lago e orquestração |
 | {{cap:36-aprendizado-de-maquina}} | Aprendizado de máquina | classificação, regressão, agrupamento, validação e responsabilidade |
+| {{cap:37-series-temporais}} | Séries temporais | tendência, sazonalidade, médias móveis, previsão e como medir o erro dela |
+| {{cap:38-dados-com-classes}} | Modelando dados com classes | records que validam a entrada, coleções que respondem perguntas e pipelines de objetos |
 
 ## Parte VI — Por dentro da linguagem
 
@@ -79,8 +81,8 @@ Do texto à execução, e um sistema completo construído do zero.
 
 | Cap. | Título | O que traz |
 |---|---|---|
-| {{cap:37-interpretador}} | Por dentro do interpretador | o caminho de um programa visto de perto, e uma linguagem construída do zero |
-| {{cap:38-projeto-final}} | Projeto final: um sistema completo | domínio, repositório, API, testes e regras de negócio, num sistema completo |
+| {{cap:39-interpretador}} | Por dentro do interpretador | o caminho de um programa visto de perto, e uma linguagem construída do zero |
+| {{cap:40-projeto-final}} | Projeto final: um sistema completo | domínio, repositório, API, testes e regras de negócio, num sistema completo |
 
 ## Os apêndices
 
@@ -103,7 +105,7 @@ A Parte I é a base de tudo. A Parte II pressupõe a I. As Partes III e IV podem
 
 A Parte V pressupõe os capítulos {{cap:16-funcional}}, {{cap:22-arquivos-e-dados}}, {{cap:23-banco-de-dados}} e {{cap:24-quadro}}. Dentro dela, os capítulos {{cap:30-matematica}} a {{cap:33-estatistica}} formam a base matemática, e os três últimos a aplicam: quem tem pressa de chegar à prática pode ler o {{cap:34-analise-de-dados}} logo depois do {{cap:33-estatistica}}, e voltar aos anteriores quando uma conta pedir explicação.
 
-A Parte VI usa um pouco de tudo, e o projeto final do capítulo {{cap:38-projeto-final}} é a melhor revisão do livro inteiro.
+A Parte VI usa um pouco de tudo, e o projeto final do capítulo {{cap:40-projeto-final}} é a melhor revisão do livro inteiro.
 
 ## Em cada capítulo
 

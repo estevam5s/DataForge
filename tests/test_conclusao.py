@@ -93,7 +93,7 @@ def test_os_numeros_do_topo_batem_com_o_codigo(dados):
 
 def test_a_versao_e_a_de_agora(html):
     """Ela dizia 1.0.0 com a linguagem em 1.1.1."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     assert f"DataForge v{__version__}" in html
 

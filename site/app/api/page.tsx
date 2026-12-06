@@ -16,7 +16,7 @@ const blocos: Bloco[] = [
   { code: `curl -s https://dataforge-lang-phi.vercel.app/api/index.json`, lang: 'bash' },
   { code: `{
   "nome": "DataForge",
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "descricao": "API pública da linguagem: sintaxe, biblioteca, comandos e conteúdos.",
   "documentacao": "https://dataforge-lang-phi.vercel.app/docs",
   "rotas": {
@@ -34,7 +34,7 @@ const blocos: Bloco[] = [
   {"h2": "`/api/sintaxe.json`"},
   {"p": "É o que um realce de sintaxe precisa, e cada palavra vem com o **equivalente** na linguagem de onde a pessoa vem:"},
   { code: `{
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "extensao": ".df",
   "reservadas": [
     { "palavra": "action", "descricao": "declara uma função",
@@ -55,7 +55,7 @@ const blocos: Bloco[] = [
   {"h2": "`/api/modulos.json`"},
   {"p": "O maior dos sete, e o que responde \"o que a biblioteca tem\":"},
   { code: `{
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "total_modulos": 39,
   "total_simbolos": 1490,
   "modulos": [

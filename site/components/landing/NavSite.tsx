@@ -31,7 +31,7 @@ const github = REDES.find((r) => r.nome === 'GitHub')!;
  * primeira dobra.
  *
  * Era uma pílula flutuante de 76 px com desfoque, a marca sozinha e a
- * versão escrita à mão — "v1.0.0" quando a linguagem já estava na 1.1.1.
+ * versão escrita à mão, que envelhecia a cada número novo.
  * Hoje é a mesma barra da documentação: colada, com uma linha embaixo, a
  * marca com o nome, e a versão lida dos dados gerados.
  */

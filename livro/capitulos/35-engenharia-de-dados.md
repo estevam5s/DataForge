@@ -479,6 +479,69 @@ que é justamente quando o registro mais importa. A segunda execução
 apontou para um arquivo que não existe, e o registro diz isso com
 clareza, em vez de deixar um buraco no histórico.
 
+## Testar o pipeline
+
+Um pipeline que roda todo dia vai ser **mudado**: uma regra nova, uma
+fonte nova, uma correção. A cada mudança, a pergunta é a mesma — o que
+funcionava continua funcionando? Conferir a olho, rodando o pipeline e
+lendo a saída, não escala. Testes automáticos, sim, e cada etapa deste
+capítulo foi escrita como uma ação que recebe dados e devolve dados
+justamente para que possa ser testada **sem arquivo, sem banco de
+verdade e sem rede**.
+
+Os testes usam dados pequenos, escritos à mão, cada um com exatamente o
+defeito que se quer conferir:
+
+```dataforge arquivo=tests/pipeline_test.df
+adopt ../transformar as T
+adopt ../carregar as C
+adopt Arcane.Database as DB
+
+action linha(id, valor):
+    yield {"id": id, "dia": "2026-03-10", "canal": "loja",
+           "valor": valor, "origem": "teste"}
+
+crucible "transformar":
+    trial "valor que não é número vai para a quarentena":
+        r := T.transformar([linha("A", "10.5"), linha("B", "abc")])
+        assert [l["id"] cycle l in r["boas"]] is ["A"]
+        assert [l["id"] cycle l in r["quarentena"]] is ["B"]
+
+    trial "valor negativo não passa":
+        r := T.transformar([linha("A", "-3")])
+        assert len(r["boas"]) is 0
+
+    trial "a linha repetida é removida, e contada":
+        r := T.transformar([linha("A", "1"), linha("A", "1")])
+        assert len(r["boas"]) is 1 and r["repetidas"] is 1
+
+crucible "carregar":
+    trial "rodar duas vezes dá o mesmo resultado":
+        db := DB.connect(":memory:")
+        C.preparar(db)
+        boas := T.transformar([linha("A", "10"), linha("B", "20")])["boas"]
+        C.carregar(db, boas, [])
+        C.carregar(db, boas, [])
+        total := DB.query_one(db, "SELECT COUNT(*) AS n FROM vendas", [])
+        assert total["n"] is 2
+```
+
+```console executa
+$ dataforge test tests/
+```
+
+Três escolhas sustentam esses testes. **Cada teste confere um defeito**,
+e o nome do teste diz qual — quando um falhar, o nome já diz o que
+quebrou. **O banco é em memória** (`:memory:`): nasce vazio a cada
+teste, não deixa arquivo para trás e não depende de nenhum servidor. E
+**a idempotência é testada, e não prometida**: carregar duas vezes e
+contar é a forma mais curta de provar que um reprocessamento não duplica
+vendas.
+
+Com os testes no lugar, o `dataforge test` entra no CI (capítulo
+{{cap:20-testes}}), e uma mudança que estrague a quarentena ou a carga é
+recusada antes de chegar aos dados de verdade.
+
 ## Resumo
 
 - Um pipeline precisa **não errar em silêncio**: contrato, validade,
@@ -496,6 +559,9 @@ clareza, em vez de deixar um buraco no histórico.
   dados, e releia uma janela para pegar o dado atrasado.
 - O **orquestrador** roda a ordem topológica e pula o que depende de uma
   falha; o **registro de execuções** responde ao "desde quando?".
+- Cada etapa é uma ação que recebe e devolve dados, e por isso se testa
+  sem arquivo nem banco de verdade; a idempotência se prova carregando
+  duas vezes e contando.
 
 ## Exercícios
 

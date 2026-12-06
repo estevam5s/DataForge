@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 5 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 90 do PDF."},
+  {"p": "*Capítulo 5 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 91 do PDF."},
   {"p": "Quase todo programa lê, transforma e produz texto: nomes de clientes, linhas de um arquivo, mensagens para o usuário, relatórios. Este capítulo apresenta o tipo `String` em profundidade: como escrever textos, como montar textos com valores dentro, como recortar, procurar, substituir e dividir, e como formatar números para leitura humana."},
   {"h2": "Escrevendo textos"},
   {"p": "Um texto é escrito entre aspas duplas ou simples. Dentro dele, a barra invertida introduz uma **sequência de escape**, para os caracteres que não dá para digitar diretamente:"},

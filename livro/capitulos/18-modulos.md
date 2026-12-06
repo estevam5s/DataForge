@@ -276,7 +276,7 @@ dependências:
 name = "loja"
 version = "1.2.0"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 validador = "^1.0"

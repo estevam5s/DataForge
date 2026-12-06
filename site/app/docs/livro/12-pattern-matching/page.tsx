@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 12 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 191 do PDF."},
+  {"p": "*Capítulo 12 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 192 do PDF."},
   {"p": "O [capítulo 6, “Decisões”](/docs/livro/06-decisoes) apresentou o `match` como uma forma de escolher pelo valor. Ele é muito mais que isso. Um `point` pode descrever a **forma** de um dado (uma lista de dois itens, um vault com a chave \"tipo\", um record `Ponto` com x igual a zero), verificar se o dado tem aquela forma, e **extrair** as partes em nomes, tudo numa linha. Isso se chama **casamento de padrões** (*pattern matching*), e é a ferramenta mais expressiva da linguagem para tratar dados de formatos variados: eventos, mensagens, comandos, árvores."},
   {"h2": "A ideia"},
   {"p": "Compare duas maneiras de tratar uma mensagem que pode ser uma lista com um comando e um argumento:"},
@@ -231,7 +231,7 @@ action mostrar(expr):
 
 e := ["+", 2, ["*", 3, ["-", 10, ["neg", 4]]]]
 out mostrar(e), "=", avaliar(e)`, lang: 'df' },
-  {"p": "Esse é, em miniatura, o trabalho de um interpretador: percorrer uma árvore e decidir o que fazer pela forma de cada nó. O [capítulo 37, “Por dentro do interpretador”](/docs/livro/37-interpretador) mostra que o interpretador do DataForge funciona exatamente assim, com classes em vez de listas."},
+  {"p": "Esse é, em miniatura, o trabalho de um interpretador: percorrer uma árvore e decidir o que fazer pela forma de cada nó. O [capítulo 39, “Por dentro do interpretador”](/docs/livro/39-interpretador) mostra que o interpretador do DataForge funciona exatamente assim, com classes em vez de listas."},
   {"h2": "Na prática: rotear eventos de um sistema"},
   {"p": "Sistemas modernos trocam **eventos**: vaults com um campo de tipo e dados que variam conforme o tipo. Casamento de padrões é a forma natural de tratá-los, porque cada `point` descreve a forma de um tipo de evento e extrai os campos que interessam na mesma linha:"},
   { code: `eventos := [

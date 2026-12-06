@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 17 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 255 do PDF."},
+  {"p": "*Capítulo 17 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 267 do PDF."},
   {"p": "Uma lista guarda todos os seus itens na memória, de uma vez. Isso é ótimo para cem itens, aceitável para um milhão, e impossível para uma quantidade infinita. Muitos problemas, porém, são naturalmente sequências longas ou sem fim: os números naturais, as linhas de um arquivo de vinte gigabytes, os eventos que chegam de um sensor. Para eles, o DataForge oferece as **sequências preguiçosas**: valores que produzem os seus itens **um a um, quando alguém pede**, e não antes. Uma ação que produz uma sequência assim se chama **generator**."},
   {"h2": "stream action e emit"},
   {"p": "Um generator é declarado com `stream action`, e produz cada item com `emit`:"},

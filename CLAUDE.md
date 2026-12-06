@@ -12,7 +12,9 @@ implementada em Python 3.10+ **sem dependências externas no runtime**. Não é 
 DSL nem um transpilador: tem lexer, parser recursivo descendente, AST tipada,
 analisador estático e interpretador de árvore próprios.
 
-- Versão atual: **1.1.1**
+- Versão da linguagem: **1.0.0** (`dataforge.VERSAO`, a que se mostra). O pacote
+  do PyPI tem número próprio (`__version__`, hoje 1.1.1), que nunca aparece
+  para quem usa e só sobe — o PyPI não reaproveita número publicado.
 - Extensão dos arquivos: `.df`
 - Entrypoints: `dataforge` e `df` (mesmo `main`)
 - Licença: MIT

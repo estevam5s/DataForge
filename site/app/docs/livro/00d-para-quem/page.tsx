@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 26 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 27 do PDF."},
   {"p": "Este livro foi escrito para quatro leitores, e cada um pode tomar um caminho próprio por ele."},
   {"h2": "Quem nunca programou"},
   {"p": "Você não precisa saber nada além de usar um computador e abrir um terminal (e mesmo isso o [capítulo 2, “Instalação e o primeiro programa”](/docs/livro/02-instalacao) explica). Leia a Parte I na ordem, digitando cada exemplo. Os capítulos começam do zero: o que é um valor, o que é uma variável, por que um computador precisa que lhe digam tudo. Ao fim da Parte I você escreverá programas completos. Depois, siga para a Parte II, e deixe as Partes III a VI para quando já estiver confortável."},

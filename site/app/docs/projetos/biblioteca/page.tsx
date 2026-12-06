@@ -28,7 +28,7 @@ version = "1.0.0"
 description = "Valida e formata placas brasileiras (antiga e Mercosul)"
 entry = "src/main.df"
 license = "MIT"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]`, lang: 'toml', title: `forge.toml` },
   {"h2": "O núcleo"},

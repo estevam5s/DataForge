@@ -47,7 +47,7 @@ def _passo(nome_do_passo):
 ])
 def test_o_release_recusa_tag_que_nao_e_a_versao_da_linguagem(tag, deve_passar):
     """Roda o passo de verdade, com a tag no ambiente, como o Actions faz."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     corpo = _passo("a tag e a versao da linguagem")
     r = subprocess.run(
         ["bash", "-c", corpo], cwd=RAIZ, capture_output=True, text=True,

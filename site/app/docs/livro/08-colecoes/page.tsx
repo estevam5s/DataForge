@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 8 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 129 do PDF."},
+  {"p": "*Capítulo 8 · Parte I · Fundamentos* — do livro [DataForge: a linguagem de programação](/docs/livro), página 130 do PDF."},
   {"p": "Até aqui, cada variável guardou um valor. Programas de verdade lidam com muitos: os itens de um pedido, os alunos de uma turma, as configurações de um sistema. Uma **coleção** guarda vários valores sob um nome só. O DataForge tem quatro coleções principais, cada uma com um propósito:"},
   {"table": {"head": ["Coleção", "Escrita", "Guarda", "Muda?"], "rows": [["`Cluster`", "`[1, 2, 3]`", "itens em ordem, por posição", "sim"], ["`Vault`", "`{\"a\": 1}`", "pares chave → valor", "sim"], ["`Set`", "`{1, 2, 3}`", "itens sem repetição", "sim"], ["`Tuple`", "`(1, \"a\")`", "uma forma fixa, um tipo por posição", "não"]]}},
   {"p": "Este capítulo apresenta as quatro, as operações de cada uma, e três ferramentas que trabalham com qualquer coleção: a desestruturação, o espalhamento e as compreensões."},

@@ -700,7 +700,7 @@ def test_a_tag_recomendada_e_a_versao_da_linguagem(readme):
     """O README mandava usar `1.0.0`, e a imagem publicada era a
     `4.2.0` — a numeração antiga do projeto. Um `docker pull` da tag
     recomendada falharia."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     assert f"`{__version__}` | fixa" in readme, (
         f"o README precisa recomendar a tag {__version__}, que é a "

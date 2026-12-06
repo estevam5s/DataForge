@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 29 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 400 do PDF."},
+  {"p": "*Capítulo 29 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 412 do PDF."},
   {"p": "Um programa que funciona para o usuário honesto ainda não está pronto. Ele precisa resistir ao usuário desonesto: o que digita um comando SQL no campo de nome, o que tenta ler um arquivo do servidor trocando o nome de um download, o que adivinha senhas fracas, o que guarda o token de outra pessoa. Este capítulo apresenta os princípios de segurança que todo programador precisa conhecer e as ferramentas que o DataForge oferece para cada ameaça."},
   {"h2": "Princípios"},
   {"p": "Quatro princípios orientam todo o resto."},

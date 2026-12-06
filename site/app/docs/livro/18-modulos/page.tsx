@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 18 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 264 do PDF."},
+  {"p": "*Capítulo 18 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 276 do PDF."},
   {"p": "Um programa de cem linhas cabe num arquivo. Um sistema de cem mil linhas, não: ele precisa ser dividido em partes com responsabilidades claras, que possam ser lidas, testadas e modificadas separadamente. Em DataForge, cada arquivo `.df` é um **módulo**; `adopt` traz um módulo para dentro de outro, e `relay` declara o que um módulo oferece. Este capítulo apresenta o sistema de módulos, a organização de projetos grandes, os pacotes de terceiros e a ponte para bibliotecas Python."},
   {"h2": "Usar a biblioteca padrão"},
   {"p": "A biblioteca padrão é um conjunto de módulos que acompanha a linguagem, com nomes começando por `Arcane.`. `adopt` traz um módulo, em geral com um apelido curto:"},
@@ -141,7 +141,7 @@ action g(): yield 2`, lang: 'df', title: `ciclo_b.df` },
 name = "loja"
 version = "1.2.0"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 validador = "^1.0"

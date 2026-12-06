@@ -77,7 +77,7 @@ Para conferir:
 
 ```text
 $ dataforge --version
-DataForge v1.1.1
+DataForge v1.0.0
 Python 3.13.9 ...
 ```
 
@@ -91,10 +91,10 @@ macOS, no Linux e no Windows:
 
 ```text
 $ dataforge atualizar
-  instalada:  1.1.1  (pelo instalador do site)
-  publicada:  1.2.0
-  atualizando para a 1.2.0…
-  ✓ DataForge 1.2.0
+  instalada:  DataForge 1.0.0  (pelo instalador do site)
+  Há uma versão nova publicada.
+  atualizando…
+  ✓ DataForge 1.0.1 instalado
 ```
 
 O comando descobre **como** a linguagem foi instalada — pelo
@@ -316,7 +316,7 @@ do DataForge exigida, o arquivo de entrada e as dependências.
 name = "loja"
 version = "0.1.0"
 entry = "src/main.df"
-dataforge = ">=1.1.1"
+dataforge = ">=1.0.0"
 
 [dependencies]
 

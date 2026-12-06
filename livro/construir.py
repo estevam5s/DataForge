@@ -47,7 +47,7 @@ CACHE = os.path.join(LIVRO, ".cache", "execucao.json")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 sys.path.insert(0, RAIZ)
-from dataforge import __version__ as VERSAO  # noqa: E402
+from dataforge import VERSAO  # noqa: E402
 from dataforge.tokens import (KEYWORDS, CONTEXTUAIS_BLUEPRINT,  # noqa: E402
                               CONTEXTUAIS_KILN, CONTEXTUAIS_TIPO)
 
@@ -89,9 +89,10 @@ PARTES = [
     ("Parte V", "Dados, matemática e ciência", [
         "30-matematica", "31-calculo-numerico", "32-algebra-linear",
         "33-estatistica", "34-analise-de-dados", "35-engenharia-de-dados",
-        "36-aprendizado-de-maquina"]),
+        "36-aprendizado-de-maquina", "37-series-temporais",
+        "38-dados-com-classes"]),
     ("Parte VI", "Por dentro da linguagem", [
-        "37-interpretador", "38-projeto-final"]),
+        "39-interpretador", "40-projeto-final"]),
     ("Apêndices", None, [
         "a-palavras", "b-gramatica", "c-armadilhas", "d-embutidas",
         "e-biblioteca", "f-cli", "g-sobre-a-linguagem", "h-glossario"]),
@@ -670,7 +671,7 @@ def gravar_resumo(capitulos, total_blocos, paginas=None, paginas_pdf=None):
     pedidos.
     """
     import datetime
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     anterior = {}
     destino = os.path.join(SAIDA, "resumo.json")
     if paginas is None and os.path.isfile(destino):

@@ -27,7 +27,7 @@ name = "churn"
 version = "0.1.0"
 description = "Classificador de cancelamento"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

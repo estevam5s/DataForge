@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 21 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 22 do PDF."},
   {"p": "Este livro nasceu de uma pergunta simples: por que quem aprende a programar no Brasil precisa, ao mesmo tempo, aprender a programar e aprender inglês?"},
   {"p": "As linguagens de programação mais usadas do mundo foram desenhadas em inglês, e é natural que seja assim. Mas o resultado, para quem está começando, é uma barreira dupla. A mensagem de erro que deveria ensinar diz *\"TypeError: unsupported operand type(s) for +: 'int' and 'str'\"*, e a pessoa precisa decifrar o idioma antes de decifrar o problema. A documentação de uma biblioteca de análise de dados está em inglês, os exemplos estão em inglês, e o conceito (que é simples) fica escondido atrás de duas traduções."},
   {"p": "O DataForge é uma tentativa de remover a segunda barreira sem esconder a primeira. As palavras-chave da linguagem continuam curtas e em inglês (`given`, `cycle`, `action`), porque são poucas, porque se aprendem em uma tarde e porque aproximam o leitor das outras linguagens que ele vai encontrar. Mas as mensagens de erro, a biblioteca padrão, a documentação e este livro falam português, e falam com cuidado: cada mensagem de erro diz onde está o problema, desenha a linha com uma seta embaixo e termina com uma dica do que fazer."},

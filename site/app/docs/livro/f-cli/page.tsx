@@ -8,12 +8,12 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "A linha de comando",
-  description: "São 70 comandos.",
+  description: "São 71 comandos.",
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice F* — do livro [DataForge: a linguagem de programação](/docs/livro), página 644 do PDF."},
-  {"p": "São 70 comandos."},
+  {"p": "*Apêndice F* — do livro [DataForge: a linguagem de programação](/docs/livro), página 676 do PDF."},
+  {"p": "São 71 comandos."},
   {"p": "Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sai do catálogo da própria linha de comando; `dataforge help <comando>` mostra as opções e exemplos de cada um."},
   {"h2": "Projeto"},
   {"table": {"head": ["Comando", "Faz", "Uso"], "rows": [["`init`", "Cria forge.toml e o esqueleto do projeto", "`dataforge init [pasta]`"], ["`api`", "exporta a API de um servidor Kiln", "`dataforge api <arquivo.df> [--formato]`"], ["`converter`", "traduz Python para DataForge", "`dataforge converter <arquivo.py\\", "pasta>`"], ["`new`", "Cria um projeto a partir de um modelo", "`dataforge new [modelo] [nome]`"], ["`info`", "Mostra o manifesto do projeto atual", "`dataforge info`"]]}},
@@ -22,7 +22,7 @@ const blocos: Bloco[] = [
   {"h2": "Qualidade"},
   {"table": {"head": ["Comando", "Faz", "Uso"], "rows": [["`check`", "Analise estatica: nomes, aridade, tipos e alcance", "`dataforge check [alvo]`"], ["`test`", "Executa a suite de testes", "`dataforge test [alvo]`"], ["`fmt`", "Formata o codigo", "`dataforge fmt [alvo]`"], ["`lint`", "Aponta problemas de estilo e higiene", "`dataforge lint [alvo]`"], ["`seguranca`", "Procura segredo escrito no codigo e padrao arriscado", "`dataforge seguranca [alvo]`"], ["`bench`", "Mede o tempo de execucao, repetindo", "`dataforge bench <arquivo.df>`"]]}},
   {"h2": "Pacotes"},
-  {"table": {"head": ["Comando", "Faz", "Uso"], "rows": [["`add`", "Instala uma dependencia e grava no forge.toml", "`dataforge add <pacote>[@versao] …`"], ["`remove`", "Desinstala e tira do forge.toml", "`dataforge remove <pacote> …`"], ["`install`", "Instala o que o forge.lock fixa", "`dataforge install`"], ["`update`", "Move as versoes e reescreve o forge.lock", "`dataforge update [pacote …]`"], ["`list`", "Mostra o que esta instalado", "`dataforge list`"], ["`tree`", "Desenha a arvore de dependencias", "`dataforge tree`"], ["`why`", "Explica por que um pacote esta instalado", "`dataforge why <pacote>`"], ["`outdated`", "Lista dependencias com versao mais nova disponivel", "`dataforge outdated`"], ["`search`", "Procura pacotes no registro", "`dataforge search <termo>`"], ["`pack`", "Empacota este projeto para publicar", "`dataforge pack`"], ["`publish`", "Publica o pacote num registro", "`dataforge publish --registry=<pasta>`"], ["`versions`", "As versoes instaladas, a ativa e a que o projeto exige", "`dataforge versions`"], ["`use`", "Fixa a versao do DataForge deste projeto", "`dataforge use <versao> [--global]`"], ["`upgrade`", "Instala uma versao AO LADO da atual", "`dataforge upgrade [versao]`"], ["`workspace`", "Todos os pacotes da arvore, e os conflitos de faixa", "`dataforge workspace [pasta]`"], ["`login`", "Guarda o token de publicacao no registro da comunidade", "`dataforge login [token]`"], ["`logout`", "Esquece o token guardado", "`dataforge logout`"], ["`whoami`", "Diz de quem e o token guardado, e o que ele alcanca", "`dataforge whoami`"]]}},
+  {"table": {"head": ["Comando", "Faz", "Uso"], "rows": [["`add`", "Instala uma dependencia e grava no forge.toml", "`dataforge add <pacote>[@versao] …`"], ["`remove`", "Desinstala e tira do forge.toml", "`dataforge remove <pacote> …`"], ["`install`", "Instala o que o forge.lock fixa", "`dataforge install`"], ["`update`", "Move as versoes e reescreve o forge.lock", "`dataforge update [pacote …]`"], ["`list`", "Mostra o que esta instalado", "`dataforge list`"], ["`tree`", "Desenha a arvore de dependencias", "`dataforge tree`"], ["`why`", "Explica por que um pacote esta instalado", "`dataforge why <pacote>`"], ["`outdated`", "Lista dependencias com versao mais nova disponivel", "`dataforge outdated`"], ["`search`", "Procura pacotes no registro", "`dataforge search <termo>`"], ["`pack`", "Empacota este projeto para publicar", "`dataforge pack`"], ["`publish`", "Publica o pacote num registro", "`dataforge publish --registry=<pasta>`"], ["`versions`", "As versoes instaladas, a ativa e a que o projeto exige", "`dataforge versions`"], ["`use`", "Fixa a versao do DataForge deste projeto", "`dataforge use <versao> [--global]`"], ["`atualizar`", "Atualiza a linguagem, do jeito que ela foi instalada", "`dataforge atualizar [versao]`"], ["`upgrade`", "Instala uma versao AO LADO da atual", "`dataforge upgrade [versao]`"], ["`workspace`", "Todos os pacotes da arvore, e os conflitos de faixa", "`dataforge workspace [pasta]`"], ["`login`", "Guarda o token de publicacao no registro da comunidade", "`dataforge login [token]`"], ["`logout`", "Esquece o token guardado", "`dataforge logout`"], ["`whoami`", "Diz de quem e o token guardado, e o que ele alcanca", "`dataforge whoami`"]]}},
   {"h2": "Analise"},
   {"table": {"head": ["Comando", "Faz", "Uso"], "rows": [["`stats`", "O tamanho e a forma do codigo", "`dataforge stats [alvo]`"], ["`profile`", "Onde o tempo foi gasto, acao por acao", "`dataforge profile <arquivo>`"], ["`fix`", "Formata e aponta o que precisa de voce", "`dataforge fix [alvo]`"]]}},
   {"h2": "Ambiente"},
@@ -38,7 +38,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"A linha de comando"}
-      description={"São 70 comandos."}
+      description={"São 71 comandos."}
       href={"/docs/livro/f-cli"}
       headings={headings}
     >

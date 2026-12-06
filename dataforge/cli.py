@@ -9,7 +9,7 @@ import sys
 import os
 import time
 
-from . import __version__
+from . import VERSAO, __version__
 from . import cache as _cache
 from .lexer import tokenize
 from .parser import parse
@@ -401,7 +401,7 @@ GRUPOS = [
             apelidos=("self-update",),
             exemplos=[("dataforge atualizar", "a mais nova publicada"),
                       ("dataforge atualizar --check", "so diz o que faria"),
-                      ("dataforge atualizar 1.1.0 --voltar", "volta a uma versao anterior")],
+                      ("dataforge atualizar --voltar <versao>", "volta a uma versao anterior")],
             opcoes=[("--check", "mostra a versao e o comando, sem executar"),
                     ("--voltar", "aceita instalar uma versao mais velha")],
             veja=("upgrade", "version")),
@@ -942,7 +942,7 @@ def ajuda_geral():
     """O help principal: comandos agrupados por proposito."""
     linhas = ["", _marca(), ""]
     linhas.append(f"  {color('DataForge', '1;37')} "
-                  f"{color('v' + __version__, '0;90')}"
+                  f"{color('v' + VERSAO, '0;90')}"
                   f"  —  linguagem de programacao\n")
     linhas.append(f"  {color('USO', '1;36')}")
     linhas.append(f"      dataforge <comando> [alvo] [opcoes]\n")
@@ -3271,7 +3271,7 @@ def new_project(args=None, flags=()):
     # ── criar ──
     print()
     with Girador(f"criando {pasta}") as g:
-        criados = criar_projeto(pasta, modelo, pasta, __version__)
+        criados = criar_projeto(pasta, modelo, pasta, VERSAO)
         g.ok(f"{len(criados)} arquivo(s) criados")
 
     with Girador("conferindo a sintaxe") as g:
@@ -3768,7 +3768,7 @@ def init_command(args):
             'action test_soma():\n    assert 1 + 1 is 2, "aritmetica basica"\n')
 
     caminho = project.criar(pasta, nome, descricao, autor,
-                            entrada="src/main.df", versao=__version__)
+                            entrada="src/main.df", versao=VERSAO)
     print()
     print(color(f"✓ projeto '{nome}' iniciado", "1;32"))
     for arquivo in (project.ARQUIVO, "src/main.df", "tests/principal_test.df"):
@@ -3788,7 +3788,7 @@ def info_command(args):
         print("Crie um com: dataforge init")
         sys.exit(1)
 
-    ok, exigido = manifesto.requires(__version__)
+    ok, exigido = manifesto.requires(VERSAO)
     print()
     print(color(f"  {manifesto.name} {manifesto.version}", "1;36"))
     descricao = manifesto.dados["project"].get("description", "")
@@ -3805,7 +3805,7 @@ def info_command(args):
         print(f"  licença    {licenca}")
     if exigido:
         estado = color("ok", "1;32") if ok else color(
-            f"incompatível (você tem {__version__})", "1;31")
+            f"incompatível (você tem {VERSAO})", "1;31")
         print(f"  requer     DataForge {exigido}  {estado}")
     if manifesto.dependencies:
         print()
@@ -5183,7 +5183,7 @@ def _nome_extensao():
             return f"{publicador}.{dados['name']}-{dados['version']}"
         except (OSError, KeyError, ValueError):
             pass
-    return f"estevamsouza.dataforge-language-{__version__}"
+    return f"estevamsouza.dataforge-language-{VERSAO}"
 
 
 def _obter_nome_extensao():
@@ -5411,7 +5411,7 @@ def main():
     # o instalador, o CI, a extensao do editor. Ele caia no ramo "sem
     # argumentos" e imprimia a AJUDA INTEIRA, que nenhum deles sabe ler.
     if any(f in flags for f in ('--version', '-V')):
-        print(f"DataForge v{__version__}")
+        print(f"DataForge v{VERSAO}")
         print(f"Python {sys.version}")
         sys.exit(0)
 
@@ -5824,7 +5824,7 @@ def main():
         clean_command(tudo='--all' in flags)
 
     elif command == 'version':
-        print(f"DataForge v{__version__}")
+        print(f"DataForge v{VERSAO}")
         print(f"Python {sys.version}")
 
     elif command in ('help', '--help', '-h'):

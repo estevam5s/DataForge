@@ -18,7 +18,9 @@ import tarfile
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from dataforge import __version__ as VERSAO  # noqa: E402
+# A versão da LINGUAGEM, a que o leitor vê: o tarball do site leva o
+# número que os instaladores e a página mostram.
+from dataforge import VERSAO  # noqa: E402
 
 # O que o pacote instalavel precisa. Exercicios, exemplos, testes e o
 # site ficam de fora: sao dezenas de MB que ninguem baixa para rodar

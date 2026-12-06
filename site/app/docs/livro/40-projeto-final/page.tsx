@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 38 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 532 do PDF."},
+  {"p": "*Capítulo 40 · Parte VI · Por dentro da linguagem* — do livro [DataForge: a linguagem de programação](/docs/livro), página 564 do PDF."},
   {"p": "Este último capítulo junta o livro inteiro num sistema de verdade: o de pedidos de uma padaria. Ele tem regras de negócio com tipos e contratos, um banco de dados com migrações e transações, uma API web, um relatório de vendas e uma suíte de testes. Cada arquivo abaixo é parte de um único projeto, gravado em disco e executado durante a composição do livro, e cada decisão de desenho remete ao capítulo que a explicou."},
   {"h2": "O problema"},
   {"p": "A padaria Pão Quente quer receber pedidos pela internet. Um pedido tem um cliente e itens (produto e quantidade), e passa por estados: aberto, pago, pronto, entregue, ou cancelado. As regras:"},
@@ -29,7 +29,7 @@ tests/               os testes de cada camada`, lang: 'text' },
 name = "padaria"
 version = "1.0.0"
 entry = "src/main.df"
-dataforge = ">=1.1"`, lang: 'toml', title: `forge.toml` },
+dataforge = ">=1.0"`, lang: 'toml', title: `forge.toml` },
   {"h2": "O domínio"},
   { code: `// dominio.df: as regras da padaria, sem banco e sem web
 
@@ -431,7 +431,7 @@ $ dataforge test tests --cobertura`, lang: 'bash' },
   {"p": "Ao longo de trinta e um capítulos, você viu uma linguagem de programação por inteiro: dos valores e decisões aos objetos e tipos, das ferramentas de verificação às bibliotecas de aplicação, e por dentro do interpretador que dá vida a tudo isso. Mais do que a sintaxe do DataForge, o livro procurou ensinar as ideias que atravessam todas as linguagens: nomear bem, separar responsabilidades, tornar as regras explícitas, deixar a máquina conferir o que ela pode conferir, medir em vez de supor, e desconfiar de tudo o que vem de fora."},
   {"p": "Essas ideias valem para a próxima linguagem que você aprender, e para a que vier depois dela. Bons programas."},
   {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 5 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
-  {"cards": [{"title": "← Capítulo 37", "desc": "Por dentro do interpretador", "href": "/docs/livro/37-interpretador"}, {"title": "Apêndice A →", "desc": "Palavras da linguagem", "href": "/docs/livro/a-palavras"}]},
+  {"cards": [{"title": "← Capítulo 39", "desc": "Por dentro do interpretador", "href": "/docs/livro/39-interpretador"}, {"title": "Apêndice A →", "desc": "Palavras da linguagem", "href": "/docs/livro/a-palavras"}]},
 ];
 
 const headings = [{ id: 'o-problema', text: "O problema", level: 2 as const }, { id: 'a-arquitetura', text: "A arquitetura", level: 2 as const }, { id: 'o-dominio', text: "O domínio", level: 2 as const }, { id: 'o-repositorio', text: "O repositório", level: 2 as const }, { id: 'a-api', text: "A API", level: 2 as const }, { id: 'o-programa-principal', text: "O programa principal", level: 2 as const }, { id: 'os-testes', text: "Os testes", level: 2 as const }, { id: 'rodando-tudo', text: "Rodando tudo", level: 2 as const }, { id: 'regras-de-dominio-mais-ricas-arcanedominio', text: "Regras de domínio mais ricas: Arcane.Dominio", level: 2 as const }, { id: 'o-que-foi-usado-e-onde', text: "O que foi usado, e onde", level: 2 as const }, { id: 'para-onde-ir-daqui', text: "Para onde ir daqui", level: 2 as const }, { id: 'na-pratica-medir-a-qualidade-do-proprio-projeto', text: "Na prática: medir a qualidade do próprio projeto", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'palavras-finais', text: "Palavras finais", level: 2 as const }];
@@ -441,7 +441,7 @@ export default function Pagina() {
     <DocPage
       title={"Projeto final: um sistema completo"}
       description={"Este último capítulo junta o livro inteiro num sistema de verdade:"}
-      href={"/docs/livro/38-projeto-final"}
+      href={"/docs/livro/40-projeto-final"}
       headings={headings}
     >
       <Renderer blocos={blocos} />

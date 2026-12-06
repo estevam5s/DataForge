@@ -331,14 +331,51 @@ sql := "SELECT lidas, gravadas, quarentena, situacao, erro FROM execucoes"
 cycle l in DB.query(db, sql, []):
     out l`, lang: 'df' },
   {"p": "O `ensure` garante que a execução é registrada **também quando falha**, que é justamente quando o registro mais importa. A segunda execução apontou para um arquivo que não existe, e o registro diz isso com clareza, em vez de deixar um buraco no histórico."},
+  {"h2": "Testar o pipeline"},
+  {"p": "Um pipeline que roda todo dia vai ser **mudado**: uma regra nova, uma fonte nova, uma correção. A cada mudança, a pergunta é a mesma — o que funcionava continua funcionando? Conferir a olho, rodando o pipeline e lendo a saída, não escala. Testes automáticos, sim, e cada etapa desta página foi escrita como uma ação que recebe dados e devolve dados justamente para que possa ser testada **sem arquivo, sem banco de verdade e sem rede**."},
+  {"p": "Os testes usam dados pequenos, escritos à mão, cada um com exatamente o defeito que se quer conferir:"},
+  { code: `adopt ../transformar as T
+adopt ../carregar as C
+adopt Arcane.Database as DB
+
+action linha(id, valor):
+    yield {"id": id, "dia": "2026-03-10", "canal": "loja",
+           "valor": valor, "origem": "teste"}
+
+crucible "transformar":
+    trial "valor que não é número vai para a quarentena":
+        r := T.transformar([linha("A", "10.5"), linha("B", "abc")])
+        assert [l["id"] cycle l in r["boas"]] is ["A"]
+        assert [l["id"] cycle l in r["quarentena"]] is ["B"]
+
+    trial "valor negativo não passa":
+        r := T.transformar([linha("A", "-3")])
+        assert len(r["boas"]) is 0
+
+    trial "a linha repetida é removida, e contada":
+        r := T.transformar([linha("A", "1"), linha("A", "1")])
+        assert len(r["boas"]) is 1 and r["repetidas"] is 1
+
+crucible "carregar":
+    trial "rodar duas vezes dá o mesmo resultado":
+        db := DB.connect(":memory:")
+        C.preparar(db)
+        boas := T.transformar([linha("A", "10"), linha("B", "20")])["boas"]
+        C.carregar(db, boas, [])
+        C.carregar(db, boas, [])
+        total := DB.query_one(db, "SELECT COUNT(*) AS n FROM vendas", [])
+        assert total["n"] is 2`, lang: 'df', title: `tests/pipeline_test.df` },
+  { code: `$ dataforge test tests/`, lang: 'bash' },
+  {"p": "Três escolhas sustentam esses testes. **Cada teste confere um defeito**, e o nome do teste diz qual — quando um falhar, o nome já diz o que quebrou. **O banco é em memória** (`:memory:`): nasce vazio a cada teste, não deixa arquivo para trás e não depende de nenhum servidor. E **a idempotência é testada, e não prometida**: carregar duas vezes e contar é a forma mais curta de provar que um reprocessamento não duplica vendas."},
+  {"p": "Com os testes no lugar, o `dataforge test` entra no CI (o capítulo \"Testes\" do livro), e uma mudança que estrague a quarentena ou a carga é recusada antes de chegar aos dados de verdade."},
   {"h2": "Resumo"},
-  {"list": ["Um pipeline precisa **não errar em silêncio**: contrato, validade, idempotência, incrementalidade, rastreabilidade, observabilidade e orquestração.", "**Bronze** guarda o que chegou; **prata**, o que foi limpo e conferido; **ouro**, o que responde a uma pergunta.", "Extrair, transformar e carregar ficam **separados**; a transformação não toca em arquivo nem em banco.", "A **deriva de esquema** separa o que quebra do que é compatível; um tipo que muda quebra junções sem erro nenhum.", "Linha ruim vai para a **quarentena**, com o motivo; nunca é apagada.", "**Upsert** e **transação** tornam a carga idempotente e atômica.", "A **marca d'água** permite carga incremental; avance-a depois dos dados, e releia uma janela para pegar o dado atrasado.", "O **orquestrador** roda a ordem topológica e pula o que depende de uma falha; o **registro de execuções** responde ao \"desde quando?\"."]},
+  {"list": ["Um pipeline precisa **não errar em silêncio**: contrato, validade, idempotência, incrementalidade, rastreabilidade, observabilidade e orquestração.", "**Bronze** guarda o que chegou; **prata**, o que foi limpo e conferido; **ouro**, o que responde a uma pergunta.", "Extrair, transformar e carregar ficam **separados**; a transformação não toca em arquivo nem em banco.", "A **deriva de esquema** separa o que quebra do que é compatível; um tipo que muda quebra junções sem erro nenhum.", "Linha ruim vai para a **quarentena**, com o motivo; nunca é apagada.", "**Upsert** e **transação** tornam a carga idempotente e atômica.", "A **marca d'água** permite carga incremental; avance-a depois dos dados, e releia uma janela para pegar o dado atrasado.", "O **orquestrador** roda a ordem topológica e pula o que depende de uma falha; o **registro de execuções** responde ao \"desde quando?\".", "Cada etapa é uma ação que recebe e devolve dados, e por isso se testa sem arquivo nem banco de verdade; a idempotência se prova carregando duas vezes e contando."]},
   {"h2": "Exercícios"},
   {"list": ["Acrescente ao contrato uma regra que recuse lotes com menos de 80% do número de linhas do lote anterior, e explique que tipo de falha da fonte ela pega.", "Faça a transformação gravar, para cada linha em quarentena, o nome da regra que ela violou (use `r[\"conferencia\"][\"exemplos\"]`).", "Implemente a janela de segurança na carga incremental: releia sempre as últimas 24 horas antes da marca, e prove com um evento atrasado que nada se perde nem se duplica.", "Acrescente ao orquestrador uma política de **retentativa**: uma etapa que falha é tentada de novo até três vezes antes de ser dada como falha.", "Escreva a consulta SQL que, a partir da tabela `execucoes`, mostra o dia em que o número de linhas lidas caiu mais de 30% em relação ao dia anterior."]},
   {"callout": {"tipo": "dica", "titulo": "Esta página é um capítulo do livro", "texto": "O texto e os exemplos vêm do livro *DataForge: a linguagem de programação*, Parte V. Lá, cada programa foi executado durante a composição, e a saída impressa é a real."}},
 ];
 
-const headings = [{ id: 'a-arquitetura-em-camadas', text: "A arquitetura em camadas", level: 2 as const }, { id: 'extrair', text: "Extrair", level: 2 as const }, { id: 'o-contrato-esquema-e-deriva', text: "O contrato: esquema e deriva", level: 2 as const }, { id: 'validar-regras-de-qualidade', text: "Validar: regras de qualidade", level: 2 as const }, { id: 'carregar-com-idempotencia', text: "Carregar com idempotência", level: 2 as const }, { id: 'carga-incremental-a-marca-dagua', text: "Carga incremental: a marca d'água", level: 2 as const }, { id: 'o-lago-camadas-em-arquivos', text: "O lago: camadas em arquivos", level: 2 as const }, { id: 'orquestrar-o-grafo-de-dependencias', text: "Orquestrar: o grafo de dependências", level: 2 as const }, { id: 'observar-o-registro-de-execucoes', text: "Observar: o registro de execuções", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
+const headings = [{ id: 'a-arquitetura-em-camadas', text: "A arquitetura em camadas", level: 2 as const }, { id: 'extrair', text: "Extrair", level: 2 as const }, { id: 'o-contrato-esquema-e-deriva', text: "O contrato: esquema e deriva", level: 2 as const }, { id: 'validar-regras-de-qualidade', text: "Validar: regras de qualidade", level: 2 as const }, { id: 'carregar-com-idempotencia', text: "Carregar com idempotência", level: 2 as const }, { id: 'carga-incremental-a-marca-dagua', text: "Carga incremental: a marca d'água", level: 2 as const }, { id: 'o-lago-camadas-em-arquivos', text: "O lago: camadas em arquivos", level: 2 as const }, { id: 'orquestrar-o-grafo-de-dependencias', text: "Orquestrar: o grafo de dependências", level: 2 as const }, { id: 'observar-o-registro-de-execucoes', text: "Observar: o registro de execuções", level: 2 as const }, { id: 'testar-o-pipeline', text: "Testar o pipeline", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
 
 export default function Pagina() {
   return (

@@ -71,7 +71,7 @@ def _dados_gerados():
 
 def medir():
     """Tudo o que a página afirma em número."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     from dataforge.catalogo_erros import ERROS
     from dataforge.cli import COMANDOS
     from dataforge.stdlib import get_module, list_modules

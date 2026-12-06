@@ -94,7 +94,7 @@ programação num método qualquer (um que esqueceu a pré-condição) seja
 descoberto na hora, e não semanas depois, num relatório com saldo
 negativo. Para operações que precisam ser desfeitas por inteiro quando
 falham, o módulo `Arcane.Dominio` oferece agregados com reversão
-automática, apresentados no capítulo {{cap:38-projeto-final}}.
+automática, apresentados no capítulo {{cap:40-projeto-final}}.
 
 ## Contratos e classes abstratas
 
@@ -394,6 +394,230 @@ métricas clássicas (profundidade de herança, acoplamento, coesão) e
 aponta os sinais de problema, como blueprints grandes demais ou filhas
 que ignoram a mãe.
 
+## Padrões de projeto com blueprints
+
+Um **padrão de projeto** é uma solução conhecida para um problema que
+aparece em quase todo sistema. Não é uma biblioteca: é uma forma de
+organizar blueprints que outros programadores reconhecem pelo nome. O
+método modelo, visto acima com `abstract blueprint`, é um deles. Os
+cinco abaixo são os que mais aparecem em sistemas de negócio e de dados.
+
+| Padrão | O problema | A ideia |
+|---|---|---|
+| Strategy | uma regra que varia (frete, desconto, imposto) | cada variação é um objeto, trocável |
+| Observer | várias partes precisam saber de um acontecimento | quem muda avisa a uma lista de interessados |
+| Factory | escolher qual classe criar a partir de um dado | uma ação decide e devolve o objeto pronto |
+| Decorator | acrescentar um comportamento sem mexer na classe | um objeto embrulha o outro, com a mesma interface |
+| Repository | a regra de negócio não deve saber onde os dados moram | um contrato para guardar e buscar, várias implementações |
+
+### Strategy: a regra que varia
+
+O cálculo do frete muda conforme a loja, a promoção ou o cliente. Em vez
+de um `given` que cresce a cada regra nova, cada regra é um objeto, e o
+checkout recebe a que estiver valendo:
+
+```dataforge
+contract Frete:
+    action custo(peso_kg, distancia_km)
+
+blueprint FretePorPeso with Frete:
+    action custo(peso_kg, _distancia_km):
+        yield 5.0 + peso_kg * 2.0
+
+blueprint FretePorDistancia with Frete:
+    action custo(_peso_kg, distancia_km):
+        yield 8.0 + distancia_km * 0.12
+
+blueprint FreteGratis with Frete:
+    action custo(_peso_kg, _distancia_km):
+        yield 0.0
+
+blueprint Checkout(frete):
+    action total(subtotal, peso_kg, distancia_km):
+        yield subtotal + self.frete.custo(peso_kg, distancia_km)
+
+cycle estrategia in [FretePorPeso(), FretePorDistancia(), FreteGratis()]:
+    c := Checkout(estrategia)
+    out $"{typeof estrategia:<18} R$ {c.total(150.0, 3.0, 400.0):.2f}"
+```
+
+Uma regra nova de frete é um blueprint novo; o `Checkout` não muda. Os
+parâmetros que uma regra não usa começam com `_`, e é assim que se diz
+ao `lint` que a omissão é de propósito.
+
+### Observer: avisar quem se interessa
+
+O estoque não deveria saber que existe um alerta de reposição ou um log:
+ele só avisa que mudou, a quem tiver se inscrito:
+
+```dataforge
+blueprint Estoque:
+    quantidades := {}
+    ouvintes := []
+
+    action assinar(ouvinte):
+        self.ouvintes.append(ouvinte)
+
+    action baixar(produto, quantidade):
+        atual := (self.quantidades[produto] ?? 0) - quantidade
+        self.quantidades[produto] := atual
+        cycle o in self.ouvintes:
+            o(produto, atual)
+
+avisos := []
+e := Estoque()
+e.quantidades["café"] := 12
+action alertar_reposicao(produto, quantidade):
+    given quantidade smaller 5:
+        avisos.append($"repor {produto}")
+
+e.assinar(alertar_reposicao)
+e.assinar(lambda p, q: out $"  [log] {p}: {q} em estoque")
+e.baixar("café", 4)
+e.baixar("café", 5)
+out avisos
+assert avisos is ["repor café"]
+```
+
+Os ouvintes são ações comuns: uma ação com nome (`alertar_reposicao`) e um `lambda` de uma linha. Ação com nome vale a pena quando a reação tem uma decisão dentro. Acrescentar um
+terceiro interessado (um e-mail, um painel) não muda o `Estoque`.
+
+### Factory: criar a partir de um dado
+
+O formato de exportação chega como texto, de um menu ou de um parâmetro
+de linha de comando. Uma **fábrica** traduz o texto no objeto certo, e
+recusa o que não conhece — num lugar só:
+
+```dataforge
+blueprint Csv:
+    action exportar(linhas):
+        texto := [", ".join([str(c) cycle c in l]) cycle l in linhas]
+        yield "\n".join(texto)
+
+blueprint Markdown:
+    action exportar(linhas):
+        linha := lambda l: "| " + " | ".join([str(c) cycle c in l]) + " |"
+        corpo := [linha(l) cycle l in linhas[1:]]
+        yield "\n".join([linha(linhas[0]), "|---|---|"] + corpo)
+
+action exportador(formato):
+    fabricas := {"csv": Csv, "md": Markdown}
+    given formato not in fabricas:
+        trigger $"formato desconhecido: {formato}; use {keys(fabricas)}"
+    yield fabricas[formato]()
+
+dados := [["produto", "vendas"], ["café", 120], ["chá", 45]]
+out exportador("csv").exportar(dados)
+out exportador("md").exportar(dados)
+monitor:
+    exportador("pdf")
+handle Error as e:
+    out "recusado:", e.message
+```
+
+O vault `fabricas` guarda os **blueprints**, e não objetos: chamar
+`fabricas[formato]()` cria um objeto novo a cada pedido.
+
+### Decorator: um comportamento a mais, sem mexer na classe
+
+Um serviço lento (uma consulta de CEP pela rede, aqui simulada) ganha um
+cache sem que o serviço seja alterado: um objeto o **embrulha**, oferece
+o mesmo método `buscar`, e só repassa o que ainda não sabe:
+
+```dataforge
+blueprint ServicoDeCep:
+    chamadas := 0
+
+    action buscar(cep):
+        self.chamadas += 1
+        cidade := "Recife" given cep.starts_with("50") otherwise "Natal"
+        yield {"cep": cep, "cidade": cidade}
+
+// o embrulho tem a MESMA interface, e acrescenta um comportamento
+blueprint ComCache(servico):
+    guardados := {}
+
+    action buscar(cep):
+        given cep not in self.guardados:
+            self.guardados[cep] := self.servico.buscar(cep)
+        yield self.guardados[cep]
+
+real := ServicoDeCep()
+servico := ComCache(real)
+cycle cep in ["50000-000", "59000-000", "50000-000", "50000-000"]:
+    out servico.buscar(cep)["cidade"]
+out "chamadas de verdade:", real.chamadas
+assert real.chamadas is 2
+```
+
+Quem usa `servico` não sabe que existe um cache. O mesmo embrulho
+serviria para medir tempo, registrar log ou tentar de novo numa falha —
+e embrulhos se empilham: `ComLog(ComCache(ServicoDeCep()))`.
+
+### Repository: a regra não sabe onde os dados moram
+
+O contrato do repositório, visto no começo do capítulo, rende de verdade
+quando há duas implementações. A mesma regra de reajuste roda contra a
+memória (nos testes) e contra um banco SQLite (em produção):
+
+```dataforge
+adopt Arcane.Database as DB
+
+record Produto:
+    sku: String
+    nome: String
+    preco: Float
+
+contract RepositorioDeProdutos:
+    action salvar(p)
+    action buscar(sku)
+
+blueprint EmMemoria with RepositorioDeProdutos:
+    dados := {}
+
+    action salvar(p):
+        self.dados[p.sku] := p
+
+    action buscar(sku):
+        yield self.dados[sku] ?? void
+
+blueprint EmSqlite(conexao) with RepositorioDeProdutos:
+    action setup():
+        _ := DB.execute(self.conexao, """CREATE TABLE produtos
+            (sku TEXT PRIMARY KEY, nome TEXT, preco REAL)""", [])
+
+    action salvar(p):
+        _ := DB.execute(self.conexao,
+            "INSERT OR REPLACE INTO produtos VALUES (?, ?, ?)",
+            [p.sku, p.nome, p.preco])
+
+    action buscar(sku):
+        linhas := DB.query(self.conexao,
+            "SELECT * FROM produtos WHERE sku = ?", [sku])
+        given len(linhas) is 0:
+            yield void
+        l := linhas[0]
+        yield Produto(l["sku"], l["nome"], l["preco"])
+
+// a regra de negócio não sabe onde os produtos moram
+action reajustar(repo, sku, percentual):
+    p := repo.buscar(sku)
+    novo := p with {"preco": round(p.preco * (1 + percentual / 100), 2)}
+    repo.salvar(novo)
+    yield novo
+
+cycle repo in [EmMemoria(), EmSqlite(DB.connect(":memory:"))]:
+    repo.salvar(Produto("CAF-1", "café 500 g", 18.90))
+    out typeof repo, reajustar(repo, "CAF-1", 10).preco
+    assert repo.buscar("CAF-1").preco is 20.79
+```
+
+`reajustar` só conhece o contrato: `buscar` e `salvar`. Trocar o SQLite
+por PostgreSQL seria escrever um terceiro blueprint, e a regra de
+negócio, os testes dela e quem a chama ficariam como estão. É o padrão
+que mais se paga num sistema de dados, porque é onde a tecnologia de
+armazenamento mais muda ao longo dos anos.
+
 ## Na prática: herança ou composição?
 
 A pergunta de projeto mais comum em orientação a objetos é se uma classe
@@ -449,12 +673,20 @@ peças; herança cresce multiplicando classes.
 - `Arcane.Reflexo` e `Arcane.Objetos` examinam e serializam objetos;
   `meta blueprint` controla a criação.
 - `slots` fecha a lista de campos e economiza memória.
+- Padrões de projeto dão nome a soluções conhecidas: Strategy (a regra
+  que varia), Observer (avisar interessados), Factory (criar a partir de
+  um dado), Decorator (embrulhar sem mexer) e Repository (a regra não
+  sabe onde os dados moram).
 
 ## Para revisar
 
 1. Explique, com o exemplo do frete, a diferença entre "é um" e "tem um".
 2. Por que composição cresce somando e herança multiplicando?
 3. O que um `trait` garante sobre os blueprints que o implementam?
+4. Qual padrão você usaria para trocar a forma de calcular um imposto
+   conforme o estado do cliente? E para acrescentar log a um serviço
+   sem alterá-lo?
+5. Por que a fábrica de exportadores guarda blueprints, e não objetos?
 
 ## Exercícios
 
@@ -470,3 +702,7 @@ peças; herança cresce multiplicando classes.
    `Integer`, `Float` e `Cluster`.
 5. Escreva uma metaclasse que conte quantas instâncias de cada blueprint
    foram criadas, usando o gancho `on_ready`.
+6. Escreva um decorador `ComTentativas(servico, vezes)` que repita
+   `buscar` quando ele levantar um erro, e empilhe-o com o `ComCache`.
+7. Acrescente ao repositório de produtos uma terceira implementação que
+   grave num arquivo JSON, e rode a mesma `reajustar` contra as três.

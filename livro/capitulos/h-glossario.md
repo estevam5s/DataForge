@@ -18,9 +18,9 @@ Os termos que o livro usa, em ordem alfabética, com o capítulo em que cada um 
 
 **Analisador estático**: Programa que examina o código sem executá-lo, procurando erros; no DataForge, `dataforge check`. *Capítulo {{cap:19-ferramentas}}.*
 
-**Analisador léxico**: Primeira fase do interpretador: transforma o texto do programa numa sequência de tokens. *Capítulo {{cap:37-interpretador}}.*
+**Analisador léxico**: Primeira fase do interpretador: transforma o texto do programa numa sequência de tokens. *Capítulo {{cap:39-interpretador}}.*
 
-**Analisador sintático**: Fase que monta a árvore sintática a partir dos tokens, conferindo a gramática. *Capítulo {{cap:37-interpretador}}.*
+**Analisador sintático**: Fase que monta a árvore sintática a partir dos tokens, conferindo a gramática. *Capítulo {{cap:39-interpretador}}.*
 
 **Anotação de tipo**: Declaração do tipo esperado de um nome, parâmetro ou retorno (`idade: Integer`); a linguagem a cobra em execução. *Capítulo {{cap:15-tipos}}.*
 
@@ -28,7 +28,7 @@ Os termos que o livro usa, em ordem alfabética, com o capítulo em que cada um 
 
 **Árvore de decisão**: Modelo que aprende uma sequência de perguntas sobre os atributos até chegar a uma resposta. *Capítulo {{cap:36-aprendizado-de-maquina}}.*
 
-**Árvore sintática**: Representação do programa como uma árvore de nós (instruções e expressões) que o interpretador percorre. *Capítulo {{cap:37-interpretador}}.*
+**Árvore sintática**: Representação do programa como uma árvore de nós (instruções e expressões) que o interpretador percorre. *Capítulo {{cap:39-interpretador}}.*
 
 **Assimetria**: Medida de para que lado fica a cauda mais longa de uma distribuição. *Capítulo {{cap:33-estatistica}}.*
 
@@ -140,7 +140,7 @@ Os termos que o livro usa, em ordem alfabética, com o capítulo em que cada um 
 
 **`given`**: A instrução de decisão do DataForge (o `if` de outras linguagens), com `orif` e `otherwise`. *Capítulo {{cap:06-decisoes}}.*
 
-**Gramática**: As regras que dizem que sequências de palavras formam um programa válido; a do DataForge está no apêndice B. *Capítulo {{cap:37-interpretador}}.*
+**Gramática**: As regras que dizem que sequências de palavras formam um programa válido; a do DataForge está no apêndice B. *Capítulo {{cap:39-interpretador}}.*
 
 ### H
 
@@ -318,7 +318,7 @@ Os termos que o livro usa, em ordem alfabética, com o capítulo em que cada um 
 
 **Tipo opaco**: Tipo que embrulha outro e não se confunde com ele: um `String` qualquer não é aceito onde se espera um `Cpf`. *Capítulo {{cap:15-tipos}}.*
 
-**Token**: A menor unidade com significado de um programa: uma palavra, um número, um símbolo. *Capítulo {{cap:37-interpretador}}.*
+**Token**: A menor unidade com significado de um programa: uma palavra, um número, um símbolo. *Capítulo {{cap:39-interpretador}}.*
 
 **Trait**: Conjunto de métodos que vários blueprints podem compartilhar sem herança. *Capítulo {{cap:13-blueprints}}.*
 

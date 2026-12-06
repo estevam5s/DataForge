@@ -4,7 +4,7 @@
 #   curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
 #
 # Variáveis:
-#   DATAFORGE_VERSION=1.1.1     versão a instalar (padrão: a mais recente)
+#   DATAFORGE_VERSION=1.0.0     versão a instalar (padrão: a mais recente)
 #   DATAFORGE_PREFIX=~/.local   onde instalar (padrão: ~/.dataforge)
 #   DATAFORGE_REPO=...          repositório de origem
 #
@@ -21,7 +21,7 @@
 
 set -eu
 
-VERSAO="${DATAFORGE_VERSION:-1.1.1}"
+VERSAO="${DATAFORGE_VERSION:-1.0.0}"
 PREFIXO="${DATAFORGE_PREFIX:-$HOME/.dataforge}"
 SITE="${DATAFORGE_SITE:-https://dataforge-lang-phi.vercel.app}"
 
@@ -419,15 +419,13 @@ instalar_do_tarball() {
     # As duas alternativas abaixo so entram se o site estiver fora do ar.
     if baixar "$SITE/dist/dataforge-$VERSAO.tar.gz" "$ARQUIVO" 2>/dev/null; then
         ok "baixado de $SITE"
-    elif baixar "$REPO/archive/refs/tags/v$VERSAO.tar.gz" "$ARQUIVO" 2>/dev/null; then
-        ok "baixado do GitHub (tag v$VERSAO)"
     elif baixar "$REPO/archive/refs/heads/main.tar.gz" "$ARQUIVO" 2>/dev/null; then
         aviso "usando o ramo principal do GitHub"
     else
         erro "não consegui baixar o DataForge $VERSAO.
 Tentei:
   $SITE/dist/dataforge-$VERSAO.tar.gz
-  $REPO/archive/refs/tags/v$VERSAO.tar.gz
+  $REPO/archive/refs/heads/main.tar.gz
 
 Confira sua conexão, ou instale pelo PyPI:
   pip install dataforge-lang"

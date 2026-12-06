@@ -56,3 +56,23 @@ def test_simetrico_nao_tem_assimetria():
 
 def test_outlier_continua_achado():
     assert A["outliers"]([10, 12, 11, 13, 12, 95]) == [95]
+
+
+def test_a_forca_da_sazonalidade_nao_depende_da_escala():
+    """A medida antiga dividia o maior desvio pelo NÍVEL da série: um
+    padrão de ±30 em torno de 1000 dava 0,03 (não detectado), e num
+    resíduo, com média perto de zero, passava de 27. A medida é a fração
+    da variação que o padrão explica: entre 0 e 1, e igual em qualquer
+    escala."""
+    from dataforge.stdlib import get_module
+    A = get_module("Arcane.Analytics")
+    padrao = [-30, -10, 0, 10, 30]
+    perto_de_zero = [padrao[i % 5] for i in range(50)]
+    em_mil = [1000 + x for x in perto_de_zero]
+    a = A["seasonality"](perto_de_zero, 5)
+    b = A["seasonality"](em_mil, 5)
+    assert a["strength"] == b["strength"] == 1.0
+    assert a["detected"] and b["detected"]
+    assert b["efeito"] == [float(x) for x in padrao]
+    ruido = [((i * 7919) % 11) - 5 for i in range(50)]
+    assert 0 <= A["seasonality"](ruido, 5)["strength"] < 0.3

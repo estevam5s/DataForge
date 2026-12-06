@@ -352,6 +352,38 @@ out rfm >> ordenar valor desc
 out rfm >> agrupar segmento
     >> resumir {"cliente": "contagem", "valor": "soma"}`, lang: 'df' },
   {"p": "As regras dos segmentos são deliberadamente simples e **escritas no código**, onde qualquer um pode lê-las e discordar: mais de 60 dias sem comprar é risco; cinco pedidos ou mais é fidelidade. Cinco clientes fiéis respondem por 76% da receita. Dois estão em risco: o C05, com 487 reais em quatro pedidos e 82 dias sem comprar, e o C08, que a tabela acima esconde nas duas linhas finais (o … avisa que elas existem). Os dois são a lista de ligações da semana, e o relatório final vai tirá-los dos dados, e não deste parágrafo."},
+  {"h2": "Retenção: análise de coorte"},
+  {"p": "A RFM descreve cada cliente hoje. A pergunta seguinte de qualquer negócio é sobre o tempo: **os clientes voltam?** Uma **coorte** é o grupo de clientes que fez a primeira compra no mesmo mês. Acompanhar cada coorte mês a mês mostra quantos continuam comprando — e separa um negócio que cresce trazendo gente nova de um que cresce porque quem chega fica."},
+  { code: `adopt ./limpeza as L
+
+vendas := L.carregar("vendas.csv")["vendas"]
+
+// o mês da primeira compra de cada cliente: a coorte dele
+primeiro := {}
+compras := {}
+cycle l in vendas:
+    c := l["cliente"]
+    primeiro[c] := min(primeiro[c] ?? l["mes"], l["mes"])
+    compras[c] := (compras[c] ?? []) + [l["mes"]]
+
+meses := sorted(unique([l["mes"] cycle l in vendas]))
+coortes := sorted(unique(values(primeiro)))
+
+cabeca := "".join([$"{m:>9}" cycle m in meses])
+out $"coorte   clientes{cabeca}"
+cycle coorte in coortes:
+    membros := [c cycle c in keys(primeiro) given primeiro[c] is coorte]
+    celulas := []
+    cycle m in meses:
+        given m smaller coorte:
+            celulas.append($"{'-':>9}")
+        otherwise:
+            ativos := len([c cycle c in membros given m in compras[c]])
+            pct := int(round(ativos / len(membros) * 100))
+            celulas.append($"{pct:>8}%")
+    out $"{coorte}  {len(membros):>7}{''.join(celulas)}"`, lang: 'df' },
+  {"p": "Cada linha é uma coorte, e cada coluna, um mês do calendário. A primeira célula de cada linha é sempre 100% — é o mês em que aqueles clientes chegaram. O que interessa é o que vem depois: dos oito clientes de janeiro, a maior coorte, entre metade e quase nove em cada dez voltaram a comprar em cada um dos meses seguintes. É essa coorte que sustenta a receita do semestre."},
+  {"p": "Com onze clientes, cada coorte tem poucas pessoas, e uma pessoa a mais ou a menos muda a porcentagem em dezenas de pontos. A leitura honesta é qualitativa: os clientes de janeiro voltam; das coortes de março em diante, ainda é cedo para dizer. Numa base de milhares de clientes, a mesma tabela vira a medida mais vigiada do negócio."},
   {"h2": "Relações entre variáveis"},
   { code: `adopt ./limpeza as L
 
@@ -401,13 +433,13 @@ out ""
 out $"base limpa gravada: vendas_limpas.csv ({vendas.altura()} linhas)"`, lang: 'df' },
   {"p": "Repare no item 3: um bom relatório diz o que **não** sabe. A queda de junho só seria uma conclusão se o mês estivesse completo, e dizer isso protege a decisão (e quem fez a análise)."},
   {"h2": "Resumo"},
-  {"list": ["Comece pela **pergunta** e pelo **perfil** das colunas, nunca pela média.", "Limpe com código, não à mão; transforme a limpeza num **módulo** que devolve os dados e o **registro** do que foi feito.", "Use o conhecimento do negócio para preencher ausências; a média da coluna raramente é a resposta certa.", "Em coluna de texto, a célula vazia chega como `\"\"`, e `??` não a preenche.", "Explore uma variável, depois grupos, depois o tempo; desconfie de períodos incompletos.", "**Curva ABC** decide estoque; **RFM** decide relacionamento.", "O produto final é um texto curto com números, decisões e limites."]},
+  {"list": ["Comece pela **pergunta** e pelo **perfil** das colunas, nunca pela média.", "Limpe com código, não à mão; transforme a limpeza num **módulo** que devolve os dados e o **registro** do que foi feito.", "Use o conhecimento do negócio para preencher ausências; a média da coluna raramente é a resposta certa.", "Em coluna de texto, a célula vazia chega como `\"\"`, e `??` não a preenche.", "Explore uma variável, depois grupos, depois o tempo; desconfie de períodos incompletos.", "**Curva ABC** decide estoque; **RFM** decide relacionamento.", "O produto final é um texto curto com números, decisões e limites.", "A análise de **coorte** agrupa os clientes pelo mês da primeira compra e mostra quantos voltam em cada mês seguinte: é a medida da retenção."]},
   {"h2": "Exercícios"},
   {"list": ["Acrescente ao módulo `limpeza.df` uma regra que recuse (com erro) preços fora da faixa de 1 a 1.000 reais, e teste-a com uma linha inventada.", "Calcule a receita por **dia da semana** e diga se vale a pena fazer uma promoção de terça-feira.", "Refaça a RFM dando uma nota de 1 a 3 para cada dimensão (pelos tercis) e defina segmentos pela soma das notas.", "Compare as receitas de janeiro a maio usando só os primeiros 25 dias de cada mês, e diga se a queda de junho continua lá.", "Grave o resultado da curva ABC num arquivo Excel com `Arcane.Excel` e uma aba por classe."]},
   {"callout": {"tipo": "dica", "titulo": "Esta página é um capítulo do livro", "texto": "O texto e os exemplos vêm do livro *DataForge: a linguagem de programação*, Parte V. Lá, cada programa foi executado durante a composição, e a saída impressa é a real."}},
 ];
 
-const headings = [{ id: 'a-pergunta', text: "A pergunta", level: 2 as const }, { id: 'os-dados', text: "Os dados", level: 2 as const }, { id: 'conhecer-os-dados', text: "Conhecer os dados", level: 2 as const }, { id: 'limpar', text: "Limpar", level: 2 as const }, { id: 'a-limpeza-vira-um-modulo', text: "A limpeza vira um módulo", level: 3 as const }, { id: 'explorar-uma-variavel-por-vez', text: "Explorar uma variável por vez", level: 2 as const }, { id: 'explorar-por-grupos', text: "Explorar por grupos", level: 2 as const }, { id: 'explorar-no-tempo', text: "Explorar no tempo", level: 2 as const }, { id: 'a-curva-abc', text: "A curva ABC", level: 2 as const }, { id: 'segmentar-clientes-rfm', text: "Segmentar clientes: RFM", level: 2 as const }, { id: 'relacoes-entre-variaveis', text: "Relações entre variáveis", level: 2 as const }, { id: 'comunicar', text: "Comunicar", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
+const headings = [{ id: 'a-pergunta', text: "A pergunta", level: 2 as const }, { id: 'os-dados', text: "Os dados", level: 2 as const }, { id: 'conhecer-os-dados', text: "Conhecer os dados", level: 2 as const }, { id: 'limpar', text: "Limpar", level: 2 as const }, { id: 'a-limpeza-vira-um-modulo', text: "A limpeza vira um módulo", level: 3 as const }, { id: 'explorar-uma-variavel-por-vez', text: "Explorar uma variável por vez", level: 2 as const }, { id: 'explorar-por-grupos', text: "Explorar por grupos", level: 2 as const }, { id: 'explorar-no-tempo', text: "Explorar no tempo", level: 2 as const }, { id: 'a-curva-abc', text: "A curva ABC", level: 2 as const }, { id: 'segmentar-clientes-rfm', text: "Segmentar clientes: RFM", level: 2 as const }, { id: 'retencao-analise-de-coorte', text: "Retenção: análise de coorte", level: 2 as const }, { id: 'relacoes-entre-variaveis', text: "Relações entre variáveis", level: 2 as const }, { id: 'comunicar', text: "Comunicar", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
 
 export default function Pagina() {
   return (

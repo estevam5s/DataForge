@@ -926,7 +926,7 @@ def test_instalador_publicado_e_igual_ao_do_repositorio(nome):
 
 def test_instalador_aponta_para_a_versao_atual():
     """O curl precisa baixar um tarball que existe."""
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     raiz = _raiz()
     instalador = open(os.path.join(raiz, "scripts", "instalar.sh"),
@@ -936,7 +936,7 @@ def test_instalador_aponta_para_a_versao_atual():
 
 
 def test_tarball_da_versao_atual_existe():
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     caminho = os.path.join(_raiz(), "site", "public", "dist",
                            f"dataforge-{__version__}.tar.gz")
@@ -1125,7 +1125,7 @@ def test_tarball_publicado_traz_os_exemplos():
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     # O da versão ATUAL: o nome escrito à mão apontava o 1.1.0, que é um
     # arquivo publicado e congelado — a trava conferia o passado.
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     caminho = os.path.join(raiz, "site", "public", "dist",
                            f"dataforge-{__version__}.tar.gz")
     if not os.path.isfile(caminho):

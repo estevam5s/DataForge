@@ -3,7 +3,7 @@
 
 Ela anunciava "2377 simbolos, 177 codigos de erro" e um JSON de
 exemplo com `"versao": "1.0.0"`. Os tres envelheceram: sao 2156
-simbolos, 218 erros, e a versao e 1.1.0.
+simbolos, 218 erros, e a versao e 1.0.0.
 
 A trava de numeros globais nao pegou nenhum deles — ela confere um
 punhado de arquivos conhecidos, e o exemplo de JSON aqui dentro nao e
@@ -18,7 +18,7 @@ import sys
 _RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, _RAIZ)
 
-from dataforge import __version__ as VERSAO           # noqa: E402
+from dataforge import VERSAO           # noqa: E402
 from dataforge.cli import COMANDOS                     # noqa: E402
 from dataforge.stdlib import get_module, list_modules  # noqa: E402
 import dataforge.catalogo_erros as _cat                # noqa: E402
@@ -43,7 +43,7 @@ PAGINAS = [
  {"code": """curl -s https://dataforge-lang-phi.vercel.app/api/index.json""", "lang": "bash"},
  {"code": """{
   "nome": "DataForge",
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "descricao": "API pública da linguagem: sintaxe, biblioteca, comandos e conteúdos.",
   "documentacao": "https://dataforge-lang-phi.vercel.app/docs",
   "rotas": {
@@ -71,7 +71,7 @@ PAGINAS = [
  {"h2": "`/api/sintaxe.json`"},
  {"p": "É o que um realce de sintaxe precisa, e cada palavra vem com o **equivalente** na linguagem de onde a pessoa vem:"},
  {"code": """{
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "extensao": ".df",
   "reservadas": [
     { "palavra": "action", "descricao": "declara uma função",
@@ -93,7 +93,7 @@ PAGINAS = [
  {"h2": "`/api/modulos.json`"},
  {"p": "O maior dos sete, e o que responde \"o que a biblioteca tem\":"},
  {"code": """{
-  "versao": "1.1.0",
+  "versao": "1.0.0",
   "total_modulos": 39,
   "total_simbolos": 1490,
   "modulos": [

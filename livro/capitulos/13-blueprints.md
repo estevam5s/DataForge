@@ -533,6 +533,182 @@ Quem usa a conta não mexe em `saldo` diretamente: chama `depositar` e
 que elas protegem, e não espalhadas por cada lugar do programa que mexe
 nele.
 
+## Composição: objetos feitos de objetos
+
+Herança responde a "é um". Muito mais frequente é a pergunta "**tem
+um**": um pedido tem um cliente e vários itens; um cliente tem um
+endereço. Para isso não se herda nada — guarda-se o outro objeto num
+campo. Isso se chama **composição**:
+
+```dataforge
+blueprint Endereco(rua, cidade, uf):
+    action toString():
+        yield $"{self.rua}, {self.cidade}/{self.uf}"
+
+blueprint Cliente(nome, endereco):
+    action toString():
+        yield $"{self.nome} ({self.endereco})"
+
+blueprint Item(produto, preco, quantidade):
+    action total():
+        yield self.preco * self.quantidade
+
+blueprint Pedido(cliente):
+    itens := []
+
+    action adicionar(item):
+        self.itens.append(item)
+        yield self
+
+    action total():
+        yield sum([i.total() cycle i in self.itens])
+
+    // delegação: o pedido responde pela cidade, mas quem sabe é o endereço
+    action cidade_de_entrega():
+        yield self.cliente.endereco.cidade
+
+ana := Cliente("Ana", Endereco("Rua das Flores, 10", "Recife", "PE"))
+p := Pedido(ana)
+p.adicionar(Item("caderno", 12.5, 4)).adicionar(Item("caneta", 3.0, 10))
+out ana
+out $"itens: {len(p.itens)}, total: R$ {p.total():.2f}"
+out "entrega em", p.cidade_de_entrega()
+assert p.total() is 80.0
+```
+
+Três coisas a observar. `Pedido` não sabe calcular o total de um item:
+ele **pergunta** a cada item (`i.total()`), e o item é o único que
+conhece a própria conta. `adicionar` devolve o próprio pedido (`yield
+self`), o que permite encadear chamadas. E `cidade_de_entrega` é uma
+**delegação**: o pedido responde, mas quem sabe a resposta é o
+endereço, dois níveis abaixo. Quem usa o pedido não precisa conhecer a
+estrutura interna dele.
+
+A regra prática: comece pela composição. Herança é para quando a filha
+pode ser usada **em qualquer lugar** onde a mãe é esperada, e uma
+hierarquia que nasceu errada é difícil de desfazer, porque todo código
+que usa a mãe passa a depender dela.
+
+## Polimorfismo na prática: uma folha de pagamento
+
+O polimorfismo rende de verdade quando o código que percorre os objetos
+não muda, e só os objetos mudam. Cada tipo de funcionário calcula o
+próprio salário; a folha só soma:
+
+```dataforge
+blueprint Funcionario(nome, salario_base):
+    action salario():
+        yield self.salario_base
+
+    action contracheque():
+        yield $"{self.nome:<8} {self.cargo():<12} R$ {self.salario():>9.2f}"
+
+    action cargo():
+        yield "funcionário"
+
+blueprint Gerente extends Funcionario:
+    action salario():
+        yield root.salario() * 1.30
+
+    action cargo():
+        yield "gerente"
+
+blueprint Vendedor(nome, salario_base, vendas) extends Funcionario:
+    action salario():
+        yield root.salario() + self.vendas * 0.05
+
+    action cargo():
+        yield "vendedor"
+
+blueprint Estagiario extends Funcionario:
+    action salario():
+        yield min(root.salario(), 2000.0)
+
+    action cargo():
+        yield "estagiário"
+
+equipe := [Gerente("Bia", 9000.0), Vendedor("Caio", 3000.0, 40000.0),
+           Estagiario("Davi", 2500.0), Funcionario("Eva", 4200.0)]
+cycle f in equipe:
+    out f.contracheque()
+folha := sum([f.salario() cycle f in equipe])
+out $"folha total: R$ {folha:.2f}"
+assert folha is 11700.0 + 5000.0 + 2000.0 + 4200.0
+```
+
+`contracheque` foi escrito uma vez, na mãe, e chama `self.salario()` e
+`self.cargo()` — que encontram a versão de cada filha. As filhas
+estendem a regra da mãe com `root.salario()`, em vez de copiá-la: se o
+salário-base passar a ter um adicional, ele muda num lugar só. E
+`Vendedor` declara um cabeçalho próprio, com um campo a mais
+(`vendas`), enquanto `Gerente` e `Estagiario` herdam o da mãe.
+
+Contratar um novo tipo de funcionário é escrever um blueprint novo. A
+folha, o contracheque e o laço não mudam — é esse o ganho.
+
+## Erros comuns com classes
+
+Três defeitos aparecem em quase todo código orientado a objetos escrito
+por quem está começando. Os dois primeiros a linguagem resolve por
+você; o terceiro, não.
+
+**O campo com lista é de cada objeto.** Um campo declarado no corpo com
+uma lista vazia ganha uma lista **nova** a cada objeto criado. Em
+algumas linguagens a lista seria a mesma para todos, e o item posto num
+carrinho apareceria em todos os carrinhos. **Objetos iguais por dentro
+não são iguais** até que se diga o que é ser igual (`__eq__`):
+
+```dataforge
+// 1. Cada objeto tem a SUA lista: o padrão mutável é copiado no spawn
+blueprint Carrinho:
+    itens := []
+
+a := Carrinho()
+b := Carrinho()
+a.itens.append("livro")
+out len(a.itens), len(b.itens)
+assert len(b.itens) is 0
+
+// 2. Sem __eq__, dois objetos iguais por dentro são objetos diferentes
+blueprint Ponto(x, y):
+    action toString():
+        yield $"({self.x}, {self.y})"
+
+out Ponto(1, 2) is Ponto(1, 2)
+
+blueprint PontoComparavel(x, y):
+    action __eq__(outro):
+        yield self.x is outro.x and self.y is outro.y
+
+out PontoComparavel(1, 2) is PontoComparavel(1, 2)
+```
+
+**Esquecer o `self` lê a variável de fora.** Dentro de um método, um
+nome sem `self.` é procurado como uma variável comum — e, se existir uma
+variável com o mesmo nome fora do objeto, é ela que é usada, sem erro:
+
+```dataforge
+// 3. Esquecer o 'self' lê a variável de FORA do objeto
+taxa := 0.10
+
+blueprint Conta(saldo, taxa):
+    action rendimento_errado():
+        yield self.saldo * taxa
+
+    action rendimento():
+        yield self.saldo * self.taxa
+
+c := Conta(1000.0, 0.02)
+out c.rendimento_errado(), c.rendimento()
+```
+
+O primeiro método usou a taxa de 10% de fora do objeto, e não os 2% da
+conta. O resultado está errado e o programa roda sem erro. Por isso a
+regra: dentro de um método, **todo campo leva `self.`**. O `dataforge
+lint` ajuda: quando um método lê um nome que é, ao mesmo tempo, campo do
+objeto e variável do arquivo, ele avisa (`campo-sem-self`) e sugere o
+`self.` que falta.
+
 ## Resumo
 
 - `blueprint Nome(campos):` declara; `spawn Nome(…)` ou `Nome(…)` cria
@@ -546,12 +722,22 @@ nele.
 - `trait` declara exigências e implementações padrão; `with` adota.
 - `static` pertence ao blueprint; `operator` e os métodos mágicos
   integram o objeto com a linguagem.
+- Composição ("tem um") vem antes de herança ("é um"); delegar é
+  responder pedindo a quem sabe.
+- O polimorfismo deixa o código que percorre os objetos sem mudar
+  quando um tipo novo aparece.
+- Dentro de um método, todo campo leva `self.`.
 
 ## Para revisar
 
 1. O que é encapsulamento, no exemplo da conta?
 2. Por que o extrato deve ser alterado só pelos métodos da conta?
 3. Qual a diferença entre um blueprint e um record?
+4. Quando usar composição, e quando usar herança?
+5. Por que `contracheque` não precisou mudar quando apareceu o
+   `Estagiario`?
+6. O que acontece quando um método usa `taxa` em vez de `self.taxa`, e
+   existe uma variável `taxa` fora do objeto?
 
 ## Exercícios
 
@@ -565,3 +751,8 @@ nele.
    `maior_que(outro)`, e use-o em dois blueprints diferentes.
 5. Implemente um blueprint `Fracao(num, den)` com `+`, `*`, `__eq__` e
    `toString`, simplificando o resultado com `gcd`.
+6. Acrescente à folha de pagamento um `Diretor`, que ganha o salário de
+   gerente mais uma participação de 2% sobre uma meta, sem mudar
+   `contracheque` nem o laço da folha.
+7. Reescreva o `Pedido` para que ele aceite um cupom de desconto (um
+   blueprint `Cupom` com `aplicar(total)`), usando composição.

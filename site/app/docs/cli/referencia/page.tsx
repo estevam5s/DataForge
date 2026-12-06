@@ -322,7 +322,7 @@ processo a parte, porque um .exe em uso nao se substitui.`, lang: 'text' },
   {"table": {"head": ["Opção", "Efeito"], "rows": [["`--check`", "mostra a versao e o comando, sem executar"], ["`--voltar`", "aceita instalar uma versao mais velha"]]}},
   { code: `dataforge atualizar                                  # a mais nova publicada
 dataforge atualizar --check                          # so diz o que faria
-dataforge atualizar 1.1.0 --voltar                   # volta a uma versao anterior`, lang: 'bash' },
+dataforge atualizar --voltar <versao>                # volta a uma versao anterior`, lang: 'bash' },
   {"p": "Também: `self-update`. Veja: `upgrade`, `version`."},
   {"h3": "upgrade"},
   {"p": "Instala uma versao AO LADO da atual. Ver [a página](/docs/cli/versoes)."},

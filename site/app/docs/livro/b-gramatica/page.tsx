@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Apêndice B* — do livro [DataForge: a linguagem de programação](/docs/livro), página 586 do PDF."},
+  {"p": "*Apêndice B* — do livro [DataForge: a linguagem de programação](/docs/livro), página 618 do PDF."},
   {"p": "Esta é a gramática formal do DataForge, na notação EBNF (*Extended Backus-Naur Form*), a mesma da referência da linguagem. Ela descreve quais sequências de tokens formam um programa válido."},
   {"h2": "Como ler"},
   {"table": {"head": ["Notação", "Significa"], "rows": [["`a = b c ;`", "a regra `a` é `b` seguido de `c`"], ["`\"texto\"`", "o texto literal, como aparece no programa"], ["`a \\", "b`", "`a` ou `b`"], ["`[ a ]`", "`a` é opcional"], ["`{ a }`", "`a` repetido zero ou mais vezes"], ["`( a b )`", "agrupamento"], ["`NEWLINE`, `INDENT`, `DEDENT`", "os tokens de fim de linha e de recuo"], ["`(* … *)`", "comentário"]]}},
-  {"p": "As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do [capítulo 37, “Por dentro do interpretador”](/docs/livro/37-interpretador)."},
+  {"p": "As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do [capítulo 39, “Por dentro do interpretador”](/docs/livro/39-interpretador)."},
   {"h2": "A gramática completa"},
   { code: `programa       = { instrução } ;
 

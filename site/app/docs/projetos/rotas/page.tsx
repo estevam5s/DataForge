@@ -25,7 +25,7 @@ name = "rotas"
 version = "0.1.0"
 description = "Planejador de rotas"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

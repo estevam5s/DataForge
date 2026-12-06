@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 28 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 388 do PDF."},
+  {"p": "*Capítulo 28 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 400 do PDF."},
   {"p": "Nenhuma linguagem vive sozinha. O código que resolve o seu problema pode já existir: uma biblioteca de aprendizado de máquina em Python, um pacote do npm, uma rotina numérica rápida em C, um módulo em Rust. O DataForge conversa com oito outras linguagens pelo mesmo `adopt`: Python, JavaScript, TypeScript, Rust, Go, C, C++ e Java. Este capítulo mostra como cada ponte funciona, o que atravessa de um lado para o outro, e os limites de cada uma."},
   {"p": "Os exemplos deste capítulo foram executados com os compiladores, o Node e o JDK instalados na máquina em que o livro foi composto. Na sua, cada ponte precisa da ferramenta correspondente, e o `adopt` diz qual falta."},
   {"h2": "Por que integrar"},

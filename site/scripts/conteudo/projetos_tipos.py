@@ -48,7 +48,7 @@ name = "{nome}"
 version = "0.1.0"
 description = "{descricao}"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]{deps}
 
@@ -1690,7 +1690,7 @@ version = "1.0.0"
 description = "Valida e formata placas brasileiras (antiga e Mercosul)"
 entry = "src/main.df"
 license = "MIT"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]""",
 """// Antiga: ABC-1234. Mercosul: ABC1D23.

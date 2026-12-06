@@ -1462,7 +1462,7 @@ class Servidor:
     # ── ciclo de vida ───────────────────────────────────────
 
     def m_initialize(self, p, ident):
-        from . import __version__
+        from . import VERSAO
         return {
             "capabilities": {
                 # 1 = o editor manda o documento INTEIRO a cada tecla.
@@ -1487,7 +1487,7 @@ class Servidor:
                 "implementationProvider": True,
                 "typeHierarchyProvider": True,
             },
-            "serverInfo": {"name": "dataforge-lsp", "version": __version__},
+            "serverInfo": {"name": "dataforge-lsp", "version": VERSAO},
         }
 
     def m_initialized(self, p, ident):

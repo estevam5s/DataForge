@@ -475,6 +475,7 @@ class ArcaneAnalytics:
 
     @staticmethod
     def _cumulative_sum(data):
+        """A soma acumulada: cada posição soma tudo até ali."""
         result = []
         total = 0
         for x in data:
@@ -493,6 +494,13 @@ class ArcaneAnalytics:
 
     @staticmethod
     def _moving_average(data, window=3):
+        """A média de cada janela de 'window' posições.
+
+        Devolve uma lista do MESMO tamanho da série: nas primeiras
+        posições, onde a janela ainda não está cheia, a média é das que
+        existem até ali. Para só as janelas cheias, descarte as
+        'window - 1' primeiras.
+        """
         result = []
         for i in range(len(data)):
             start = max(0, i - window + 1)
@@ -574,6 +582,7 @@ class ArcaneAnalytics:
 
     @staticmethod
     def _trend(data):
+        """A direção e a inclinação (por posição) da reta que melhor passa pela série."""
         n = len(data)
         if n < 2:
             return {"direction": "flat", "slope": 0}
@@ -588,26 +597,49 @@ class ArcaneAnalytics:
 
     @staticmethod
     def _seasonality(data, period=7):
+        """O padrão que se repete a cada 'period' posições, e quanto ele explica.
+
+        'pattern' é a média de cada posição do ciclo; 'efeito' é a mesma
+        coisa centrada em zero (quanto aquela posição fica acima ou abaixo
+        do normal). 'strength' é a fração da variação da série que o
+        padrão explica — 1 - var(resto) / var(série) —, entre 0 e 1.
+
+        A medida antiga dividia o maior desvio pelo NÍVEL da série: um
+        padrão de ±30 numa série em torno de 1000 dava 0,03 e não era
+        detectado, e num resíduo (média perto de zero) a "força" passava
+        de 27. Esta não depende da escala. Uma tendência forte esconde o
+        padrão: tire a tendência antes (veja 'trend' e
+        'linear_regression') e meça no resíduo.
+        """
         if len(data) < period * 2:
-            return {"detected": False}
+            return {"detected": False, "period": period, "strength": 0.0,
+                    "pattern": [], "efeito": []}
         avgs = []
         for offset in range(period):
             vals = [data[i] for i in range(offset, len(data), period)]
             avgs.append(sum(vals) / len(vals))
         overall = sum(data) / len(data)
-        strength = max(abs(a - overall) for a in avgs) / max(abs(overall), 1)
-        return {"detected": strength > 0.1, "period": period, "strength": round(strength, 4), "pattern": [round(a, 2) for a in avgs]}
+        total = sum((x - overall) ** 2 for x in data)
+        resto = sum((data[i] - avgs[i % period]) ** 2 for i in range(len(data)))
+        strength = max(0.0, 1 - resto / total) if total else 0.0
+        return {"detected": strength >= 0.3, "period": period,
+                "strength": round(strength, 4),
+                "pattern": [round(a, 2) for a in avgs],
+                "efeito": [round(a - overall, 2) for a in avgs]}
 
     @staticmethod
     def _diff(data, periods=1):
+        """A diferença entre cada valor e o de 'periods' posições antes."""
         return [data[i] - data[i - periods] for i in range(periods, len(data))]
 
     @staticmethod
     def _lag(data, k=1):
+        """A série deslocada 'k' posições; o começo fica com void."""
         return [None] * k + data[:-k] if k > 0 else data[-k:] + [None] * abs(k)
 
     @staticmethod
     def _autocorrelation(data, lag=1):
+        """A correlação da série com ela mesma deslocada 'lag' posições, entre -1 e 1."""
         n = len(data)
         if n <= lag:
             return 0
@@ -620,6 +652,7 @@ class ArcaneAnalytics:
 
     @staticmethod
     def _exponential_smoothing(data, alpha=0.3):
+        """Suavização exponencial: cada ponto é alpha × o valor + (1 - alpha) × o anterior suavizado."""
         if not data:
             return []
         result = [data[0]]

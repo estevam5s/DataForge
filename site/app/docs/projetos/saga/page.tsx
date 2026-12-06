@@ -27,7 +27,7 @@ name = "pedidos-distribuidos"
 version = "0.1.0"
 description = "Saga de pedido"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

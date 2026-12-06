@@ -371,3 +371,31 @@ def test_o_catalogo_em_espanhol_esta_em_dia_com_o_portugues():
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_toda_mensagem_do_lint_tem_traducao(monkeypatch):
+    """O lint falava meio inglês: 'aviso: The number 7 appears 5 times',
+    'Module X is imported but never used', 'Nesting is 4 levels deep'.
+    Cada texto que o linter emite é conferido contra o catálogo: um aviso
+    novo sem tradução reprova aqui, e não na tela de quem lê."""
+    import re
+    from dataforge import idioma
+    monkeypatch.setenv("DF_IDIOMA", "pt")
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    fonte = open(os.path.join(raiz, "dataforge", "linter.py"), encoding="utf-8").read()
+    sem_traducao = []
+    for chamada in re.finditer(r"self\.warn\((.*?)\)\n", fonte, re.S):
+        for a, b in re.findall(r"f?\"((?:[^\"\\]|\\.)*)\"|f?'((?:[^'\\]|\\.)*)'",
+                               chamada.group(1)):
+            texto = a or b
+            # só as frases (o código da regra é um identificador; a mensagem
+            # do caminho do Windows é montada em pedaços e tem teste próprio)
+            if (" " not in texto or "Windows" in texto or texto.endswith((", ", " "))
+                    or texto.startswith("or double")):
+                continue
+            if not re.search(r"\b(the|is|are|never|it|to|in|an|or)\b", texto):
+                continue
+            amostra = re.sub(r"\{[^}]*\}", "7", texto)
+            if idioma.traduzir(amostra) == amostra:
+                sem_traducao.append(texto)
+    assert not sem_traducao, "sem tradução em pt:\n  " + "\n  ".join(sem_traducao)

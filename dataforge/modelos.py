@@ -90,7 +90,7 @@ entry = "src/main.df"
 # A faixa de versao da linguagem. Ela e COBRADA: 'dataforge run' troca
 # para a versao pedida quando ela esta instalada, e recusa quando nao
 # esta — um pino que nao e cobrado e um comentario com sintaxe.
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]{deps}
 
@@ -771,7 +771,7 @@ name = "{name}"
 version = "0.1.0"
 description = "Uma biblioteca DataForge"
 license = "MIT"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [scripts]
 test = "test tests/"

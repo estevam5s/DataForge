@@ -1,6 +1,6 @@
 # A linha de comando
 
-São 70 comandos.
+São 71 comandos.
 
 Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sai do catálogo da própria linha de comando; `dataforge help <comando>` mostra as opções e exemplos de cada um.
 
@@ -51,6 +51,7 @@ Todos os comandos de `dataforge`, agrupados como em `dataforge help`. A lista sa
 | `publish` | Publica o pacote num registro | `dataforge publish --registry=<pasta>` |
 | `versions` | As versoes instaladas, a ativa e a que o projeto exige | `dataforge versions` |
 | `use` | Fixa a versao do DataForge deste projeto | `dataforge use <versao> [--global]` |
+| `atualizar` | Atualiza a linguagem, do jeito que ela foi instalada | `dataforge atualizar [versao]` |
 | `upgrade` | Instala uma versao AO LADO da atual | `dataforge upgrade [versao]` |
 | `workspace` | Todos os pacotes da arvore, e os conflitos de faixa | `dataforge workspace [pasta]` |
 | `login` | Guarda o token de publicacao no registro da comunidade | `dataforge login [token]` |

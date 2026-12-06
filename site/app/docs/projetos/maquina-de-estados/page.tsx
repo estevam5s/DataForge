@@ -26,7 +26,7 @@ name = "pedidos"
 version = "0.1.0"
 description = "Fluxo de pedidos"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

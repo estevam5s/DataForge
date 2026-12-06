@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 23 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 24 do PDF."},
   {"p": "Um computador faz uma única coisa: segue instruções, uma depois da outra, muito depressa e sem nunca se perguntar se elas fazem sentido. Programar é escrever essas instruções. Uma **linguagem de programação** é o acordo entre quem escreve e a máquina sobre o que cada palavra quer dizer: o programador escreve um texto que uma pessoa consegue ler, e um outro programa (o interpretador ou o compilador) o transforma em algo que a máquina executa."},
   {"p": "Este livro ensina uma linguagem chamada **DataForge** do primeiro programa até o funcionamento interno do interpretador que a executa. No caminho, ensina também as ideias que todas as linguagens compartilham: valores e tipos, decisões e repetições, funções, objetos, módulos, erros, testes. Quem terminar o livro saberá programar em DataForge e terá a base para aprender qualquer outra linguagem em pouco tempo, porque saberá o que procurar nela."},
   {"h2": "Um primeiro contato"},

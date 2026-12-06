@@ -72,7 +72,7 @@ def test_todo_arquivo_df_do_modelo_compila(chave):
 
 @pytest.mark.parametrize("chave", sorted(MODELOS))
 def test_o_manifesto_declara_a_versao_certa(chave):
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     manifesto = MODELOS[chave]["files"]["forge.toml"]
     maior_menor = ".".join(__version__.split(".")[:2])
     assert f'dataforge = ">={maior_menor}"' in manifesto, (

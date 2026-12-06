@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 15 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 232 do PDF."},
+  {"p": "*Capítulo 15 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 244 do PDF."},
   {"p": "O DataForge é uma linguagem dinâmica: os valores carregam o tipo, e um programa roda sem nenhuma anotação. Mas à medida que um programa cresce, dizer o que cada coisa **é** passa a valer muito: as anotações documentam o código, a linguagem as confere em execução, e o analisador estático usa-as para provar erros antes de rodar. Este capítulo apresenta o sistema de tipos inteiro: os tipos embutidos, os tipos de coleção, os nomes de tipo, as uniões, os refinamentos, os tipos literais, os tipos opacos e os genéricos."},
   {"h2": "Tipagem gradual"},
   {"p": "O DataForge segue o modelo de **tipagem gradual**: anotar é opcional, e cada anotação acrescentada aumenta a conferência. O mesmo programa pode ter partes anotadas e partes livres. Três lugares aceitam anotação:"},

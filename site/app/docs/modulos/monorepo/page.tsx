@@ -31,7 +31,7 @@ dataforge workspace --json   # para o CI ler`, lang: 'bash' },
   {"p": "`project.dataforge` no `forge.toml` diz de que versão da linguagem aquele projeto precisa — e ele é **cobrado**, não apenas mostrado."},
   { code: `[project]
 nome = "loja"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 # 'dataforge run' troca para a versao pinada quando ela esta
 # instalada, e RECUSA quando nao esta. Um pino que nao e cobrado e

@@ -21,7 +21,7 @@ REPO = os.path.dirname(SITE)
 sys.path.insert(0, REPO)
 
 from dataforge.stdlib import get_module, list_modules          # noqa: E402
-from dataforge import __version__
+from dataforge import VERSAO as __version__
 from dataforge.tokens import KEYWORDS                          # noqa: E402
 
 

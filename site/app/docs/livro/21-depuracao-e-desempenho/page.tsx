@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 21 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 299 do PDF."},
+  {"p": "*Capítulo 21 · Parte III · Ferramentas do ofício* — do livro [DataForge: a linguagem de programação](/docs/livro), página 311 do PDF."},
   {"p": "Este capítulo trata de duas perguntas que todo programador faz muitas vezes por semana: **por que** o programa faz isso, e **por que** ele demora tanto. Para a primeira, o DataForge oferece o depurador, que para o programa no meio e deixa examinar o que cada nome vale. Para a segunda, oferece o perfilador, que diz onde o tempo vai, e as ferramentas de medição, que dizem se uma mudança realmente melhorou alguma coisa. No meio, a teoria que permite prever o desempenho antes de medir: a complexidade de algoritmos."},
   {"h2": "Depurar: entender antes de corrigir"},
   {"p": "Um defeito é a diferença entre o que o programa faz e o que você **pensa** que ele faz. Depurar é encontrar o ponto exato em que as duas coisas divergem. Há três técnicas, da mais simples à mais poderosa."},

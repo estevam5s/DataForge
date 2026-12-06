@@ -29,7 +29,7 @@ name = "api-produtos"
 version = "0.1.0"
 description = "API de produtos"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

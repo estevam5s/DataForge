@@ -27,7 +27,7 @@ name = "folha"
 version = "0.1.0"
 description = "Folha de pagamento"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

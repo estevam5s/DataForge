@@ -29,7 +29,7 @@ from dataforge import marca  # noqa: E402
 
 marca.preparar_saida()
 
-from dataforge import __version__                                # noqa: E402
+from dataforge import VERSAO as __version__                                # noqa: E402
 from dataforge.builtins import get_builtins                      # noqa: E402
 from dataforge.cli import GRUPOS                                 # noqa: E402
 from dataforge.diagnosticos import CATALOGO                      # noqa: E402

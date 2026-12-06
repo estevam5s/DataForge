@@ -26,7 +26,7 @@ name = "painel-vendas"
 version = "0.1.0"
 description = "Painel de vendas"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

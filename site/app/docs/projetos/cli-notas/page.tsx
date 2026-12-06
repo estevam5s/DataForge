@@ -28,7 +28,7 @@ name = "cli-notas"
 version = "0.1.0"
 description = "Anotações no terminal"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

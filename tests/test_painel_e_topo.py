@@ -243,7 +243,7 @@ def test_a_versao_do_site_sai_dos_dados_gerados():
     import json
 
     dados = json.loads(ler(os.path.join(SITE, "lib", "dados-gerados.json")))
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
     assert dados["versaoDaLinguagem"] == __version__
 
     # A barra lateral mora em `CascaDocs.tsx` desde que `/api` passou a

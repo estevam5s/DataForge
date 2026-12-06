@@ -72,7 +72,88 @@ class Linter:
         self._checar_caminhos_de_windows()
         self._checar_comentarios()
         self._checar_heranca_antiga(program.body)
+        self._checar_campo_sem_self(program.body)
         return sorted(self.diagnostics, key=lambda d: (d.line, d.column))
+
+    def _checar_campo_sem_self(self, nos):
+        """Um método que lê 'taxa' quando o objeto TEM um campo 'taxa'.
+
+        Dentro de um método, um nome sem 'self.' é procurado como variável
+        comum: se existir uma com o mesmo nome no topo do arquivo, é ela
+        que vale, calada. 'yield self.saldo * taxa' usava a taxa de fora,
+        e não a da conta — e o 'check' não dizia nada (achado escrevendo o
+        capítulo de blueprints do livro).
+
+        Só avisa quando as três coisas se juntam: o nome é campo do
+        blueprint, é variável do topo, e não é parâmetro nem variável do
+        método. Fora disso, o nome solto ou é local, ou não existe — e
+        aí o 'check' já acusa.
+        """
+        def nomes_ligados(corpo):
+            ligados = set()
+            for no in self._todos_os_nos(corpo):
+                if isinstance(no, ast.Assignment) and isinstance(no.target, ast.Identifier):
+                    ligados.add(no.target.name)
+                for campo in ("var", "variable"):
+                    valor = getattr(no, campo, None)
+                    if isinstance(valor, str):
+                        ligados.add(valor)
+                for valor in getattr(no, "vars", None) or []:
+                    if isinstance(valor, str):
+                        ligados.add(valor)
+                for valor in getattr(no, "params", None) or []:
+                    if isinstance(valor, str):
+                        ligados.add(valor)
+            return ligados
+
+        globais = {n.target.name for n in nos
+                   if isinstance(n, ast.Assignment) and isinstance(n.target, ast.Identifier)}
+        globais |= {n.name for n in nos if isinstance(n, ast.SteadyDeclaration)}
+        for bp in nos:
+            if not isinstance(bp, ast.BlueprintDeclaration):
+                continue
+            campos = set(bp.constructor_params or [])
+            campos |= {n.target.name for n in bp.body
+                       if isinstance(n, ast.Assignment) and isinstance(n.target, ast.Identifier)}
+            suspeitos = campos & globais
+            if not suspeitos:
+                continue
+            for metodo in bp.body:
+                if not isinstance(metodo, ast.ActionDeclaration):
+                    continue
+                locais = set(metodo.params or []) | nomes_ligados(metodo.body)
+                avisados = set()
+                for no in self._todos_os_nos(metodo.body):
+                    if (isinstance(no, ast.Identifier) and no.name in suspeitos
+                            and no.name not in locais and no.name not in avisados):
+                        avisados.add(no.name)
+                        aviso = (f"'{no.name}' here is the variable outside "
+                                 f"the object, not the field of '{bp.name}'")
+                        self.warn(
+                            aviso,
+                            no, f"Write 'self.{no.name}' to read the field",
+                            "campo-sem-self")
+
+    @staticmethod
+    def _todos_os_nos(corpo):
+        """Todos os nós de uma lista de instruções, em profundidade."""
+        import dataclasses
+        pilha = list(corpo)
+        while pilha:
+            no = pilha.pop()
+            if not dataclasses.is_dataclass(no):
+                continue
+            yield no
+            for campo in dataclasses.fields(no):
+                valor = getattr(no, campo.name)
+                if isinstance(valor, list):
+                    pilha.extend(v for v in valor if dataclasses.is_dataclass(v))
+                    pilha.extend(x for v in valor if isinstance(v, (tuple, list))
+                                 for x in v if dataclasses.is_dataclass(x))
+                elif isinstance(valor, dict):
+                    pilha.extend(v for v in valor.values() if dataclasses.is_dataclass(v))
+                elif dataclasses.is_dataclass(valor):
+                    pilha.append(valor)
 
     def _checar_heranca_antiga(self, nos):
         """'blueprint Circulo(Forma):' herda — a forma antiga, que se lê
@@ -126,6 +207,12 @@ class Linter:
                 elif isinstance(node, ast.DestructuringAssignment):
                     for nome, _ in node.targets:
                         atribuidos.setdefault(nome, node)
+                elif isinstance(node, ast.RelayStatement) and not node.origem:
+                    # Exportar é usar: o nome sai pelo 'relay' para quem
+                    # adota o módulo. Sem isto, todo valor que um módulo
+                    # exporta era acusado de "nunca lido" — o falso alarme
+                    # no padrão mais comum de um módulo de dados.
+                    lidos.update(str(n) for n in node.names)
 
                 # Uma ação aninhada abre seu próprio escopo, mas o que ela lê
                 # conta como leitura aqui (closures).
@@ -564,6 +651,7 @@ REGRAS = {
     "naming-convention", "redundant-else", "double-negation",
     "comparison-to-bool", "todo-comment", "windows-path",
     "heranca-entre-parenteses",
+    "campo-sem-self",
 }
 
 

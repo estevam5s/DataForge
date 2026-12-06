@@ -1,4 +1,4 @@
-# DataForge 1.1.1: análise completa e prontidão para larga escala
+# DataForge 1.0.0: análise completa e prontidão para larga escala
 
 Data: 2026-09-25. Tudo aqui foi **medido ou reproduzido** nesta máquina
 (macOS, Python 3.13.9, `.venv` em modo editável apontando para o repositório).

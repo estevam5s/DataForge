@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 19 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 20 do PDF."},
   {"p": "Um livro sobre uma linguagem de programação é, antes de tudo, um livro sobre o trabalho de muita gente que nunca vai aparecer nele."},
   {"p": "Aos criadores e mantenedores do **Python**, sobre o qual o DataForge é construído, e cuja biblioteca padrão tornou possível escrever um interpretador inteiro, um servidor web, um leitor de Parquet e um algoritmo de criptografia sem nenhuma dependência externa. Aos autores das linguagens que vieram antes e emprestaram as suas melhores ideias a esta: o casamento de padrões do ML e do Rust, os pipelines do F# e do shell do Unix, os records imutáveis do Kotlin e do Java moderno, a clareza de mensagens de erro do Elm, que mostrou que um compilador pode ser gentil sem ser vago."},
   {"p": "Aos autores dos livros que ensinaram gerações a pensar sobre linguagens, interpretadores e programas, em especial *Structure and Interpretation of Computer Programs*, de Abelson e Sussman, e *Crafting Interpreters*, de Robert Nystrom, cuja influência está em cada capítulo da última parte."},

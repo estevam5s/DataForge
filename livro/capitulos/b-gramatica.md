@@ -15,7 +15,7 @@ Esta é a gramática formal do DataForge, na notação EBNF (*Extended Backus-Na
 | `NEWLINE`, `INDENT`, `DEDENT` | os tokens de fim de linha e de recuo |
 | `(* … *)` | comentário |
 
-As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do capítulo {{cap:37-interpretador}}.
+As regras de expressão vão da precedência mais baixa (`pipeline`) para a mais alta (`primário`): cada uma lê os seus operandos pela regra seguinte, exatamente como o parser recursivo descendente do capítulo {{cap:39-interpretador}}.
 
 ## A gramática completa
 

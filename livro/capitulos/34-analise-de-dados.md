@@ -437,6 +437,59 @@ tabela acima esconde nas duas linhas finais (o … avisa que elas
 existem). Os dois são a lista de ligações da semana, e o relatório final
 vai tirá-los dos dados, e não deste parágrafo.
 
+## Retenção: análise de coorte
+
+A RFM descreve cada cliente hoje. A pergunta seguinte de qualquer
+negócio é sobre o tempo: **os clientes voltam?** Uma **coorte** é o
+grupo de clientes que fez a primeira compra no mesmo mês. Acompanhar
+cada coorte mês a mês mostra quantos continuam comprando — e separa um
+negócio que cresce trazendo gente nova de um que cresce porque quem
+chega fica.
+
+```dataforge
+adopt ./limpeza as L
+
+vendas := L.carregar("vendas.csv")["vendas"]
+
+// o mês da primeira compra de cada cliente: a coorte dele
+primeiro := {}
+compras := {}
+cycle l in vendas:
+    c := l["cliente"]
+    primeiro[c] := min(primeiro[c] ?? l["mes"], l["mes"])
+    compras[c] := (compras[c] ?? []) + [l["mes"]]
+
+meses := sorted(unique([l["mes"] cycle l in vendas]))
+coortes := sorted(unique(values(primeiro)))
+
+cabeca := "".join([$"{m:>9}" cycle m in meses])
+out $"coorte   clientes{cabeca}"
+cycle coorte in coortes:
+    membros := [c cycle c in keys(primeiro) given primeiro[c] is coorte]
+    celulas := []
+    cycle m in meses:
+        given m smaller coorte:
+            celulas.append($"{'-':>9}")
+        otherwise:
+            ativos := len([c cycle c in membros given m in compras[c]])
+            pct := int(round(ativos / len(membros) * 100))
+            celulas.append($"{pct:>8}%")
+    out $"{coorte}  {len(membros):>7}{''.join(celulas)}"
+```
+
+Cada linha é uma coorte, e cada coluna, um mês do calendário. A
+primeira célula de cada linha é sempre 100% — é o mês em que aqueles
+clientes chegaram. O que interessa é o que vem depois: dos oito clientes
+de janeiro, a maior coorte, entre metade e quase nove em cada dez
+voltaram a comprar em cada um dos meses seguintes. É essa coorte que
+sustenta a receita do semestre.
+
+Com onze clientes, cada coorte tem poucas pessoas, e uma pessoa a mais
+ou a menos muda a porcentagem em dezenas de pontos. A leitura honesta é
+qualitativa: os clientes de janeiro voltam; das coortes de março em
+diante, ainda é cedo para dizer. Numa base de milhares de clientes, a
+mesma tabela vira a medida mais vigiada do negócio.
+
 ## Relações entre variáveis
 
 ```dataforge
@@ -524,6 +577,8 @@ protege a decisão (e quem fez a análise).
   períodos incompletos.
 - **Curva ABC** decide estoque; **RFM** decide relacionamento.
 - O produto final é um texto curto com números, decisões e limites.
+- A análise de **coorte** agrupa os clientes pelo mês da primeira compra
+  e mostra quantos voltam em cada mês seguinte: é a medida da retenção.
 
 ## Exercícios
 

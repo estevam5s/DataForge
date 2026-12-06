@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 27 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 375 do PDF."},
+  {"p": "*Capítulo 27 · Parte IV · A biblioteca e as aplicações* — do livro [DataForge: a linguagem de programação](/docs/livro), página 387 do PDF."},
   {"p": "Um relatório que só o programador consegue rodar serve a uma pessoa. Um **painel** (*dashboard*) no navegador, com filtros, gráficos e tabelas, serve a uma empresa inteira. Construir um painel com HTML, CSS e JavaScript exige três linguagens e muito código. A **Vitrine** permite escrever o painel inteiro em DataForge, sem uma linha de HTML: cada componente é uma chamada de ação, e a Vitrine desenha a página."},
   {"p": "As imagens deste capítulo são capturas das páginas reais que os programas acima delas desenharam, feitas durante a composição do livro."},
   {"h2": "O modelo: o programa roda de novo a cada interação"},

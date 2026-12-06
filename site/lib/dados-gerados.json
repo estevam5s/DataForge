@@ -16742,7 +16742,7 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4153,
+  "testes": 4159,
   "exemplos": 50,
   "arquivosDf": 531
  },
@@ -16753,5 +16753,5 @@
   "baixados": 64,
   "instalacoes": 12
  },
- "versaoDaLinguagem": "1.1.1"
+ "versaoDaLinguagem": "1.0.0"
 }

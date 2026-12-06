@@ -131,7 +131,7 @@ Entre os dois extremos há muitas variações:
 - **Interpretador de árvore.** O programa é transformado numa árvore que
   representa a sua estrutura, e o interpretador caminha por ela,
   executando cada nó. É o modelo mais simples de construir e de entender,
-  e é o do DataForge, com um refinamento que o capítulo {{cap:37-interpretador}} detalha: o
+  e é o do DataForge, com um refinamento que o capítulo {{cap:39-interpretador}} detalha: o
   corpo das ações é transformado, uma vez, em funções Python prontas para
   rodar, o que tira trabalho repetido do caminho mais usado.
 
@@ -174,7 +174,7 @@ interpretador ......... executa a árvore, nó por nó
    uma ação chamada com argumentos a menos, um campo que o record não tem.
 4. O **interpretador** percorre a árvore e executa cada nó.
 
-O capítulo {{cap:37-interpretador}} abre cada uma dessas peças e mostra o código delas. Por
+O capítulo {{cap:39-interpretador}} abre cada uma dessas peças e mostra o código delas. Por
 enquanto, basta saber que elas existem, porque as mensagens de erro dizem
 de qual delas o erro veio.
 

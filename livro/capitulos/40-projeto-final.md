@@ -42,7 +42,7 @@ projeto:
 name = "padaria"
 version = "1.0.0"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 ```
 
 ## O domínio

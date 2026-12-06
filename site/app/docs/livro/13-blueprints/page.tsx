@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "*Capítulo 13 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 203 do PDF."},
+  {"p": "*Capítulo 13 · Parte II · Estruturando programas* — do livro [DataForge: a linguagem de programação](/docs/livro), página 204 do PDF."},
   {"p": "Records são ótimos para dados que não mudam. Mas muita coisa num programa **tem estado que muda**: uma conta bancária cujo saldo sobe e desce, um carrinho de compras que ganha e perde itens, uma conexão que abre e fecha. Para essas coisas, a programação orientada a objetos oferece um modelo: um **objeto** junta o estado (os campos) e as operações permitidas sobre ele (os métodos), e esconde os detalhes internos atrás dessas operações."},
   {"p": "Em DataForge, o molde a partir do qual objetos são criados se chama **blueprint** (planta, em inglês; o que outras linguagens chamam de classe). Este capítulo apresenta blueprints, construção, propriedades, herança, traits, membros estáticos e sobrecarga de operadores. O [capítulo 14, “Orientação a objetos avançada”](/docs/livro/14-oop-avancada) trata dos recursos avançados."},
   {"h2": "O primeiro blueprint"},
@@ -377,17 +377,135 @@ handle Error as e:
     out "recusado:", e.mensagem
 c.imprimir_extrato()`, lang: 'df' },
   {"p": "Quem usa a conta não mexe em `saldo` diretamente: chama `depositar` e `sacar`, que conferem as regras e registram o movimento. É isso que **encapsulamento** quer dizer na prática: as regras moram junto do dado que elas protegem, e não espalhadas por cada lugar do programa que mexe nele."},
+  {"h2": "Composição: objetos feitos de objetos"},
+  {"p": "Herança responde a \"é um\". Muito mais frequente é a pergunta \"**tem um**\": um pedido tem um cliente e vários itens; um cliente tem um endereço. Para isso não se herda nada — guarda-se o outro objeto num campo. Isso se chama **composição**:"},
+  { code: `blueprint Endereco(rua, cidade, uf):
+    action toString():
+        yield $"{self.rua}, {self.cidade}/{self.uf}"
+
+blueprint Cliente(nome, endereco):
+    action toString():
+        yield $"{self.nome} ({self.endereco})"
+
+blueprint Item(produto, preco, quantidade):
+    action total():
+        yield self.preco * self.quantidade
+
+blueprint Pedido(cliente):
+    itens := []
+
+    action adicionar(item):
+        self.itens.append(item)
+        yield self
+
+    action total():
+        yield sum([i.total() cycle i in self.itens])
+
+    // delegação: o pedido responde pela cidade, mas quem sabe é o endereço
+    action cidade_de_entrega():
+        yield self.cliente.endereco.cidade
+
+ana := Cliente("Ana", Endereco("Rua das Flores, 10", "Recife", "PE"))
+p := Pedido(ana)
+p.adicionar(Item("caderno", 12.5, 4)).adicionar(Item("caneta", 3.0, 10))
+out ana
+out $"itens: {len(p.itens)}, total: R$ {p.total():.2f}"
+out "entrega em", p.cidade_de_entrega()
+assert p.total() is 80.0`, lang: 'df' },
+  {"p": "Três coisas a observar. `Pedido` não sabe calcular o total de um item: ele **pergunta** a cada item (`i.total()`), e o item é o único que conhece a própria conta. `adicionar` devolve o próprio pedido (`yield self`), o que permite encadear chamadas. E `cidade_de_entrega` é uma **delegação**: o pedido responde, mas quem sabe a resposta é o endereço, dois níveis abaixo. Quem usa o pedido não precisa conhecer a estrutura interna dele."},
+  {"p": "A regra prática: comece pela composição. Herança é para quando a filha pode ser usada **em qualquer lugar** onde a mãe é esperada, e uma hierarquia que nasceu errada é difícil de desfazer, porque todo código que usa a mãe passa a depender dela."},
+  {"h2": "Polimorfismo na prática: uma folha de pagamento"},
+  {"p": "O polimorfismo rende de verdade quando o código que percorre os objetos não muda, e só os objetos mudam. Cada tipo de funcionário calcula o próprio salário; a folha só soma:"},
+  { code: `blueprint Funcionario(nome, salario_base):
+    action salario():
+        yield self.salario_base
+
+    action contracheque():
+        yield $"{self.nome:<8} {self.cargo():<12} R$ {self.salario():>9.2f}"
+
+    action cargo():
+        yield "funcionário"
+
+blueprint Gerente extends Funcionario:
+    action salario():
+        yield root.salario() * 1.30
+
+    action cargo():
+        yield "gerente"
+
+blueprint Vendedor(nome, salario_base, vendas) extends Funcionario:
+    action salario():
+        yield root.salario() + self.vendas * 0.05
+
+    action cargo():
+        yield "vendedor"
+
+blueprint Estagiario extends Funcionario:
+    action salario():
+        yield min(root.salario(), 2000.0)
+
+    action cargo():
+        yield "estagiário"
+
+equipe := [Gerente("Bia", 9000.0), Vendedor("Caio", 3000.0, 40000.0),
+           Estagiario("Davi", 2500.0), Funcionario("Eva", 4200.0)]
+cycle f in equipe:
+    out f.contracheque()
+folha := sum([f.salario() cycle f in equipe])
+out $"folha total: R$ {folha:.2f}"
+assert folha is 11700.0 + 5000.0 + 2000.0 + 4200.0`, lang: 'df' },
+  {"p": "`contracheque` foi escrito uma vez, na mãe, e chama `self.salario()` e `self.cargo()` — que encontram a versão de cada filha. As filhas estendem a regra da mãe com `root.salario()`, em vez de copiá-la: se o salário-base passar a ter um adicional, ele muda num lugar só. E `Vendedor` declara um cabeçalho próprio, com um campo a mais (`vendas`), enquanto `Gerente` e `Estagiario` herdam o da mãe."},
+  {"p": "Contratar um novo tipo de funcionário é escrever um blueprint novo. A folha, o contracheque e o laço não mudam — é esse o ganho."},
+  {"h2": "Erros comuns com classes"},
+  {"p": "Três defeitos aparecem em quase todo código orientado a objetos escrito por quem está começando. Os dois primeiros a linguagem resolve por você; o terceiro, não."},
+  {"p": "**O campo com lista é de cada objeto.** Um campo declarado no corpo com uma lista vazia ganha uma lista **nova** a cada objeto criado. Em algumas linguagens a lista seria a mesma para todos, e o item posto num carrinho apareceria em todos os carrinhos. **Objetos iguais por dentro não são iguais** até que se diga o que é ser igual (`__eq__`):"},
+  { code: `// 1. Cada objeto tem a SUA lista: o padrão mutável é copiado no spawn
+blueprint Carrinho:
+    itens := []
+
+a := Carrinho()
+b := Carrinho()
+a.itens.append("livro")
+out len(a.itens), len(b.itens)
+assert len(b.itens) is 0
+
+// 2. Sem __eq__, dois objetos iguais por dentro são objetos diferentes
+blueprint Ponto(x, y):
+    action toString():
+        yield $"({self.x}, {self.y})"
+
+out Ponto(1, 2) is Ponto(1, 2)
+
+blueprint PontoComparavel(x, y):
+    action __eq__(outro):
+        yield self.x is outro.x and self.y is outro.y
+
+out PontoComparavel(1, 2) is PontoComparavel(1, 2)`, lang: 'df' },
+  {"p": "**Esquecer o `self` lê a variável de fora.** Dentro de um método, um nome sem `self.` é procurado como uma variável comum — e, se existir uma variável com o mesmo nome fora do objeto, é ela que é usada, sem erro:"},
+  { code: `// 3. Esquecer o 'self' lê a variável de FORA do objeto
+taxa := 0.10
+
+blueprint Conta(saldo, taxa):
+    action rendimento_errado():
+        yield self.saldo * taxa
+
+    action rendimento():
+        yield self.saldo * self.taxa
+
+c := Conta(1000.0, 0.02)
+out c.rendimento_errado(), c.rendimento()`, lang: 'df' },
+  {"p": "O primeiro método usou a taxa de 10% de fora do objeto, e não os 2% da conta. O resultado está errado e o programa roda sem erro. Por isso a regra: dentro de um método, **todo campo leva `self.`**. O `dataforge lint` ajuda: quando um método lê um nome que é, ao mesmo tempo, campo do objeto e variável do arquivo, ele avisa (`campo-sem-self`) e sugere o `self.` que falta."},
   {"h2": "Resumo"},
-  {"list": ["`blueprint Nome(campos):` declara; `spawn Nome(…)` ou `Nome(…)` cria instâncias; `self` é o objeto.", "`setup` roda depois do cabeçalho; campos podem ser declarados no corpo, e padrões mutáveis são copiados por instância.", "`private`, `protected` e `internal` controlam o acesso; `get` e `set` declaram propriedades.", "`extends` herda (a filha sem cabeçalho herda o da mãe); `root` chama a versão do ancestral.", "`trait` declara exigências e implementações padrão; `with` adota.", "`static` pertence ao blueprint; `operator` e os métodos mágicos integram o objeto com a linguagem."]},
+  {"list": ["`blueprint Nome(campos):` declara; `spawn Nome(…)` ou `Nome(…)` cria instâncias; `self` é o objeto.", "`setup` roda depois do cabeçalho; campos podem ser declarados no corpo, e padrões mutáveis são copiados por instância.", "`private`, `protected` e `internal` controlam o acesso; `get` e `set` declaram propriedades.", "`extends` herda (a filha sem cabeçalho herda o da mãe); `root` chama a versão do ancestral.", "`trait` declara exigências e implementações padrão; `with` adota.", "`static` pertence ao blueprint; `operator` e os métodos mágicos integram o objeto com a linguagem.", "Composição (\"tem um\") vem antes de herança (\"é um\"); delegar é responder pedindo a quem sabe.", "O polimorfismo deixa o código que percorre os objetos sem mudar quando um tipo novo aparece.", "Dentro de um método, todo campo leva `self.`."]},
   {"h2": "Para revisar"},
-  {"list": ["O que é encapsulamento, no exemplo da conta?", "Por que o extrato deve ser alterado só pelos métodos da conta?", "Qual a diferença entre um blueprint e um record?"]},
+  {"list": ["O que é encapsulamento, no exemplo da conta?", "Por que o extrato deve ser alterado só pelos métodos da conta?", "Qual a diferença entre um blueprint e um record?", "Quando usar composição, e quando usar herança?", "Por que `contracheque` não precisou mudar quando apareceu o `Estagiario`?", "O que acontece quando um método usa `taxa` em vez de `self.taxa`, e existe uma variável `taxa` fora do objeto?"]},
   {"h2": "Exercícios"},
-  {"list": ["Escreva um blueprint `Cronometro` com `iniciar`, `parar` e uma propriedade `decorrido`, usando `time()`.", "Escreva uma hierarquia `Forma` → `Circulo`, `Retangulo`, `Triangulo` com um método `area`, e calcule a área total de uma lista de formas.", "Acrescente à `Conta` deste capítulo um histórico de operações e um método `extrato` que o imprima.", "Escreva um trait `Comparavel` que exija `chave()` e implemente `maior_que(outro)`, e use-o em dois blueprints diferentes.", "Implemente um blueprint `Fracao(num, den)` com `+`, `*`, `__eq__` e `toString`, simplificando o resultado com `gcd`."]},
-  {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 19 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
+  {"list": ["Escreva um blueprint `Cronometro` com `iniciar`, `parar` e uma propriedade `decorrido`, usando `time()`.", "Escreva uma hierarquia `Forma` → `Circulo`, `Retangulo`, `Triangulo` com um método `area`, e calcule a área total de uma lista de formas.", "Acrescente à `Conta` deste capítulo um histórico de operações e um método `extrato` que o imprima.", "Escreva um trait `Comparavel` que exija `chave()` e implemente `maior_que(outro)`, e use-o em dois blueprints diferentes.", "Implemente um blueprint `Fracao(num, den)` com `+`, `*`, `__eq__` e `toString`, simplificando o resultado com `gcd`.", "Acrescente à folha de pagamento um `Diretor`, que ganha o salário de gerente mais uma participação de 2% sobre uma meta, sem mudar `contracheque` nem o laço da folha.", "Reescreva o `Pedido` para que ele aceite um cupom de desconto (um blueprint `Cupom` com `aplicar(total)`), usando composição."]},
+  {"callout": {"tipo": "dica", "titulo": "Os exemplos rodam", "texto": "Os 23 programas deste capítulo foram executados pela construção do livro, e a saída impressa no PDF é a real. Aqui no site, cada bloco foi executado de novo — é o que diz o selo **testado** — e o botão **Executar** roda no seu navegador."}},
   {"cards": [{"title": "← Capítulo 12", "desc": "Casamento de padrões", "href": "/docs/livro/12-pattern-matching"}, {"title": "Capítulo 14 →", "desc": "Orientação a objetos avançada", "href": "/docs/livro/14-oop-avancada"}]},
 ];
 
-const headings = [{ id: 'o-primeiro-blueprint', text: "O primeiro blueprint", level: 2 as const }, { id: 'construcao', text: "Construção", level: 2 as const }, { id: 'encapsulamento', text: "Encapsulamento", level: 2 as const }, { id: 'propriedades', text: "Propriedades", level: 2 as const }, { id: 'como-um-objeto-se-imprime-e-se-compara', text: "Como um objeto se imprime e se compara", level: 2 as const }, { id: 'heranca', text: "Herança", level: 2 as const }, { id: 'root-chamar-a-versao-da-mae', text: "root: chamar a versão da mãe", level: 3 as const }, { id: 'consultar-a-linhagem', text: "Consultar a linhagem", level: 3 as const }, { id: 'quando-nao-herdar', text: "Quando não herdar", level: 3 as const }, { id: 'traits-comportamento-compartilhado', text: "Traits: comportamento compartilhado", level: 2 as const }, { id: 'membros-estaticos', text: "Membros estáticos", level: 2 as const }, { id: 'sobrecarga-de-operadores', text: "Sobrecarga de operadores", level: 2 as const }, { id: 'um-exemplo-completo-biblioteca', text: "Um exemplo completo: biblioteca", level: 2 as const }, { id: 'na-pratica-uma-conta-com-extrato', text: "Na prática: uma conta com extrato", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
+const headings = [{ id: 'o-primeiro-blueprint', text: "O primeiro blueprint", level: 2 as const }, { id: 'construcao', text: "Construção", level: 2 as const }, { id: 'encapsulamento', text: "Encapsulamento", level: 2 as const }, { id: 'propriedades', text: "Propriedades", level: 2 as const }, { id: 'como-um-objeto-se-imprime-e-se-compara', text: "Como um objeto se imprime e se compara", level: 2 as const }, { id: 'heranca', text: "Herança", level: 2 as const }, { id: 'root-chamar-a-versao-da-mae', text: "root: chamar a versão da mãe", level: 3 as const }, { id: 'consultar-a-linhagem', text: "Consultar a linhagem", level: 3 as const }, { id: 'quando-nao-herdar', text: "Quando não herdar", level: 3 as const }, { id: 'traits-comportamento-compartilhado', text: "Traits: comportamento compartilhado", level: 2 as const }, { id: 'membros-estaticos', text: "Membros estáticos", level: 2 as const }, { id: 'sobrecarga-de-operadores', text: "Sobrecarga de operadores", level: 2 as const }, { id: 'um-exemplo-completo-biblioteca', text: "Um exemplo completo: biblioteca", level: 2 as const }, { id: 'na-pratica-uma-conta-com-extrato', text: "Na prática: uma conta com extrato", level: 2 as const }, { id: 'composicao-objetos-feitos-de-objetos', text: "Composição: objetos feitos de objetos", level: 2 as const }, { id: 'polimorfismo-na-pratica-uma-folha-de-pagamento', text: "Polimorfismo na prática: uma folha de pagamento", level: 2 as const }, { id: 'erros-comuns-com-classes', text: "Erros comuns com classes", level: 2 as const }, { id: 'resumo', text: "Resumo", level: 2 as const }, { id: 'para-revisar', text: "Para revisar", level: 2 as const }, { id: 'exercicios', text: "Exercícios", level: 2 as const }];
 
 export default function Pagina() {
   return (

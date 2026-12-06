@@ -26,7 +26,7 @@ name = "motor-descontos"
 version = "0.1.0"
 description = "Descontos como regras"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

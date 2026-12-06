@@ -27,7 +27,7 @@ name = "bot-suporte"
 version = "0.1.0"
 description = "Bot de atendimento"
 entry = "src/main.df"
-dataforge = ">=1.1"
+dataforge = ">=1.0"
 
 [dependencies]
 

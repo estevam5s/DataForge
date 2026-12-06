@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const blocos: Bloco[] = [
-  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 34 do PDF."},
+  {"p": "** — do livro [DataForge: a linguagem de programação](/docs/livro), página 35 do PDF."},
   {"p": "Esta página explica como o livro foi feito, como ler os exemplos e as convenções de escrita. Vale a pena lê-la antes do primeiro capítulo: ela é curta, e as convenções se repetem em todas as páginas."},
   {"h2": "Todo exemplo deste livro roda"},
   {"p": "Esta é a promessa central, e ela não depende de cuidado: depende de como o livro é feito. Cada programa impresso aqui foi gravado num arquivo e executado pelo interpretador do DataForge durante a composição do livro. O quadro marcado **Saída**, logo abaixo do código, é o que o interpretador imprimiu, e não uma transcrição feita à mão. Se um exemplo deixasse de funcionar, a composição pararia e o livro não seria gerado."},

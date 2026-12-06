@@ -67,7 +67,6 @@ def test_a_versao_e_a_da_serie_1():
 #: continua valendo depois de um bump, e o unico lugar que muda e
 #: 'dataforge/__init__.py'.
 MOLDES_DE_VERSAO = [
-    ("pyproject.toml", 'version = "{v}"'),
     ("Dockerfile", 'image.version="{v}"'),
     ("scripts/instalar.sh", "DATAFORGE_VERSION:-{v}"),
     ("editor/vscode/package.json", '"version": "{v}"'),
@@ -77,10 +76,26 @@ MOLDES_DE_VERSAO = [
 
 @pytest.mark.parametrize("arquivo,molde", MOLDES_DE_VERSAO)
 def test_versao_bate_em_todo_lugar(arquivo, molde):
+    """O que o leitor vê diz a versão da LINGUAGEM (dataforge.VERSAO)."""
+    from dataforge import VERSAO
     conteudo = open(os.path.join(RAIZ, arquivo), encoding="utf-8").read()
-    marcador = molde.format(v=__version__)
+    marcador = molde.format(v=VERSAO)
     assert marcador in conteudo, (
-        f"{arquivo} nao diz {__version__} (procurei por {marcador!r})")
+        f"{arquivo} nao diz {VERSAO} (procurei por {marcador!r})")
+
+
+def test_o_pacote_do_pypi_tem_numero_proprio_que_so_sobe():
+    """O pyproject leva a versão do PACOTE, e ela nunca volta atrás.
+
+    O PyPI já publicou 1.1.0 e 1.1.1, e não deixa reaproveitar um número:
+    a linguagem diz 1.0.0, e o pacote segue a própria numeração. Um
+    pacote que descesse para 1.0.0 seria recusado na publicação — e o
+    'dataforge atualizar' acharia que a 1.1.1 velha é mais nova.
+    """
+    from dataforge.atualizar import _numero
+    conteudo = open(os.path.join(RAIZ, "pyproject.toml"), encoding="utf-8").read()
+    assert f'version = "{__version__}"' in conteudo
+    assert _numero(__version__) >= _numero("1.1.1")
 
 
 def test_nada_visivel_mostra_a_numeracao_antiga():
@@ -125,7 +140,8 @@ def test_nada_visivel_mostra_a_numeracao_antiga():
 
 def test_api_tem_todas_as_rotas():
     indice = carregar("index")
-    assert indice["versao"] == __version__
+    from dataforge import VERSAO
+    assert indice["versao"] == VERSAO
     for rota in ("sintaxe", "embutidas", "modulos", "comandos",
                  "erros", "conteudos"):
         assert rota in indice["rotas"]
@@ -846,7 +862,7 @@ def test_o_instalador_do_windows_tem_o_icone_que_ele_pede():
 def test_o_pkgbuild_do_arch_esta_na_versao_da_linguagem():
     import re
 
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     caminho = os.path.join(raiz, "packaging", "arch", "PKGBUILD")
@@ -1315,7 +1331,7 @@ def test_todo_arquivo_oferecido_no_download_e_construido_por_alguem():
     fluxo = open(os.path.join(raiz, ".github", "workflows", "release.yml"),
                  encoding="utf-8").read()
 
-    from dataforge import __version__
+    from dataforge import VERSAO as __version__  # a versão da linguagem
 
     oferecidos = {n.replace("${VERSAO}", __version__) for n in
                   re.findall(r"\$\{RELEASES\}/([A-Za-z0-9_.${}-]+)", fonte)}
