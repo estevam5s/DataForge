@@ -84,7 +84,7 @@ assert d["p_valor"] smaller 0.05""", "lang": "df"},
  {"table": {"head": ["Campo", "O que diz"], "rows": [
    ["`p_valor`", "a chance de ver esta diferença se as duas fossem iguais"],
    ["`efeito`", "**quanto** mudou na mediana, medido — significativo ou não"],
-   ["`efeito_minimo`", "o piso abaixo do qual a resposta é empate (padrão 1%)"],
+   ["`efeito_minimo`", "o piso abaixo do qual a resposta é empate (padrão 3%)"],
    ["`significativo`", "`p_valor` abaixo de `alfa` **e** efeito acima do piso"],
    ["`sobreposicao`", "a chance de um sorteio de A ser menor que um de B"],
    ["`fator`", "quantas vezes, na mediana — e só quando é significativo"],

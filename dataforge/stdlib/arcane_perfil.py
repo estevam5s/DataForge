@@ -80,7 +80,7 @@ CONFERIR = {"arquivo": "perfil-base.json", "tolerancia": 0.15,
             "criterio": "p95"}
 
 COMPARAR = {"amostras": 30, "aquecimento": 3, "argumento": None,
-            "alfa": 0.05, "efeito_minimo": 0.01}
+            "alfa": 0.05, "efeito_minimo": 0.03}
 
 
 # ── resumo de uma amostra ─────────────────────────────────────
@@ -276,9 +276,12 @@ def comparar(a, b, opcoes=None):
     # das medianas era **1,0000**. A ferramenta diria "diferença real"
     # sobre uma diferença de zero por cento.
     #
-    # Um por cento é o piso do que alguém pode agir: abaixo disso, a
-    # resposta honesta é empate, e quem precisar de mais sensibilidade
-    # baixa o 'efeito_minimo' sabendo o que está comprando.
+    # Três por cento é o piso: abaixo disso, a resposta honesta é empate,
+    # e quem precisar de mais sensibilidade baixa o 'efeito_minimo'
+    # sabendo o que está comprando. O piso era 1%, e a CI do Windows
+    # mostrou por que não basta: comparando uma ação com ELA MESMA, deu
+    # fator 1,011 com p = 0,003 — o ruído sistemático da máquina passa de
+    # um por cento, e a ferramenta diria "diferença real" sobre nada.
     significativo = p < alfa and bruto >= 1.0 + efeito_minimo
 
     if significativo:
