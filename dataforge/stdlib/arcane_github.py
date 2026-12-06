@@ -125,7 +125,10 @@ def contexto():
     script que roda nos dois lugares decide pelo campo, e não por um
     `try` em volta de uma variável que não existe.
     """
-    e = os.environ
+    # Fora do Actions, vazio de verdade: uma variável GITHUB_* que sobrou
+    # no ambiente (um .env, um shell que a exportou) faria o programa
+    # dizer "não estou no Actions" e, no mesmo vault, a URL da execução.
+    e = os.environ if em_actions() else {}
     servidor = e.get("GITHUB_SERVER_URL", "https://github.com")
     repo = e.get("GITHUB_REPOSITORY", "")
     execucao = e.get("GITHUB_RUN_ID", "")

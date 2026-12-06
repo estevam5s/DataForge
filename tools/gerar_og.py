@@ -192,8 +192,20 @@ def gravar(tela, caminho):
     return os.path.getsize(caminho)
 
 
+def fontes_presentes():
+    return os.path.isfile(NEGRITO) and os.path.isfile(NORMAL)
+
+
 def main():
     conferir = "--check" in sys.argv
+    # Sem as fontes, o Pillow cai na fonte embutida dele e a imagem sai
+    # OUTRA (e pior). Gerar assim sobrescreveria a boa, e conferir
+    # acusaria diferença em toda máquina sem macOS — foi o que deixou o
+    # CI vermelho. A imagem é desta máquina; as outras a deixam como está.
+    if not fontes_presentes():
+        print("gerar_og: as fontes Arial do macOS não estão aqui; a imagem "
+              "fica como está")
+        return 0
     problemas = []
     for card in CARDS:
         destino = os.path.join(PUBLICO, card["arquivo"])

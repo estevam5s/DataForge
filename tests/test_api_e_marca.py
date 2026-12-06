@@ -2436,6 +2436,10 @@ def test_a_imagem_de_previa_e_deterministica():
     alvo = os.path.join(raiz, "site", "public", "og.png")
     if not os.path.isfile(alvo):
         pytest.skip("a imagem não está neste checkout")
+    sys.path.insert(0, os.path.join(raiz, "tools"))
+    import gerar_og
+    if not gerar_og.fontes_presentes():
+        pytest.skip("a imagem é gerada com as fontes do macOS, que não estão aqui")
 
     def resumo():
         return hashlib.sha256(open(alvo, "rb").read()).hexdigest()
