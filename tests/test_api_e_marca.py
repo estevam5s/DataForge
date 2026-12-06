@@ -2444,10 +2444,19 @@ def test_a_imagem_de_previa_e_deterministica():
     def resumo():
         return hashlib.sha256(open(alvo, "rb").read()).hexdigest()
 
-    antes = resumo()
-    subprocess.run([sys.executable, os.path.join(raiz, "tools", "gerar_og.py")],
-                   capture_output=True, text=True, encoding="utf-8", cwd=raiz)
-    assert resumo() == antes, "gerar_og.py não é determinístico"
+    # Determinismo é gerar DUAS VEZES nesta máquina e dar o mesmo arquivo.
+    # Comparar com o versionado mediria outra coisa — o Pillow e as fontes
+    # de quem gerou —, e reprovava em todo runner com outra versão deles.
+    original = open(alvo, "rb").read()
+    try:
+        gerar = [sys.executable, os.path.join(raiz, "tools", "gerar_og.py")]
+        subprocess.run(gerar, capture_output=True, text=True, encoding="utf-8", cwd=raiz)
+        primeira = resumo()
+        subprocess.run(gerar, capture_output=True, text=True, encoding="utf-8", cwd=raiz)
+        assert resumo() == primeira, "gerar_og.py não é determinístico"
+    finally:
+        with open(alvo, "wb") as f:
+            f.write(original)
 
 
 def test_nenhuma_pagina_nega_um_recurso_que_a_linguagem_TEM():

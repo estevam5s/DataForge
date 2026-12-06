@@ -432,3 +432,19 @@ def test_o_windows_powershell_5_le_os_scripts_sem_aspa_fantasma():
                      if any(c in linha for c in "‘’“”")]
         assert not fantasmas, (
             f"scripts/{nome}: o PowerShell 5.1 veria aspa nas linhas {fantasmas[:8]}")
+
+
+def test_um_programa_gravado_com_bom_roda(tmp_path):
+    """O Bloco de Notas antigo, o Windows PowerShell 5.1 ('Set-Content
+    -Encoding utf8') e o Excel gravam UTF-8 COM a marca de ordem de bytes.
+    A linguagem recusava o arquivo com "Caractere inesperado: '\\ufeff'"
+    na linha 1, coluna 1 — num arquivo que parece certo em todo editor.
+    A CI nova do Windows achou isso ao rodar o primeiro programa."""
+    import subprocess
+    import sys
+    arq = tmp_path / "bom.df"
+    arq.write_bytes("﻿assert 2 ** 10 is 1024\nout \"ok\"\n".encode("utf-8"))
+    r = subprocess.run([sys.executable, "-m", "dataforge", "run", str(arq)],
+                       capture_output=True, text=True, encoding="utf-8",
+                       env=dict(os.environ, PYTHONPATH=RAIZ, NO_COLOR="1"))
+    assert r.returncode == 0 and r.stdout.strip() == "ok", r.stdout + r.stderr

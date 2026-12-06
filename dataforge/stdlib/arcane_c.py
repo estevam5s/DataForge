@@ -128,11 +128,16 @@ class Biblioteca:
 
     def tem(self, simbolo):
         """O símbolo existe? É o `dlsym` sem levantar."""
-        try:
-            getattr(self._lib, str(simbolo))
-            return True
-        except AttributeError:
-            return False
+        nomes = [str(simbolo)]
+        if sys.platform.startswith("win") and not nomes[0].startswith("_"):
+            nomes.append("_" + nomes[0])    # o mesmo recuo de 'funcao'
+        for nome in nomes:
+            try:
+                getattr(self._lib, nome)
+                return True
+            except AttributeError:
+                pass
+        return False
 
     def funcao(self, simbolo, argumentos=None, retorno="void"):
         """Uma função com a assinatura DECLARADA.
@@ -145,6 +150,17 @@ class Biblioteca:
         try:
             bruta = getattr(self._lib, nome)
         except AttributeError:
+            bruta = None
+        # A C runtime do Windows (msvcrt) exporta as funções POSIX com um
+        # '_' na frente: 'open' é '_open', 'write' é '_write'. Sem o recuo,
+        # o mesmo programa que roda no Linux e no macOS falhava no Windows
+        # num nome que existe.
+        if bruta is None and sys.platform.startswith("win") and not nome.startswith("_"):
+            try:
+                bruta = getattr(self._lib, "_" + nome)
+            except AttributeError:
+                bruta = None
+        if bruta is None:
             raise RuntimeError_(
                 f"a biblioteca '{self._nome}' não tem o símbolo '{nome}'.",
                 0, 0,
@@ -152,7 +168,7 @@ class Biblioteca:
                      "símbolo exportado com 'extern \"C\"'",
                 dica=f"confira com {self._nome}.tem(\"{nome}\"), ou veja os "
                      f"símbolos com 'nm -gU' / 'objdump -T'",
-                doc="ffi/c") from None
+                doc="ffi/c")
         tipos = [str(a) for a in (argumentos or [])]
         bruta.argtypes = [_tipo(a, f"os argumentos de '{nome}'") for a in tipos]
         bruta.restype = _tipo(retorno, f"o retorno de '{nome}'")

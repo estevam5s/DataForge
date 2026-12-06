@@ -391,7 +391,13 @@ def test_juntar_mistura_as_fontes(R):
 def test_o_intervalo_conta_e_para(R):
     vistos = []
     R["intervalo"](0.02, 3).inscrever(vistos.append)
-    time.sleep(0.15)
+    # Espera o RESULTADO, com prazo largo, em vez de um tempo fixo: num
+    # runner carregado, três ticks de 20 ms não cabiam em 150 ms. O que o
+    # teste cobra é a contagem e a parada, não a pontualidade.
+    prazo = time.monotonic() + 5
+    while len(vistos) < 3 and time.monotonic() < prazo:
+        time.sleep(0.01)
+    time.sleep(0.1)                     # e depois do terceiro, mais nada
     assert vistos == [0, 1, 2]
 
 

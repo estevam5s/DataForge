@@ -21,6 +21,23 @@ from dataforge.cli import GRUPOS  # noqa: E402
 NOMES = [c.nome for _g, cmds in GRUPOS for c in cmds]
 
 
+def _shell_que_funciona(shell):
+    """O shell existe E roda um comando.
+
+    No Windows, 'bash' no PATH é o lançador do WSL: sem uma distribuição
+    instalada ele responde, em UTF-16, que não há Linux — e o teste
+    acusaria o script de autocompletar pelo que é a ausência de um shell.
+    """
+    if not shutil.which(shell):
+        return False
+    try:
+        r = subprocess.run([shell, "-c", "echo ok"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0 and r.stdout.strip() == "ok"
+
+
 @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
 def test_todo_comando_do_catalogo_esta_no_script(shell):
     texto = completar.SHELLS[shell]()
@@ -30,8 +47,8 @@ def test_todo_comando_do_catalogo_esta_no_script(shell):
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 def test_o_shell_aceita_a_sintaxe(shell, tmp_path):
-    if not shutil.which(shell):
-        pytest.skip(f"{shell} ausente")
+    if not _shell_que_funciona(shell):
+        pytest.skip(f"{shell} ausente (ou é o lançador do WSL sem Linux)")
     f = tmp_path / f"c.{shell}"
     f.write_text(completar.SHELLS[shell](), encoding="utf-8")
     r = subprocess.run([shell, "-n", str(f)], capture_output=True, text=True,
@@ -40,8 +57,8 @@ def test_o_shell_aceita_a_sintaxe(shell, tmp_path):
 
 
 def _tab_no_bash(tmp_path, palavras):
-    if not shutil.which("bash"):
-        pytest.skip("bash ausente")
+    if not _shell_que_funciona("bash"):
+        pytest.skip("bash ausente (ou é o lançador do WSL sem Linux)")
     f = tmp_path / "c.bash"
     f.write_text(completar.bash(), encoding="utf-8")
     lista = " ".join(f"'{p}'" for p in palavras)

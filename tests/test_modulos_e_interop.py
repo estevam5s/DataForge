@@ -217,6 +217,10 @@ def test_ponte(tmp_path, arquivo):
     escrever(tmp_path, arquivo, fonte)
     main = escrever(tmp_path, "main.df", f"adopt ./{arquivo} as S\n{uso}\n")
     codigo, saida = rodar(main)
+    if arquivo.endswith(".go") and os.name == "nt":
+        # no Windows a ponte recusa o Go, e diz por quê, em vez de cair
+        assert codigo != 0 and "Windows" in saida, saida
+        return
     assert codigo == 0, saida
     assert saida.strip() == esperado
 
@@ -265,7 +269,8 @@ def test_ponte_js_modulo_do_node(tmp_path):
     """)
     codigo, saida = rodar(main)
     assert codigo == 0, saida
-    assert saida.strip().replace("\\\\", "/") == "a/b/c.txt"
+    # o 'path' do Node é o do sistema: no Windows a barra é '\\'
+    assert saida.strip().replace("\\", "/") == "a/b/c.txt"
 
 
 def test_interop_diz_o_que_a_maquina_tem():

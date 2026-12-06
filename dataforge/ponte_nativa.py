@@ -105,6 +105,18 @@ def compilar(caminho, linguagem=None):
                    "-o", saida, caminho]
             ambiente = None
         elif linguagem == "go":
+            if os.name == "nt":
+                # Medido na CI: a DLL do Go carregada pelo Python morre com
+                # "runtime: g0 stack" na primeira chamada. Recusar aqui
+                # troca um processo derrubado por uma mensagem que diz o
+                # que fazer.
+                raise ImportError_(
+                    "a ponte para Go não funciona no Windows",
+                    nota="o runtime do Go dentro de uma DLL carregada pelo "
+                         "Python quebra a pilha na primeira chamada",
+                    dica="no Windows, escreva essa parte em C, C++ ou Rust — "
+                         "as três pontes funcionam lá —, ou rode no WSL",
+                    doc="tecnicas/interoperabilidade")
             # O Go exige um módulo; o arquivo é copiado para uma pasta
             # própria para não depender do go.mod de quem está ao lado.
             copia = os.path.join(temporario, "main.go")
@@ -119,6 +131,13 @@ def compilar(caminho, linguagem=None):
         else:
             cmd = [compilador, "-shared", "-fPIC", "-O2", "-std=c++17", "-o", saida, caminho]
             ambiente = None
+        if os.name == "nt" and linguagem in ("c", "cpp"):
+            # O compilador do Windows costuma ser o MinGW, e a DLL dele
+            # depende de 'libstdc++-6.dll' e 'libgcc_s', que não estão no
+            # caminho do Python: o 'adopt' falhava com "não consegui abrir
+            # a biblioteca" numa DLL que existe. Ligadas por dentro, ela
+            # abre sozinha.
+            cmd[1:1] = ["-static-libgcc"] + (["-static-libstdc++"] if linguagem == "cpp" else [])
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=ambiente, cwd=temporario, timeout=300)
         if r.returncode != 0 or not os.path.isfile(saida):

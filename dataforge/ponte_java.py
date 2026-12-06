@@ -206,7 +206,10 @@ class _Processo:
                     raise RuntimeError_(f"a JVM encerrou no meio do pedido: {erro.strip()[-400:]}")
                 resposta = json.loads(linha)
                 if "saida" in resposta:
-                    sys.stdout.write(resposta["saida"])
+                    # O 'println' do Java no Windows termina em '\r\n', e o
+                    # stdout do Python ali converte '\n' em '\r\n' de novo:
+                    # sairia '\r\r\n', uma linha em branco a mais.
+                    sys.stdout.write(resposta["saida"].replace("\r\n", "\n"))
                     sys.stdout.flush()
                     continue
                 if resposta.get("id") != pedido["id"]:

@@ -152,11 +152,14 @@ def pasta_de_config(nome):
     """
     seguro = "".join(c for c in str(nome) if c.isalnum() or c in " -_.").strip() or "app"
     if sys.platform == "darwin":
-        base = os.path.expanduser("~/Library/Application Support")
+        # juntado peça a peça: '~/Library/...' com barra fixa deixava um
+        # caminho com '/' e '\\' misturados quando a conta roda no Windows
+        base = os.path.join(os.path.expanduser("~"), "Library", "Application Support")
     elif sys.platform.startswith("win"):
         base = os.environ.get("APPDATA") or os.path.expanduser("~")
     else:
-        base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+        base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+            os.path.expanduser("~"), ".config")
     return os.path.join(base, seguro)
 
 

@@ -137,6 +137,13 @@ def _assinatura(nome, valor):
     `__call__`), sai so o nome. Inventar `(...)` ali seria pior: uma
     assinatura errada e consultada como se fosse certa.
     """
+    # Um embutido do C (math.factorial, round) também sai só com o nome:
+    # a assinatura dele muda de uma versão do Python para outra —
+    # 'factorial(x, /)' no 3.10, 'factorial(n, /)' no 3.13 —, e a página
+    # gerada passava a depender de quem a gerou: a CI do 3.10 acusava a
+    # página como desatualizada.
+    if inspect.isbuiltin(valor):
+        return nome
     try:
         return f"{nome}{inspect.signature(valor)}"
     except (TypeError, ValueError):

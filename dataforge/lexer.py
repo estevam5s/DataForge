@@ -871,6 +871,13 @@ class Lexer:
 
 def tokenize(source: str, filename: str = "<stdin>") -> list[Token]:
     """Convenience function to tokenize source code."""
+    # A marca de ordem de bytes (BOM) no começo do arquivo não é código: é
+    # como o Bloco de Notas antigo, o Windows PowerShell 5.1
+    # ('Set-Content -Encoding utf8') e o Excel gravam UTF-8. Recusá-la
+    # dava "Caractere inesperado: '\ufeff'" na linha 1, coluna 1, num
+    # arquivo que parece certo em qualquer editor.
+    if source.startswith("\ufeff"):
+        source = source[1:]
     lexer = Lexer(source, filename)
     try:
         return lexer.tokenize()
