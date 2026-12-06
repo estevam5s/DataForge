@@ -297,7 +297,11 @@ class Depurador:
         # Uma instrução composta ('given', 'cycle') e o corpo dela
         # compartilham a linha de abertura; parar duas vezes na mesma
         # linha faz o passo a passo parecer travado.
-        if linha == self.ultima_linha and self.modo != CONTINUAR:
+        # Mas so quando e OUTRO no na mesma linha: a proxima volta de um
+        # laco cujo corpo e uma linha so volta ao MESMO no, e engoli-la
+        # fazia o 'p' pular o laco inteiro.
+        if (linha == self.ultima_linha and self.modo != CONTINUAR
+                and no is not getattr(self, "ultimo_no", None)):
             return
 
         profundidade = self._profundidade()
@@ -319,6 +323,7 @@ class Depurador:
 
         if parar:
             self.ultima_linha = linha
+            self.ultimo_no = no
             self.quadro_atual = env
             self._parar(no, env, linha)
 

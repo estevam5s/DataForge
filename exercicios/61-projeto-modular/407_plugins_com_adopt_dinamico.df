@@ -1,0 +1,28 @@
+// Exercicio 407 — Plugins: 'adopt(expr)' escolhe o modulo em execucao
+//
+// Enunciado: um relatorio sai em CSV ou Markdown conforme o formato pedido.
+// Cada formato e um arquivo em plugins/, carregado pelo nome — e um
+// formato inexistente vira erro tratado, nao um travamento.
+
+linhas := [{"nome": "caderno", "total": 25}, {"nome": "caneta", "total": 12}]
+
+action relatorio(formato):
+    plugin := adopt($"./plugins/{formato}")
+    yield plugin.formatar(linhas)
+
+csv := relatorio("csv")
+out csv
+assert csv is "caderno;25\ncaneta;12"
+
+md := relatorio("markdown")
+out md
+assert md.starts_with("| item | total |")
+
+// O mesmo arquivo, pedido duas vezes, e o MESMO modulo: carrega uma vez.
+assert adopt("./plugins/csv") is adopt("./plugins/csv")
+
+monitor:
+    relatorio("pdf")
+    assert no, "nao deveria chegar aqui"
+handle ImportError as e:
+    out "formato desconhecido:", "pdf"

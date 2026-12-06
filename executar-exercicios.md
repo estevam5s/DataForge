@@ -1,6 +1,6 @@
 # Executar os exercícios
 
-**405 exercícios em 60 módulos.** Cada linha abaixo é um comando
+**408 exercícios em 61 módulos.** Cada linha abaixo é um comando
 completo, para rodar da **raiz do repositório**.
 Cada exercício verifica o próprio resultado com `assert`: se ele termina sem
 erro, passou. As 405 linhas deste arquivo foram executadas uma a uma nesta
@@ -1037,4 +1037,16 @@ dataforge run exercicios/60-fluxo-e-colecoes/402_laco_com_rotulo.df       # Laco
 dataforge run exercicios/60-fluxo-e-colecoes/403_rotulo_em_stream.df      # Rotulo dentro de um 'stream action'
 dataforge run exercicios/60-fluxo-e-colecoes/404_colecoes_por_chave.df    # Colecoes por chave
 dataforge run exercicios/60-fluxo-e-colecoes/405_acumular_e_cortar.df     # Acumular e cortar
+```
+
+---
+
+## 61-projeto-modular
+
+3 exercícios · 406-408
+
+```bash
+dataforge run exercicios/61-projeto-modular/406_fachada_com_relay.df          # Fachada: 'relay {…} from'
+dataforge run exercicios/61-projeto-modular/407_plugins_com_adopt_dinamico.df # Plugins: 'adopt(expr)'
+dataforge run exercicios/61-projeto-modular/408_raiz_e_curinga.df             # '@/' e 'adopt * from'
 ```

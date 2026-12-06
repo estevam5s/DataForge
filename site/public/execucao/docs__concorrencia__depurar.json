@@ -1,0 +1,1 @@
+{"1a95f6be":{"e":"ok","s":"esperado 100, obtido 50\n","v":true},"1fa496eb":{"e":"ok","s":"[a:1, a:2, a:3, b:1, b:2, b:3]\n","v":true},"5033f5bd":{"e":"ok","s":"5 rodadas, 1 resultado(s) distinto(s): [600, 600, 600, 600, 600]\n","v":true},"57f7a32e":{"e":"ok","s":"rodou 1000 vezes, e o estado marcou 1000\n","v":true}}

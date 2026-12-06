@@ -150,13 +150,13 @@ PALAVRAS = {
 
     # ── Erros ──
     "monitor": ("tenta — e 'monitor' sozinho NÃO engole o erro",
-                'monitor:\n    trigger "falhou"\nhandle e:\n    out e.message'),
+                'monitor:\n    trigger "falhou"\nhandle e:\n    out e.mensagem'),
     "handle": ("captura por TIPO, comparando por herança",
                'monitor:\n    x := 1 / 0\nhandle DivisionByZeroError as e:\n    out e.type'),
     "ensure": ("roda sempre, com erro ou sem",
                'monitor:\n    out "tentando"\nensure:\n    out "sempre roda"'),
     "trigger": ("levanta um erro — sempre TriggerError, com uma mensagem",
-                'monitor:\n    trigger "sem saldo"\nhandle Error as e:\n    out e.message'),
+                'monitor:\n    trigger "sem saldo"\nhandle Error as e:\n    out e.mensagem'),
     "defer": ("adia até a saída da AÇÃO, mesmo com erro",
               'action processar():\n    defer:\n        out "limpou"\n    out "trabalhou"\n'
               '    yield "feito"\n\nout processar()'),
@@ -171,11 +171,11 @@ PALAVRAS = {
                 'tentativas := 0\naction instavel():\n    tentativas += 1\n'
                 '    trigger "indisponivel"\n\n'
                 'retry 3:\n    instavel()\nrecover e:\n'
-                '    out $"desisti apos {tentativas}: {e.message}"'),
+                '    out $"desisti apos {tentativas}: {e.mensagem}"'),
     "propagate": ("repassa para quem chamou o erro que se acabou de pegar",
                   'action f():\n    monitor:\n        trigger "falhou"\n'
                   '    handle e:\n        propagate e\n\n'
-                  'monitor:\n    f()\nhandle e:\n    out $"chegou aqui: {e.message}"'),
+                  'monitor:\n    f()\nhandle e:\n    out $"chegou aqui: {e.mensagem}"'),
     "assert": ("cobra uma verdade, com mensagem",
                'x := 42\nassert x is 42, "x devia ser 42"\nout "passou"'),
     "validate": ("cobra uma condição — como 'assert', mas para dado de entrada",
@@ -401,7 +401,7 @@ PALAVRAS = {
         "condição que o objeto mantém depois de toda operação pública",
         'blueprint Conta:\n    saldo := 0\n    invariant self.saldo bigger_eq 0, "saldo negativo"\n'
         '    action sacar(v):\n        self.saldo -= v\n\n'
-        'monitor:\n    (spawn Conta()).sacar(10)\nhandle InvariantError as e:\n    out e.message'),
+        'monitor:\n    (spawn Conta()).sacar(10)\nhandle InvariantError as e:\n    out e.mensagem'),
     "sealed": (
         "blueprint que só aceita filhas no mesmo arquivo",
         'abstract sealed blueprint Forma:\n    abstract action area()\n\n'
@@ -428,7 +428,7 @@ PALAVRAS = {
     "expects": (
         "pré-condição: o que quem chama precisa garantir",
         'action raiz(x):\n    expects x bigger_eq 0, "x negativo"\n    yield sqrt(x)\n\n'
-        'out raiz(9)\nmonitor:\n    raiz(-1)\nhandle PreconditionError as e:\n    out e.message'),
+        'out raiz(9)\nmonitor:\n    raiz(-1)\nhandle PreconditionError as e:\n    out e.mensagem'),
     "promises": (
         "pós-condição: o que a ação garante ao devolver ('outcome')",
         'action dobro(x):\n    promises outcome is x * 2\n    yield x + x\n\nout dobro(21)'),

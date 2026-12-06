@@ -5558,6 +5558,38 @@
     }
    ]
   },
+  "interop": {
+   "nome": "Arcane.Interop",
+   "desc": "Usar outras linguagens: o 'adopt' de um .rs/.go/.c/.cpp compila com o compilador de verdade e chama pela ABI do C; o de um .js/.ts/.mjs conversa com o Node. Aqui: o que a maquina tem (linguagens), compilar sem importar, as assinaturas que a ponte leu da fonte.",
+   "curto": "Interop",
+   "funcoes": [
+    {
+     "nome": "assinaturas",
+     "sig": "(caminho)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "carregar",
+     "sig": "(caminho)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "compilar",
+     "sig": "(caminho)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "extensoes",
+     "sig": "()",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "linguagens",
+     "sig": "()",
+     "tipo": "funcao"
+    }
+   ]
+  },
   "iot": {
    "nome": "Arcane.IoT",
    "desc": "Arduino e ESP32: Firmata pelo cabo, sketch gerado e gravado, sensores, MQTT — e um simulador de placa para testar sem hardware.",
@@ -5928,6 +5960,43 @@
     {
      "nome": "zip_longest",
      "sig": "(a, b, preencher)",
+     "tipo": "funcao"
+    }
+   ]
+  },
+  "js": {
+   "nome": "Arcane.JS",
+   "desc": "O que acompanha a ponte para JavaScript e TypeScript: trazer um objeto do Node como dado (valor), construir com new (novo), soltar a referencia e a versao do Node.",
+   "curto": "JS",
+   "funcoes": [
+    {
+     "nome": "carregar",
+     "sig": "(caminho)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "disponivel",
+     "sig": "()",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "novo",
+     "sig": "(classe, args)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "soltar",
+     "sig": "(objeto)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "valor",
+     "sig": "(objeto)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "versao",
+     "sig": "()",
      "tipo": "funcao"
     }
    ]
@@ -11295,6 +11364,11 @@
      "tipo": "funcao"
     },
     {
+     "nome": "arvore",
+     "sig": "(dados, titulo, chave)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "atualizar_a_cada",
      "sig": "(segundos)",
      "tipo": "funcao"
@@ -11362,6 +11436,11 @@
     {
      "nome": "caixa",
      "sig": "(rotulo, valor, chave)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "calendario",
+     "sig": "(eventos, mes, chave)",
      "tipo": "funcao"
     },
     {
@@ -11515,6 +11594,11 @@
      "tipo": "funcao"
     },
     {
+     "nome": "diferenca",
+     "sig": "(antes, depois, titulo, contexto)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "divisor",
      "sig": "()",
      "tipo": "funcao"
@@ -11637,6 +11721,11 @@
     {
      "nome": "fechar_conexoes",
      "sig": "()",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "filtros",
+     "sig": "(dados, colunas, titulo, categorias_ate, chave)",
      "tipo": "funcao"
     },
     {
@@ -11900,6 +11989,11 @@
      "tipo": "funcao"
     },
     {
+     "nome": "kanban",
+     "sig": "(colunas, cartoes, chave)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "lateral",
      "sig": "()",
      "tipo": "funcao"
@@ -11912,6 +12006,11 @@
     {
      "nome": "linha",
      "sig": "(alinhar, espacamento)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "linha_do_tempo",
+     "sig": "(eventos, titulo)",
      "tipo": "funcao"
     },
     {
@@ -12080,6 +12179,11 @@
      "tipo": "funcao"
     },
     {
+     "nome": "perfil",
+     "sig": "(dados, titulo)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "periodo",
      "sig": "(rotulo, inicio, fim, chave)",
      "tipo": "funcao"
@@ -12087,6 +12191,11 @@
     {
      "nome": "pilulas",
      "sig": "(rotulo, opcoes, padrao, varios, chave)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "pivo",
+     "sig": "(dados, linhas, colunas, valor, agregacao, totais, titulo)",
      "tipo": "funcao"
     },
     {
@@ -15749,6 +15858,32 @@
     "temDoc": true,
     "codigo": "// Exercicio 405 — Acumular e cortar: scan, take_while, drop_while,\n// flat_map — e a compreensao que percorre um vault em pares\n//\n// Enunciado: calcule o saldo acumulado de um extrato, corte no primeiro\n// saldo negativo, e filtre um vault de precos numa linha.\n\nextrato := [100, -30, -50, 40, -90, 20]\n\nout \"== 1. scan: o acumulado de cada passo ==\"\nsaldos := extrato.scan(lambda a, b: a + b, 0)\nout $\"   {saldos}\"\nassert saldos is [0, 100, 70, 20, 60, -30, -10]\n// sem valor inicial, o primeiro item e o ponto de partida\nassert [2, 3, 4].scan(lambda a, b: a * b) is [2, 6, 24]\nassert [].scan(lambda a, b: a + b) is []\n\nout \"\"\nout \"== 2. take_while e drop_while: cortar no primeiro que falha ==\"\nate_negativar := saldos.take_while(lambda s: s bigger_eq 0)\ndepois := saldos.drop_while(lambda s: s bigger_eq 0)\nout $\"   antes: {ate_negativar}  a partir de: {depois}\"\nassert ate_negativar is [0, 100, 70, 20, 60]\nassert depois is [-30, -10]\n// nao e filter: um positivo DEPOIS do corte nao volta\nassert [1, -1, 1].take_while(lambda x: x bigger 0) is [1]\n\nout \"\"\nout \"== 3. flat_map: um item vira varios ==\"\npedidos := [{\"itens\": [\"pao\", \"leite\"]}, {\"itens\": [\"cafe\"]}]\ntodos := pedidos.flat_map(lambda p: p[\"itens\"])\nassert todos is [\"pao\", \"leite\", \"cafe\"]\nout $\"   {todos}\"\n\nout \"\"\nout \"== 4. compreensao sobre vault: dois nomes percorrem os PARES ==\"\nprecos := {\"pao\": 8, \"leite\": 6, \"cafe\": 32}\ncaros := {nome: valor cycle nome, valor in precos given valor bigger 7}\nout $\"   {caros}\"\nassert caros is {\"pao\": 8, \"cafe\": 32}\n// um nome so continua dando as chaves\nassert [k cycle k in precos] is [\"pao\", \"leite\", \"cafe\"]\n"
    }
+  ],
+  "61-projeto-modular": [
+   {
+    "num": "406",
+    "titulo": "Fachada: 'relay {…} from' monta a API de uma biblioteca",
+    "enunciado": "use a biblioteca de precos SO pela fachada (lib/precos), calcule",
+    "arquivo": "406_fachada_com_relay.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 406 — Fachada: 'relay {…} from' monta a API de uma biblioteca\n//\n// Enunciado: use a biblioteca de precos SO pela fachada (lib/precos), calcule\n// o total de um carrinho com imposto, e prove que o nome interno\n// '_arredondar' nao atravessa a fachada.\n\nadopt ./lib/precos as Precos\n\ncarrinho := [\n    Precos.Item(\"caderno\", 12.5, 2),\n    Precos.Item(\"caneta\", 3.0, 4),\n]\n\nbruto := carrinho >> distill acc, item: acc + Precos.subtotal(item) 0\ntotal := Precos.total_com_imposto(bruto)\nout $\"bruto {bruto}, com imposto {total}\"\n\nassert bruto is 37.0, \"2 x 12,50 + 4 x 3,00\"\nassert total bigger 40.6 and total smaller 40.8, \"10% de imposto\"\nassert Precos.IMPOSTO is 0.1\nassert not (\"_arredondar\" in Precos), \"o interno ficou de fora da fachada\"\nassert \"total_com_imposto\" in Precos, \"o nome de fora e o da fachada\"\n"
+   },
+   {
+    "num": "407",
+    "titulo": "Plugins: 'adopt(expr)' escolhe o modulo em execucao",
+    "enunciado": "um relatorio sai em CSV ou Markdown conforme o formato pedido.",
+    "arquivo": "407_plugins_com_adopt_dinamico.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 407 — Plugins: 'adopt(expr)' escolhe o modulo em execucao\n//\n// Enunciado: um relatorio sai em CSV ou Markdown conforme o formato pedido.\n// Cada formato e um arquivo em plugins/, carregado pelo nome — e um\n// formato inexistente vira erro tratado, nao um travamento.\n\nlinhas := [{\"nome\": \"caderno\", \"total\": 25}, {\"nome\": \"caneta\", \"total\": 12}]\n\naction relatorio(formato):\n    plugin := adopt($\"./plugins/{formato}\")\n    yield plugin.formatar(linhas)\n\ncsv := relatorio(\"csv\")\nout csv\nassert csv is \"caderno;25\\ncaneta;12\"\n\nmd := relatorio(\"markdown\")\nout md\nassert md.starts_with(\"| item | total |\")\n\n// O mesmo arquivo, pedido duas vezes, e o MESMO modulo: carrega uma vez.\nassert adopt(\"./plugins/csv\") is adopt(\"./plugins/csv\")\n\nmonitor:\n    relatorio(\"pdf\")\n    assert no, \"nao deveria chegar aqui\"\nhandle ImportError as e:\n    out \"formato desconhecido:\", \"pdf\"\n"
+   },
+   {
+    "num": "408",
+    "titulo": "'@/' a partir da raiz, e 'adopt * from'",
+    "enunciado": "importe a fachada de precos pela RAIZ do projeto (@/), que",
+    "arquivo": "408_raiz_e_curinga.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 408 — '@/' a partir da raiz, e 'adopt * from'\n//\n// Enunciado: importe a fachada de precos pela RAIZ do projeto (@/), que\n// continua valendo se este arquivo mudar de pasta, e traga as regras\n// internas para o escopo com 'adopt *' para testa-las de perto.\n\nadopt @/lib/precos as P\nadopt * from @/lib/precos/regras\n// O '*' nunca traz nome que comeca com '_' — como o 'import *' do Python.\n// Quem precisa de um deles pede pelo nome:\nadopt {_arredondar} from @/lib/precos/regras\n\nitem := Item(\"borracha\", 1.25, 3)\nout subtotal(item), P.subtotal(item)\nassert subtotal(item) is P.subtotal(item), \"o mesmo modulo pelos dois caminhos\"\nassert _arredondar(com_imposto(10.0)) is 11.0\nassert IMPOSTO is P.IMPOSTO\n"
+   }
   ]
  },
  "titulosDosExercicios": {
@@ -15811,7 +15946,8 @@
   "57-vitrine-painel": "Vitrine — o painel",
   "58-iot": "IoT e Arduino",
   "59-tipos-literais": "Tipos literais",
-  "60-fluxo-e-colecoes": "Fluxo e coleções"
+  "60-fluxo-e-colecoes": "Fluxo e coleções",
+  "61-projeto-modular": "Projeto modular"
  },
  "palavras": [
   "action",
@@ -16159,9 +16295,9 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4054,
+  "testes": 4081,
   "exemplos": 50,
-  "arquivosDf": 521
+  "arquivosDf": 528
  },
  "mundo": {
   "estrelas": 0,

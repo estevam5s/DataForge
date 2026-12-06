@@ -1,0 +1,1 @@
+{"0736f560":{"e":"pulado","m":"outro"},"0d3377b6":{"e":"pulado","m":"outro"},"1e276429":{"e":"pulado","m":"outro"},"4b21d759":{"e":"ok","s":" 100000 appends    189.5 ms   —\n 200000 appends    381.6 ms   2.01x\n 400000 appends    756.9 ms   1.98x\n 800000 appends   1510.0 ms   1.99x\n","v":true},"eb36c14f":{"e":"ok","s":"1000\n","v":true}}

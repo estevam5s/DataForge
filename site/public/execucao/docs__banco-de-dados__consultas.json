@@ -1,0 +1,1 @@
+{"01472497":{"e":"ok","s":"{sql: SELECT * FROM \"u\" WHERE \"idade\" >= ? LIMIT 5, valores: [18]}\n","v":true},"2b6e8295":{"e":"ok","s":"","v":true},"4894edf0":{"e":"ok","s":"","v":true},"7727e317":{"e":"ok","s":"","v":true},"af1789f8":{"e":"ok","s":"","v":true}}

@@ -18,6 +18,8 @@ from gerar_paginas import escrever  # noqa: E402
 #: Os módulos de conteúdo, na ordem em que aparecem na navegação.
 MODULOS = [
     "faq",
+    "interoperabilidade",
+    "vitrine_dados",
     "idiomas",
     "tipos_literais",
     "iot",

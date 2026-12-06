@@ -90,7 +90,7 @@ export function Entrar() {
       return;
     }
     if (modo === 'registrar') {
-      setAviso('Conta criada. Confirme o e-mail para entrar.');
+      setAviso('Conta criada. Se o painel não abrir sozinho, entre com o e-mail e a senha.');
     } else if (modo === 'recuperar') {
       setAviso('Se houver conta com esse e-mail, o link foi enviado.');
     }
@@ -132,7 +132,7 @@ export function Entrar() {
                 <Campo rotulo="Senha" valor={senha} aoMudar={setSenha}
                        tipo="password"
                        auto={modo === 'registrar' ? 'new-password' : 'current-password'}
-                       placeholder="ao menos 6 caracteres" />
+                       placeholder="ao menos 8 caracteres" />
               )}
 
               {erro && (
@@ -246,7 +246,7 @@ export function Entrar() {
             clientes. Aqui são as quatro coisas que a conta faz, porque
             inventar depoimento seria mentira. */}
         <ul className="mx-auto mt-8 grid max-w-[340px] grid-cols-2 gap-2 text-center text-[12px] text-muted">
-          {['Progresso nos 405 exercícios', 'Trechos salvos', 'Projetos do laboratório', 'Tokens da API'].map((t) => (
+          {['Progresso nos 408 exercícios', 'Trechos salvos', 'Projetos do laboratório', 'Tokens da API'].map((t) => (
             <li key={t} className="rounded-xl border border-line/70 bg-surface/50 px-3 py-2">{t}</li>
           ))}
         </ul>

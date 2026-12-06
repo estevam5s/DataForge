@@ -1,0 +1,1 @@
+{"0cc36597":{"e":"ok","s":"a ação falhou\ndevolvida mesmo com erro\n","v":true},"2a36d2a9":{"e":"ok","s":"pool esgotado: aumente o tamanho ou reduza o tempo de uso\n","v":true},"b2523372":{"e":"ok","s":"o pool sobrevive entre chamadas — e o fechar é explícito\n","v":true}}

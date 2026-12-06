@@ -93,8 +93,11 @@ tail -2 /tmp/df_docs.txt | head -1
 passo "os trechos da doc RODAM"
 # Compilar não basta: um 'assert' errado compila. Cada bloco roda com
 # 'dataforge run', como quem lê a página o rodaria.
-$PY tools/executar_docs.py > /tmp/df_docs_rodam.txt 2>&1
+$PY tools/executar_docs.py --json /tmp/df_docs_rodam.json > /tmp/df_docs_rodam.txt 2>&1
 registrar $? "executar_docs"
+# O relatorio vira o selo "testado" e a saida verificada de cada bloco no
+# site (gerar_execucao_docs.py, abaixo) — sem rodar tudo uma segunda vez.
+export DATAFORGE_RELATORIO_DOCS=/tmp/df_docs_rodam.json
 head -1 /tmp/df_docs_rodam.txt
 
 passo "regerar tudo, e conferir o diff"
@@ -121,6 +124,7 @@ for gerador in \
     site/scripts/gerar_conteudo.py \
     site/scripts/gerar_indices.py \
     site/scripts/gerar_trechos_landing.py \
+    site/scripts/gerar_execucao_docs.py \
     scripts/gerar_superficie.py
 do
     [ -f "$gerador" ] || continue

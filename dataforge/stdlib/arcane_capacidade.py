@@ -67,6 +67,8 @@ CAPACIDADES = {
               "rede de proteção, e a fronteira mais insegura que existe aqui",
     "python": "a ponte para o Python, que alcança TUDO o que o Python "
               "alcança. É capacidade própria por isso, e nunca vem junto",
+    "javascript": "a ponte para o Node (adopt de .js/.mjs/.ts e JS.pacote, "
+                  "Arcane.JS): um processo com toda a autoridade do Node",
 }
 
 #: Módulo -> capacidade exigida. Só o que carrega autoridade entra: um
@@ -98,7 +100,18 @@ _EXIGE = {
     "Arcane.Stm": "threads", "Stm": "threads", "Transacional": "threads",
 
     "Arcane.C": "nativo", "C": "nativo", "Nativo": "nativo",
+    "Arcane.Interop": "nativo", "Interop": "nativo",
+    "Arcane.JS": "javascript",
 }
+
+#: As extensões que o 'adopt' entrega a outra linguagem. Um arquivo
+#: destes não é "código do projeto" como um .df: ele é compilado e
+#: executado como código de máquina, ou roda no Node — e sem esta tabela
+#: 'adopt ./x.c' atravessava o cofre que recusa 'adopt Arcane.C'.
+_EXTENSOES = {".rs": "nativo", ".go": "nativo", ".c": "nativo",
+              ".cpp": "nativo", ".cc": "nativo", ".cxx": "nativo",
+              ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript",
+              ".ts": "javascript", ".mts": "javascript", ".cts": "javascript"}
 
 
 class _Fronteira:
@@ -115,8 +128,14 @@ def _exigida(nome_modulo):
     """A capacidade que este módulo pede, ou `None` se ele é inofensivo."""
     if nome_modulo.startswith("Python.") or nome_modulo == "Python":
         return "python"
+    if nome_modulo.startswith("JS."):
+        return "javascript"
     if nome_modulo in _EXIGE:
         return _EXIGE[nome_modulo]
+    import os as _os
+    extensao = _os.path.splitext(str(nome_modulo))[1].lower()
+    if extensao in _EXTENSOES:
+        return _EXTENSOES[extensao]
     # Um `.df` vizinho não é módulo da biblioteca: ele é código do
     # projeto, e o que ELE adotar passa pela mesma fronteira.
     return None

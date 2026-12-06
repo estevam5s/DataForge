@@ -1,0 +1,1 @@
+{"40b02503":{"e":"ok","s":"┌────────────┐\n│ Inventario │\n└────────────┘\n  P01 Mouse       15  R$ 1200.0\n  P02 Teclado      4  R$ 800.0\n  P03 Monitor      2  R$ 2400.0\n  P04 Cabo        60  R$ 1500.0\n\npatrimonio: R$ 5900.0\ncriticos: [Teclado, Monitor]\nerro: estoque insuficiente para Monitor\n","v":true}}

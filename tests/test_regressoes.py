@@ -4549,7 +4549,7 @@ parallel:
     avisos = [d for d in ds if d.code == "escrita-concorrente"]
     assert avisos, [d.message for d in ds]
     assert "total" in avisos[0].message
-    assert "perder atualizacoes" in avisos[0].message
+    assert "perder atualizações" in avisos[0].message
     # A saída, nomeada: a linguagem tem as três ferramentas.
     assert "Arcane.Concurrent" in avisos[0].hint
     assert "contador" in avisos[0].hint

@@ -1,0 +1,3 @@
+action formatar(linhas):
+    corpo := [$"| {l["nome"]} | {l["total"]} |" cycle l in linhas]
+    yield "\n".join(["| item | total |", "|---|---|", ...corpo])

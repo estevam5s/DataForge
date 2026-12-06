@@ -85,6 +85,7 @@ ASSUNTOS = {
     "58-iot": "Arduino pelo Firmata: sensores, relé, escala e sketch",
     "59-tipos-literais": "tipos literais e o método que não existe, acusado antes",
     "60-fluxo-e-colecoes": "corpo na mesma linha, defer de uma linha, laço com rótulo e coleções por chave",
+    "61-projeto-modular": "fachada com relay {…} from, plugins com adopt(expr), a raiz @/ e adopt * from",
 }
 
 
@@ -339,6 +340,7 @@ TITULOS = {
     "58-iot": "IoT e Arduino",
     "59-tipos-literais": "Tipos literais",
     "60-fluxo-e-colecoes": "Fluxo e coleções",
+    "61-projeto-modular": "Projeto modular",
 }
 
 

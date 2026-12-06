@@ -13,9 +13,13 @@ PAGINAS = [
 adopt Arcane.Math.{sqrt, floor}    // só o que interessa
 adopt {sqrt as raiz} from Arcane.Math
 adopt ./util as U                  // um arquivo vizinho
+adopt @/lib/util as L              // a partir da raiz do projeto
+adopt * from ./util                // todo nome que util exporta
+m := adopt("./plugins/" + nome)    // decidido em execução
 
 relay somar, Ponto                 // o que ESTE arquivo oferece
-""", "lang": "df"},
+relay {somar, Ponto as P} from ./util   // re-exporta, com outro nome
+""", "lang": "df", "title": "trecho — as formas"},
 
  {"h2": "Ao lado de CommonJS e ECMAScript"},
  {"p": "A tabela existe para quem chega de uma das duas. Onde a DataForge difere, ela difere de propósito, e a coluna da direita diz por quê."},
@@ -27,7 +31,10 @@ relay somar, Ponto                 // o que ESTE arquivo oferece
    ["carrega quantas vezes", "uma", "uma", "**uma**"],
    ["o que é público sem declarar", "nada", "nada", "**tudo**"],
    ["ciclo", "devolve o parcial", "vive com TDZ", "**erro**"],
-   ["import dinâmico", "`require()` em qualquer lugar", "`import()`", "não existe"],
+   ["import dinâmico", "`require()` em qualquer lugar", "`import()`", "`adopt(expr)`"],
+   ["re-exportar", "`module.exports = require(…)`", "`export { a } from`", "`relay {a} from`"],
+   ["tudo de uma vez", "—", "`import * as`", "`adopt * from` (no escopo)"],
+   ["a partir da raiz", "caminho do `NODE_PATH`", "alias do bundler", "`@/` (a pasta do forge.toml)"],
    ["ordem de `export`", "irrelevante", "içado", "**depois** da declaração"]]}},
  {"callout": {"tipo": "nota", "titulo": "Sem export padrão, de propósito", "texto": "O `export default` obriga quem importa a inventar um nome, e dois arquivos que importam o mesmo módulo o chamam de coisas diferentes. Aqui o nome vem de quem escreveu (`relay somar`) ou do apelido explícito (`as U`) — e procurar por `somar` no projeto acha todos os usos."}},
 
@@ -94,6 +101,41 @@ out C.somar()      // 3
 3
 """, "lang": "text", "title": "saída"},
  {"p": "A mensagem de carga aparece **uma vez**. É o que torna um módulo um bom lugar para configuração e um lugar perigoso para estado mutável: `total` acima é global ao programa, e duas rotas de um servidor escrevendo nele perdem atualizações — ver [concorrência](/docs/tecnicas/concorrencia)."},
+
+ {"h2": "Projeto grande: raiz, fachada, curinga e carga dinâmica"},
+ {"p": "Quatro formas resolvem os problemas que só aparecem quando o projeto passa de uma pasta. Os blocos desta seção formam **um projeto só**: os arquivos têm o nome no título, e o último os usa."},
+ {"code": """steady VERSAO := "1.0"
+
+record Ponto:
+    x: Integer
+    y: Integer
+
+blueprint Caixa(lado):
+    action area():
+        yield self.lado ** 2
+
+action gritar(t):
+    yield t.upper()
+
+relay VERSAO, Ponto, Caixa, gritar
+""", "lang": "df", "title": "texto.df"},
+ {"p": "**A fachada** reúne o que vários arquivos internos oferecem numa API só, e escolhe o nome de fora. `relay {…} from` re-exporta só os nomes listados — o resto de `texto.df` continua interno:"},
+ {"code": """relay {gritar, Ponto as P, VERSAO} from ./texto
+""", "lang": "df", "title": "index.df"},
+ {"p": "**`@/`** começa na pasta do `forge.toml`, como o alias `@/` do TypeScript: um arquivo fundo em `src/a/b/` deixa de escrever `../../../lib/util`, que quebra a cada pasta movida. Sem `forge.toml`, `@/` é a pasta do programa principal. **`adopt * from`** põe todo nome exportado no escopo, como `from m import *` — use em script e em teste, onde a origem é óbvia; em código de projeto, o apelido diz de onde cada nome veio. E **`adopt(expr)`** escolhe o módulo em execução — um plugin pelo nome, uma implementação por plataforma. O caminho é resolvido a partir do arquivo que escreve a chamada, e o módulo carrega uma vez: dois `adopt` do mesmo arquivo devolvem o mesmo objeto."},
+ {"code": """adopt ./index as Lib
+adopt * from ./texto
+
+out Lib.gritar("fachada"), Lib.P(1, 2).x, Lib.VERSAO
+out gritar("curinga"), Caixa(3).area()
+
+nome := "texto"
+dinamico := adopt("./" + nome)
+out dinamico.gritar("dinâmico")
+assert dinamico is adopt("./texto"), "carrega uma vez só"
+""", "lang": "df", "title": "main.df"},
+ {"callout": {"tipo": "nota", "titulo": "O módulo é o arquivo, não o nome", "texto": "Dois arquivos em pastas diferentes que pedem `./config` recebem cada um o SEU `config.df`. O cache dos módulos já foi pelo nome escrito no `adopt`, e o segundo recebia o do primeiro, calado — hoje é pelo caminho real."}},
+ {"p": "O `check` acompanha as quatro formas: ele lê a fachada até o arquivo de dentro, acusa `Lib.gritarr` com sugestão, e recusa um `relay {naoTem} from` antes de rodar. Para usar código de **outra linguagem** pelo mesmo `adopt` — Rust, Go, C, C++, JavaScript, TypeScript, Python —, veja [interoperabilidade](/docs/tecnicas/interoperabilidade)."},
 
  {"h2": "Por onde seguir"},
  {"cards": [

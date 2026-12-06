@@ -60,7 +60,10 @@ out Ponte.doc(json.loads).lines()[0]
 # Deserialize \`\`s\`\` (a \`\`str\`\`, \`\`bytes\`\` or \`\`bytearray\`\` instance` },
 
   {"h2": "Converter quando você quiser"},
-  { code: `forma := np.zeros([2, 3]).shape
+  { code: `adopt Python.numpy as np
+adopt Arcane.Ponte as Ponte
+
+forma := np.zeros([2, 3]).shape
 out typeof(forma)                  # tuple
 out typeof(Ponte.cluster(forma))   # Cluster
 out Ponte.cluster(forma)           # [2, 3]` },

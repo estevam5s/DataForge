@@ -1,0 +1,386 @@
+# Tabelas de dados: o Quadro
+
+Uma lista de vaults representa bem uma tabela pequena, mas análise de
+dados pede mais: limpar valores ausentes, converter colunas, agrupar,
+calcular médias móveis, juntar duas tabelas, descobrir valores fora da
+curva. O módulo `Arcane.Quadro` traz uma **tabela de dados** (o que em
+outras linguagens se chama *data frame*) com essas operações, e integrada
+aos verbos de tabela do pipeline. Este capítulo percorre o ciclo de uma
+análise: carregar, inspecionar, limpar, transformar, resumir e exportar.
+
+## Criando um quadro
+
+Um quadro pode nascer de uma lista de vaults, de colunas, de um CSV ou de
+um JSON. As linhas são vaults; por dentro, os dados são guardados por
+coluna, o que torna rápidas as operações sobre uma coluna inteira.
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+vendas := Q.de_vaults([
+    {"data": "2026-01-03", "loja": "Centro", "produto": "café", "qtd": 2,
+     "valor": 37.8},
+    {"data": "2026-01-03", "loja": "Praia", "produto": "pão", "qtd": 12,
+     "valor": 9.0},
+    {"data": "2026-01-04", "loja": "Centro", "produto": "café", "qtd": 1,
+     "valor": 18.9},
+    {"data": "2026-01-04", "loja": "Centro", "produto": "suco", "qtd": 3,
+     "valor": 22.5},
+    {"data": "2026-01-05", "loja": "Praia", "produto": "café", "qtd": 4,
+     "valor": 75.6},
+])
+out vendas
+out vendas.forma()
+out vendas.colunas()
+```
+
+Um quadro se imprime como uma tabela alinhada, com o tamanho no rodapé.
+`Q.de_colunas` recebe um vault de colunas, e `Q.de_csv` lê um arquivo
+já **inferindo os tipos** de cada coluna, ao contrário do `read_csv` do
+capítulo 22, que devolve tudo como texto:
+
+```csv arquivo=clientes.csv
+nome,idade,cidade,renda
+Ana,31,Recife,4200.50
+Bruno,,Olinda,3100
+Carla,45,Recife,
+Diego,28,Caruaru,2800
+Elisa,52,Recife,9900
+```
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+clientes := Q.de_csv("clientes.csv")
+out clientes
+out clientes.coluna("idade")
+```
+
+As células vazias do CSV viraram `void`. No quadro, a ausência tem **um
+nome só**: `void`, o texto vazio e o "não é um número" dos cálculos
+científicos (NaN) são tratados igualmente como ausência. Separar os três
+é de onde vem metade dos defeitos de limpeza de dados.
+
+## Inspecionar
+
+Antes de analisar, olhe os dados. `descrever` resume cada coluna
+numérica (contagem, ausentes, média, desvio, quartis), e `nulos` conta as
+ausências:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+clientes := Q.de_csv("clientes.csv")
+out clientes.descrever()
+out clientes.nulos()
+out clientes.contar_valores("cidade")
+out clientes.topo(2)
+```
+
+## Selecionar e filtrar
+
+Os verbos de tabela do capítulo 16 funcionam sobre quadros, e devolvem
+sempre um quadro **novo**: o original nunca é modificado, o que permite
+reexecutar qualquer etapa de uma análise sem efeitos colaterais.
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+clientes := Q.de_csv("clientes.csv")
+
+out clientes >> onde cidade is "Recife" >> pegar nome, renda
+out clientes
+    >> onde idade bigger 30
+    >> ordenar idade desc
+    >> pegar nome, idade
+out clientes >> sem renda, cidade
+```
+
+Dentro de um `onde`, os nomes soltos são colunas. Um nome que não é
+coluna continua sendo lido do escopo, o que permite comparar com uma
+variável:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+clientes := Q.de_csv("clientes.csv")
+limite := 4000
+out clientes >> onde renda bigger limite >> pegar nome, renda
+```
+
+Repare que a Carla, cuja renda é ausente, não apareceu, e o filtro não
+falhou. Comparar uma ausência com um número não é verdadeiro nem falso:
+é desconhecido. É a **lógica de três valores** do SQL, e é a escolha
+certa para dados reais, que quase sempre têm buracos.
+
+## Limpar
+
+`preencher` substitui ausências, por um valor fixo ou por uma
+estratégia, coluna a coluna. `sem_nulos` descarta as linhas incompletas:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+clientes := Q.de_csv("clientes.csv")
+completo := clientes.preencher({"idade": "mediana", "renda": 0})
+out completo >> pegar nome, idade, renda
+out len(clientes.sem_nulos()), "linhas sem nenhuma ausência"
+```
+
+`converter` muda o tipo de colunas, e transforma em ausência o que não
+converte, em vez de parar na primeira célula ruim de um arquivo de um
+milhão de linhas:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+bruto := Q.de_vaults([
+    {"codigo": "10", "preco": "4.50"},
+    {"codigo": "x7", "preco": "3"},
+])
+limpo := bruto.converter({"codigo": "Integer", "preco": "Float"})
+out limpo
+```
+
+## Transformar
+
+`com` cria uma coluna nova (ou substitui uma existente) a partir de uma
+ação que recebe cada linha; `mapear` aplica uma ação aos valores de uma
+coluna; `renomear` troca nomes:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+vendas := Q.de_vaults([
+    {"produto": "café", "qtd": 2, "preco": 18.9},
+    {"produto": "pão", "qtd": 12, "preco": 0.75},
+    {"produto": "suco", "qtd": 3, "preco": 7.5},
+])
+v2 := vendas
+    .com("total", lambda l: l["qtd"] * l["preco"])
+    .mapear("produto", lambda p: p.upper())
+    .renomear({"qtd": "quantidade"})
+out v2
+```
+
+As operações de **janela** calculam sobre as linhas vizinhas, e são o
+coração de análises de séries temporais:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+diario := Q.de_colunas({
+    "dia": [1, 2, 3, 4, 5, 6],
+    "vendas": [100, 120, 90, 150, 170, 130],
+})
+r := diario
+    .acumulado("vendas", "soma", "acumulado")
+    .janela("vendas", 3, "media", "media_3d")
+    .ranquear("vendas", "posicao")
+out r
+```
+
+## Agrupar e resumir
+
+O padrão mais comum de análise é dividir os dados em grupos e resumir
+cada um. `agrupar` seguido de `resumir` faz isso, com as agregações:
+`soma`, `media`, `mediana`, `minimo`, `maximo`, `contagem`, `distintos`,
+`desvio`, `primeiro`, `ultimo` e `lista`.
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+vendas := Q.de_vaults([
+    {"loja": "Centro", "produto": "café", "valor": 37.8},
+    {"loja": "Praia", "produto": "pão", "valor": 9.0},
+    {"loja": "Centro", "produto": "café", "valor": 18.9},
+    {"loja": "Centro", "produto": "suco", "valor": 22.5},
+    {"loja": "Praia", "produto": "café", "valor": 75.6},
+])
+
+out vendas >> agrupar loja >> resumir {"valor": "soma"}
+out vendas
+    >> agrupar loja, produto
+    >> resumir {"valor": ["soma", "contagem"]}
+    >> ordenar valor_soma desc
+```
+
+Para comparar duas dimensões lado a lado, `pivotar` monta a **tabela
+dinâmica**, como a de uma planilha: os valores de uma coluna viram
+colunas.
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+vendas := Q.de_vaults([
+    {"loja": "Centro", "produto": "café", "valor": 37.8},
+    {"loja": "Praia", "produto": "pão", "valor": 9.0},
+    {"loja": "Centro", "produto": "café", "valor": 18.9},
+    {"loja": "Centro", "produto": "suco", "valor": 22.5},
+    {"loja": "Praia", "produto": "café", "valor": 75.6},
+])
+out vendas.pivotar("loja", "produto", "valor", "soma")
+```
+
+## Juntar quadros
+
+Duas tabelas que compartilham uma coluna-chave se juntam com `juntar`,
+nos quatro modos do `JOIN` do SQL: `"dentro"` (só o que casa nos dois
+lados), `"esquerda"`, `"direita"` e `"fora"` (tudo dos dois lados):
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+pedidos := Q.de_vaults([
+    {"pedido": 1, "cliente_id": 10, "total": 120.0},
+    {"pedido": 2, "cliente_id": 20, "total": 45.5},
+    {"pedido": 3, "cliente_id": 99, "total": 80.0},
+])
+clientes := Q.de_vaults([
+    {"cliente_id": 10, "nome": "Ana"},
+    {"cliente_id": 20, "nome": "Bruno"},
+])
+out pedidos.juntar(clientes, "cliente_id")
+out pedidos.juntar(clientes, "cliente_id", "esquerda")
+```
+
+O pedido 3 aponta para um cliente que não existe: some na junção de
+dentro, e aparece com `void` na da esquerda. Comparar as duas contagens
+é uma forma rápida de achar dados órfãos.
+
+## Estatística
+
+O quadro responde perguntas estatísticas comuns. `correlacao` mede o
+quanto duas colunas variam juntas (de -1 a 1), e `fora_da_curva` aponta
+as linhas cujos valores fogem do padrão pela regra do intervalo
+interquartil:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+dados := Q.de_colunas({
+    "anuncio": [10, 20, 30, 40, 50, 60],
+    "vendas": [105, 190, 310, 395, 520, 580],
+    "devolucoes": [5, 4, 6, 5, 40, 6],
+})
+out dados.correlacao(["anuncio", "vendas"])
+out dados.fora_da_curva("devolucoes")
+```
+
+Correlação perto de 1 indica que anúncio e vendas crescem juntos, o que
+**não** prova que um causa o outro; um quinto dia com 40 devoluções é o
+tipo de anomalia que merece investigação antes de qualquer conclusão.
+
+## Exportar
+
+```dataforge
+adopt Arcane.Quadro as Q
+adopt Arcane.IO as IO
+
+resumo := Q.de_vaults([
+    {"loja": "Centro", "total": 79.2},
+    {"loja": "Praia", "total": 84.6},
+])
+resumo.para_csv("resumo.csv")
+out IO.read("resumo.csv")
+out resumo.para_json()
+out resumo.para_vaults()
+```
+
+O módulo `Arcane.Excel` grava e lê planilhas `.xlsx` (com tipos, várias
+abas e formatação), e o framework Vitrine (capítulo 27) desenha quadros
+como tabelas e gráficos interativos.
+
+## Uma análise completa
+
+Juntando tudo: um quadro de vendas é carregado, limpo, enriquecido,
+resumido por loja e por mês, e o melhor produto de cada loja é
+identificado.
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+vendas := Q.de_vaults([
+    {"data": "2026-01-03", "loja": "Centro", "produto": "café", "qtd": 2,
+     "preco": 18.9},
+    {"data": "2026-01-15", "loja": "Centro", "produto": "suco",
+     "qtd": void, "preco": 7.5},
+    {"data": "2026-01-20", "loja": "Praia", "produto": "café", "qtd": 4,
+     "preco": 18.9},
+    {"data": "2026-02-02", "loja": "Praia", "produto": "pão", "qtd": 30,
+     "preco": 0.75},
+    {"data": "2026-02-10", "loja": "Centro", "produto": "café", "qtd": 5,
+     "preco": 18.9},
+    {"data": "2026-02-11", "loja": "Centro", "produto": "suco", "qtd": 6,
+     "preco": 7.5},
+])
+
+tratadas := vendas
+    .preencher({"qtd": 0})
+    .com("mes", lambda l: l["data"][0:7])
+    .com("receita", lambda l: l["qtd"] * l["preco"])
+
+out "Receita por loja e mês:"
+out tratadas
+    >> agrupar loja, mes
+    >> resumir {"receita": "soma"}
+    >> ordenar loja
+
+out "Produto mais vendido de cada loja:"
+por_produto := tratadas
+    >> agrupar loja, produto
+    >> resumir {"receita": "soma"}
+cycle qual in ["Centro", "Praia"]:
+    melhor := por_produto >> onde loja is qual >> ordenar receita desc
+    out qual, "->", melhor.linha(0)["produto"]
+```
+
+Com uma única agregação, a coluna resumida mantém o nome (`receita`);
+com várias, como no exemplo anterior, cada uma ganha o sufixo da
+agregação (`valor_soma`, `valor_contagem`).
+
+### A armadilha do `onde`
+
+Repare que a variável do laço se chama `qual`, e não `loja`. Dentro de um
+`onde`, um nome que é coluna **sempre** significa a coluna. Se a variável
+tivesse o mesmo nome da coluna, `onde loja is loja` compararia a coluna
+com ela mesma, seria verdadeiro em todas as linhas, e o filtro não
+filtraria nada, sem nenhum erro:
+
+```dataforge
+adopt Arcane.Quadro as Q
+
+q := Q.de_vaults([{"loja": "Centro"}, {"loja": "Praia"},
+                  {"loja": "Centro"}])
+loja := "Praia"
+out len(q >> onde loja is loja), "linhas: a variável foi ignorada"
+qual := "Praia"
+out len(q >> onde loja is qual), "linha: agora sim"
+```
+
+Essa é a armadilha mais comum dos verbos de tabela. Use nomes de
+variável que não coincidam com colunas.
+
+## Resumo
+
+- `Q.de_vaults`, `de_colunas`, `de_csv` (que infere tipos) e `de_json`
+  criam quadros; a ausência é sempre `void`.
+- `descrever`, `nulos`, `contar_valores` e `topo` inspecionam.
+- `onde`, `pegar`, `sem`, `ordenar` filtram e selecionam; comparar com
+  ausência não deixa a linha passar.
+- `preencher`, `sem_nulos` e `converter` limpam; `com`, `mapear`,
+  `acumulado`, `janela` e `ranquear` transformam.
+- `agrupar` + `resumir`, `pivotar` e `juntar` resumem e combinam.
+- No `onde`, um nome de coluna vence a variável de mesmo nome.
+
+## Exercícios
+
+1. Carregue um CSV de notas de alunos, preencha as ausências com a
+   mediana da coluna, e calcule a média por turma.
+2. Crie uma coluna `faixa` ("jovem", "adulto", "sênior") a partir da
+   idade e conte quantos clientes há em cada faixa.
+3. Calcule a média móvel de 7 dias de uma série de vendas diárias.
+4. Junte uma tabela de pedidos com uma de produtos e calcule a receita
+   por categoria.
+5. Encontre os valores fora da curva de uma coluna e explique por que
+   eles devem ser investigados antes de removidos.

@@ -675,10 +675,21 @@ class ParallelBlock(ASTNode):
 
 @dataclass
 class AdoptStatement(ASTNode):
-    """adopt Modulo [as Alias] | adopt {a, b as c} from Modulo"""
+    """adopt Modulo [as Alias] | adopt {a, b as c} from Modulo | adopt * from Modulo"""
     module: str = ""
     alias: str = ""
     selection: list = None      # [(nome, apelido)] quando o import é seletivo
+    tudo: bool = False          # 'adopt * from M' — todo nome exportado
+
+@dataclass
+class AdocaoDinamica(ASTNode):
+    """adopt(expressao) — o modulo decidido em EXECUCAO, como o import() do JS.
+
+    Devolve o mesmo objeto que 'adopt X as M' poria em M. O caminho e
+    resolvido a partir do arquivo que escreve a chamada, pela mesma regra
+    do 'adopt' estatico.
+    """
+    caminho: ASTNode = None
 
 @dataclass
 class RelayStatement(ASTNode):
@@ -695,6 +706,7 @@ class RelayStatement(ASTNode):
     names: list = field(default_factory=list)
     origem: str = ""
     apelidos: dict = field(default_factory=dict)
+    selecao: list = None        # 'relay {a, b as c} from ./m' — [(nome, exportado)]
 
 
 # ═══════════════════════════════════════════════════════════
@@ -934,6 +946,7 @@ class TypePattern(Pattern):
     type_name: str = ""
     sub_patterns: list = field(default_factory=list)   # Usuario(a, b)
     field_patterns: dict = field(default_factory=dict) # Usuario(nome := p)
+    modulo: str = ""     # 'M' em 'point M.Usuario(…)': o tipo e de outro modulo
 
 
 @dataclass

@@ -1,0 +1,2 @@
+action formatar(linhas):
+    yield "\n".join([$"{l["nome"]};{l["total"]}" cycle l in linhas])

@@ -100,6 +100,15 @@ class Sonda:
                 return self.rodar(eventos=[chave])
         self._reclamar("formulario", formulario or "(qualquer)")
 
+    def escolher_valor(self, chave, valor):
+        """Manda um valor pela chave — o que o clique numa pílula, num cartão
+        do kanban, num dia do calendário ou num nó da árvore faz.
+
+        A chave é a do nó (`s.primeiro("kanban").props["chave"]`), e não um
+        rótulo: esses componentes não têm um rótulo único para achar.
+        """
+        return self.rodar(entrada={chave: valor})
+
     def enviar_arquivo(self, rotulo, nome, conteudo):
         no = self._por_rotulo(("arquivo",), rotulo)
         if no is None:

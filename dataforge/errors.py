@@ -288,11 +288,25 @@ class DataForgeError(Exception):
             linhas.append("")
             linhas.append(tinta("  pilha de chamadas (mais recente primeiro):",
                                 CIANO))
+            # Quadros IGUAIS em sequencia viram uma linha so, com a
+            # contagem: uma recursao infinita empilhava mil linhas
+            # identicas, e a mensagem do erro sumia do alto da tela.
+            grupos = []
             for quadro in reversed(self.stack):
                 arquivo = self._curto(quadro.filename) if quadro.filename else local
+                chave = (quadro.name, arquivo, quadro.line)
+                if grupos and grupos[-1][0] == chave:
+                    grupos[-1][1] += 1
+                else:
+                    grupos.append([chave, 1])
+            for (nome, arquivo, linha), vezes in grupos:
                 linhas.append(
-                    f"    em {tinta(quadro.name, '1;37'):<30} "
-                    f"{tinta(f'{arquivo}:{quadro.line}', APAGADO)}")
+                    f"    em {tinta(nome, '1;37'):<30} "
+                    f"{tinta(f'{arquivo}:{linha}', APAGADO)}")
+                if vezes > 1:
+                    linhas.append(tinta(
+                        f"       … a mesma chamada, mais {vezes - 1} vez(es)",
+                        APAGADO))
 
         # ── A causa ──
         # Embrulhar um erro e a norma, e sem esta secao a mensagem de

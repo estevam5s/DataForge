@@ -44,7 +44,7 @@ export type Correcao = {
 
 type Pyodide = {
   runPython: (codigo: string) => unknown;
-  loadPackage: (nome: string) => Promise<void>;
+  loadPackage: (nome: string | string[]) => Promise<void>;
   unpackArchive: (dados: ArrayBuffer, formato: string) => void;
   globals: { set: (k: string, v: unknown) => void; get: (k: string) => unknown };
 };
@@ -86,8 +86,11 @@ export function prepararRuntime(
 
     // A biblioteca do DataForge importa sqlite3, que o Pyodide não traz
     // por padrão. Sem isto, qualquer 'adopt' falha.
-    aoProgredir?.('Carregando o SQLite…');
-    await py.loadPackage('sqlite3');
+    // E o ssl: quatro módulos da biblioteca (rede, e-mail, banco, registro)
+    // o importam no topo, e o Pyodide também não o traz — sem ele o
+    // primeiro programa morria em "No module named 'ssl'".
+    aoProgredir?.('Carregando o SQLite e o SSL…');
+    await py.loadPackage(['sqlite3', 'ssl']);
 
     aoProgredir?.('Instalando a linguagem…');
     const zip = await fetch('/dataforge-web.zip');

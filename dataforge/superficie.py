@@ -314,6 +314,16 @@ def _ler(caminho, profundidade, vistos):
                 definidos.setdefault(nome, Membro(
                     nome, "valor", 0, None,
                     linha=getattr(stmt, "line", 0)))
+        elif tipo in ("TypeDeclaration", "TraitDeclaration"):
+            # 'type Id := Integer' e 'trait Forma' sao nomes do topo como
+            # quaisquer outros. Sem este ramo, 'relay Id' caia em "relay de
+            # um nome que nao vi" e abria a superficie INTEIRA — o analisador
+            # calava sobre todo o modulo por causa de um alias.
+            nome = getattr(stmt, "name", None) or getattr(stmt, "nome", None)
+            if nome:
+                definidos.setdefault(nome, Membro(
+                    nome, "tipo" if tipo == "TypeDeclaration" else "trait", 0, 0,
+                    linha=getattr(stmt, "line", 0)))
         elif tipo == "Assignment":
             nome = _nome_do_alvo(stmt)
             if nome:
@@ -324,9 +334,28 @@ def _ler(caminho, profundidade, vistos):
                     linha=getattr(stmt, "line", 0)))
         elif tipo == "RelayStatement":
             if getattr(stmt, "origem", None):
-                # 'relay a, b from ./outro' — reexporta de terceiro.
-                # Seguir ate la seria possivel; por ora, abrir.
-                reexporta_calculado = True
+                # 'relay from ./outro' e 'relay {a, b as c} from ./outro':
+                # a superficie do outro arquivo e lida e os nomes passam
+                # adiante. Abrir aqui (calar) faria toda fachada — o
+                # index.df de uma biblioteca — desligar a conferencia de
+                # quem a usa.
+                outra = _superficie_de(stmt.origem, caminho, profundidade, vistos)
+                if outra is None or outra.aberta:
+                    reexporta_calculado = True
+                else:
+                    sel = getattr(stmt, "selecao", None)
+                    pares = sel if sel else [(n, n) for n in outra.nomes()]
+                    for original, exportado in pares:
+                        membro = outra.obter(original)
+                        if membro is None:
+                            reexporta_calculado = True
+                            continue
+                        if exportado != original:
+                            membro = Membro(exportado, membro.especie, membro.minimo,
+                                            membro.maximo, membro.campos, membro.linha,
+                                            membro.retorno, membro.parametros, membro.tipos)
+                        definidos[exportado] = membro
+                        exportados.append(exportado)
             apelidos = getattr(stmt, "apelidos", None) or {}
             for nome in getattr(stmt, "names", []) or []:
                 if nome in apelidos:
@@ -346,6 +375,13 @@ def _ler(caminho, profundidade, vistos):
                 alias = alias.split(".")[-1] if "." in alias else alias
             if alias:
                 definidos.setdefault(alias, Membro(alias, "valor", 0, None))
+            if getattr(stmt, "tudo", False):
+                # 'adopt * from ./m' traz os nomes de m para o topo deste
+                # arquivo — e e assim que eles podem sair num 'relay'.
+                outra = _superficie_de(stmt.module, caminho, profundidade, vistos)
+                if outra is not None and not outra.aberta:
+                    for n in outra.nomes():
+                        definidos.setdefault(n, outra.obter(n))
             for par in (getattr(stmt, "selection", None) or []):
                 apelido = par[1] if isinstance(par, (list, tuple)) else par
                 definidos.setdefault(apelido, Membro(apelido, "valor",
@@ -378,6 +414,18 @@ def _ler(caminho, profundidade, vistos):
     # Sem 'relay', tudo o que e do nivel de cima esta visivel — e como o
     # interpretador se comporta.
     return Superficie(definidos, caminho=caminho, importa=importados)
+
+
+def _superficie_de(nome, de_onde, profundidade, vistos):
+    """A superficie de um modulo pedido de dentro de outro arquivo."""
+    from .stdlib import get_module
+    padrao = get_module(str(nome))
+    if padrao is not None:
+        return de_modulo_padrao(str(nome), padrao)
+    alvo = _modulo_local(nome, de_onde)
+    if not alvo or alvo in vistos:
+        return None
+    return de_arquivo(alvo, profundidade - 1, vistos)
 
 
 def _modulo_local(nome, de_onde):

@@ -1,0 +1,56 @@
+<section class="contracapa">
+<style>
+  section.contracapa {
+    page: capa;
+    break-before: page;
+    position: relative;
+    width: 170mm;
+    height: 240mm;
+    overflow: hidden;
+    background: #0f1115;
+    color: #e9e2cf;
+    font-family: "Charter", Georgia, serif;
+  }
+  .contracapa .faixa { position: absolute; right: 0; top: 0; bottom: 0; width: 7mm; background: #f2c450; }
+  .contracapa .miolo { position: absolute; left: 18mm; right: 22mm; top: 24mm; }
+  .contracapa h2 {
+    font: 600 17pt/1.25 "Avenir Next", sans-serif; color: #fff; margin: 0 0 7mm;
+  }
+  .contracapa p { font-size: 10.4pt; line-height: 1.55; color: #e9e2cf; text-align: left; margin: 0 0 4mm; }
+  .contracapa ul { margin: 2mm 0 6mm; padding-left: 5mm; font-size: 9.8pt; line-height: 1.5; }
+  .contracapa li { margin: 1mm 0; }
+  .contracapa li::marker { color: #f2c450; }
+  .contracapa .assin {
+    position: absolute; left: 18mm; bottom: 16mm;
+    font: 600 7.5pt "Avenir Next", sans-serif; letter-spacing: 0.22em;
+    text-transform: uppercase; color: #b9b2a2;
+  }
+</style>
+<div class="faixa"></div>
+<div class="miolo">
+  <h2>Um livro em que todo exemplo roda.</h2>
+  <p>DataForge é uma linguagem de programação de propósito geral, escrita em
+  português do jeito que se pensa: <em>given</em> para decidir,
+  <em>cycle</em> para repetir, <em>action</em> para nomear um trabalho.
+  Tem lexer, parser, analisador estático e interpretador próprios, uma
+  biblioteca padrão com mais de noventa módulos, um framework web e um de
+  painéis de dados.</p>
+  <p>Este livro começa antes da primeira linha de código, explicando o que
+  uma linguagem de programação é, e termina dentro do interpretador,
+  mostrando como o texto de um programa vira execução. No meio:</p>
+  <ul>
+    <li>valores, tipos, decisões, laços, coleções e ações, passo a passo;</li>
+    <li>records, enums, casamento de padrões, objetos e contratos;</li>
+    <li>tipos refinados, uniões, genéricos e tipos opacos;</li>
+    <li>pipelines, generators, módulos e pacotes;</li>
+    <li>testes, cobertura, depurador, analisador estático e medição;</li>
+    <li>arquivos, banco de dados, concorrência, web, painéis e segurança;</li>
+    <li>pontes para Python, JavaScript, TypeScript, Rust, Go, C e C++.</li>
+  </ul>
+  <p>Cada programa impresso aqui foi executado pelo interpretador durante a
+  composição do livro, e a saída que aparece abaixo dele é a que ele
+  produziu. Se um exemplo deixasse de funcionar, o livro não seria
+  gerado.</p>
+</div>
+<div class="assin">DataForge {{VERSAO}} · Primeira edição</div>
+</section>

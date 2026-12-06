@@ -464,3 +464,66 @@ aside:hover ::-webkit-scrollbar-thumb {
   color: #fff;
   background: rgb(255 255 255 / 0.06);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Painel (/painel) — escopo .pn
+
+   A pílula (controle ativo, aviso) é a cor mais forte do tema, e o
+   texto sobre ela, a mais fraca: no escuro é clara sobre escuro, no
+   claro o contrário. As quatro paletas trocam só o destaque — o
+   resto da página (fundo, linha, texto) continua o do site, para o
+   painel não parecer outro produto.
+   ═══════════════════════════════════════════════════════════ */
+.pn {
+  --pn-pill: var(--strong);
+  --pn-on-pill: var(--base);
+}
+.pn[data-paleta='oceano']  { --accent: 56 132 230;  --accent-soft: 86 152 238; }
+.pn[data-paleta='salvia']  { --accent: 64 160 112;  --accent-soft: 92 178 134; }
+.pn[data-paleta='ambar']   { --accent: 222 146 30;  --accent-soft: 232 166 64; }
+.pn[data-paleta='mono']    { --accent: var(--strong); --accent-soft: var(--body); }
+:root[data-theme='light'] .pn[data-paleta='oceano'] { --accent: 26 98 196; }
+:root[data-theme='light'] .pn[data-paleta='salvia'] { --accent: 30 122 78; }
+:root[data-theme='light'] .pn[data-paleta='ambar']  { --accent: 168 98 0; }
+
+.pn-card {
+  border: 1px solid rgb(var(--line));
+  background: rgb(var(--surface));
+  transition: border-color .25s ease, transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease;
+}
+a.pn-card:hover, button.pn-card:hover, .pn-card-hover:hover {
+  border-color: rgb(var(--accent) / .45);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px rgb(var(--shadow) / .6);
+}
+.pn-card-destaque {
+  border-color: rgb(var(--accent) / .35);
+  background:
+    linear-gradient(rgb(var(--accent) / .06), rgb(var(--accent) / .06)),
+    rgb(var(--surface));
+}
+.pn-grade {
+  background-image:
+    linear-gradient(rgb(var(--line) / .35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--line) / .35) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-card { transition: none; }
+  a.pn-card:hover, button.pn-card:hover { transform: none; }
+}
+/* Linhas de tabela do admin: entram em cascata e acendem no hover. */
+.pn-tabela tbody tr {
+  animation: pn-linha .55s cubic-bezier(.16,1,.3,1) both;
+  transition: background-color .2s ease;
+}
+.pn-tabela tbody tr:hover { background: rgb(var(--raised) / .55); }
+.pn-tabela tbody tr:nth-child(1) { animation-delay: .04s; }
+.pn-tabela tbody tr:nth-child(2) { animation-delay: .07s; }
+.pn-tabela tbody tr:nth-child(3) { animation-delay: .10s; }
+.pn-tabela tbody tr:nth-child(4) { animation-delay: .13s; }
+.pn-tabela tbody tr:nth-child(5) { animation-delay: .16s; }
+.pn-tabela tbody tr:nth-child(n+6) { animation-delay: .19s; }
+@keyframes pn-linha { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pn-tabela tbody tr { animation: none; } }

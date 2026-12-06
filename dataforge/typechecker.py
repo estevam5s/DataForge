@@ -541,6 +541,10 @@ class TypeChecker:
     CAPTURA_TUDO = frozenset({"Error", "Exception", "Any", "DataForgeError"})
 
     def error(self, mensagem, node, hint="", code=""):
+        # Um 'adopt * from' cuja superficie nao se le traz nomes que o
+        # analisador nao conhece: acusar cada um seria falso alarme.
+        if code == "undefined-name" and getattr(self, "_curinga_opaco", False):
+            return
         severidade = 'warning' if self._demote else 'error'
         if severidade == 'warning':
             hint = (hint + " (inside a 'monitor' or 'expect', "
@@ -2312,8 +2316,11 @@ class TypeChecker:
             if padrao.rest_name:
                 escopo.declare(padrao.rest_name, "Vault", padrao.line, padrao.column)
         elif isinstance(padrao, ast.TypePattern):
+            # 'point M.Pedido(…)': o tipo mora no outro modulo, e o
+            # analisador nao tem como afirmar que ele nao existe ali.
             if (padrao.type_name not in self.known_types
-                    and padrao.type_name not in ALIASES):
+                    and padrao.type_name not in ALIASES
+                    and not getattr(padrao, "modulo", "")):
                 self.warn(
                     f"Unknown type '{padrao.type_name}' in the pattern", padrao,
                     self._hint_tipo(padrao.type_name), "unknown-type")
@@ -2600,10 +2607,10 @@ class TypeChecker:
             if self._so_e_embutida(nome, escopo):
                 continue
             self.warn(
-                f"'{nome}' e escrito dentro de '{palavra}' e vem de fora: "
-                f"duas threads podem perder atualizacoes",
+                f"'{nome}' é escrito dentro de '{palavra}' e vem de fora: "
+                f"duas threads podem perder atualizações",
                 no,
-                "a linguagem nao sincroniza sozinha — use "
+                "a linguagem não sincroniza sozinha — use "
                 "'Arcane.Concurrent': 'contador()' para somar, 'mutex()' "
                 "para um bloco, ou 'canal()' para passar o valor adiante",
                 self._CODIGO_CORRIDA)
@@ -3563,6 +3570,33 @@ class TypeChecker:
     def st_AdoptStatement(self, node, escopo):
         from .stdlib import get_module, list_modules
 
+        if getattr(node, 'tudo', False):
+            # 'adopt * from M' — os nomes que M exporta entram no escopo.
+            # Sem a superficie (o arquivo nao compila, ou exporta algo
+            # calculado) os nomes nao sao conhecidos; o analisador entao
+            # deixa de acusar nome indefinido neste arquivo, em vez de
+            # acusar cada uso de um nome que existe.
+            from . import superficie as sup
+            padrao = get_module(node.module)
+            achada = (sup.de_modulo_padrao(node.module, padrao) if padrao is not None
+                      else sup.de_modulo(node.module, self.filename))
+            if achada is None or achada.aberta:
+                self._curinga_opaco = True
+                if achada is None:
+                    self.warn(f"Module '{node.module}' was not found", node,
+                              "check the path; with 'adopt *' its names are not checked",
+                              "unknown-module")
+                return False
+            for nome in achada.nomes():
+                if nome.startswith('_'):
+                    continue
+                membro = achada.obter(nome)
+                if membro.especie in ("acao", "action", "funcao"):
+                    self.actions.setdefault(nome, None)
+                escopo.declare(nome, ANY, node.line, node.column)
+                self.actions.setdefault(nome, None)
+            return False
+
         selecao = getattr(node, 'selection', None)
         if selecao:
             # adopt M.{a, b as c} — os nomes entram direto no escopo
@@ -3587,6 +3621,17 @@ class TypeChecker:
                     "se ele existir na maquina que vai RODAR o programa, "
                     "este aviso nao se aplica",
                     "pacote-python-ausente")
+            return False
+
+        # 'JS.pacote' e a ponte para o Node: o que ela oferece so se sabe
+        # rodando. O analisador avisa so do que pode provar — que nao ha
+        # 'node' nesta maquina.
+        from . import ponte_js
+        if ponte_js.e_caminho_de_ponte(node.module):
+            if not ponte_js.node_disponivel():
+                self.warn("a ponte para JavaScript precisa do Node, e não há 'node' no PATH",
+                          node, "instale o Node 22.6+ na máquina que vai rodar o programa",
+                          "node-ausente")
             return False
 
         modulo_padrao = get_module(node.module)
@@ -3710,9 +3755,35 @@ class TypeChecker:
             elif membro.especie == "enum":
                 self.enums.setdefault(qualificado, list(membro.campos))
 
+    def ex_AdocaoDinamica(self, node, escopo):
+        # O modulo so se sabe em execucao: o resultado nao e conferido.
+        self.infer(node.caminho, escopo)
+        return UNKNOWN
+
     def st_RelayStatement(self, node, escopo):
+        sel = getattr(node, 'selecao', None)
+        if getattr(node, 'origem', '') and sel:
+            from . import superficie as sup
+            from .stdlib import get_module
+            padrao = get_module(node.origem)
+            achada = (sup.de_modulo_padrao(node.origem, padrao) if padrao is not None
+                      else sup.de_modulo(node.origem, self.filename))
+            if achada is not None and not achada.aberta:
+                for original, _ in sel:
+                    if not achada.tem(original):
+                        self.error(f"'relay' re-exports '{original}', which "
+                                   f"'{node.origem}' does not export", node,
+                                   self._hint_nome(original, achada.nomes()),
+                                   "unknown-export")
+            for _, exportado in sel:
+                escopo.declare(exportado, ANY, node.line, node.column)
+            return False
         for nome in node.names:
-            if not escopo.has(nome):
+            # Um 'type' nomeado nao e uma variavel do escopo, e e
+            # exportavel ('relay Positivo, Cpf' — §3.4 da referencia):
+            # sem esta conferencia, todo modulo que exporta um tipo
+            # recebia um erro falso.
+            if not escopo.has(nome) and nome not in self.tipos_nomeados:
                 self.error(f"'relay' exports '{nome}', which is not defined", node,
                            self._hint_nome(nome, self._visible_names(escopo)),
                            "relay-undefined")

@@ -32,7 +32,7 @@ const grupos: { rotulo: string; modulos: string[] }[] = [
   { rotulo: 'Memória', modulos: ['posse', 'memoria'] },
   { rotulo: 'Transacional', modulos: ['stm'] },
   { rotulo: 'Metaprogramação', modulos: ['macro', 'dsl'] },
-  { rotulo: 'Nativo', modulos: ['c'] },
+  { rotulo: 'Nativo e interop', modulos: ['c', 'interop', 'js'] },
   { rotulo: 'IoT', modulos: ['iot'] },
   { rotulo: 'Interface', modulos: ['janela'] },
   { rotulo: 'Compilador', modulos: ['compilador'] },

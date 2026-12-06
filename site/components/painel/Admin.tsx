@@ -2,6 +2,9 @@
 
 import { useAuth } from '@/lib/supabase/auth';
 import Link from 'next/link';
+import { motion } from 'motion/react';
+import { ShieldAlert } from 'lucide-react';
+import { Contagem, EXPO, GraficoBarras, Osso, Pouso } from './movimento';
 
 /**
  * Porta do painel administrativo.
@@ -16,7 +19,12 @@ export function SoAdmin({ children }: { children: React.ReactNode }) {
   const { admin, carregando, usuario } = useAuth();
 
   if (carregando) {
-    return <div className="h-40 animate-pulse rounded-xl border border-line bg-raised/25" />;
+    return (
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Osso className="h-28" /><Osso className="h-28" /><Osso className="h-28" />
+        <Osso className="h-64 sm:col-span-3" />
+      </div>
+    );
   }
 
   if (!usuario) {
@@ -32,7 +40,12 @@ export function SoAdmin({ children }: { children: React.ReactNode }) {
 
   if (!admin) {
     return (
-      <div className="rounded-xl border border-line bg-raised/25 px-6 py-12 text-center">
+      <Pouso como="div" className="rounded-2xl border border-line bg-raised/25 px-6 py-12 text-center">
+        <motion.span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-accent/12 text-accent"
+                     initial={{ scale: 0.7, rotate: -10 }} animate={{ scale: 1, rotate: 0 }}
+                     transition={{ duration: 0.8, ease: EXPO }}>
+          <ShieldAlert size={22} />
+        </motion.span>
         <p className="font-semibold text-strong">Esta área é da administração.</p>
         <p className="mx-auto mt-1.5 max-w-[44ch] text-[14px] text-muted">
           Sua conta não tem esse papel. Se você deveria ter, peça a alguém que já é
@@ -41,49 +54,50 @@ export function SoAdmin({ children }: { children: React.ReactNode }) {
         <Link href="/painel" className="mt-4 inline-block text-[14px] text-accent">
           voltar ao painel
         </Link>
-      </div>
+      </Pouso>
     );
   }
 
   return <>{children}</>;
 }
 
-/** Cartão de número, com variação em relação ao período anterior. */
+/** Cartão de número: conta subindo quando o valor é numérico. */
 export function Numero({
   rotulo,
   valor,
   nota,
   destaque = false,
+  i = 0,
 }: {
   rotulo: string;
   valor: string | number;
   nota?: string;
   destaque?: boolean;
+  i?: number;
 }) {
+  // '42%' também conta: o número sobe e o sufixo fica.
+  const m = typeof valor === 'string' ? /^(\d+(?:[.,]\d+)?)(%?)$/.exec(valor) : null;
+  const numero = typeof valor === 'number' ? valor : m ? Number(m[1].replace(',', '.')) : null;
+  const sufixo = m?.[2] ?? '';
   return (
-    <div
-      className={`rounded-xl border p-4 ${
-        destaque ? 'border-accent/40 bg-accent/8' : 'border-line bg-raised/25'
-      }`}
-    >
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{rotulo}</p>
-      <p
-        className={`mt-1 text-[26px] font-extrabold tabular-nums ${
-          destaque ? 'text-accent' : 'text-strong'
-        }`}
-      >
-        {valor}
+    <Pouso i={i} como="div"
+           className={`pn-card rounded-2xl p-4 ${destaque ? 'pn-card-destaque' : ''}`}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{rotulo}</p>
+      <p className={`mt-1.5 text-[28px] font-extrabold leading-tight tracking-tight ${
+          destaque ? 'text-accent' : 'text-strong'}`}>
+        {numero !== null
+          ? <Contagem valor={numero} atraso={0.1 + i * 0.05}
+                      formato={(n) => `${Math.round(n).toLocaleString('pt-BR')}${sufixo}`} />
+          : valor}
       </p>
       {nota && <p className="mt-0.5 text-[12px] text-muted">{nota}</p>}
-    </div>
+    </Pouso>
   );
 }
 
 /**
- * Gráfico de barras em SVG.
- *
- * Uma biblioteca de gráficos custaria 100 KB para desenhar retângulos.
- * Quando a necessidade crescer além disso, aí vale a dependência.
+ * Gráfico de barras: a mesma peça do início do painel, com a lente
+ * que acompanha o cursor. SVG e CSS — nada de biblioteca de gráficos.
  */
 export function Barras({
   dados,
@@ -92,35 +106,13 @@ export function Barras({
   dados: { chave: string; valor: number }[];
   rotulo: string;
 }) {
-  const maior = Math.max(...dados.map((d) => d.valor), 1);
-
   return (
-    <div className="rounded-xl border border-line bg-raised/25 p-4">
-      <p className="mb-4 text-[11px] font-bold uppercase tracking-wide text-muted">
+    <Pouso className="pn-card rounded-2xl p-5">
+      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
         {rotulo}
       </p>
-      <div className="flex h-[140px] items-end gap-1">
-        {dados.map((d) => (
-          <div key={d.chave} className="group relative flex-1">
-            <div
-              className="rounded-t bg-accent/70 transition-all duration-500 group-hover:bg-accent"
-              style={{ height: `${Math.max((d.valor / maior) * 130, 2)}px` }}
-            />
-            {/* O rótulo só aparece no hover: com 30 barras, todos juntos
-                viram uma mancha ilegível. */}
-            <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/85 px-1.5 py-0.5 text-[10.5px] text-white opacity-0 transition-opacity group-hover:opacity-100">
-              {d.chave}: {d.valor}
-            </span>
-          </div>
-        ))}
-      </div>
-      {dados.length > 0 && (
-        <div className="mt-2 flex justify-between text-[11px] text-muted">
-          <span>{dados[0].chave}</span>
-          <span>{dados[dados.length - 1].chave}</span>
-        </div>
-      )}
-    </div>
+      <GraficoBarras dados={dados} altura={150} />
+    </Pouso>
   );
 }
 
@@ -133,9 +125,9 @@ export function Tabela({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full text-[13.5px]">
-        <thead className="bg-raised/40">
+    <Pouso className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      <table className="pn-tabela w-full text-[13.5px]">
+        <thead className="sticky top-0 bg-raised/60 backdrop-blur">
           <tr>
             {cabecalho.map((c) => (
               <th
@@ -149,6 +141,6 @@ export function Tabela({
         </thead>
         <tbody className="divide-y divide-line/60">{children}</tbody>
       </table>
-    </div>
+    </Pouso>
   );
 }

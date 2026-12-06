@@ -78,3 +78,12 @@ vendas.xlsx
 TODO.md
 bibliotecas.md
 DATAFORGE_CYBER_SECURITY.md
+# Credenciais do Neon (chaves de API, S3, AI Gateway)
+neon/
+# Credenciais de login (senha em texto)
+login-admin.md
+
+# livro: cache de execução e artefatos intermediários (o PDF fica)
+livro/.cache/
+livro/saida/livro.html
+livro/saida/imagens/

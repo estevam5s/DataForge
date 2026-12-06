@@ -656,4 +656,8 @@ class ArcaneText:
             chars = string.hexdigits[:16]
         else:
             chars = string.ascii_letters + string.digits
-        return "".join(random.choices(chars, k=length))
+        # 'secrets', e nao 'random': uma string aleatoria acaba virando
+        # token, id de sessao ou senha temporaria, e o Mersenne Twister do
+        # 'random' e previsivel a partir de 624 saidas observadas.
+        import secrets
+        return "".join(secrets.choice(chars) for _ in range(int(length)))

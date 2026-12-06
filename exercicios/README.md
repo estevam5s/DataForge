@@ -1,6 +1,6 @@
 # Exercícios DataForge
 
-**405 exercícios em 60 módulos**, do `out "Ola"` a um interpretador de expressões
+**408 exercícios em 61 módulos**, do `out "Ola"` a um interpretador de expressões
 com lexer, parser e avaliador próprios — passando por OOP, banco, web, testes,
 concorrência, FFI, domínio, reativo e uma placa Arduino.
 
@@ -11,7 +11,7 @@ com enunciado, conceitos, saída esperada e sugestões para experimentar.
 ## Como rodar
 
 ```bash
-python3 exercicios/run_all.py          # todos os 405
+python3 exercicios/run_all.py          # todos os 408
 python3 exercicios/run_all.py 14       # só o módulo 14
 python3 exercicios/run_all.py 03 07    # módulos 03 e 07
 
@@ -876,9 +876,19 @@ Do módulo 11 em diante, abra o `.md` de mesmo nome para a explicação completa
 | 404 | [`404_colecoes_por_chave.df`](60-fluxo-e-colecoes/404_colecoes_por_chave.df) · [doc](60-fluxo-e-colecoes/404_colecoes_por_chave.md) | Colecoes por chave: min_by, max_by, count_by, |
 | 405 | [`405_acumular_e_cortar.df`](60-fluxo-e-colecoes/405_acumular_e_cortar.df) · [doc](60-fluxo-e-colecoes/405_acumular_e_cortar.md) | Acumular e cortar: scan, take_while, drop_while, |
 
+## 61 — Projeto modular
+
+*3 exercícios · com documentação `.md`*
+
+| # | Exercício | Assunto |
+|---|-----------|---------|
+| 406 | [`406_fachada_com_relay.df`](61-projeto-modular/406_fachada_com_relay.df) · [doc](61-projeto-modular/406_fachada_com_relay.md) | Fachada: 'relay {…} from' monta a API de uma biblioteca |
+| 407 | [`407_plugins_com_adopt_dinamico.df`](61-projeto-modular/407_plugins_com_adopt_dinamico.df) · [doc](61-projeto-modular/407_plugins_com_adopt_dinamico.md) | Plugins: 'adopt(expr)' escolhe o modulo em execucao |
+| 408 | [`408_raiz_e_curinga.df`](61-projeto-modular/408_raiz_e_curinga.df) · [doc](61-projeto-modular/408_raiz_e_curinga.md) | '@/' a partir da raiz, e 'adopt * from' |
+
 ---
 
-**Total: 405 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
+**Total: 408 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
 [`../CLAUDE.md`](../CLAUDE.md).
 
 <!-- indice:fim -->

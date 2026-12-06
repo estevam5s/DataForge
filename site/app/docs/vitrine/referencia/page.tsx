@@ -7,12 +7,12 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Referência da Vitrine",
-  description: "Os 213 símbolos do módulo, agrupados por assunto, com a assinatura extraída do código-fonte.",
+  description: "Os 221 símbolos do módulo, agrupados por assunto, com a assinatura extraída do código-fonte.",
 };
 
 const blocos: Bloco[] = [
   {
-    "p": "Esta página é gerada a partir de `dataforge/stdlib/vitrine/`. São **213 símbolos**, e o gerador recusa rodar se algum deles ficar de fora."
+    "p": "Esta página é gerada a partir de `dataforge/stdlib/vitrine/`. São **221 símbolos**, e o gerador recusa rodar se algum deles ficar de fora."
   },
   {
     "p": "Em todos os exemplos, `V` é o apelido de `adopt Arcane.Vitrine as V`."
@@ -376,6 +376,51 @@ const blocos: Bloco[] = [
         [
           "`V.data_br(valor)`",
           "`2026-09-20` vira `20/09/2026`."
+        ]
+      ]
+    }
+  },
+  {
+    "h2": "Aplicação de dados"
+  },
+  {
+    "table": {
+      "head": [
+        "Símbolo",
+        "Faz"
+      ],
+      "rows": [
+        [
+          "`V.filtros(dados, colunas=None, titulo='Filtros', categorias_ate=12, chave=None)`",
+          "Um filtro por coluna, escolhido pelo dado (faixa, pílulas ou busca). Devolve as linhas que passam."
+        ],
+        [
+          "`V.perfil(dados, titulo='Perfil dos dados')`",
+          "O retrato de cada coluna: tipo, ausentes, distintos, mínimo, máximo, média, mediana e distribuição."
+        ],
+        [
+          "`V.pivo(dados, linhas, colunas, valor=None, agregacao='soma', totais=True, titulo='')`",
+          "Tabela dinâmica com soma, média, contagem, mínimo ou máximo, e os totais."
+        ],
+        [
+          "`V.kanban(colunas, cartoes, chave='kanban')`",
+          "Cartões que andam entre colunas; a posição fica na sessão. Devolve os cartões já movidos."
+        ],
+        [
+          "`V.calendario(eventos=None, mes=None, chave='calendario')`",
+          "O mês em grade, com eventos, navegação e o dia escolhido devolvido."
+        ],
+        [
+          "`V.arvore(dados, titulo='', chave='arvore')`",
+          "Um vault aninhado como árvore que abre e fecha. Devolve o caminho escolhido."
+        ],
+        [
+          "`V.linha_do_tempo(eventos, titulo='')`",
+          "Eventos em ordem, com data, título, detalhe e tom."
+        ],
+        [
+          "`V.diferenca(antes, depois, titulo='', contexto=3)`",
+          "O que mudou entre dois textos, linha a linha, com a contagem."
         ]
       ]
     }
@@ -1190,13 +1235,13 @@ const blocos: Bloco[] = [
   }
 ];
 
-const headings = [{ id: 'aplicacao-e-servidor', text: "Aplicação e servidor", level: 2 as const }, { id: 'texto', text: "Texto", level: 2 as const }, { id: 'entrada', text: "Entrada", level: 2 as const }, { id: 'dados', text: "Dados", level: 2 as const }, { id: 'retorno-ao-usuario', text: "Retorno ao usuário", level: 2 as const }, { id: 'layout', text: "Layout", level: 2 as const }, { id: 'graficos', text: "Gráficos", level: 2 as const }, { id: 'estado-cache-e-conexoes', text: "Estado, cache e conexões", level: 2 as const }, { id: 'navegacao', text: "Navegação", level: 2 as const }, { id: 'seguranca', text: "Segurança", level: 2 as const }, { id: 'operacao', text: "Operação", level: 2 as const }, { id: 'exportar-e-aparencia', text: "Exportar e aparência", level: 2 as const }, { id: 'validacao-e-idioma', text: "Validação e idioma", level: 2 as const }, { id: 'componentes-proprios', text: "Componentes próprios", level: 2 as const }, { id: 'testes', text: "Testes", level: 2 as const }, { id: 'os-metodos-da-sonda', text: "Os métodos da sonda", level: 2 as const }, { id: 'as-rotas-que-vem-prontas', text: "As rotas que vêm prontas", level: 2 as const }];
+const headings = [{ id: 'aplicacao-e-servidor', text: "Aplicação e servidor", level: 2 as const }, { id: 'texto', text: "Texto", level: 2 as const }, { id: 'entrada', text: "Entrada", level: 2 as const }, { id: 'dados', text: "Dados", level: 2 as const }, { id: 'aplicacao-de-dados', text: "Aplicação de dados", level: 2 as const }, { id: 'retorno-ao-usuario', text: "Retorno ao usuário", level: 2 as const }, { id: 'layout', text: "Layout", level: 2 as const }, { id: 'graficos', text: "Gráficos", level: 2 as const }, { id: 'estado-cache-e-conexoes', text: "Estado, cache e conexões", level: 2 as const }, { id: 'navegacao', text: "Navegação", level: 2 as const }, { id: 'seguranca', text: "Segurança", level: 2 as const }, { id: 'operacao', text: "Operação", level: 2 as const }, { id: 'exportar-e-aparencia', text: "Exportar e aparência", level: 2 as const }, { id: 'validacao-e-idioma', text: "Validação e idioma", level: 2 as const }, { id: 'componentes-proprios', text: "Componentes próprios", level: 2 as const }, { id: 'testes', text: "Testes", level: 2 as const }, { id: 'os-metodos-da-sonda', text: "Os métodos da sonda", level: 2 as const }, { id: 'as-rotas-que-vem-prontas', text: "As rotas que vêm prontas", level: 2 as const }];
 
 export default function Page() {
   return (
     <DocPage
       title="Referência da Vitrine"
-      description="Os 213 símbolos do módulo, agrupados por assunto, com a assinatura extraída do código-fonte."
+      description="Os 221 símbolos do módulo, agrupados por assunto, com a assinatura extraída do código-fonte."
       href="/docs/vitrine/referencia"
       headings={headings}
     >

@@ -10,7 +10,6 @@ import base64
 import csv
 import io
 import json
-import pickle
 import xml.etree.ElementTree as ET
 from configparser import ConfigParser
 
@@ -52,8 +51,13 @@ class ArcaneSerialization:
             "from_xml": cls._from_xml,
 
             # ── Binário ──
-            "to_bytes": lambda d: list(pickle.dumps(d)),
-            "from_bytes": lambda b: pickle.loads(bytes(b)),
+            # JSON em UTF-8, e nao pickle. 'pickle.loads' EXECUTA codigo:
+            # um 'from_bytes' sobre bytes vindos da rede, de um arquivo
+            # enviado ou de um cache compartilhado entregava a maquina a
+            # quem escreveu os bytes. Bytes de pickle antigos sao
+            # recusados com o motivo, nunca abertos.
+            "to_bytes": lambda d: list(json.dumps(d, default=str, ensure_ascii=False).encode("utf-8")),
+            "from_bytes": cls._from_bytes,
             "to_base64": lambda d: base64.b64encode(
                 json.dumps(d, default=str).encode()).decode(),
             "from_base64": lambda t: json.loads(base64.b64decode(t).decode()),
@@ -268,6 +272,18 @@ class ArcaneSerialization:
         return ET.tostring(elemento, encoding="unicode")
 
     @staticmethod
+    def _from_bytes(b):
+        dados = bytes(b)
+        if dados[:1] == b"\x80":
+            from ..errors import ValueError_
+            raise ValueError_(
+                "estes bytes são um pickle do Python, e from_bytes não os abre: "
+                "abrir um pickle executa o código que vier dentro dele", 0, 0,
+                dica="gere os bytes de novo com to_bytes (JSON) ou use from_json",
+                doc="seguranca")
+        return json.loads(dados.decode("utf-8"))
+
+    @staticmethod
     def _from_xml(texto):
         def ler(elemento):
             filhos = list(elemento)
@@ -276,6 +292,14 @@ class ArcaneSerialization:
             if all(f.tag == "item" for f in filhos):
                 return [ler(f) for f in filhos]
             return {f.tag: ler(f) for f in filhos}
+        # DOCTYPE e ENTITY nao sao conteudo: sao a porta do "bilhao de
+        # risadas" (entidades que se expandem ate encher a memoria). Um
+        # dado de troca nao precisa de nenhum dos dois.
+        cabeca = str(texto)[:4096].upper()
+        if "<!DOCTYPE" in cabeca or "<!ENTITY" in str(texto).upper():
+            from ..errors import ValueError_
+            raise ValueError_("XML com DOCTYPE/ENTITY recusado: from_xml lê dado, "
+                              "não definição de documento", 0, 0, doc="seguranca")
         return ler(ET.fromstring(texto))
 
     # ── Utilidades ──

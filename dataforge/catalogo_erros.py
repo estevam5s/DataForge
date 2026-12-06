@@ -433,13 +433,13 @@ no relatorio do fim do mes.
 """,
        """
 n := int(entrada)                     // erro se nao for numero
-n := int_ou(entrada, 0)               // devolve 0 se falhar
+n := int(entrada) given isdigit(entrada) otherwise 0
 monitor:
     n := int(entrada)
 handle ConversionError:
     n := 0
 """,
-       "Use 'int_ou'/'float_ou' com padrao, ou trate com 'monitor'."),
+       "Confira antes com 'isdigit', ou trate com 'monitor'/'handle ConversionError'."),
 
     _e("DF0204", "ArithmeticOverflowError", "RuntimeError_",
        "Numero grande demais", "referencia/tipos",

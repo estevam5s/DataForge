@@ -10,8 +10,13 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
+    "@neon/neon-js": "^0.10.2",
+    "@supabase/auth-js": "^2.120.0",
     "@types/three": "^0.186.0",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
     "next": "^15.5.25",
     "react": "19.0.0",
     "react-dom": "19.0.0",

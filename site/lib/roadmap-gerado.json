@@ -422,6 +422,30 @@
       "porque": ""
     },
     {
+      "aqui": "o compilador DE VERDADE gera a biblioteca dinamica, o cache e pelo sha256 da fonte, e as assinaturas sao lidas do codigo: o tipo vem de quem escreveu, nunca de um palpite",
+      "estado": "existe",
+      "grupo": "Interoperabilidade",
+      "no": "Ponte para Rust, Go, C e C++",
+      "o_que_e": "'adopt ./soma.rs as S' — outra linguagem compilada",
+      "onde": [
+        "dataforge/ponte_nativa.py",
+        "dataforge/stdlib/arcane_interop.py"
+      ],
+      "porque": ""
+    },
+    {
+      "aqui": "um processo do Node por programa, por linhas de JSON: valor simples atravessa convertido, funcao e objeto ficam la como referencia. O TypeScript roda pelo type stripping do Node",
+      "estado": "existe",
+      "grupo": "Interoperabilidade",
+      "no": "Ponte para JavaScript e TypeScript",
+      "o_que_e": "'adopt ./calc.ts as C', 'adopt JS.lodash as _'",
+      "onde": [
+        "dataforge/ponte_js.py",
+        "dataforge/ponte_js.mjs"
+      ],
+      "porque": ""
+    },
+    {
       "aqui": "'Arcane.Janela' desenha com o Tk, que vem na biblioteca padrao — zero dependencia. A arvore e separada do desenho, como na Vitrine, e por isso uma tela se testa SEM display; 'dataforge desktop empacotar' chama o PyInstaller",
       "estado": "existe",
       "grupo": "Interoperabilidade",
@@ -606,8 +630,8 @@
       "grupo": "Tooling"
     },
     {
-      "componentes": 6,
-      "existem": 4,
+      "componentes": 8,
+      "existem": 6,
       "grupo": "Interoperabilidade"
     },
     {
@@ -694,7 +718,7 @@
           "chave": "vitrine",
           "desc": "O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráfi",
           "nome": "Arcane.Vitrine",
-          "simbolos": 213
+          "simbolos": 221
         },
         {
           "chave": "bigorna",
@@ -1146,6 +1170,18 @@
           "desc": "O caminho de compilacao como dado: os tokens, a arvore, o HIR (a arvore depois do acucar, com a lista do que e acucar e do que so parece), o MIR (bloc",
           "nome": "Arcane.Compilador",
           "simbolos": 26
+        },
+        {
+          "chave": "interop",
+          "desc": "Usar outras linguagens: o 'adopt' de um ",
+          "nome": "Arcane.Interop",
+          "simbolos": 5
+        },
+        {
+          "chave": "js",
+          "desc": "O que acompanha a ponte para JavaScript e TypeScript: trazer um objeto do Node como dado (valor), construir com new (novo), soltar a referencia e a ve",
+          "nome": "Arcane.JS",
+          "simbolos": 6
         }
       ],
       "rotulo": "Baixo nível"
@@ -1327,14 +1363,14 @@
   "numeros": {
     "alvos": 6,
     "comandos": 69,
-    "componentes": 44,
+    "componentes": 46,
     "equivalem": 6,
-    "existem": 32,
+    "existem": 34,
     "grupos_de_comando": 7,
-    "modulos": 89,
-    "modulos_do_nucleo": 62,
+    "modulos": 91,
+    "modulos_do_nucleo": 64,
     "nao_existem": 6,
-    "simbolos": 2353
+    "simbolos": 2372
   },
   "semGrupo": []
 }

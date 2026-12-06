@@ -76,6 +76,8 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Injecao`](#arcaneinjecao) | `Injecao / DI` | 5 | Contêiner de injeção de dependência: único, transitório e por escopo, fábrica, valor pronto, dependência preguiçosa e opcional, injeção por construtor, campo e método, e detecção de ciclo com a cadeia inteira. |
 | [`Arcane.Padroes`](#arcanepadroes) | `Padroes` | 20 | Os padrões de projeto que pedem mecanismo: único, pool, construtor, protótipo, flyweight, proxy, adaptador, composto, comandos com desfazer, cadeia, especificação, máquina de estados, memento, visitante, observável, mediador, repositório e barramento. |
 | [`Arcane.Memoria`](#arcanememoria) | `Memoria` | 24 | O ciclo de vida visto de dentro: referência fraca, mapa fraco, ação ao descartar, instâncias vivas por blueprint, tamanho e layout. E o COLETOR sob controle: ligar, desligar, 'sem_gc' num trecho sensível a latência (que religa mesmo se o corpo falhar), limiares por geração, 'congelar' o que já vive para tirá-lo das varreduras, e a conta por geração. Mais a arena: um lote preparado de uma vez e reaproveitado, com 'limpar' soltando tudo numa chamada. |
+| [`Arcane.Interop`](#arcaneinterop) | `Interop` | 5 | Usar outras linguagens: o 'adopt' de um .rs/.go/.c/.cpp compila com o compilador de verdade e chama pela ABI do C; o de um .js/.ts/.mjs conversa com o Node. Aqui: o que a maquina tem (linguagens), compilar sem importar, as assinaturas que a ponte leu da fonte. |
+| [`Arcane.JS`](#arcanejs) | `JS` | 6 | O que acompanha a ponte para JavaScript e TypeScript: trazer um objeto do Node como dado (valor), construir com new (novo), soltar a referencia e a versao do Node. |
 | [`Arcane.C`](#arcanec) | `C / Nativo` | 25 | Falar com biblioteca nativa: abrir .so/.dylib/.dll, chamar funcao com assinatura declarada, struct e uniao com o layout de verdade (tamanho, alinhamento e deslocamento), ponteiro cru com aritmetica, memoria alocada a mao e callback — uma acao da linguagem chamada de dentro do C. Sobre ctypes, da biblioteca padrao: zero dependencia. |
 | [`Arcane.Macro`](#arcanemacro) | `Macro` | 13 | A arvore como dado: ler o corpo de uma acao, percorrer, transformar e gerar codigo. 'citar' transforma texto em arvore, 'reescrever' devolve uma acao com o corpo trocado, 'nome_fresco' e 'renomear' dao higiene, e 'derivar' e a macro de atributo que gera __str__, __eq__, __lt__ e para_vault a partir dos campos. |
 | [`Arcane.Compilador`](#arcanecompilador) | `Compilador` | 26 | O caminho de compilacao como dado: os tokens, a arvore, o HIR (a arvore depois do acucar, com a lista do que e acucar e do que so parece), o MIR (bloco basico, aresta, laco e tratador) e as analises que so o grafo responde — alcance, vivacidade, constante em todo caminho, escapatoria e o nome que so um ramo define. O LIR diz o que o compilador de fechamentos compilou e o que recuou para a arvore. |
@@ -98,7 +100,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Email`](#arcaneemail) | `Email` | 6 | Montar e enviar e-mail: texto e HTML juntos, anexos, cópia oculta que não vaza no cabeçalho, SMTP com TLS por padrão, prévia sem enviar e caixa de teste com o mesmo contrato. |
 | [`Arcane.Html`](#arcanehtml) | `Html` | 11 | Ler HTML de verdade: seletor CSS, texto que junta com espaço, links absolutos, tabela como dado, escapar contra XSS, limpar toda a marcação e podar deixando só as tags permitidas. |
 | [`Arcane.Lavra`](#arcanelavra) | `Lavra` | 42 | A consulta tipada: o cliente diz exatamente quais campos quer, numa consulta indentada, e recebe exatamente aqueles. O esquema nasce dos 'record' que já existem; traz resolvedores, contexto, trechos, variáveis, diretivas, contratos, uniões, introspecção, validação antes de executar, lote contra o N+1, paginação por cursor, limites de profundidade e custo, assinaturas por WebSocket e federação de vários serviços. |
-| [`Arcane.Vitrine`](#arcanevitrine) | `Vitrine` | 213 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
+| [`Arcane.Vitrine`](#arcanevitrine) | `Vitrine` | 221 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
 | [`Arcane.API`](#arcaneapi) | `API` | 7 | A API do Kiln vista de fora: OpenAPI, coleção do Insomnia e do Postman, curl e a tabela em Markdown — tudo derivado das rotas registradas. |
 | [`Arcane.Decimal`](#arcanedecimal) | `Decimal / Exato` | 16 | Número decimal exato, para quando 0,1 + 0,2 precisa dar 0,3 — dinheiro, imposto, e todo número que alguém confere na mão. |
 | [`Arcane.Ponte`](#arcaneponte) | `Ponte / Bridge` | 12 | A ponte para o Python: perguntar se um pacote existe, explorar o que ele oferece e converter o que ele devolve. |
@@ -2930,6 +2932,49 @@ adopt Arcane.Memoria as Memoria
 
 ---
 
+## Arcane.Interop
+
+Usar outras linguagens: o 'adopt' de um .rs/.go/.c/.cpp compila com o compilador de verdade e chama pela ABI do C; o de um .js/.ts/.mjs conversa com o Node. Aqui: o que a maquina tem (linguagens), compilar sem importar, as assinaturas que a ponte leu da fonte.
+
+```dataforge
+adopt Arcane.Interop as Interop
+```
+
+**Funções (5)**
+
+| Assinatura |
+|------------|
+| `assinaturas(caminho)` |
+| `carregar(caminho)` |
+| `compilar(caminho)` |
+| `extensoes()` |
+| `linguagens()` |
+
+
+---
+
+## Arcane.JS
+
+O que acompanha a ponte para JavaScript e TypeScript: trazer um objeto do Node como dado (valor), construir com new (novo), soltar a referencia e a versao do Node.
+
+```dataforge
+adopt Arcane.JS as JS
+```
+
+**Funções (6)**
+
+| Assinatura |
+|------------|
+| `carregar(caminho)` |
+| `disponivel()` |
+| `novo(classe, *args)` |
+| `soltar(objeto)` |
+| `valor(objeto)` |
+| `versao()` |
+
+
+---
+
 ## Arcane.C
 
 Falar com biblioteca nativa: abrir .so/.dylib/.dll, chamar funcao com assinatura declarada, struct e uniao com o layout de verdade (tamanho, alinhamento e deslocamento), ponteiro cru com aritmetica, memoria alocada a mao e callback — uma acao da linguagem chamada de dentro do C. Sobre ctypes, da biblioteca padrao: zero dependencia.
@@ -3630,7 +3675,7 @@ adopt Arcane.Vitrine as Vitrine
 | `paleta` | `['#FED403', '#0F62FE', '#24A148', '#FA4D56', '#8A3…` |
 | `tipos_de_grafico` | `['linha', 'barras', 'area', 'dispersao', 'pizza', …` |
 
-**Funções (208)**
+**Funções (216)**
 
 | Assinatura |
 |------------|
@@ -3641,6 +3686,7 @@ adopt Arcane.Vitrine as Vitrine
 | `app(titulo='Vitrine', **config)` |
 | `area_de_texto(rotulo, valor='', linhas=4, dica='', chave=None)` |
 | `arquivo(rotulo, tipos=None, varios=False, chave=None)` |
+| `arvore(dados, titulo='', chave='arvore')` |
 | `atualizar_a_cada(segundos)` |
 | `audio(origem, formato='audio/mpeg')` |
 | `autenticacao(verificador, papeis=None)` |
@@ -3655,6 +3701,7 @@ adopt Arcane.Vitrine as Vitrine
 | `cabecalho(conteudo, nivel=3)` |
 | `cache(*args, **kwargs)` |
 | `caixa(rotulo, valor=False, chave=None)` |
+| `calendario(eventos=None, mes=None, chave='calendario')` |
 | `camera(rotulo='Foto', chave=None)` |
 | `caminho()` |
 | `campo_validado(rotulo, regra, mensagem='', valor='', tipo='texto', dica='', chave=None)` |
@@ -3685,6 +3732,7 @@ adopt Arcane.Vitrine as Vitrine
 | `deslizante(rotulo, minimo=0, maximo=100, valor=None, passo=1, chave=None)` |
 | `deslizante_opcoes(rotulo, opcoes, indice=0, chave=None)` |
 | `dialogo(titulo, aberto=None, largura=520, chave=None)` |
+| `diferenca(antes, depois, titulo='', contexto=3)` |
 | `divisor()` |
 | `editor(dados, colunas=None, acrescentar=True, remover=True, altura=None, chave=None)` |
 | `email(rotulo='E-mail', valor='', dica='', chave=None)` |
@@ -3709,6 +3757,7 @@ adopt Arcane.Vitrine as Vitrine
 | `exportar_svg(grafico, nome='grafico.svg', rotulo='Baixar SVG')` |
 | `faixa(rotulo, minimo=0, maximo=100, valor=None, passo=1, chave=None)` |
 | `fechar_conexoes()` |
+| `filtros(dados, colunas=None, titulo='Filtros', categorias_ate=12, chave=None)` |
 | `fluxo(gerador, velocidade=18)` |
 | `formatar(valor, formato='', casas=None)` |
 | `formula(expressao, bloco=True)` |
@@ -3759,9 +3808,11 @@ adopt Arcane.Vitrine as Vitrine
 | `informacao(mensagem)` |
 | `interruptor(rotulo, valor=False, chave=None)` |
 | `json(dados, expandido=True)` |
+| `kanban(colunas, cartoes, chave='kanban')` |
 | `lateral()` |
 | `legenda(conteudo)` |
 | `linha(alinhar='inicio', espacamento='medio')` |
+| `linha_do_tempo(eventos, titulo='')` |
 | `link(rotulo, destino, nova_aba=False)` |
 | `logo(origem, destino='/', largura=132)` |
 | `logs(quantos=100, nivel='')` |
@@ -3794,8 +3845,10 @@ adopt Arcane.Vitrine as Vitrine
 | `pdf(origem, altura=640, pagina=1)` |
 | `pedir(app, metodo, caminho, corpo=None, cabecalhos=None)` |
 | `percentual(valor, casas=1, ja_e_percentual=True)` |
+| `perfil(dados, titulo='Perfil dos dados')` |
 | `periodo(rotulo, inicio='', fim='', chave=None)` |
 | `pilulas(rotulo, opcoes, padrao=None, varios=False, chave=None)` |
+| `pivo(dados, linhas, colunas, valor=None, agregacao='soma', totais=True, titulo='')` |
 | `plugin(nome, instalar)` |
 | `pode(permissao)` |
 | `popover(rotulo, icone='', largura=300)` |

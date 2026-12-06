@@ -1385,7 +1385,8 @@ O nome ligado pelo `handle` expõe:
 | Campo | Conteúdo |
 |-------|----------|
 | `.type` | nome do tipo, ex. `"RuntimeError"` |
-| `.message` | a mensagem |
+| `.message` | a mensagem original, estável — a que um programa compara |
+| `.mensagem` | a mesma mensagem no idioma em vigor (`DF_IDIOMA`) — a que se mostra a uma pessoa |
 | `.line`, `.column` | posição de origem |
 | `.pilha` (ou `.stack`) | os quadros de chamada, como dado |
 | `.nota`, `.dica`, `.codigo`, `.doc` | o que a mensagem trazia além do texto |
@@ -1844,6 +1845,7 @@ O enum expõe `names()`, `values()`, `members()`, `count()`, `has(n)`,
 | mapa | vault/record, **parcial** | `point {"k": v}` |
 | record posicional | tipo + campos na ordem | `point Ponto(x, y)` |
 | record nomeado | tipo + campos por nome | `point Ponto(y := 0)` |
+| record de outro módulo | o mesmo, pelo apelido | `point M.Ponto(x, y)` |
 | alternativa | qualquer uma | `point 1 or 2` |
 | apelido | liga o valor inteiro | `point [a, b] as tudo` |
 
@@ -1891,11 +1893,24 @@ seguinte.
 "adopt" <Caminho> ["as" <alias>]
 "adopt" <Caminho> "." "{" <nome> ["as" <apelido>] {"," …} "}"
 "adopt" "{" <nome> ["as" <apelido>] {"," …} "}" "from" <Caminho>
-"relay" <nome> {"," <nome>}
+"adopt" "*" "from" <Caminho>
+"adopt" "(" <expressão> ")"                       (expressão)
+"relay" <nome> ["as" <exportado>] {"," …}
+"relay" "from" <Caminho>
+"relay" "{" <nome> ["as" <exportado>] {"," …} "}" "from" <Caminho>
 ```
 
-Resolução, nesta ordem: cache → biblioteca padrão → arquivo `.df` **relativo ao
-arquivo que importa**.
+`<Caminho>` é um nome (`Arcane.Math`, `lib.util`), um relativo (`./util`,
+`../lib/x`), um a partir da **raiz do projeto** (`@/lib/util` — a pasta do
+`forge.toml`), uma ponte (`Python.numpy`, `JS.lodash`) ou um arquivo de outra
+linguagem (`./soma.rs`, `./fib.go`, `./mat.c`, `./vet.cpp`, `./calc.mjs`,
+`./tipos.ts` — ver `/docs/tecnicas/interoperabilidade`).
+
+Resolução, nesta ordem: ponte → cache → biblioteca padrão → arquivo **relativo ao
+arquivo que importa** → a raiz do projeto → o diretório atual → `forge_modules/`.
+O cache é pelo **caminho real** do arquivo: `./config` pedido de duas pastas são
+dois módulos. `adopt(expr)` usa a mesma resolução, em execução, e devolve o mesmo
+objeto que o `adopt` estático.
 
 `relay` controla o que sai: sem nenhum, o módulo exporta tudo do nível superior;
 com pelo menos um, só os nomes listados. Importes circulares são detectados e
@@ -1978,10 +1993,14 @@ before         = "before" "(" expressão ")" ;                (* dentro de promi
 
 adopt          = "adopt" caminho [ "as" identificador ]
                | "adopt" caminho "." seleção
-               | "adopt" seleção "from" caminho ;
+               | "adopt" seleção "from" caminho
+               | "adopt" "*" "from" caminho ;
+adopt_dinamico = "adopt" "(" expressão ")" ;               (* expressão *)
 seleção        = "{" sel_item { "," sel_item } "}" ;
 sel_item       = identificador [ "as" identificador ] ;
-relay          = "relay" nomes ;
+relay          = "relay" nomes
+               | "relay" "from" caminho
+               | "relay" seleção "from" caminho ;
 emit           = "emit" expressão { "," expressão } ;
 
 condicional    = "given" expressão ":" bloco
@@ -1998,6 +2017,7 @@ padrão_base    = literal
                | identificador                          (* minúscula: captura *)
                | Identificador                          (* Maiúscula: tipo *)
                | Identificador "(" [ sub_padrões ] ")"  (* record por posição/nome *)
+               | Identificador "." nome "(" [ sub_padrões ] ")"  (* record de outro módulo *)
                | Identificador { "." nome }             (* valor nomeado *)
                | "[" [ padrão_seq ] "]"
                | "{" [ padrão_mapa ] "}" ;

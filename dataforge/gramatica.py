@@ -249,13 +249,20 @@ PRODUCOES = [
     _p("adopt", "modulos",
        'adocao        = "adopt" caminho [ "as" nome ]\n'
        '              | "adopt" caminho "." "{" nome { "," nome } "}"\n'
-       '              | "adopt" "{" nome "as" nome { "," … } "}" "from" caminho ;\n'
-       'caminho       = nome { "." nome } | ( "./" | "../" ) segmento { "/" segmento } ;',
+       '              | "adopt" "{" nome "as" nome { "," … } "}" "from" caminho\n'
+       '              | "adopt" "*" "from" caminho ;\n'
+       'caminho       = nome { "." nome } | ( "./" | "../" | "@/" ) segmento { "/" segmento } ;\n'
+       'adocao_dinamica = "adopt" "(" expressao ")" ;     (* expressao: o modulo em execucao *)',
        "adopt Arcane.Math as M\nadopt Arcane.Math.{sqrt, floor}\n"
-       "adopt {sqrt as raiz} from Arcane.Math",
-       ["AdoptStatement"]),
+       "adopt {sqrt as raiz} from Arcane.Math\nadopt * from Arcane.Math\n"
+       "m := adopt(\"Arcane.Math\")",
+       ["AdoptStatement", "AdocaoDinamica"],
+       "`@/` comeca na pasta do forge.toml. `adopt * from` poe no escopo todo nome "
+       "exportado. `adopt(expr)` resolve em execucao, a partir do arquivo que o "
+       "escreve, e devolve o mesmo modulo que o `adopt` estatico (carrega uma vez)."),
     _p("relay", "modulos",
-       'exportacao    = "relay" saida { "," saida } | "relay" "from" caminho ;\n'
+       'exportacao    = "relay" saida { "," saida } | "relay" "from" caminho\n'
+       '              | "relay" "{" nome [ "as" nome ] { "," … } "}" "from" caminho ;\n'
        'saida         = nome [ "as" nome ] ;',
        "action novo():\n    yield 1\nrelay novo, novo as antigo", ["RelayStatement"],
        "Com `relay`, só o que está listado sai do módulo. `novo as antigo` "

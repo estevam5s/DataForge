@@ -1,0 +1,1 @@
+{"83645290":{"e":"ok","s":"# TYPE api_pedidos counter\napi_pedidos 5\n# TYPE api_fila gauge\napi_fila 4\n# TYPE api_latencia_ms summary\napi_latencia_ms{quantile=\"0.50\"} 30.0\napi_latencia_ms{quantile=\"0.95\"} 46.2\napi_latencia_ms{quantile=\"0.99\"} 47.64\napi_latencia_ms_sum 60.0\napi_latencia_ms_count 2\n","v":true}}

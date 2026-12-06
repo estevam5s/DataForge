@@ -1,0 +1,1 @@
+{"5957366a":{"e":"ok","s":"{\"app\": \"DataForge\", \"versao\": 4, \"web\": {\"porta\": 8080}}\n8080\n{app: DataForge, versao: 4, web.porta: 8080}\napp = \"DataForge\"\nversao = 4\n\n[web]\nporta = 8080\n\n","v":true}}

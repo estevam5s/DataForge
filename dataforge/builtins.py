@@ -246,10 +246,28 @@ def _df_cluster(*args):
     return list(args)
 
 def _df_vault(*args):
-    """Copia um Vault. Sem argumento, devolve um vazio."""
+    """Copia um Vault, ou monta um de uma lista de pares [chave, valor].
+
+    Sem argumento, devolve um vazio. Qualquer outra coisa e recusada:
+    devolver '{}' calado para 'vault([["x", 1]])' perdia os dados sem
+    nenhum aviso.
+    """
+    if not args:
+        return {}
     if len(args) == 1 and isinstance(args[0], dict):
         return dict(args[0])
-    return {}
+    if len(args) == 1 and hasattr(args[0], "__iter__") \
+            and not isinstance(args[0], (str, bytes)):
+        resultado = {}
+        for par in args[0]:
+            if isinstance(par, (str, bytes)) or not hasattr(par, "__len__") \
+                    or len(par) != 2:
+                raise TypeError("vault: each item must be a pair "
+                                "[key, value]")
+            resultado[par[0]] = par[1]
+        return resultado
+    raise TypeError("vault: expected a Vault or a list of pairs "
+                    "[key, value]")
 
 def _df_range(*args):
     """Um Cluster de inteiros — mesmos argumentos do 'range' usual."""
@@ -589,14 +607,28 @@ def _df_abs(x):
     """O valor sem sinal."""
     return abs(x)
 
+def _com_criterio(args):
+    """'max(xs, lambda x => …)': a colecao e a acao que da o criterio.
+
+    A mesma forma do 'sorted(xs, chave)'. Sem ela, a chamada comparava a
+    acao com a lista e a mensagem falava de uma classe do Python.
+    """
+    return (len(args) == 2 and hasattr(args[0], '__iter__')
+            and not isinstance(args[0], str) and callable(args[1])
+            and not hasattr(args[1], '__iter__'))
+
 def _df_min(*args):
-    """O menor — de uma colecao, ou dos argumentos soltos."""
+    """O menor — de uma colecao, dos argumentos soltos, ou por um criterio."""
+    if _com_criterio(args):
+        return min(args[0], key=args[1])
     if len(args) == 1 and hasattr(args[0], '__iter__'):
         return min(args[0])
     return min(args)
 
 def _df_max(*args):
-    """O maior — de uma colecao, ou dos argumentos soltos."""
+    """O maior — de uma colecao, dos argumentos soltos, ou por um criterio."""
+    if _com_criterio(args):
+        return max(args[0], key=args[1])
     if len(args) == 1 and hasattr(args[0], '__iter__'):
         return max(args[0])
     return max(args)

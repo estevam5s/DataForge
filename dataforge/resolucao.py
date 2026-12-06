@@ -24,7 +24,8 @@ As tres formas de pedir um modulo
 | 'Arcane.Math'    | a biblioteca padrao         |
 | 'Python.numpy'   | a ponte (nao passa por aqui)|
 | './util'         | o ARQUIVO que escreve       |
-| 'sub.modulo'     | o arquivo, depois o cwd     |
+| 'sub.modulo'     | o arquivo, a raiz, o cwd    |
+| '@/lib/util'     | a RAIZ do projeto           |
 | 'pacote'         | forge_modules/              |
 
 Relativo resolve sempre a partir do arquivo que escreve o import, nunca
@@ -41,6 +42,20 @@ RELATIVOS = ("./", "../", ".\\", "..\\")
 def e_relativo(nome):
     """'./util' e './a/b' sao relativos; 'Arcane.Math' nao e."""
     return str(nome).startswith(RELATIVOS) or str(nome).endswith(".df")
+
+
+def e_da_raiz(nome):
+    """'@/lib/util' — a partir da pasta do forge.toml."""
+    return str(nome).startswith("@/")
+
+
+def base_da_raiz(arquivo=None):
+    """A raiz do projeto, ou a pasta do arquivo quando nao ha forge.toml.
+
+    Sem manifesto, '@/' ainda precisa significar algo previsivel: o
+    lugar de onde o programa principal foi escrito.
+    """
+    return raiz_do_projeto(arquivo) or pasta_de(arquivo)
 
 
 def pasta_de(arquivo):
@@ -63,6 +78,12 @@ def candidatos(nome, arquivo=None):
     """
     origem = pasta_de(arquivo)
 
+    if e_da_raiz(nome):
+        alvo = os.path.normpath(os.path.join(base_da_raiz(arquivo), str(nome)[2:]))
+        return [alvo, alvo + ".df",
+                os.path.join(alvo, "main.df"),
+                os.path.join(alvo, "src", "main.df")]
+
     if e_relativo(nome):
         alvo = os.path.normpath(os.path.join(origem, nome))
         return [alvo, alvo + ".df",
@@ -82,9 +103,22 @@ def candidatos(nome, arquivo=None):
 
 
 def _bases(origem):
-    """A pasta do arquivo primeiro, o diretorio atual depois."""
+    """A pasta do arquivo, a raiz do projeto, e o diretorio atual.
+
+    A raiz entra no meio: 'adopt lib.util' escrito em 'src/a/b.df' acha
+    'lib/util.df' da raiz, como um import absoluto do Python acha o
+    pacote do projeto — e continua achando quando o programa e rodado de
+    outra pasta. Antes so o cwd servia, e o mesmo arquivo importava ou
+    nao conforme o diretorio de onde alguem o rodava.
+    """
+    bases = [origem]
+    raiz = raiz_do_projeto(os.path.join(origem, "_"))
+    if raiz and raiz not in bases:
+        bases.append(raiz)
     atual = os.getcwd()
-    return [origem] if origem == atual else [origem, atual]
+    if atual not in bases:
+        bases.append(atual)
+    return bases
 
 
 def achar(nome, arquivo=None):

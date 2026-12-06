@@ -42,6 +42,8 @@ export type Progresso = {
   modulo: string;
   concluido: boolean;
   tentativas: number;
+  /** Quando foi concluído — é o que alimenta o mapa de calor do início. */
+  concluido_em?: string | null;
 };
 
 type Resposta<T> = { dados: T; erro: string | null };
@@ -262,7 +264,7 @@ export async function listarProgresso(): Promise<Resposta<Progresso[]>> {
     .from('progresso')
     // Sem 'id': a identidade da linha é (dono_id, exercicio). Pedir um
     // 'id' que não existe derrubava a página inteira.
-    .select('exercicio, modulo, concluido, tentativas');
+    .select('exercicio, modulo, concluido, tentativas, concluido_em');
   return { dados: (data as Progresso[]) ?? [], erro: error?.message ?? null };
 }
 

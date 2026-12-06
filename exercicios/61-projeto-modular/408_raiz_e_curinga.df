@@ -1,0 +1,17 @@
+// Exercicio 408 — '@/' a partir da raiz, e 'adopt * from'
+//
+// Enunciado: importe a fachada de precos pela RAIZ do projeto (@/), que
+// continua valendo se este arquivo mudar de pasta, e traga as regras
+// internas para o escopo com 'adopt *' para testa-las de perto.
+
+adopt @/lib/precos as P
+adopt * from @/lib/precos/regras
+// O '*' nunca traz nome que comeca com '_' — como o 'import *' do Python.
+// Quem precisa de um deles pede pelo nome:
+adopt {_arredondar} from @/lib/precos/regras
+
+item := Item("borracha", 1.25, 3)
+out subtotal(item), P.subtotal(item)
+assert subtotal(item) is P.subtotal(item), "o mesmo modulo pelos dois caminhos"
+assert _arredondar(com_imposto(10.0)) is 11.0
+assert IMPOSTO is P.IMPOSTO

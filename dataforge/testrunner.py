@@ -286,6 +286,14 @@ def executar_arquivo(caminho, verboso=False, filtro="", medidor=None):
     return resultados
 
 
+def _e_arquivo_de_teste(caminho):
+    """Um arquivo de teste, rodado agora ou nao: nunca entra na medida."""
+    nome = os.path.basename(caminho)
+    partes = os.path.normpath(caminho).split(os.sep)
+    return (nome.endswith("_test.df") or nome.startswith("test_")
+            or "tests" in partes[:-1] or "testes" in partes[:-1])
+
+
 def fontes_de(alvo=".", arquivos_de_teste=()):
     """Os `.df` que os testes deveriam cobrir.
 
@@ -296,6 +304,12 @@ def fontes_de(alvo=".", arquivos_de_teste=()):
     """
     de_teste = {os.path.abspath(f) for f in arquivos_de_teste}
     raiz = alvo if os.path.isdir(alvo) else os.path.dirname(alvo) or "."
+    # 'dataforge test tests/x_test.df' sem forge.toml: o codigo testado
+    # mora ACIMA de tests/, e medir so a pasta de testes dava 0% sobre
+    # os proprios testes.
+    if os.path.basename(os.path.normpath(os.path.abspath(raiz))) in (
+            "tests", "testes"):
+        raiz = os.path.dirname(os.path.abspath(raiz))
 
     # A raiz do projeto, quando há forge.toml: rodar 'dataforge test
     # tests/' deve medir 'src/', e não só a pasta de testes.
@@ -314,7 +328,7 @@ def fontes_de(alvo=".", arquivos_de_teste=()):
             if not nome.endswith(".df"):
                 continue
             caminho = os.path.abspath(os.path.join(pasta, nome))
-            if caminho in de_teste:
+            if caminho in de_teste or _e_arquivo_de_teste(caminho):
                 continue
             achados.append(caminho)
     return sorted(achados)
@@ -327,7 +341,17 @@ def executar(alvo=".", verboso=False, filtro="", cor=True,
     def tinta(t, c):
         return f"{c}{t}{RESET}" if cor else t
 
-    arquivos = descobrir(alvo)
+    # Varios alvos ('dataforge test a_test.df b_test.df'): a uniao, na
+    # ordem. Antes so o PRIMEIRO rodava, e o relatorio dizia "Tudo
+    # verde" sobre um arquivo so.
+    alvos = list(alvo) if isinstance(alvo, (list, tuple)) else [alvo]
+    alvos = alvos or ["."]
+    arquivos = []
+    for um in alvos:
+        for achado in descobrir(um):
+            if achado not in arquivos:
+                arquivos.append(achado)
+    alvo = alvos[0]
     if not arquivos:
         print(tinta(f"Nenhum arquivo de teste encontrado em '{alvo}'.", AMARELO))
         print(f"{CINZA if cor else ''}Procuro por *_test.df, test_*.df "

@@ -21,7 +21,7 @@ analisador estático e interpretador de árvore próprios.
 
 ```bash
 python3 -m pytest tests/ -q                          # mais de 2700 testes
-python3 exercicios/run_all.py                        # 405 exercícios
+python3 exercicios/run_all.py                        # 408 exercícios
 python3 trilha/run_all.py                            # 18 capítulos da trilha
 python3 tools/verificar_docs.py                      # os códigos do site compilam
 python3 tools/executar_docs.py                       # e RODAM: cada bloco, com 'dataforge run'
@@ -93,7 +93,7 @@ dataforge/
   builtins.py     1224   231 funções globais, sem import (inclusive input e set)
   repl.py          409   console interativo
   cli.py          1055   CLI + templates de projeto
-  stdlib/                89 módulos (2353 símbolos), incluindo:
+  stdlib/                91 módulos (2372 símbolos), incluindo:
     catalogo.py          o nome, o apelido e o "para quê" de cada módulo
     kiln.py              Kiln — o framework web (73 símbolos)
     kiln_tempo_real.py   upload multipart, SSE e WebSocket (RFC 6455)
@@ -155,7 +155,7 @@ dataforge/
 doc/               INSTALACAO, TUTORIAL, REFERENCIA, BIBLIOTECA_PADRAO,
                    KILN, ANALISE_E_ROADMAP (todos em pt-BR)
 examples/          44 programas de demonstração
-exercicios/        405 exercícios em 60 módulos + run_all.py
+exercicios/        408 exercícios em 61 módulos + run_all.py
                    (os módulos 11-23 têm um .md explicativo por exercício)
 projetos/          4 programas completos com forge.toml e testes
 tools/             gerar_doc_stdlib, gerar_gramatica, gerar_ref_kiln
@@ -3472,6 +3472,86 @@ do registro local.
 `gerar_ref_vitrine` e `gerar_pagina_biblioteca` agora montam o texto e só
 então abrem o arquivo.
 
+## Módulos de projeto grande, e as pontes para outras linguagens
+
+Quatro formas novas do `adopt`/`relay` (exercícios 406–408, travas em
+`tests/test_modulos_e_interop.py`):
+
+| Forma | Onde mora, e o cuidado |
+|---|---|
+| `adopt @/lib/util` | `resolucao.e_da_raiz`/`base_da_raiz`: a pasta do `forge.toml` (sem ele, a do programa). Nome pontuado (`lib.util`) também procura na raiz — `resolucao._bases` |
+| `adopt * from M` | `AdoptStatement.tudo`. Nunca traz nome com `_`, como o `import *` do Python. No `check`, sem superfície legível o arquivo deixa de acusar nome indefinido (`_curinga_opaco`) |
+| `relay {a, b as c} from M` | `RelayStatement.selecao`. A `superficie.py` agora SEGUE `relay from` até o outro arquivo — antes abria (calava) a fachada inteira |
+| `adopt(expr)` | `AdocaoDinamica`, uma expressão; `parse_statement` só chama `parse_adopt` quando o próximo token NÃO é `(` |
+
+**O cache de módulos é pelo CAMINHO real** (`self.modules[abspath]`). Pelo
+nome, `./config` adotado de `a/` e de `b/` devolvia o mesmo módulo — o
+segundo recebia o do primeiro, calado. E `M.Caixa(3)` (blueprint de outro
+módulo, sem `spawn`) passou a construir, como já construía record.
+
+**As pontes** decidem pela extensão, em `_load_module_file`:
+`ponte_nativa.py` compila `.rs`/`.go`/`.c`/`.cpp` com o compilador real
+(cache por sha256 em `~/.dataforge/cache/nativo/`) e lê as assinaturas da
+fonte; `ponte_js.py` + `ponte_js.mjs` falam com um `node` por JSON (o
+`console.log` do JS vira evento e sai na ordem). `JS.pacote` é espaço de
+nomes reservado, como `Python.`. `ponte_js.mjs` está no `package-data` —
+sem ele o wheel sairia sem a ponte. **Toda ponte exige capacidade** no
+`Arcane.Capacidade` (`nativo` ou `javascript`): sem isso, `adopt ./x.c`
+atravessava o cofre que recusa `adopt Arcane.C`. Java não tem ponte — não
+há JVM aqui para provar cada caso.
+
+**Segurança, achada na mesma passada:** `Serialization.from_bytes` fazia
+`pickle.loads` de dado de fora (execução de código) — hoje é JSON e recusa
+pickle; `from_xml` recusa DOCTYPE/ENTITY; `Text.random_string` usa
+`secrets`; o pacote com FIFO/dispositivo é recusado e a extração usa
+`filter="data"`.
+
+**A doc roda no site também.** `executar_docs.py --json` guarda o programa
+que passou; `site/scripts/gerar_execucao_docs.py` grava
+`site/public/execucao/<rota>.json`, e o `CodeBlock` mostra o selo
+**testado**, a saída verificada e o botão **Executar** (Pyodide, com o
+`dataforge-web.zip` — regere com `scripts/gerar_runtime_web.py` quando o
+interpretador mudar). A chave de cada bloco é o FNV-1a do código, igual
+nos dois lados.
+
+## O livro — `livro/`
+
+*DataForge: a linguagem de programação, do primeiro programa ao
+interpretador* — 31 capítulos e 6 apêndices, ~490 páginas, em
+`livro/saida/dataforge-o-livro.pdf`. `livro/construir.py` **executa
+cada bloco** com o interpretador deste repositório e põe a saída real no
+livro; um bloco que falha para a construção. Os apêndices A, B, D, E e F
+saem do código (`livro/gerar_apendices.py`). Ver `livro/README.md`.
+
+Ao mudar a linguagem, rode `python3 livro/construir.py --so-html`: são
+~550 programas, e um que mude de saída aparece no livro.
+
+Escrever o livro achou estes defeitos, todos corrigidos e com a regra
+documentada:
+
+| Defeito | Onde |
+|---|---|
+| `given x:` seguido de linha SEM recuo tomava essa linha como corpo, calado | `parser.parse_block` |
+| filha sem cabeçalho (`blueprint C extends A:`) jogava fora os argumentos | `exec_BlueprintDeclaration` herda o cabeçalho |
+| `setup()` sem parâmetros recebia os argumentos do cabeçalho (erro de aridade) | `_construir` |
+| `vault([["x", 1]])` devolvia `{}` | `builtins._df_vault` |
+| `max(xs, chave)`/`min` comparavam a ação com a lista | `builtins._com_criterio` |
+| `insert_many` descartava colunas que o 1º registro não tinha | `arcane_database` |
+| `select`/`update`/`delete` punham nome e `order_by` crus no SQL | `arcane_database` usa `_identificador`/`_ordem_segura`/`_clausula` |
+| `dataforge test a b` rodava só o primeiro; a cobertura media os testes | `testrunner.executar`, `fontes_de` |
+| `p` no depurador pulava as voltas de um laço de corpo de uma linha | `depurador._antes` |
+| `point M.Record(…)` era erro de sintaxe; o `check` acusava tipo desconhecido | `parser._padrao_com_campos`, `TypePattern.modulo` |
+| `relay` de um `type` era acusado pelo `check` | `st_RelayStatement` |
+| um `Counter`/`OrderedDict` do Python perdia os métodos | `_ler_membro_cru` |
+| `V.metrica(…, "+12%")` desenhava "— 0%" | `vitrine/render._d_metrica` |
+| `var(--v-texto-fraco)` indefinida (o tema só tinha `_`): eixo preto no escuro | `vitrine/tema.variaveis` |
+| a dica de conversão citava `int_ou`, que não existe | `interpreter`, `catalogo_erros` |
+| recursão infinita desenhava 1000 linhas iguais de pilha | `errors.render` agrupa |
+
+E dois acréscimos: `erro.mensagem` (a mensagem no idioma em vigor; a
+`.message` continua estável para comparar) e ~40 traduções de mensagens
+que saíam em inglês.
+
 ## O que é gerado — não edite à mão
 
 | Arquivo | Gerador | Guardado por |
@@ -3773,7 +3853,7 @@ python3 scripts/gerar_tarball.py
 | `tests/test_regex_extra.py` | `pytest` | grupos nomeados, ancoramento nas duas pontas, troca que calcula, a explicação e os quatro desenhos de risco |
 | `tests/test_iot.py` | `pytest` | a placa: a serial contra um **PTY de verdade**, o Firmata contra o simulador, o MQTT contra um broker falado no proprio teste, os sketches contra o **arduino-cli** — e um teste de hardware que so roda com `DATAFORGE_ARDUINO` apontando uma placa |
 | `tests/test_ffi_c.py` | `pytest` | `Arcane.C`: a libm e a libc de verdade, o layout de uma struct conferido contra a ABI, aritmética de ponteiro, o nulo recusado, e o **`qsort` do C chamando uma ação DataForge** |
-| `exercicios/run_all.py` | script | 405 exercícios em 60 módulos, cada um com `assert` |
+| `exercicios/run_all.py` | script | 408 exercícios em 61 módulos, cada um com `assert` |
 | `projetos/*/tests/` | `dataforge test` | 61 testes nos 4 projetos completos |
 | `examples/*.df` | manual | 44 programas maiores |
 

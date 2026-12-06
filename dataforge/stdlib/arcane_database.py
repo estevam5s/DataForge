@@ -435,7 +435,8 @@ class ArcaneDatabase:
 
     @staticmethod
     def _insert(db, table, data):
-        keys = list(data.keys())
+        _identificador(table, "insert")
+        keys = _conferir_colunas(list(data.keys()), "insert")
         vals = list(data.values())
         placeholders = ", ".join("?" * len(keys))
         cols = ", ".join(keys)
@@ -448,7 +449,22 @@ class ArcaneDatabase:
     def _insert_many(db, table, records):
         if not records:
             return 0
-        keys = list(records[0].keys())
+        _identificador(table, "insert_many")
+        # Registros com chaves DIFERENTES: cada um vai com as suas. Usar
+        # so as chaves do primeiro jogava fora, calado, toda coluna que
+        # ele nao tinha (um 'saldo' do segundo virava o padrao); usar a
+        # uniao trocaria o DEFAULT da tabela por NULL nos que nao a tem.
+        conjuntos = {tuple(r.keys()) for r in records}
+        if len(conjuntos) > 1:
+            total = 0
+            for r in records:
+                ks = _conferir_colunas(list(r.keys()), "insert_many")
+                sql = (f"INSERT INTO {table} ({', '.join(ks)}) "
+                       f"VALUES ({', '.join('?' * len(ks))})")
+                total += db["_conn"].execute(sql, [r[k] for k in ks]).rowcount
+            _confirmar(db)
+            return total
+        keys = _conferir_colunas(list(records[0].keys()), "insert_many")
         placeholders = ", ".join("?" * len(keys))
         cols = ", ".join(keys)
         sql = f"INSERT INTO {table} ({cols}) VALUES ({placeholders})"
@@ -459,45 +475,37 @@ class ArcaneDatabase:
 
     @staticmethod
     def _select(db, table, where=None, order_by=None, limit=None, columns=None):
-        cols = ", ".join(columns) if columns else "*"
+        # Tabela, colunas, condicao e ordem vao CRUS para o SQL (o SQLite
+        # nao aceita nome por parametro), e o 'order_by' de uma listagem
+        # costuma vir da URL. Tudo passa pelos mesmos conferentes do
+        # resto do modulo.
+        _identificador(table, "select")
+        cols = ", ".join(_conferir_colunas(columns, "select")) if columns else "*"
         sql = f"SELECT {cols} FROM {table}"
         params = []
         if where:
-            conditions = []
-            for k, v in where.items():
-                if isinstance(v, list):
-                    placeholders = ", ".join("?" * len(v))
-                    conditions.append(f"{k} IN ({placeholders})")
-                    params.extend(v)
-                elif isinstance(v, dict):
-                    for op, val in v.items():
-                        op_map = {"gt": ">", "lt": "<", "gte": ">=", "lte": "<=", "ne": "!=", "like": "LIKE"}
-                        conditions.append(f"{k} {op_map.get(op, '=')} ?")
-                        params.append(val)
-                else:
-                    conditions.append(f"{k} = ?")
-                    params.append(v)
-            sql += " WHERE " + " AND ".join(conditions)
+            condicao, params = _clausula(where)
+            if condicao:
+                sql += " WHERE " + condicao
         if order_by:
-            if isinstance(order_by, str):
-                sql += f" ORDER BY {order_by}"
-            elif isinstance(order_by, dict):
-                parts = [f"{k} {v}" for k, v in order_by.items()]
-                sql += " ORDER BY " + ", ".join(parts)
+            if isinstance(order_by, dict):
+                order_by = ", ".join(f"{k} {v}" for k, v in order_by.items())
+            sql += f" ORDER BY {_ordem_segura(order_by)}"
         if limit:
-            sql += f" LIMIT {limit}"
+            sql += f" LIMIT {int(limit)}"
         return ArcaneDatabase._query(db, sql, params)
 
     @staticmethod
     def _update(db, table, data, where):
+        _identificador(table, "update")
         set_parts = []
         params = []
         for k, v in data.items():
-            set_parts.append(f"{k} = ?")
+            set_parts.append(f"{_identificador(k, 'update')} = ?")
             params.append(v)
         where_parts = []
         for k, v in where.items():
-            where_parts.append(f"{k} = ?")
+            where_parts.append(f"{_identificador(k, 'where')} = ?")
             params.append(v)
         sql = f"UPDATE {table} SET {', '.join(set_parts)} WHERE {' AND '.join(where_parts)}"
         cursor = db["_conn"].execute(sql, params)
@@ -506,12 +514,13 @@ class ArcaneDatabase:
 
     @staticmethod
     def _delete(db, table, where=None):
+        _identificador(table, "delete")
         params = []
         sql = f"DELETE FROM {table}"
         if where:
             conditions = []
             for k, v in where.items():
-                conditions.append(f"{k} = ?")
+                conditions.append(f"{_identificador(k, 'where')} = ?")
                 params.append(v)
             sql += " WHERE " + " AND ".join(conditions)
         cursor = db["_conn"].execute(sql, params)

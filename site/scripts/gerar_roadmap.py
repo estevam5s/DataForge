@@ -78,7 +78,7 @@ GRUPOS_DE_MODULO = [
     ("Memória", ["posse", "memoria"]),
     ("Concorrência", ["laco", "stm", "perfil"]),
     ("Metaprogramação", ["macro", "dsl"]),
-    ("Baixo nível", ["c", "compilador"]),
+    ("Baixo nível", ["c", "compilador", "interop", "js"]),
     ("IoT", ["iot"]),
     ("Interface", ["janela"]),
     ("Partida", ["inicio", "capacidade"]),

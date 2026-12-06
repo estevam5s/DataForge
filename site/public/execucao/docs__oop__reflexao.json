@@ -1,0 +1,1 @@
+{"15a4e5cb":{"e":"ok","s":"","v":true},"ab4bb756":{"e":"ok","s":"classDiagram\n    class Forma {\n        <<abstract>>\n        +area()*\n    }\n    class Circulo {\n        +Float raio\n        +area()\n    }\n    Forma <|-- Circulo\n\n","v":true},"b52ef598":{"e":"ok","s":"","v":true}}

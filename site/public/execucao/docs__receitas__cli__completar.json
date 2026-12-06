@@ -1,0 +1,1 @@
+{"76658eec":{"e":"ok","s":"_tarefa() {\n  COMPREPLY=($(compgen -W \"criar listar\" -- \"${COMP_WORDS[1]}\"))\n}\ncomplete -F _tarefa tarefa\n","v":true},"cb2155d1":{"e":"pulado","m":"outro"}}

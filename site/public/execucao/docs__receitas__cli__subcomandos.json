@@ -1,0 +1,1 @@
+{"2df941f7":{"e":"ok","s":"Gerenciador de tarefas\n\nuso: tarefa <comando>\n\ncomandos:\n  criar   cria uma tarefa\n  listar  lista as tarefas\n","v":true},"d39d26c3":{"e":"ok","s":"","v":true},"f3a63464":{"e":"ok","s":"ler: tarefa: não conheço o comando 'crear'.\n  Há: criar, listar\n  Use 'tarefa --ajuda' para ver tudo.\n","v":true},"f6d8ee6e":{"e":"ok","s":"","v":true}}

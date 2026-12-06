@@ -1,0 +1,1 @@
+{"e2627b3c":{"e":"ok","s":"oito pedidos, 4 conexoes\n","v":true},"e767e2d3":{"e":"ok","s":"antes:  {passos: [SCAN pedido], varre_tabela: yes, aviso: le a tabela inteira: SCAN pedido}\ndepois: {passos: [SEARCH pedido USING INDEX idx_pedido_cliente (cliente_id=?)], varre_tabela: no, aviso: }\n","v":true}}

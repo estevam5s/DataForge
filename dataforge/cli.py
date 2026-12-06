@@ -3504,8 +3504,7 @@ def test_command(alvos, verboso=False, filtro="", parar=False,
     """dataforge test — executa a suíte de testes."""
     from .testrunner import executar
 
-    alvo = alvos[0] if alvos else "."
-    _, ok = executar(alvo, verboso=verboso, filtro=filtro,
+    _, ok = executar(list(alvos) or ["."], verboso=verboso, filtro=filtro,
                      cor=_com_cor(), parar_no_primeiro=parar,
                      cobertura=cobertura, minimo=minimo, detalhar=detalhar)
     if not ok:

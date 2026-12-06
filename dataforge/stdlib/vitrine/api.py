@@ -30,6 +30,7 @@ from . import dados as D
 from . import entradas as E
 from . import graficos as G
 from . import graficos_avancados as GA
+from . import avancados as AV
 from . import layout as L
 from . import render as R
 from . import extras as X
@@ -54,6 +55,9 @@ L.ligar_componentes(E, [
     "camera"])
 L.ligar_componentes(D, [
     "grade", "editor", "indicador", "indicadores", "estatisticas"])
+L.ligar_componentes(AV, [
+    "filtros", "perfil", "pivo", "kanban", "calendario", "arvore",
+    "linha_do_tempo", "diferenca"])
 L.ligar_componentes(GA, [
     "grafico_combo", "grafico_barras_100", "grafico_area_empilhada",
     "grafico_funil", "grafico_treemap", "grafico_cascata", "grafico_pareto",
@@ -659,6 +663,14 @@ class ArcaneVitrine:
             "faixa": E.faixa,
             "deslizante_opcoes": E.deslizante_opcoes,
             "pilulas": E.pilulas,
+            "filtros": AV.filtros,
+            "perfil": AV.perfil,
+            "pivo": AV.pivo,
+            "kanban": AV.kanban,
+            "calendario": AV.calendario,
+            "arvore": AV.arvore,
+            "linha_do_tempo": AV.linha_do_tempo,
+            "diferenca": AV.diferenca,
             "segmentado": E.segmentado,
             "avaliacao": E.avaliacao,
             "tags": E.tags,

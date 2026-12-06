@@ -1,0 +1,1 @@
+{"242fed23":{"e":"ok","s":"","v":true},"99cd446c":{"e":"ok","s":"# esquema loja\n\nbusca:\n    produtos: [Produto!]!\n\ntipo Produto:\n    id: Integer\n    nome: String\n\n","v":true},"dd0cda19":{"e":"ok","s":"quebrada(s) pelo esquema atual: [tela_antiga]\n","v":true}}

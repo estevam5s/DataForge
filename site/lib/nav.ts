@@ -475,6 +475,7 @@ const secoes: NavSection[] = [
       { title: 'Testar sem navegador', href: '/docs/vitrine/testes' },
       { title: 'Produção', href: '/docs/vitrine/producao' },
       { title: 'Um projeto completo', href: '/docs/vitrine/projeto' },
+      { title: 'Aplicação de dados', href: '/docs/vitrine/dados-avancados' },
       { title: 'Referência', href: '/docs/vitrine/referencia' },
     ],
   },
@@ -701,6 +702,7 @@ const secoes: NavSection[] = [
       { title: 'Criptografia', href: '/docs/tecnicas/criptografia' },
       { title: 'Número exato (Decimal)', href: '/docs/tecnicas/decimal' },
       { title: 'A ponte para o Python', href: '/docs/tecnicas/ponte' },
+      { title: 'Interoperabilidade', href: '/docs/tecnicas/interoperabilidade' },
     ],
   },
   {
@@ -742,6 +744,8 @@ const secoes: NavSection[] = [
       { title: 'Arcane.Brasa', href: '/docs/biblioteca/brasa' },
       { title: 'Arcane.Bytes', href: '/docs/biblioteca/bytes' },
       { title: 'Arcane.C', href: '/docs/biblioteca/c' },
+      { title: 'Arcane.Interop', href: '/docs/biblioteca/interop' },
+      { title: 'Arcane.JS', href: '/docs/biblioteca/js' },
       { title: 'Arcane.Capacidade', href: '/docs/biblioteca/capacidade' },
       { title: 'Arcane.Chaves', href: '/docs/biblioteca/chaves' },
       { title: 'Arcane.Cli', href: '/docs/biblioteca/cli' },
@@ -912,6 +916,7 @@ const secoes: NavSection[] = [
       { title: 'IoT e Arduino', href: '/docs/exercicios/58-iot' },
       { title: 'Tipos literais', href: '/docs/exercicios/59-tipos-literais' },
       { title: 'Fluxo e coleções', href: '/docs/exercicios/60-fluxo-e-colecoes' },
+      { title: 'Projeto modular', href: '/docs/exercicios/61-projeto-modular' },
     ],
   },
   {

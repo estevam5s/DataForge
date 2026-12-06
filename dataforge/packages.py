@@ -505,7 +505,16 @@ def _extrair_seguro(tar, destino):
             raise ErroPacote(f"pacote tenta escrever fora do destino: {membro.name}")
         if membro.issym() or membro.islnk():
             raise ErroPacote(f"pacote contem link ({membro.name}); recusado")
-    tar.extractall(destino)
+        if not (membro.isfile() or membro.isdir()):
+            # Dispositivo, FIFO: um pacote de codigo nao tem por que
+            # trazer nenhum, e criar um e trabalho de ataque.
+            raise ErroPacote(f"pacote contem arquivo especial ({membro.name}); recusado")
+    try:
+        # O filtro "data" (3.12+) tira setuid/setgid e permissao de escrita
+        # para os outros — o que a conferencia acima nao cobre.
+        tar.extractall(destino, filter="data")
+    except TypeError:                                   # Python < 3.12
+        tar.extractall(destino)
 
 
 def _baixar_tarball(url, sha_esperado=""):

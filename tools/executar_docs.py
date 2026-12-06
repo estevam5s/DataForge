@@ -205,7 +205,11 @@ def vizinhos(rota):
     pasta = pasta_do_exercicio(rota)
     if not pasta:
         return []
-    return sorted(os.path.join(pasta, f) for f in os.listdir(pasta) if f.endswith(".df"))
+    # As SUBPASTAS também: um exercício de projeto modular adota
+    # 'lib/precos' e 'plugins/csv', que moram embaixo da pasta dele.
+    return sorted(os.path.join(pasta, f) for f in os.listdir(pasta)
+                  if f.endswith(".df") or (os.path.isdir(os.path.join(pasta, f))
+                                           and not f.startswith((".", "_"))))
 
 
 #: Os arquivos que a página mostra com o NOME no título ("geometria.df"):
@@ -218,7 +222,10 @@ def executar(codigo, prazo, extras=(), arquivos=None):
     instalar_pacotes(codigo, pasta)
     import shutil
     for caminho in extras:
-        shutil.copy(caminho, pasta)
+        if os.path.isdir(caminho):
+            shutil.copytree(caminho, os.path.join(pasta, os.path.basename(caminho)))
+        else:
+            shutil.copy(caminho, pasta)
     for nome, conteudo in (arquivos or {}).items():
         destino = os.path.join(pasta, nome)
         os.makedirs(os.path.dirname(destino), exist_ok=True)
@@ -233,7 +240,19 @@ def executar(codigo, prazo, extras=(), arquivos=None):
     ambiente = dict(os.environ, PYTHONPATH=RAIZ, NO_COLOR="1", HOME=pasta,
                     DATAFORGE_SEM_TROCA="1", DF_IDIOMA="pt",
                     TELEGRAM_TOKEN="123456:AAHexemplo",
-                    WEBHOOK_SEGREDO="segredo-de-exemplo")
+                    WEBHOOK_SEGREDO="segredo-de-exemplo",
+                    # O HOME é de mentira, e as ferramentas das pontes guardam
+                    # o que instalaram nele: o rustup acharia "nenhum toolchain".
+                    RUSTUP_HOME=os.environ.get("RUSTUP_HOME") or os.path.join(_CASA, ".rustup"),
+                    CARGO_HOME=os.environ.get("CARGO_HOME") or os.path.join(_CASA, ".cargo"),
+                    GOPATH=os.environ.get("GOPATH") or os.path.join(_CASA, "go"),
+                    GOCACHE=os.environ.get("GOCACHE") or os.path.join(_CASA, "Library", "Caches", "go-build"),
+                    # O cache da ponte nativa é compartilhado entre os blocos:
+                    # sem ele, cada bloco recompilaria o mesmo Rust. Na casa
+                    # DE VERDADE, e não no /tmp: lá outro usuário da máquina
+                    # poderia plantar a biblioteca (ou a árvore em pickle)
+                    # com o nome que o cache vai procurar.
+                    DATAFORGE_CACHE=os.path.join(_CASA, ".dataforge", "cache-docs"))
     try:
         r = subprocess.run([sys.executable, "-m", "dataforge", "run", arq],
                            cwd=pasta, capture_output=True, text=True, input="",
@@ -247,6 +266,12 @@ def executar(codigo, prazo, extras=(), arquivos=None):
         return "prazo", saida
     finally:
         subprocess.run(["rm", "-rf", pasta])
+
+
+_CASA = os.path.expanduser("~")
+
+#: id do bloco -> o último programa executado por ele.
+PROGRAMA_RODADO = {}
 
 
 FORA_DA_VITRINE = re.compile(
@@ -294,6 +319,10 @@ def avaliar(tarefa):
 
     def rodar(codigo, prazo_, extras_=()):
         # Toda execução deste bloco leva os arquivos que a página mostra.
+        # O último programa rodado é guardado: quando o bloco passa com
+        # contexto, o site precisa do programa INTEIRO para rodá-lo de
+        # novo no navegador (ver site/scripts/gerar_execucao_docs.py).
+        PROGRAMA_RODADO[id(bloco)] = codigo
         return executar(codigo, prazo_, extras_, arquivos)
 
     esperado = 0
@@ -361,6 +390,8 @@ def avaliar(tarefa):
     # Ele é tentado no fim de cada um, como quem lê o faria.
     if codigo != "prazo" and extras:
         for caminho in extras:
+            if os.path.isdir(caminho):
+                continue
             base = open(caminho, encoding="utf-8").read()
             c3, s3 = rodar(base + "\n\n" + bloco["codigo"], prazo, extras)
             if c3 == esperado:
@@ -384,12 +415,13 @@ def main():
                  if b.get("titulo", "").startswith("contexto")}
     for b in todos:
         nome = (b.get("titulo", "").split() or [""])[0]
-        if re.fullmatch(r"[\w./-]+\.df", nome):
+        if re.fullmatch(r"[\w./-]+\.(df|rs|go|c|cpp|cc|js|mjs|cjs|ts|mts)", nome):
             ARQUIVOS_DA_PAGINA.setdefault(b["arquivo"], {})[nome] = b["codigo"]
     adotados = {}
     for b in todos:
-        for alvo in re.findall(r"^\s*adopt\s+\./([\w/-]+)", b["codigo"], re.M):
-            adotados.setdefault(b["arquivo"], set()).add(f"{alvo}.df")
+        for alvo in re.findall(r"^\s*adopt\s+\./([\w/.-]+)", b["codigo"], re.M):
+            adotados.setdefault(b["arquivo"], set()).add(
+                alvo if "." in alvo else f"{alvo}.df")
     for b in todos:
         motivo = decidir(b)
         # "x.df" que outro bloco da página ADOTA é um módulo: ele é gravado
@@ -403,9 +435,10 @@ def main():
         # salva os dois arquivos lado a lado, e é o que se faz aqui.
         if motivo == "outro-arquivo":
             da_pagina = ARQUIVOS_DA_PAGINA.get(b["arquivo"], {})
-            alvos = re.findall(r"^\s*adopt\s+\./([\w/-]+)", b["codigo"], re.M)
+            alvos = re.findall(r"^\s*adopt\s+\./([\w/.-]+)", b["codigo"], re.M)
             externos = re.findall(r"^\s*adopt\s+\.\./", b["codigo"], re.M)
-            if alvos and not externos and all(f"{a}.df" in da_pagina for a in alvos):
+            if alvos and not externos and all(f"{a}.df" in da_pagina or a in da_pagina
+                                              for a in alvos):
                 motivo = "rodar"
         if motivo != "rodar":
             pulados.setdefault(motivo, []).append(b)
@@ -434,6 +467,8 @@ def main():
             "rota": b["rota"], "linha": b["linha"], "estado": estado,
             "origem": origem(b["arquivo"]), "titulo": b.get("titulo", ""),
             "codigo": b["codigo"], "saida": saida[-3000:],
+            "programa": PROGRAMA_RODADO.get(id(b), b["codigo"]),
+            "com_arquivos": bool(ARQUIVOS_DA_PAGINA.get(b["arquivo"]) or vizinhos(b["rota"])),
         })
 
     contagem = {}
@@ -456,7 +491,8 @@ def main():
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump({"relatorio": relatorio,
                        "pulados": {k: [{"rota": b["rota"], "linha": b["linha"],
-                                        "origem": origem(b["arquivo"])} for b in v]
+                                        "origem": origem(b["arquivo"]),
+                                        "codigo": b["codigo"]} for b in v]
                                    for k, v in pulados.items()}},
                       f, ensure_ascii=False, indent=1)
     return 1 if ruins else 0

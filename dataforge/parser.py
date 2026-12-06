@@ -277,6 +277,15 @@ class Parser:
         """Parse an indented block of statements."""
         if self.current().type not in (TokenType.NEWLINE, TokenType.INDENT,
                                        TokenType.EOF, TokenType.DEDENT):
+            # O corpo na mesma linha so vale se ele ESTA na mesma linha.
+            # Quem chama costuma consumir a quebra depois do ':' antes de
+            # chegar aqui; sem esta guarda, 'given x:' seguido de uma
+            # linha SEM recuo tomava essa linha como o corpo, calado — e
+            # a instrucao que estava fora do bloco passava a depender da
+            # condicao.
+            anterior = self.tokens[self.pos - 1] if self.pos else None
+            if anterior is not None and anterior.type == TokenType.NEWLINE:
+                self.error("Expected an indented block after ':'")
             return self._bloco_na_mesma_linha()
         self.skip_newlines()
         self.expect(TokenType.INDENT, "Expected indented block")
@@ -858,7 +867,9 @@ class Parser:
             return self.parse_decorator()
 
         # ── adopt ──
-        if tt == TokenType.ADOPT:
+        # 'adopt(expr)' e a forma DINAMICA, uma expressao: 'm := adopt(c)'
+        # ou 'adopt("./plugin").iniciar()' como instrucao.
+        if tt == TokenType.ADOPT and self.peek(1).type != TokenType.LPAREN:
             return self.parse_adopt()
 
         # ── relay ──
@@ -1181,6 +1192,20 @@ class Parser:
         """
         tok = self.advance()  # consume 'adopt'
 
+        # adopt * from Modulo — todo nome que o modulo exporta
+        if self.current().type == TokenType.STAR:
+            self.advance()
+            self.expect(TokenType.FROM, "Expected 'from' after 'adopt *', as in 'adopt * from ./util'")
+            modulo = self._parse_caminho_relativo()
+            if modulo is None:
+                modulo = self._parse_caminho_de_modulo()
+            if self.current().type == TokenType.AS:
+                self.error("'adopt * from' already puts every name in scope; "
+                           "for a namespace write 'adopt M as Nome'")
+            self.match(TokenType.NEWLINE)
+            return ast.AdoptStatement(module=modulo, alias="", selection=None, tudo=True,
+                                      line=tok.line, column=tok.column)
+
         # adopt {a, b as c} from Modulo
         if self.current().type == TokenType.LBRACE:
             selecao = self._parse_selecao()
@@ -1257,6 +1282,24 @@ class Parser:
         # forma literal: adopt "src/util.df"
         if self.current().type == TokenType.STRING:
             return self.advance().value
+
+        # '@/lib/util' — a partir da RAIZ do projeto (a pasta do forge.toml),
+        # como o alias '@/' do TypeScript. Um arquivo fundo em 'src/a/b/'
+        # deixa de escrever '../../../lib/util', que quebra a cada pasta
+        # movida.
+        if self.current().type == TokenType.AT and self.peek(1).type == TokenType.SLASH:
+            self.advance()
+            self.advance()
+            nomes = []
+            while self.current().type == TokenType.IDENTIFIER:
+                nomes.append(self._segmento_de_caminho())
+                if self.current().type == TokenType.SLASH:
+                    self.advance()
+                    continue
+                break
+            if not nomes:
+                self.error("Expected a path after '@/', as in 'adopt @/lib/util'")
+            return "@/" + "/".join(nomes)
 
         if self.current().type != TokenType.DOT:
             return None
@@ -1379,6 +1422,17 @@ class Parser:
     def parse_relay(self):
         """relay nome1, nome2, …   |   relay from ./modulo"""
         tok = self.advance()  # consume 'relay'
+
+        # relay {a, b as c} from ./util — re-exporta SO esses nomes
+        if self.current().type == TokenType.LBRACE:
+            selecao = self._parse_selecao()
+            self.expect(TokenType.FROM, "Expected 'from' after the names, as in 'relay {a} from ./m'")
+            origem = self._parse_caminho_relativo()
+            if origem is None:
+                origem = self._parse_caminho_de_modulo()
+            self.match(TokenType.NEWLINE)
+            return ast.RelayStatement(names=[], origem=origem, selecao=selecao,
+                                      line=tok.line, column=tok.column)
 
         # relay from ./util — re-exporta tudo o que aquele modulo exporta
         if self.current().type == TokenType.FROM:
@@ -2761,33 +2815,28 @@ class Parser:
             # Valor nomeado: Status.Ativo
             if self.current().type == TokenType.DOT:
                 expr = ast.Identifier(name=nome, line=tok.line, column=tok.column)
+                ultimo = nome
                 while self.match(TokenType.DOT):
                     membro = self.expect_member_name()
+                    ultimo = membro
                     expr = ast.MemberAccess(object=expr, member=membro,
                                             line=tok.line, column=tok.column)
+                # 'M.Pedido(id, total)': o record de OUTRO modulo, com
+                # sub-padroes. O tipo e conferido pelo ultimo segmento —
+                # um record nao carrega o apelido de quem o importou, a
+                # mesma regra das anotacoes ('p: M.Pedido'). Antes isto
+                # era erro de sintaxe, e um record adotado so podia ser
+                # desmontado com 'adopt {Pedido} from …'.
+                if self.current().type == TokenType.LPAREN:
+                    padrao = self._padrao_com_campos(ultimo, tok)
+                    padrao.modulo = nome
+                    return padrao
                 return ast.ValuePattern(expression=expr,
                                         line=tok.line, column=tok.column)
 
             # Tipo com sub-padrões: Usuario(nome, idade) / Usuario(nome := p)
             if self.current().type == TokenType.LPAREN:
-                self.advance()
-                sub, campos = [], {}
-                while self.current().type != TokenType.RPAREN:
-                    self.skip_newlines()
-                    if (self.current().type == TokenType.IDENTIFIER
-                            and self.peek().type == TokenType.ASSIGN):
-                        campo = self.advance().value
-                        self.advance()
-                        campos[campo] = self.parse_pattern()
-                    else:
-                        sub.append(self.parse_pattern())
-                    self.skip_newlines()
-                    self.match(TokenType.COMMA)
-                    self.skip_newlines()
-                self.expect(TokenType.RPAREN)
-                return ast.TypePattern(type_name=nome, sub_patterns=sub,
-                                       field_patterns=campos,
-                                       line=tok.line, column=tok.column)
+                return self._padrao_com_campos(nome, tok)
 
             # Convenção: Maiúscula casa por tipo, minúscula captura
             if nome[0].isupper():
@@ -2798,6 +2847,27 @@ class Parser:
         self.error(
             f"Invalid pattern after 'point': {tok.type.name}. "
             f"Use a literal, a name, [..], {{..}} or a Type.")
+
+    def _padrao_com_campos(self, nome, tok):
+        """'Tipo(a, b)' ou 'Tipo(campo := p)', com o '(' ainda por ler."""
+        self.advance()
+        sub, campos = [], {}
+        while self.current().type != TokenType.RPAREN:
+            self.skip_newlines()
+            if (self.current().type == TokenType.IDENTIFIER
+                    and self.peek().type == TokenType.ASSIGN):
+                campo = self.advance().value
+                self.advance()
+                campos[campo] = self.parse_pattern()
+            else:
+                sub.append(self.parse_pattern())
+            self.skip_newlines()
+            self.match(TokenType.COMMA)
+            self.skip_newlines()
+        self.expect(TokenType.RPAREN)
+        return ast.TypePattern(type_name=nome, sub_patterns=sub,
+                               field_patterns=campos,
+                               line=tok.line, column=tok.column)
 
     def parse_cycle(self):
         """cycle var from start to end [step s]: block
@@ -3918,6 +3988,14 @@ class Parser:
             self.expect(TokenType.RPAREN, "Expected ')' to close 'before('")
             return ast.BeforeExpression(expression=interna,
                                         line=tok.line, column=tok.column)
+
+        # adopt(expr) — importacao dinamica
+        if tok.type == TokenType.ADOPT and self.peek(1).type == TokenType.LPAREN:
+            self.advance()
+            self.advance()
+            caminho = self.parse_expression()
+            self.expect(TokenType.RPAREN, "Expected ')' to close 'adopt('")
+            return ast.AdocaoDinamica(caminho=caminho, line=tok.line, column=tok.column)
 
         # Integer
         if tok.type == TokenType.INTEGER:

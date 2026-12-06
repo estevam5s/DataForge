@@ -59,6 +59,7 @@ from .arcane_email import ArcaneEmail
 from .arcane_bench import ArcaneBench
 from .arcane_eventos import ArcaneEventos
 from .arcane_c import ArcaneC
+from .arcane_interop import ArcaneInterop, ArcaneJS
 from .arcane_dsl import ArcaneDsl
 from .arcane_compilador import ArcaneCompilador
 from .arcane_abi import ArcaneAbi
@@ -233,6 +234,9 @@ _MODULES = {
     "Arcane.C": ArcaneC,
     "C": ArcaneC,
     "Nativo": ArcaneC,
+    "Arcane.Interop": ArcaneInterop,
+    "Interop": ArcaneInterop,
+    "Arcane.JS": ArcaneJS,
     "Arcane.Macro": ArcaneMacro,
     "Macro": ArcaneMacro,
     "Arcane.Compilador": ArcaneCompilador,

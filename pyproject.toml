@@ -68,7 +68,7 @@ packages = [
 "dataforge.editor" = "editor"
 
 [tool.setuptools.package-data]
-dataforge = ["py.typed"]
+dataforge = ["py.typed", "ponte_js.mjs"]
 
 # A extensao do VS Code viaja junto: 'dataforge editor' a instala sem
 # precisar do repositorio nem de internet.

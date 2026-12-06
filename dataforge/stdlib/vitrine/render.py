@@ -427,19 +427,31 @@ def _d_metrica(no):
     p = no.props
     variacao = ""
     if p.get("variacao") is not None:
-        try:
-            n = float(p["variacao"])
-        except (TypeError, ValueError):
-            n = 0.0
+        bruto = p["variacao"]
+        texto = None
+        if isinstance(bruto, str):
+            # "+12%", "-8%", "+4 p.p.": o texto e mostrado como veio, e o
+            # SINAL sai do numero dentro dele. Antes, qualquer texto
+            # virava 0 e a metrica mostrava "— 0%" calada.
+            import re as _re
+            achado = _re.search(r"[-+\u2212]?\d+(?:[.,]\d+)?", bruto)
+            n = float(achado.group().replace(",", ".").replace("\u2212", "-")) \
+                if achado else 0.0
+            texto = bruto.strip().lstrip("+-\u2212").strip()
+        else:
+            try:
+                n = float(bruto)
+            except (TypeError, ValueError):
+                n = 0.0
         classe = "v-sobe" if n > 0 else ("v-desce" if n < 0 else "v-igual")
         seta = "▲" if n > 0 else ("▼" if n < 0 else "—")
         palavra = "aumento de" if n > 0 else (
             "queda de" if n < 0 else "sem variação,")
-        numero = f"{abs(n):g}"
+        numero = texto if texto is not None else f"{abs(n):g}%"
         variacao = (f'<span class="v-variacao {classe}">'
                     f'<span aria-hidden="true">{seta}</span> '
                     f'<span class="v-so-leitor">{palavra} </span>'
-                    f"{_e(numero)}%</span>")
+                    f"{_e(numero)}</span>")
     ajuda = (f'<span class="v-ajuda" title="{_a(p["ajuda"])}" '
              f'aria-label="{_a(p["ajuda"])}" role="note">?</span>'
              if p.get("ajuda") else "")
@@ -2129,3 +2141,4 @@ if(periodo>0)setInterval(function(){
 # meio-carregado e um `AttributeError` que não fala de nada.
 
 from . import render_extra as _extra   # noqa: E402,F401
+from . import render_avancados as _avancados   # noqa: E402,F401

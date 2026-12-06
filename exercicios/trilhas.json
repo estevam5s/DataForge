@@ -9,7 +9,7 @@
     {
       "titulo": "A linguagem a fundo",
       "texto": "O que separa um script de um programa: tipos verificados, records, padrões, streams, projetos com forge.toml, tempo, persistência, concorrência e OOP.",
-      "modulos": ["11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "60"]
+      "modulos": ["11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "60", "61"]
     },
     {
       "titulo": "Aplicações",

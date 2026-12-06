@@ -3,7 +3,7 @@
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/auth-js';
 import { configurado, obterCliente, traduzirErro } from './cliente';
 
 /** O perfil de quem está logado — papel, pontos e ofensiva. */
@@ -77,12 +77,36 @@ export function ProvedorAuth({ children }: { children: React.ReactNode }) {
       .select('id, nome, avatar_url, bio, papel, xp, ofensiva, ultima_pratica')
       .eq('id', id)
       .maybeSingle();
-    setPerfil((data as Perfil) ?? null);
+    if (data) {
+      setPerfil(data as Perfil);
+      return;
+    }
+    // Primeira entrada: o Neon não deixa gatilho na tabela de usuários
+    // dele, então o perfil nasce aqui, por uma função do banco que só
+    // cria o do próprio `auth.uid()` (ver scripts/neon_aplicar.py).
+    const { data: criado } = await cliente.rpc('garantir_perfil');
+    setPerfil((criado as Perfil) ?? null);
   }, []);
 
   const recarregarPerfil = useCallback(async () => {
     if (usuario) await carregarPerfil(usuario.id);
   }, [usuario, carregarPerfil]);
+
+  /**
+   * Lê a sessão de novo e atualiza a tela.
+   *
+   * O `onAuthStateChange` do adaptador do Neon nem sempre dispara depois
+   * de criar a conta ou entrar, e a pessoa ficava parada no
+   * formulário com a conta já criada e a sessão já aberta no servidor.
+   */
+  const sincronizar = useCallback(async () => {
+    const cliente = obterCliente();
+    if (!cliente) return;
+    const { data } = await cliente.auth.getSession();
+    setSessao(data.session);
+    setUsuario(data.session?.user ?? null);
+    if (data.session?.user) await carregarPerfil(data.session.user.id);
+  }, [carregarPerfil]);
 
   useEffect(() => {
     const cliente = obterCliente();
@@ -126,8 +150,10 @@ export function ProvedorAuth({ children }: { children: React.ReactNode }) {
         password: senha,
         options: captcha ? { captchaToken: captcha } : undefined,
       });
-      return error ? traduzirErro(error.message) : null;
-    }, []);
+      if (error) return traduzirErro(error.message);
+      await sincronizar();
+      return null;
+    }, [sincronizar]);
 
   const registrar = useCallback(
     async (email: string, senha: string, nome: string, captcha?: string | null) => {
@@ -137,12 +163,23 @@ export function ProvedorAuth({ children }: { children: React.ReactNode }) {
         email,
         password: senha,
         options: {
-          data: { nome },
+          data: { nome, name: nome },
           ...(captcha ? { captchaToken: captcha } : {}),
         },
       });
-      return error ? traduzirErro(error.message) : null;
-    }, []);
+      if (error) return traduzirErro(error.message);
+      // O Neon Auth deste projeto não exige confirmar o e-mail: a conta
+      // nasce com sessão. Se o adaptador não a devolveu, entra com a
+      // senha que a pessoa acabou de escolher — pedir para "confirmar o
+      // e-mail" mandaria esperar um e-mail que não vai chegar.
+      const { data } = await cliente.auth.getSession();
+      if (!data.session) {
+        const entrada = await cliente.auth.signInWithPassword({ email, password: senha });
+        if (entrada.error) return traduzirErro(entrada.error.message);
+      }
+      await sincronizar();
+      return null;
+    }, [sincronizar]);
 
   /** Entrar por um provedor OAuth (hoje, Google).
    *

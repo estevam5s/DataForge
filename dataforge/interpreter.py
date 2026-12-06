@@ -1631,6 +1631,13 @@ class DFError:
         """
         if nome in DFError.PILHA:
             return self._pilha_como_dado()
+        if nome == "mensagem":
+            # '.message' e o texto ORIGINAL, estavel, o que um programa
+            # compara; '.mensagem' e o mesmo texto no idioma em vigor, o
+            # que se mostra a uma pessoa. Sem ele, um programa em
+            # portugues so tinha como exibir a mensagem em ingles.
+            from . import idioma
+            return idioma.traduzir(self.message)
         if nome in DFError.OUTROS:
             # Cada um como o mesmo valor que o 'handle' recebe, com '.type'
             # e '.message': um Cluster de erros que o programa le igual ao
@@ -2101,6 +2108,12 @@ def _com_pilha_propria(funcao):
     """
     if getattr(_PROVISIONADA, "sim", False):
         return funcao()
+    # No navegador (Pyodide, WebAssembly) nao ha thread: 'start' levanta
+    # "can't start new thread", e TODO programa falhava antes da primeira
+    # linha — o Laboratorio e o botao Executar da documentacao juntos.
+    # La a pilha e a do proprio motor JS, e a thread nao teria o que dar.
+    if sys.platform == "emscripten":
+        return funcao()
 
     _reservar_pilha()
     caixa = {}
@@ -2113,7 +2126,12 @@ def _com_pilha_propria(funcao):
             caixa["erro"] = erro
 
     t = threading.Thread(target=dentro, name="df-programa", daemon=True)
-    t.start()
+    try:
+        t.start()
+    except RuntimeError:
+        # Um ambiente sem thread que nao se anuncia como emscripten: roda
+        # aqui mesmo, com a pilha que houver, em vez de nao rodar nada.
+        return funcao()
     # 'join' em fatias, e nao de uma vez: entre uma e outra a principal
     # atende o que so ELA pode fazer — instalar tratador de sinal e o
     # caso. 'join(timeout)' volta assim que a thread termina, entao o fim
@@ -3105,9 +3123,8 @@ class Interpreter:
                             dica=("a missing value does not become text. "
                                   "Give it a default:\n"
                                   '    "Ola, " + (nome ?? "")\n'
-                                  "or render it on purpose, which keeps "
-                                  "the word 'void':\n"
-                                  '    $"Ola, {nome}"'),
+                                  "or interpolate it on purpose ($\"...\"), "
+                                  "which shows the word void"),
                             doc="operadores")
                     return self._to_str(left) + self._to_str(right)
                 return left + right
@@ -3223,9 +3240,9 @@ class Interpreter:
         qual = "a esquerda" if exato[0] else "a direita"
         outro = "direita" if exato[0] else "esquerda"
         return TypeError_(
-            f"'{op}' entre um Decimal e um Float e recusado.",
+            f"'{op}' entre um Decimal e um Float é recusado.",
             node.line, node.column,
-            nota=f"{qual} e exata e a {outro} e aproximada; o resultado "
+            nota=f"{qual} é exata e a {outro} é aproximada; o resultado "
                  f"seria aproximado, e a garantia se perderia sem aviso",
             dica="converta o lado que falta:\n"
                  "    Decimal.de(x) + exato       para seguir exato\n"
@@ -3733,6 +3750,13 @@ class Interpreter:
             # Fall back to key access
             if membro in obj:
                 return obj[membro]
+            # Um dicionario que VEIO do Python ('Counter', 'OrderedDict',
+            # 'defaultdict') tem metodos proprios: 'contagem.most_common'
+            # respondia "this vault has no 'most_common'", e a ponte
+            # deixava de funcionar por protocolo justamente ali.
+            if type(obj) is not dict and hasattr(obj, membro) \
+                    and not membro.startswith("_"):
+                return getattr(obj, membro)
             raise self._erro_membro(obj, membro, node)
         elif isinstance(obj, str):
             # String methods - comprehensive
@@ -4095,10 +4119,12 @@ class Interpreter:
         # o record que esta sob 'Ponto' — sem isto, a chamada procurava
         # um metodo de dict com esse nome e falhava.
         #
-        # So records entram aqui: blueprint se constroi com 'spawn', que
-        # avalia 'M.Caixa' como valor e faz o resto sozinho; acao ja e
-        # tratada mais abaixo, pelo caminho comum.
-        if isinstance(obj, dict) and isinstance(obj.get(node.method), DFRecord):
+        # Blueprint tambem: 'Caixa(3)' constroi sem 'spawn' no arquivo que
+        # a declara, e 'M.Caixa(3)' precisa fazer o mesmo do outro lado do
+        # 'adopt'. Antes so o record entrava, e a forma curta morria com
+        # "Cannot call method 'Caixa' on a Vault" — o mesmo codigo valia
+        # num arquivo e nao valia depois de virar modulo.
+        if isinstance(obj, dict) and isinstance(obj.get(node.method), (DFRecord, DFBlueprint)):
             return self._call(obj[node.method], args, kwargs, node, env)
 
         if isinstance(obj, DFInstance):
@@ -4293,11 +4319,18 @@ class Interpreter:
                 self._gravar_campo_cru(instance, param, valores[param])
             if construtor is not None:
                 # o construtor ainda roda: um blueprint pode declarar
-                # parametros e ainda inicializar campos derivados
-                self._call_action(construtor, args,
-                                  {k: v for k, v in kwargs.items()
-                                   if k in construtor.params},
-                                  node, env, instance=instance)
+                # parametros e ainda inicializar campos derivados.
+                # Um 'setup()' SEM parametros so quer rodar depois do
+                # cabecalho: repassar os argumentos a ele era um erro de
+                # aridade em 'blueprint Conta(titular): action setup():'.
+                if construtor.params:
+                    self._call_action(construtor, args,
+                                      {k: v for k, v in kwargs.items()
+                                       if k in construtor.params},
+                                      node, env, instance=instance)
+                else:
+                    self._call_action(construtor, [], {}, node, env,
+                                      instance=instance)
 
         # O corpo do construtor roda SEMPRE que existir — inclusive num
         # blueprint sem parametros.
@@ -6473,6 +6506,17 @@ class Interpreter:
         blueprint.contratos_todos = frozenset(contratos)
         blueprint.tipos_do_cabecalho = dict(getattr(node, 'constructor_types', None) or {})
         blueprint.padroes_do_cabecalho = dict(getattr(node, 'constructor_defaults', None) or {})
+        # Uma filha SEM cabecalho herda o da mae, como o __init__ do
+        # Python. Antes, 'blueprint Cachorro extends Animal:' aceitava
+        # 'Cachorro("Rex")' e jogava o argumento fora, calado — e o
+        # primeiro 'self.nome' herdado estourava longe dali.
+        if not node.constructor_params:
+            for pai in parents:
+                if getattr(pai, "constructor_params", None):
+                    blueprint.constructor_params = list(pai.constructor_params)
+                    blueprint.tipos_do_cabecalho = dict(pai.tipos_do_cabecalho)
+                    blueprint.padroes_do_cabecalho = dict(pai.padroes_do_cabecalho)
+                    break
         blueprint.type_params = list(getattr(node, 'type_params', None) or [])
         blueprint.type_bounds = dict(getattr(node, 'type_bounds', None) or {})
         blueprint.meta_blueprint = meta_bp
@@ -8039,6 +8083,18 @@ class Interpreter:
         self.boot_adocoes.append(
             (nome_modulo, (time.perf_counter() - _comeco) * 1000.0))
 
+        if getattr(node, 'tudo', False):
+            # 'adopt * from M' — todo nome que M EXPORTA. Um modulo com
+            # 'relay' ja chega filtrado; o resto (os '__' e os '_') fica
+            # de fora, como no 'from m import *' do Python.
+            if not isinstance(modulo, dict):
+                modulo = {k: getattr(modulo, k) for k in dir(modulo)
+                          if not k.startswith('_')}
+            for nome, valor in modulo.items():
+                if not nome.startswith('_'):
+                    env.set_local(nome, valor)
+            return
+
         if node.selection:
             faltando = [n for n, _ in node.selection if n not in modulo]
             if faltando:
@@ -8072,6 +8128,19 @@ class Interpreter:
             self.modules[nome_modulo] = modulo
             return modulo
 
+        # 'JS.lodash', 'JS.crypto' — a ponte para o Node, tambem um espaco
+        # de nomes reservado. O pacote e procurado a partir da pasta do
+        # arquivo que escreve o 'adopt', como o proprio Node faria.
+        from . import ponte_js
+        if ponte_js.e_caminho_de_ponte(nome_modulo):
+            import os as _os
+            from . import resolucao as _res
+            base = _res.pasta_de(self.filename)
+            chave = f"{nome_modulo}@{base}"
+            if chave not in self.modules:
+                self.modules[chave] = ponte_js.importar_pacote(nome_modulo, base)
+            return self.modules[chave]
+
         from .stdlib import get_module, list_modules
         modulo = get_module(nome_modulo)
         if modulo is not None:
@@ -8084,6 +8153,19 @@ class Interpreter:
         # Resolve sempre a partir do arquivo que escreve o import, nunca do
         # diretorio de onde se rodou o programa. Assim mover a pasta inteira
         # nao quebra nada, e ler o codigo basta para saber o que ele importa.
+        if nome_modulo.startswith('@/'):
+            from . import resolucao
+            for candidato in resolucao.candidatos(nome_modulo, self.filename):
+                if os.path.isfile(candidato):
+                    return self._load_module_file(candidato, nome_modulo)
+            raise ImportError_(
+                f"Module '{nome_modulo}' not found.",
+                node.line, node.column,
+                nota=f"'@/' starts at the project root: "
+                     f"{_curto(resolucao.base_da_raiz(self.filename))}",
+                dica="check the path from the folder that has forge.toml",
+                doc="pacotes")
+
         if nome_modulo.startswith(('./', '../', '.\\', '..\\')) or \
                 nome_modulo.endswith('.df'):
             origem = (os.path.dirname(os.path.abspath(self.filename))
@@ -8104,10 +8186,8 @@ class Interpreter:
                 doc="pacotes")
 
         # Caminhos relativos ao arquivo que faz o import, não ao diretório atual
-        bases = []
-        if self.filename and not self.filename.startswith('<'):
-            bases.append(os.path.dirname(os.path.abspath(self.filename)))
-        bases.append(os.getcwd())
+        from . import resolucao as _res
+        bases = _res._bases(_res.pasta_de(self.filename))
 
         partes = nome_modulo.replace('.', os.sep)
         for base in bases:
@@ -8238,6 +8318,24 @@ class Interpreter:
                           and not d.startswith('.')]
         return sorted(set(nomes))
 
+    def eval_AdocaoDinamica(self, node, env):
+        """adopt(expr): o modulo escolhido em execucao.
+
+        A mesma resolucao do 'adopt' estatico, a partir do arquivo que
+        escreve a chamada — dentro de uma acao de outro modulo, e o
+        arquivo DELA. O resultado e o mesmo objeto (cache por caminho):
+        carregar duas vezes executaria o topo do modulo duas vezes.
+        """
+        caminho = self.evaluate(node.caminho, env)
+        if not isinstance(caminho, str) or not caminho.strip():
+            raise TypeError_(
+                f"adopt(…) needs the module name or path as a String, "
+                f"got {self._nome_do_tipo(caminho)}.",
+                node.line, node.column,
+                dica='adopt("./plugins/" + nome)  or  adopt("Arcane.Math")',
+                doc="pacotes")
+        return self._resolver_modulo(caminho.strip(), node, env)
+
     def exec_RelayStatement(self, node: ast.RelayStatement, env):
         """Marca quais nomes o módulo exporta.
 
@@ -8248,6 +8346,31 @@ class Interpreter:
         exportados = getattr(env, '_exports', None)
         if exportados is None:
             exportados = env._exports = []
+
+        # 'relay {a, b as c} from ./util' — re-exporta SO esses nomes
+        if getattr(node, 'origem', '') and getattr(node, 'selecao', None):
+            modulo = self._resolver_modulo(node.origem, node, env)
+            faltam = [n for n, _ in node.selecao if n not in modulo]
+            if faltam:
+                disponiveis = sorted(k for k in modulo if not k.startswith('_'))
+                raise ImportError_(
+                    f"'relay' re-exports {', '.join(faltam)}, which "
+                    f"'{node.origem}' does not export.",
+                    node.line, node.column,
+                    dica=f"it exports: {', '.join(disponiveis[:10])}",
+                    doc="pacotes")
+            for nome, exportado in node.selecao:
+                if env.has(exportado) and env.get(exportado) is not modulo[nome]:
+                    raise NameError_(
+                        f"'relay' would export '{exportado}', but this module "
+                        f"already defines a different '{exportado}'.",
+                        node.line, node.column,
+                        dica=f"rename it: relay {{{nome} as outro}} from {node.origem}",
+                        doc="pacotes")
+                env.set_local(exportado, modulo[nome])
+                if exportado not in exportados:
+                    exportados.append(exportado)
+            return
 
         # 'relay from ./util' — re-exporta tudo daquele modulo
         if getattr(node, 'origem', ''):
@@ -9036,7 +9159,8 @@ class Interpreter:
                 dica = "check with  given len(xs) bigger 0:  before calling"
             elif "invalid literal" in baixo or "could not convert" in baixo:
                 classe = ConversionError
-                dica = "use int_ou(x, padrao) when the input may not be a number"
+                dica = ("when the input may not be a number, check first with "
+                        "isdigit(x), or catch ConversionError with monitor/handle")
             elif "not in list" in baixo or "not in" in baixo:
                 classe = ValueNotFoundError
                 # A mensagem do CPython aqui e 'list.remove(x): x not in
@@ -10753,6 +10877,27 @@ class Interpreter:
         from .parser import parse
 
         real = os.path.abspath(path)
+        # O cache e por CAMINHO, e nao pelo nome escrito no 'adopt'. Pelo
+        # nome, './config' adotado de 'a/x.df' e de 'b/y.df' — dois
+        # arquivos diferentes — devolvia o MESMO modulo: o segundo import
+        # recebia o 'config' do primeiro, calado, e o programa rodava com
+        # a configuracao errada. Um modulo e o arquivo; o nome e so como
+        # alguem o pediu.
+        if real in self.modules:
+            return self.modules[real]
+        # Outra linguagem: o 'adopt' decide pela extensao. JavaScript e
+        # TypeScript vao ao Node; Rust, Go, C e C++ sao compilados para
+        # biblioteca dinamica e chamados pela ABI do C.
+        from . import ponte_js, ponte_nativa
+        if ponte_js.e_arquivo_js(real):
+            objeto = ponte_js.importar(real, os.path.dirname(real), module_name)
+            self.modules[real] = objeto
+            return objeto
+        if ponte_nativa.e_arquivo_nativo(real):
+            objeto = ponte_nativa.importar(real, module_name)
+            self.modules[real] = objeto
+            return objeto
+
         if real in self._loading:
             cadeia = " → ".join(os.path.basename(p) for p in self._loading)
             raise ImportError_(
@@ -10785,5 +10930,5 @@ class Interpreter:
             objeto = dict(mod_env.variables)
         objeto["__name__"] = module_name
         objeto["__file__"] = path
-        self.modules[module_name] = objeto
+        self.modules[real] = objeto
         return objeto

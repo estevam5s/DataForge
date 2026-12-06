@@ -1,0 +1,1 @@
+{"6f90d8e5":{"e":"ok","s":"saidas escritas como o executor espera\n","v":true},"cf14eeca":{"e":"ok","s":"::warning file=src/regras.df,line=12,title=cobertura::cobertura caiu para 71%25%0Aminimo: 80%25\n'fatal' nao e um nivel de anotacao. Use erro, aviso ou nota.\nem actions: no\n","v":true},"d41d92e7":{"e":"pulado","m":"outro"}}

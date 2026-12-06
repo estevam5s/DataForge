@@ -1,0 +1,1 @@
+{"6a70ea75":{"e":"pulado","m":"outro"},"6fd7cc11":{"e":"ok","s":"n = 20000: 0.22 ms\nn = 40000: 0.4537 ms\nn = 80000: 1.5667 ms\nfator ao dobrar: 2.757\nclasse medida: O(n) (exata, candidatas [O(n)])\n","v":true}}

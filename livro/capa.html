@@ -1,0 +1,115 @@
+<section class="capa">
+<style>
+  section.capa {
+    page: capa;
+    position: relative;
+    width: 170mm;
+    height: 240mm;
+    overflow: hidden;
+    background: #0f1115;
+    color: #f4efe2;
+    break-after: page;
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+  }
+  .capa .grade {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(242, 196, 80, 0.07) 0.3mm, transparent 0.3mm),
+      linear-gradient(90deg, rgba(242, 196, 80, 0.07) 0.3mm, transparent 0.3mm);
+    background-size: 10mm 10mm;
+  }
+  .capa .codigo-fundo {
+    position: absolute;
+    top: 21mm; left: 14mm; right: 12mm;
+    font: 7.6pt/1.62 "Menlo", monospace;
+    color: rgba(244, 239, 226, 0.20);
+    white-space: pre;
+  }
+  .capa .codigo-fundo b { color: rgba(242, 196, 80, 0.42); font-weight: 600; }
+  .capa .codigo-fundo i { color: rgba(150, 200, 120, 0.36); font-style: normal; }
+  .capa .marca {
+    position: absolute;
+    right: -24mm; top: 30mm;
+    width: 128mm; height: 128mm;
+    color: #f2c450;
+    opacity: 0.95;
+  }
+  .capa .marca svg { width: 100%; height: 100%; }
+  .capa .faixa {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 7mm;
+    background: #f2c450;
+  }
+  .capa .topo {
+    position: absolute; top: 12mm; left: 14mm;
+    font-size: 7.5pt; letter-spacing: 0.32em; text-transform: uppercase;
+    color: #f2c450; font-weight: 600;
+  }
+  .capa .titulo {
+    position: absolute; left: 14mm; bottom: 40mm; right: 14mm;
+    hyphens: none; -webkit-hyphens: none;
+  }
+  .capa .sombra {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 120mm;
+    background: linear-gradient(to bottom, rgba(15,17,21,0) 0%, rgba(15,17,21,0.92) 38%, #0f1115 100%);
+  }
+  .capa h1 {
+    margin: 0;
+    font-size: 50pt; font-weight: 700; line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .capa .sub {
+    margin-top: 5mm;
+    font-size: 14.5pt; line-height: 1.28; font-weight: 500;
+    color: #e9e2cf;
+    max-width: 112mm;
+  }
+  .capa .linha {
+    width: 26mm; height: 1.4mm; background: #f2c450; margin-top: 6mm;
+  }
+  .capa .rodape {
+    position: absolute; left: 14mm; right: 14mm; bottom: 14mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .capa .autor { font-size: 13pt; font-weight: 600; letter-spacing: 0.02em; }
+  .capa .ed {
+    font-size: 7.5pt; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #b9b2a2; text-align: right; line-height: 1.6;
+  }
+</style>
+<div class="grade"></div>
+<div class="faixa"></div>
+<div class="topo">Linguagem de programação · Guia completo</div>
+<div class="codigo-fundo"><b>adopt</b> Arcane.Quadro <b>as</b> Q
+<b>record</b> Pedido:
+    id: Integer
+    cliente: String
+    total: Decimal
+<b>action</b> resumo(pedidos: Cluster&lt;Pedido&gt;) -&gt; Vault:
+    <b>yield</b> pedidos
+        &gt;&gt; <b>sift</b> p: p.total <b>bigger</b> 0d
+        &gt;&gt; <b>morph</b> p: {<i>"cliente"</i>: p.cliente}
+<b>match</b> evento:
+    <b>point</b> {<i>"tipo"</i>: <i>"venda"</i>, <i>"valor"</i>: v} <b>when</b> v <b>bigger</b> 100:
+        <b>out</b> $<i>"venda grande: {v}"</i>
+    <b>default</b>:
+        <b>out</b> <i>"ignorado"</i>
+<b>stream action</b> fib():
+    a, b := 0, 1
+    <b>persist yes</b>:
+        <b>emit</b> a
+        a, b := b, a + b</div>
+<div class="marca">{{MARCA}}</div>
+<div class="sombra"></div>
+<div class="titulo">
+  <h1>DataForge</h1>
+  <div class="sub">A linguagem de programação, do primeiro programa ao interpretador</div>
+  <div class="linha"></div>
+</div>
+<div class="rodape">
+  <div class="autor">Estevam Souza</div>
+  <div class="ed">Primeira edição<br>DataForge {{VERSAO}}</div>
+</div>
+</section>

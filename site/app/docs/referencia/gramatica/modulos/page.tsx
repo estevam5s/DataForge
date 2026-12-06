@@ -13,17 +13,23 @@ export const metadata: Metadata = {
 
 const blocos: Bloco[] = [
   {"p": "Três palavras ligam arquivos: `adopt` traz, `relay` declara o que sai, e `mark` aplica um decorador."},
-  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`adopt`", "`AdoptStatement`"], ["`relay`", "`RelayStatement`"], ["`mark`", "`MarkDecorator`"]]}},
+  {"table": {"head": ["Produção", "Nós que ela produz"], "rows": [["`adopt`", "`AdoptStatement`, `AdocaoDinamica`"], ["`relay`", "`RelayStatement`"], ["`mark`", "`MarkDecorator`"]]}},
   {"h2": "adopt"},
   { code: `adocao        = "adopt" caminho [ "as" nome ]
               | "adopt" caminho "." "{" nome { "," nome } "}"
-              | "adopt" "{" nome "as" nome { "," … } "}" "from" caminho ;
-caminho       = nome { "." nome } | ( "./" | "../" ) segmento { "/" segmento } ;`, lang: 'text' },
+              | "adopt" "{" nome "as" nome { "," … } "}" "from" caminho
+              | "adopt" "*" "from" caminho ;
+caminho       = nome { "." nome } | ( "./" | "../" | "@/" ) segmento { "/" segmento } ;
+adocao_dinamica = "adopt" "(" expressao ")" ;     (* expressao: o modulo em execucao *)`, lang: 'text' },
   { code: `adopt Arcane.Math as M
 adopt Arcane.Math.{sqrt, floor}
-adopt {sqrt as raiz} from Arcane.Math`, lang: 'df' },
+adopt {sqrt as raiz} from Arcane.Math
+adopt * from Arcane.Math
+m := adopt("Arcane.Math")`, lang: 'df' },
+  {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "`@/` comeca na pasta do forge.toml. `adopt * from` poe no escopo todo nome exportado. `adopt(expr)` resolve em execucao, a partir do arquivo que o escreve, e devolve o mesmo modulo que o `adopt` estatico (carrega uma vez)."}},
   {"h2": "relay"},
-  { code: `exportacao    = "relay" saida { "," saida } | "relay" "from" caminho ;
+  { code: `exportacao    = "relay" saida { "," saida } | "relay" "from" caminho
+              | "relay" "{" nome [ "as" nome ] { "," … } "}" "from" caminho ;
 saida         = nome [ "as" nome ] ;`, lang: 'text' },
   { code: `action novo():
     yield 1

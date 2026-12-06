@@ -1,0 +1,1 @@
+{"40cbff82":{"e":"ok","s":"Gera o relatório do mês.\n\nuso: relatorio [opções] [saida]\n\nargumentos:\n  saida  \n\nopções:\n  -m, --mes INTEIRO    de 1 a 12  (exigida)\n      --formato TEXTO    (csv|json; padrão: csv)\n  -h, --ajuda          mostra esta ajuda\n      --versao         mostra a versão\n","v":true},"93c305f6":{"e":"ok","s":"","v":true}}

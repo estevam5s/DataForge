@@ -342,6 +342,21 @@ ARVORE = (
                  "'ndarray', e isso so funciona porque o interpretador "
                  "trata objeto estranho por protocolo",
          "porque": ""},
+        {"no": "Ponte para Rust, Go, C e C++", "estado": "existe",
+         "onde": ("dataforge/ponte_nativa.py",
+                  "dataforge/stdlib/arcane_interop.py"),
+         "o_que_e": "'adopt ./soma.rs as S' — outra linguagem compilada",
+         "aqui": "o compilador DE VERDADE gera a biblioteca dinamica, o cache "
+                 "e pelo sha256 da fonte, e as assinaturas sao lidas do "
+                 "codigo: o tipo vem de quem escreveu, nunca de um palpite",
+         "porque": ""},
+        {"no": "Ponte para JavaScript e TypeScript", "estado": "existe",
+         "onde": ("dataforge/ponte_js.py", "dataforge/ponte_js.mjs"),
+         "o_que_e": "'adopt ./calc.ts as C', 'adopt JS.lodash as _'",
+         "aqui": "um processo do Node por programa, por linhas de JSON: valor "
+                 "simples atravessa convertido, funcao e objeto ficam la como "
+                 "referencia. O TypeScript roda pelo type stripping do Node",
+         "porque": ""},
         {"no": "Interface de mesa", "estado": "existe",
          "onde": ("dataforge/stdlib/arcane_janela.py",
                   "dataforge/desktop_cli.py"),

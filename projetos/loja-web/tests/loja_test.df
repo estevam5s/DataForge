@@ -9,7 +9,7 @@ adopt Kiln
 adopt Arcane.Excel as Xls
 adopt Arcane.IO as IO
 adopt Arcane.OS as OS
-adopt../ src / app as App
+adopt ../src/app as App
 
 steady LOJA := App.loja
 

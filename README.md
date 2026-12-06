@@ -31,7 +31,7 @@ Traz tipos verificados com limite (`<T extends Number>`), pattern matching
 estrutural com exaustividade, pipelines na gramática, generators preguiçosos,
 records imutáveis, 95 métodos mágicos, gerenciador de pacotes com semver e
 lockfile, depurador com ponto de parada e vigia (no terminal e no editor), e
-**89 módulos** de biblioteca padrão com **2353 símbolos**.
+**91 módulos** de biblioteca padrão com **2372 símbolos**.
 
 E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
 **Vitrine** (painéis de dados no navegador), **Crucible** (testes),
@@ -39,7 +39,7 @@ E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
 Mais **Janela** para aplicação de mesa nativa, e **IoT** para falar com um
 Arduino — as duas com zero dependência.
 
-[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [405 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge-lang.vercel.app) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
+[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [408 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge-lang.vercel.app) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
 
 </div>
 
@@ -108,7 +108,7 @@ repor: [Teclado, Monitor]
 | **Ferramentas oficiais** | 69 comandos: `check`, `test`, `fmt`, `lint`, `doc`, `repl`, `debug`, `profile`, `big-o`, `devops`, `vitrine`, `desktop`, `iot`… |
 | **Depurador de verdade** | ponto de parada, condição, contagem, logpoint, **vigia de escrita e de leitura** — no terminal e no painel do editor (DAP) |
 | **Editor** | LSP com hover, ir-para, renomear, e autocompletar **sensível ao contexto**: depois de `p.` ele oferece os campos daquele record |
-| **Bateria inclusa** | 89 módulos com 2353 símbolos + 231 funções globais |
+| **Bateria inclusa** | 91 módulos com 2372 símbolos + 231 funções globais |
 | **Zero dependências** | Python 3.10+ e nada mais — inclusive a janela nativa, a planilha `.xlsx`, o WebSocket, o MQTT e a porta serial |
 
 ---
@@ -121,7 +121,7 @@ repor: [Teclado, Monitor]
 pip install dataforge-lang
 ```
 
-Ela traz o interpretador, os 89 módulos da biblioteca, os 65 comandos e a
+Ela traz o interpretador, os 91 módulos da biblioteca, os 65 comandos e a
 extensão do VS Code (`dataforge editor` a instala). Sem dependência externa
 nenhuma: `pip` baixa um pacote e mais nada.
 
@@ -512,11 +512,11 @@ dataforge fmt . --check && dataforge check . && dataforge test
 ## Biblioteca padrão
 
 <!-- stdlib:inicio -->
-89 módulos, 2353 símbolos, mais 231 funções globais sem import.
+91 módulos, 2372 símbolos, mais 231 funções globais sem import.
 
 | Módulo | Símbolos | Para quê |
 |--------|----------|----------|
-| `Arcane.Vitrine` | 213 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
+| `Arcane.Vitrine` | 221 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
 | `Kiln` | 80 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
 | `Arcane.Math` | 72 | Matemática, álgebra linear e estatística básica. |
 | `Arcane.Color` | 66 | Cor de 24 bits no terminal, tabela, moldura, barra de progresso e árvore. |
@@ -600,10 +600,12 @@ dataforge fmt . --check && dataforge check . && dataforge test
 | `Arcane.Chaves` | 6 | Ciclo de vida de chave criptográfica: propósito cobrado, prazo, rotação que mantém as antigas decifrando o passado, identificador no dado cifrado, cifragem em envelope (DEK/KEK), recifragem, derivação por contexto (HKDF) e exportação do cofre cifrada pela senha mestra. |
 | `Arcane.Email` | 6 | Montar e enviar e-mail: texto e HTML juntos, anexos, cópia oculta que não vaza no cabeçalho, SMTP com TLS por padrão, prévia sem enviar e caixa de teste com o mesmo contrato. |
 | `Arcane.Integridade` | 6 | Provar que o que está aqui é o que foi posto aqui: o valor SRI de um script de CDN, o manifesto SHA-256 de uma pasta com o que foi acrescentado, removido e alterado, e o manifesto assinado com uma chave que mora fora dali. |
+| `Arcane.JS` | 6 | O que acompanha a ponte para JavaScript e TypeScript: trazer um objeto do Node como dado (valor), construir com new (novo), soltar a referencia e a versao do Node. |
 | `Arcane.Politica` | 6 | Motor de autorização: RBAC com herança, ABAC por atributo, ACL por objeto, grupos, isolamento por inquilino, negação explícita que vence o papel e delegação com prazo. O padrão é negar, e toda decisão diz qual regra a tomou — um motor que responde só sim/não é impossível de auditar. |
 | `Arcane.Principios` | 6 | Os dez principios de design, cada um com uma prova que RODA e o numero que ela deu — duas delas rodam o analisador e uma roda o interpretador, porque 'verificacao antes de rodar' e 'custo zero quando desligado' sao coisas que se demonstram. O veredito nao e dez de dez de proposito: 5 cumpridos, 4 parciais e 1 que nao se aplica. E as nove TENSOES: onde dois principios se contradizem, qual venceu, o custo aceito e o arquivo onde a decisao mora. |
 | `Arcane.Evolucao` | 5 | Como uma API muda sem pegar ninguém de surpresa: marcar uma ação como obsoleta (desde quando, por quê, o que usar) ou experimental, e manter um nome antigo que avisa. O aviso sai uma vez por ação, na saída de erro, e DF_OBSOLETOS=erro o transforma em erro no CI. |
 | `Arcane.Injecao` | 5 | Contêiner de injeção de dependência: único, transitório e por escopo, fábrica, valor pronto, dependência preguiçosa e opcional, injeção por construtor, campo e método, e detecção de ciclo com a cadeia inteira. |
+| `Arcane.Interop` | 5 | Usar outras linguagens: o 'adopt' de um .rs/.go/.c/.cpp compila com o compilador de verdade e chama pela ABI do C; o de um .js/.ts/.mjs conversa com o Node. Aqui: o que a maquina tem (linguagens), compilar sem importar, as assinaturas que a ponte leu da fonte. |
 | `Arcane.Percurso` | 5 | O caminho inteiro de um arquivo, fase por fase, MEDIDO: lexer, parser, HIR, tipos, MIR, analises, SSA, passes e LIR, com o que cada fase produziu e quanto tempo levou. Responde 'onde o tempo vai' quando um arquivo demora a abrir no editor. Ele NAO executa o programa — executar e o que o programa faz, e um comando que mostra fases nao pode abrir soquete. Traz tambem as divergencias entre o caminho real e o desenho da referencia. |
 <!-- stdlib:fim -->
 
@@ -933,16 +935,16 @@ gravado, velocidade errada.
 |---------|---------|
 | [**doc/TUTORIAL.md**](doc/TUTORIAL.md) | a linguagem do zero, com exemplos que rodam |
 | [**doc/REFERENCIA.md**](doc/REFERENCIA.md) | gramática EBNF, palavras-chave, precedência, semântica |
-| [**doc/BIBLIOTECA_PADRAO.md**](doc/BIBLIOTECA_PADRAO.md) | assinaturas dos 89 módulos |
+| [**doc/BIBLIOTECA_PADRAO.md**](doc/BIBLIOTECA_PADRAO.md) | assinaturas dos 91 módulos |
 | [**doc/INSTALACAO.md**](doc/INSTALACAO.md) | instalação passo a passo |
 | [**doc/ANALISE_E_ROADMAP.md**](doc/ANALISE_E_ROADMAP.md) | estado técnico e o que falta |
 | [**doc/ESTABILIDADE.md**](doc/ESTABILIDADE.md) | o que pode quebrar entre versões — e o teste que garante |
 | [**CHANGELOG.md**](CHANGELOG.md) | o que mudou depois da 1.0.0 |
 | [**CONTRIBUTING.md**](CONTRIBUTING.md) | como mandar o primeiro patch |
-| [**exercicios/**](exercicios/) | 405 exercícios; do módulo 11 em diante, cada um com `.md` explicativo |
+| [**exercicios/**](exercicios/) | 408 exercícios; do módulo 11 em diante, cada um com `.md` explicativo |
 | [**examples/**](examples/) | 50 programas maiores |
 
-### Os 405 exercícios
+### Os 408 exercícios
 
 ```bash
 python3 exercicios/run_all.py        # todos
@@ -995,7 +997,7 @@ sem ele.
 pip install -e ".[dev]"
 
 python3 -m pytest tests/ -q       # 5868 testes
-python3 exercicios/run_all.py     # 405 exercícios, em 60 áreas
+python3 exercicios/run_all.py     # 408 exercícios, em 60 áreas
 python3 trilha/run_all.py         # 18 capítulos, em ordem
 python3 tools/verificar_docs.py   # os 2393 blocos do site compilam
 bash scripts/verificar_tudo.sh    # o portão completo: regera tudo e confere o diff
@@ -1029,7 +1031,7 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 | `dataforge/lsp.py` | o servidor de linguagem: hover, completar, ir-para | 1100 |
 | `dataforge/dap.py` | o depurador falando o protocolo do editor | 700 |
 | `dataforge/travessia.py` | o que uma ação leva consigo para outro núcleo | 964 |
-| `dataforge/stdlib/` | os 89 módulos, incluindo Kiln, Vitrine, Crucible, Lavra, Forge, Janela e IoT | 8200 |
+| `dataforge/stdlib/` | os 91 módulos, incluindo Kiln, Vitrine, Crucible, Lavra, Forge, Janela e IoT | 8200 |
 
 ---
 
@@ -1038,15 +1040,15 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4054 funções de teste |
-| `exercicios/run_all.py` | 405/405 |
+| `pytest tests/` | 4081 funções de teste |
+| `exercicios/run_all.py` | 408/408 |
 | `trilha/run_all.py` | 18 capítulos |
 | `examples/*.df` | 50 programas |
-| Módulos da stdlib | 89 carregam, 2353 símbolos |
+| Módulos da stdlib | 91 carregam, 2372 símbolos |
 | Comandos da CLI | 69 |
 | Códigos de erro | 219 |
-| `dataforge check` × 5 pastas | 0 erros em 540 arquivos |
-| Componentes do ecossistema | 44 conferidos contra o disco: 32 existem, 6 equivalem, 6 não |
+| `dataforge check` × 5 pastas | 0 erros em 547 arquivos |
+| Componentes do ecossistema | 46 conferidos contra o disco: 34 existem, 6 equivalem, 6 não |
 | Instalação via pip, curl e Docker | funciona |
 
 ### O que ainda não existe

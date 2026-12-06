@@ -1,0 +1,1 @@
+{"30fca179":{"e":"ok","s":"Cenario: saque acima do saldo\n  Dado uma conta com R$ 100\n  E um limite de R$ 50\n  Quando tento sacar R$ 120\n  Entao o saque e aceito\n  E o saldo seria negativo\n","v":true},"aef3d612":{"e":"ok","s":"cenario 'frete gratis' quebrou no passo 3 (entao o frete e zero): a conferencia deu 'no'\n","v":true}}

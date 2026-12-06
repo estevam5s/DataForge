@@ -1,0 +1,20 @@
+// Modulo interno: as regras de preco. Quem usa a biblioteca nao deveria
+// importar daqui direto — a fachada em lib/precos/main.df escolhe o que sai.
+
+steady IMPOSTO := 0.1
+
+record Item:
+    nome: String
+    preco: Float
+    quantidade: Integer
+
+action subtotal(item):
+    yield item.preco * item.quantidade
+
+action com_imposto(valor):
+    yield valor * (1 + IMPOSTO)
+
+action _arredondar(v):
+    yield floor(v * 100 + 0.5) / 100
+
+relay IMPOSTO, Item, subtotal, com_imposto, _arredondar

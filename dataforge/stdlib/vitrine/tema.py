@@ -183,7 +183,21 @@ def resolver(pedido):
 
 
 def variaveis(tema):
-    return "".join(f"--v-{c}:{v};" for c, v in tema.items() if c != "nome")
+    """As variáveis CSS do tema — com sublinhado E com hífen.
+
+    As chaves do tema têm sublinhado ('texto_fraco'), e o CSS dos
+    componentes as lê com hífen ('var(--v-texto-fraco)'). Só a primeira
+    forma existia: a variável ficava indefinida, e o texto dos eixos dos
+    gráficos caía no preto padrão — invisível no tema escuro.
+    """
+    partes = []
+    for c, v in tema.items():
+        if c == "nome":
+            continue
+        partes.append(f"--v-{c}:{v};")
+        if "_" in c:
+            partes.append(f"--v-{c.replace('_', '-')}:{v};")
+    return "".join(partes)
 
 
 def nomes():

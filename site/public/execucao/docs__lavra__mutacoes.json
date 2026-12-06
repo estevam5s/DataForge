@@ -1,0 +1,1 @@
+{"50109173":{"e":"ok","s":"void é ausência; erro é falha — e o cliente trata os dois de formas diferentes\n","v":true},"9939e605":{"e":"ok","s":"{mensagem: e-mail inválido, caminho: [criarCliente], codigo: validacao, extra: {campo: email}}\n","v":true},"fd8fda20":{"e":"ok","s":"{criarTarefa: {id: 1, titulo: comprar café, feita: no}}\n","v":true}}
