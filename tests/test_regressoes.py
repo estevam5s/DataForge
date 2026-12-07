@@ -6846,7 +6846,13 @@ def test_repetir_a_cada_conta_e_avisa_a_falha_sem_parar(capsys):
                 'action tarefa():\n'
                 '    trigger "o disco encheu"\n'
                 'r := P.repetir_a_cada(tarefa, 0.02, 5)\n'
-                'sleep(500)\n'
+                # espera o RESULTADO (até 10 s), e não um tempo fixo: 500 ms
+                # não bastaram para 5 x 20 ms num macOS carregado da CI
+                'cycle _ in range(400):\n'
+                '    given r["vezes"]() is 5:\n'
+                '        halt\n'
+                '    sleep(25)\n'
+                'sleep(60)\n'
                 'out r["vezes"](), r["falhas"](), r["ultimo_erro"]()\n')
     assert saida == "5 5 o disco encheu"
     avisos = capsys.readouterr().err

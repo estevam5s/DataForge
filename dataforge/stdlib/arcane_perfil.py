@@ -132,6 +132,31 @@ def _chamar(acao, argumento):
     return acao() if argumento is None else acao(argumento)
 
 
+#: Quanto cada amostra de 'comparar' dura, no mínimo, em segundos.
+DURACAO_MINIMA_DA_AMOSTRA = 0.001
+
+
+def _repeticoes(a, b, argumento):
+    """Quantas chamadas por amostra para cada medida passar de 1 ms.
+
+    Uma ação de poucos microssegundos, medida uma vez, mede o ruído do
+    sistema (uma interrupção, o coletor) mais do que a ação: a CI do
+    Windows deu fator 1,067 com p = 0,04 comparando uma ação com ELA
+    MESMA. Repetir até a medida durar 1 ms — o que o 'timeit' do Python
+    faz — dilui esse ruído, e o tempo por chamada é a divisão.
+    """
+    vezes = 1
+    while vezes < 1_000_000:
+        inicio = time.perf_counter()
+        for _ in range(vezes):
+            _chamar(a, argumento)
+            _chamar(b, argumento)
+        if (time.perf_counter() - inicio) / 2 >= DURACAO_MINIMA_DA_AMOSTRA:
+            return vezes
+        vezes *= 2
+    return vezes
+
+
 def _amostrar(acao, argumento, amostras, aquecimento):
     for _ in range(max(0, int(aquecimento))):
         _chamar(acao, argumento)
@@ -230,6 +255,7 @@ def comparar(a, b, opcoes=None):
     for _ in range(aquecimento):
         _chamar(a, argumento)
         _chamar(b, argumento)
+    vezes = _repeticoes(a, b, argumento)
     for volta in range(max(1, amostras)):
         # A ORDEM alterna. Intercalar tira a deriva da máquina da conta,
         # mas medir sempre 'a' antes de 'b' põe outra no lugar: quem vai
@@ -244,8 +270,9 @@ def comparar(a, b, opcoes=None):
         caixa = {}
         for quem, acao in (("primeiro", primeiro), ("segundo", segundo)):
             inicio = time.perf_counter()
-            _chamar(acao, argumento)
-            caixa[quem] = (time.perf_counter() - inicio) * 1000.0
+            for _ in range(vezes):
+                _chamar(acao, argumento)
+            caixa[quem] = (time.perf_counter() - inicio) * 1000.0 / vezes
         if volta % 2 == 0:
             tempos_a.append(caixa["primeiro"])
             tempos_b.append(caixa["segundo"])
@@ -300,6 +327,8 @@ def comparar(a, b, opcoes=None):
         # "empate" não sabe se as medianas empataram ou se a diferença
         # ficou abaixo do piso.
         "efeito": round(bruto - 1.0, 4),
+        # Quantas chamadas cada amostra somou (ver '_repeticoes').
+        "repeticoes": vezes,
         "sobreposicao": round(sobreposicao, 4),
         "a": resumo_a,
         "b": resumo_b,

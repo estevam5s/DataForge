@@ -62,13 +62,21 @@ cycle volta from 2 to 3:
         serie := s
     given t["ms"] smaller threads["ms"]:
         threads := t
-// Os processos também valem pelo menor de duas medidas: comparar o
-// melhor de três da série com uma medida só dos processos é a mesma
-// injustiça ao contrário, e reprovou um runner de quatro núcleos.
-processos := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
-outra := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
+// Os processos são medidos num POOL JÁ ABERTO, e valem pelo menor de
+// duas medidas. No Windows só existe o 'spawn': cada processo novo
+// importa o interpretador inteiro, e essa partida é maior que o trabalho
+// — medir o 'map_processos' avulso media a partida, e não o
+// paralelismo. É também como um servidor usa processos: abre o pool uma
+// vez e o reaproveita. O 'map_processos' avulso é conferido no RESULTADO.
+avulso := P.map_processos(cpu, BLOCOS)
+pool := P.pool_processos()
+pool.map(cpu, [1, 1, 1, 1])  // os processos sobem aqui
+processos := cronometrar(lambda => pool.map(cpu, BLOCOS))
+outra := cronometrar(lambda => pool.map(cpu, BLOCOS))
 given outra["ms"] smaller processos["ms"]:
     processos := outra
+pool.fechar()
+assert avulso is processos["valor"], "o map_processos avulso dá o mesmo resultado"
 
 // ── O resultado tem de ser o mesmo pelos tres caminhos ──────
 
@@ -106,9 +114,12 @@ out "ok"`, lang: 'df', title: `exercicios/35-paralelismo/238_varios_nucleos.df` 
   {"p": "Quatro blocos de 150 mil multiplicações, pelos três caminhos:"},
   { code: `serie := cronometrar(lambda => [cpu(b) cycle b in BLOCOS])
 threads := cronometrar(lambda => P.map(cpu, BLOCOS))
-processos := cronometrar(lambda => P.map_processos(cpu, BLOCOS))`, lang: 'df' },
+pool := P.pool_processos()
+pool.map(cpu, [1, 1, 1, 1])        // os processos sobem aqui
+processos := cronometrar(lambda => pool.map(cpu, BLOCOS))`, lang: 'df' },
   {"p": "Numa máquina de 10 núcleos:"},
-  {"table": {"head": ["Como", "Tempo", "Ganho"], "rows": [["em série", "598 ms", "—"], ["`P.map` — threads", "610 ms", "**0,97x**"], ["`P.map_processos` — processos", "302 ms", "**1,98x**"]]}},
+  {"table": {"head": ["Como", "Tempo", "Ganho"], "rows": [["em série", "598 ms", "—"], ["`P.map` — threads", "610 ms", "**0,97x**"], ["`pool.map` — processos, pool já aberto", "302 ms", "**1,98x**"]]}},
+  {"p": "Os processos são medidos num **pool já aberto**. No Windows só existe o método `spawn`: cada processo novo importa o interpretador inteiro, e essa partida custa mais que o trabalho deste exercício — medir o `map_processos` avulso, ali, mediria a partida e não o paralelismo. É também como um servidor usa processos: abre o pool uma vez e o reaproveita a cada pedido. O `map_processos` avulso continua no exercício, conferido pelo **resultado**."},
   {"p": "As threads não só deixaram de ganhar: ficaram um pouco **mais lentas** que a série. É o custo de trocar de contexto sem nada a ganhar em troca — e é o resultado esperado, não um defeito."},
   {"h3": "Por que a comparação é com a série, e não com um número"},
   { code: `assert ganho_processos bigger 1.2      // certo

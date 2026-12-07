@@ -25,7 +25,9 @@ Quatro blocos de 150 mil multiplicações, pelos três caminhos:
 ```dataforge
 serie := cronometrar(lambda => [cpu(b) cycle b in BLOCOS])
 threads := cronometrar(lambda => P.map(cpu, BLOCOS))
-processos := cronometrar(lambda => P.map_processos(cpu, BLOCOS))
+pool := P.pool_processos()
+pool.map(cpu, [1, 1, 1, 1])        // os processos sobem aqui
+processos := cronometrar(lambda => pool.map(cpu, BLOCOS))
 ```
 
 Numa máquina de 10 núcleos:
@@ -34,7 +36,15 @@ Numa máquina de 10 núcleos:
 |---|---|---|
 | em série | 598 ms | — |
 | `P.map` — threads | 610 ms | **0,97x** |
-| `P.map_processos` — processos | 302 ms | **1,98x** |
+| `pool.map` — processos, pool já aberto | 302 ms | **1,98x** |
+
+Os processos são medidos num **pool já aberto**. No Windows só existe o
+método `spawn`: cada processo novo importa o interpretador inteiro, e
+essa partida custa mais que o trabalho deste exercício — medir o
+`map_processos` avulso, ali, mediria a partida e não o paralelismo. É
+também como um servidor usa processos: abre o pool uma vez e o
+reaproveita a cada pedido. O `map_processos` avulso continua no
+exercício, conferido pelo **resultado**.
 
 As threads não só deixaram de ganhar: ficaram um pouco **mais lentas** que a
 série. É o custo de trocar de contexto sem nada a ganhar em troca — e é o

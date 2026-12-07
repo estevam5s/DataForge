@@ -329,9 +329,16 @@ action cpu(n):
 
 blocos := [300000, 300000, 300000, 300000]
 
-t := Time.monotonic()
-serie := [cpu(b) cycle b in blocos]
-ms_serie := Time.monotonic() - t
+// Cada lado vale pelo MENOR de duas medidas: uma medida só pegava um
+// pico do runner, e no Windows a razão caiu para 1,41x por isso. Os
+// nomes nascem fora do laço, porque o corpo de um 'cycle' tem escopo
+// próprio e o ':=' de dentro só escreve num nome que já existe.
+serie := []
+ms_serie := 999999.0
+cycle _ in range(2):
+    t := Time.monotonic()
+    serie := [cpu(b) cycle b in blocos]
+    ms_serie := min(ms_serie, Time.monotonic() - t)
 
 t := Time.monotonic()
 com_threads := P.map(cpu, blocos)
@@ -346,9 +353,12 @@ avulso := P.map_processos(cpu, blocos)
 pool := P.pool_processos()
 pool.map(cpu, [1, 1, 1, 1])           // aquece: os processos sobem aqui
 
-t := Time.monotonic()
-com_processos := pool.map(cpu, blocos)
-ms_processos := Time.monotonic() - t
+com_processos := []
+ms_processos := 999999.0
+cycle _ in range(2):
+    t := Time.monotonic()
+    com_processos := pool.map(cpu, blocos)
+    ms_processos := min(ms_processos, Time.monotonic() - t)
 pool.fechar()
 
 assert avulso is serie
