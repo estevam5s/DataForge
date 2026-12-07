@@ -355,7 +355,11 @@ def test_com_prazo_deixa_passar_o_que_cabe():
 def test_repetir_a_cada_e_para_quando_mandam():
     contagem = P["contador"](0)
     ctrl = P["repetir_a_cada"](lambda: contagem.somar(), 0.02)
-    time.sleep(0.12)
+    # Espera a CONDIÇÃO, com prazo largo: 120 ms fixos deram uma volta
+    # só num macOS carregado da CI.
+    prazo = time.monotonic() + 10
+    while contagem.valor() < 2 and time.monotonic() < prazo:
+        time.sleep(0.01)
     ctrl["parar"]()
     parou_em = contagem.valor()
     time.sleep(0.08)

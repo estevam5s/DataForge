@@ -294,10 +294,13 @@ def test_a_corrida_detecta_a_atualizacao_perdida(C):
 
     def sem_trava():
         atual = contador["v"]
-        time.sleep(0)          # abre a janela de propósito
+        # Abre a janela de propósito. 'sleep(0)' só às vezes troca de
+        # thread — no macOS da CI, nenhuma vez em 8000 —, e um sono de
+        # verdade, por curto que seja, sempre devolve o processador.
+        time.sleep(0.00005)
         contador["v"] = atual + 1
 
-    r = C["corrida"](sem_trava, threads=4, voltas=2000,
+    r = C["corrida"](sem_trava, threads=4, voltas=300,
                      leitor=lambda: contador["v"])
     assert r.perdeu(), "a corrida não abriu janela nenhuma"
     assert r.perdidas() > 0
