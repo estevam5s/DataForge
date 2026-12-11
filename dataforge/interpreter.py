@@ -1591,7 +1591,12 @@ class DFError:
     #: promete 'e.campos' vira mentira.
     EXTRAS = ("nota", "dica", "codigo", "doc", "campos", "caminho",
               "motivo", "corpo", "cabecalhos", "esperado", "obtido",
-              "diferenca", "restricao", "tabela", "coluna")
+              "diferenca", "restricao", "tabela", "coluna",
+              # 'status' e 'detalhe': o erro de uma API (Arcane.Zynio).
+              # Sem eles o programa so tinha o texto, e decidir entre
+              # "espere" (409) e "o escritorio esta sem agente" (424)
+              # virava procurar numero dentro da mensagem.
+              "status", "detalhe")
 
     #: A pilha de chamadas, como DADO.
     #:

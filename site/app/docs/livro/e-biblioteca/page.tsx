@@ -8,12 +8,12 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "A biblioteca padrão",
-  description: "Os 91 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece.",
+  description: "Os 92 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece.",
 };
 
 const blocos: Bloco[] = [
   {"p": "*Apêndice E* — do livro [DataForge: a linguagem de programação](/docs/livro), página 646 do PDF."},
-  {"p": "Os 91 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece. A lista sai do catálogo que o próprio DataForge usa para gerar a sua documentação, e os nomes de cada módulo foram lidos do módulo carregado. Para a assinatura e a descrição de cada função, use `dataforge doc <módulo>`."},
+  {"p": "Os 92 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece. A lista sai do catálogo que o próprio DataForge usa para gerar a sua documentação, e os nomes de cada módulo foram lidos do módulo carregado. Para a assinatura e a descrição de cada função, use `dataforge doc <módulo>`."},
   {"h3": "Arcane.API"},
   {"p": "A API do Kiln vista de fora: OpenAPI, coleção do Insomnia e do Postman, curl e a tabela em Markdown — tudo derivado das rotas registradas."},
   {"p": "*Apelido: API. 7 nome(s).*"},
@@ -387,7 +387,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"A biblioteca padrão"}
-      description={"Os 91 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece."}
+      description={"Os 92 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece."}
       href={"/docs/livro/e-biblioteca"}
       headings={headings}
     >

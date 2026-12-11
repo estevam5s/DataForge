@@ -214,7 +214,7 @@ MODULOS_COM_PAGINA = frozenset({
     "macro", "malha", "math", "memoria", "meta", "objetos", "observar",
     "os", "padroes", "percurso", "perfil", "pipeline", "politica", "ponte", "posse",
     "principios", "process", "quadro", "qualidade", "reativo", "seguranca", "rede",
-    "github", "gramatica", "integridade", "privacidade",
+    "github", "gramatica", "integridade", "privacidade", "zynio",
     "reflexo", "regex", "resultado", "serialization", "stm", "stream",
     "telegram", "test", "text", "time", "tipos", "url", "web",
 })

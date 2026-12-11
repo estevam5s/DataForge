@@ -97,6 +97,7 @@
     "Arcane.Url",
     "Arcane.Vitrine",
     "Arcane.Web",
+    "Arcane.Zynio",
     "Archive",
     "Arduino",
     "Async",
@@ -227,7 +228,8 @@
     "Vitrine",
     "Web",
     "Xlsx",
-    "Zip"
+    "Zip",
+    "Zynio"
   ],
   "codigos_de_erro": [
     "DF0101",
@@ -3351,6 +3353,22 @@
       "request",
       "serve",
       "socket"
+    ],
+    "Arcane.Zynio": [
+      "BASE",
+      "ClienteZynio",
+      "EVENTOS",
+      "MODOS",
+      "NIVEIS",
+      "VENTILACOES",
+      "assinatura_gancho",
+      "assinatura_webhook",
+      "cliente",
+      "conferir_webhook",
+      "descrever",
+      "evento_de_webhook",
+      "gancho",
+      "simulador"
     ]
   },
   "palavras": [

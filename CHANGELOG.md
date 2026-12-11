@@ -21,6 +21,25 @@ cada número significa, e o que pode quebrar entre versões, está em
 
 ## Não lançado
 
+### Novo — `Arcane.Zynio`, a API do Zynio (Clima Escritório)
+
+- `Zynio.cliente()` lê `ZYNIO_CHAVE` do ambiente e fala com a API de
+  `app.zynio.com.br`: ares, salas, cenas, zonas, fluxos, atividade e
+  painel; `ligar`, `desligar`, `estado`, `botao`, `ligar_sala`,
+  `desligar_sala`, `zona`, `executar_cena`, `executar_fluxo`, e
+  `pedir` para qualquer rota.
+- Cada status vira uma mensagem com a dica certa (409 é a trava do
+  compressor, 424 é o escritório sem agente, 429 traz o `Retry-After`).
+  Temperatura, modo e ventilação inválidos são recusados antes do pedido.
+- Webhooks de saída (`evento_de_webhook`, `conferir_webhook`) conferidos
+  sobre os bytes originais, em tempo constante, com prazo de 5 minutos;
+  ganchos (`gancho`, `assinatura_gancho`) assinam os bytes que enviam;
+  MCP com `ferramentas()` e `chamar()`.
+- `Zynio.simulador()`: o mesmo cliente com um escritório na memória
+  (422, 409 e 424 incluídos), para aprender e testar sem chave nem rede.
+- O erro capturado expõe `e.status` e `e.detalhe`.
+- Guia com exemplos: [zynio.com.br/desenvolvedores/dataforge](https://zynio.com.br/desenvolvedores/dataforge).
+
 ### Corrigido — defeitos da linguagem achados escrevendo a documentação
 
 Cada um apareceu porque um bloco da documentação que devia rodar não

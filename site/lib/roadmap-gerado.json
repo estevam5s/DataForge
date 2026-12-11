@@ -947,6 +947,12 @@
           "desc": "O que um programa precisa para viver no GitHub: no Actions, saídas, variáveis e resumo com delimitador seguro, anotações escapadas que aparecem na lin",
           "nome": "Arcane.GitHub",
           "simbolos": 19
+        },
+        {
+          "chave": "zynio",
+          "desc": "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do com",
+          "nome": "Arcane.Zynio",
+          "simbolos": 14
         }
       ],
       "rotulo": "Sistema e rede"
@@ -1368,10 +1374,10 @@
     "equivalem": 7,
     "existem": 35,
     "grupos_de_comando": 7,
-    "modulos": 91,
-    "modulos_do_nucleo": 68,
+    "modulos": 92,
+    "modulos_do_nucleo": 69,
     "nao_existem": 5,
-    "simbolos": 2377
+    "simbolos": 2391
   },
   "semGrupo": []
 }

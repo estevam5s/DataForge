@@ -1,6 +1,6 @@
 # A biblioteca padrão
 
-Os 91 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece. A lista sai do catálogo que o próprio DataForge usa para gerar a sua documentação, e os nomes de cada módulo foram lidos do módulo carregado. Para a assinatura e a descrição de cada função, use `dataforge doc <módulo>`.
+Os 92 módulos que acompanham a linguagem, com o que cada um faz e os nomes que oferece. A lista sai do catálogo que o próprio DataForge usa para gerar a sua documentação, e os nomes de cada módulo foram lidos do módulo carregado. Para a assinatura e a descrição de cada função, use `dataforge doc <módulo>`.
 
 ### `Arcane.API`
 

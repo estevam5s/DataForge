@@ -68,7 +68,7 @@ GRUPOS_DE_MODULO = [
     ("Formatos", ["serialization", "excel", "archive", "database", "html"]),
     ("Sistema e rede", ["os", "process", "time", "http", "web", "async",
                         "concurrent", "ponte", "malha", "rede", "email", "url",
-                        "github"]),
+                        "github", "zynio"]),
     ("Qualidade", ["test", "bench", "logging", "crypto", "seguranca",
                    "politica", "chaves", "deteccao", "privacidade", "integridade",
                    "observar", "color", "meta", "cli", "eventos"]),

@@ -12521,6 +12521,83 @@
      "tipo": "funcao"
     }
    ]
+  },
+  "zynio": {
+   "nome": "Arcane.Zynio",
+   "desc": "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede.",
+   "curto": "Zynio",
+   "funcoes": [
+    {
+     "nome": "BASE",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "ClienteZynio",
+     "sig": "(chave, base, prazo, _transporte)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "EVENTOS",
+     "sig": "{ … }",
+     "tipo": "grupo"
+    },
+    {
+     "nome": "MODOS",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "NIVEIS",
+     "sig": "{ … }",
+     "tipo": "grupo"
+    },
+    {
+     "nome": "VENTILACOES",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "assinatura_gancho",
+     "sig": "(segredo, corpo)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "assinatura_webhook",
+     "sig": "(segredo, corpo, momento)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "cliente",
+     "sig": "(chave, base, prazo)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "conferir_webhook",
+     "sig": "(segredo, corpo, assinatura, tolerancia, agora)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "descrever",
+     "sig": "(ar)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "evento_de_webhook",
+     "sig": "(cabecalhos, corpo, segredo, tolerancia)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "gancho",
+     "sig": "(token, corpo, segredo, base, prazo, _transporte)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "simulador",
+     "sig": "(escritorio)",
+     "tipo": "funcao"
+    }
+   ]
   }
  },
  "exercicios": {
@@ -16742,7 +16819,7 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4159,
+  "testes": 4184,
   "exemplos": 50,
   "arquivosDf": 531
  },
@@ -16750,8 +16827,8 @@
   "estrelas": 0,
   "versao": "v1.0.0",
   "publicado": "2026-09-12",
-  "baixados": 64,
-  "instalacoes": 12
+  "baixados": 65,
+  "instalacoes": 13
  },
  "versaoDaLinguagem": "1.0.0"
 }

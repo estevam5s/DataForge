@@ -89,6 +89,7 @@ _EXIGE = {
     "Arcane.Malha": "rede", "Malha": "rede",
     "Arcane.Kiln": "rede", "Kiln": "rede",
     "Arcane.Vitrine": "rede", "Vitrine": "rede",
+    "Arcane.Zynio": "rede", "Zynio": "rede",
 
     "Arcane.OS": "processo", "OS": "processo",
     "Arcane.Process": "processo", "Process": "processo",

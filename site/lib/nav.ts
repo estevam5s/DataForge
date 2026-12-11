@@ -1174,6 +1174,7 @@ const secoes: NavSection[] = [
       { title: 'Arcane.Deteccao', href: '/docs/biblioteca/deteccao' },
       { title: 'Arcane.Privacidade', href: '/docs/biblioteca/privacidade' },
       { title: 'Arcane.Integridade', href: '/docs/biblioteca/integridade' },
+      { title: 'Arcane.Zynio', href: '/docs/biblioteca/zynio' },
     ],
   },
   {

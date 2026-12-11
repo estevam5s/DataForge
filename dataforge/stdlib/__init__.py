@@ -38,6 +38,7 @@ from .arcane_politica import ArcanePolitica
 from .arcane_chaves import ArcaneChaves
 from .arcane_deteccao import ArcaneDeteccao
 from .arcane_github import ArcaneGitHub
+from .arcane_zynio import ArcaneZynio
 from .arcane_gramatica import ArcaneGramatica
 from .arcane_privacidade import ArcanePrivacidade
 from .arcane_integridade import ArcaneIntegridade
@@ -150,6 +151,9 @@ _MODULES = {
     "Detection": ArcaneDeteccao,
     "Arcane.GitHub": ArcaneGitHub,
     "GitHub": ArcaneGitHub,
+    # ── Zynio — o escritório pela API ──
+    "Arcane.Zynio": ArcaneZynio,
+    "Zynio": ArcaneZynio,
     "Arcane.Gramatica": ArcaneGramatica,
     "Gramatica": ArcaneGramatica,
     "Grammar": ArcaneGramatica,
