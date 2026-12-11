@@ -40,6 +40,81 @@ cada número significa, e o que pode quebrar entre versões, está em
 - O erro capturado expõe `e.status` e `e.detalhe`.
 - Guia com exemplos: [zynio.com.br/desenvolvedores/dataforge](https://zynio.com.br/desenvolvedores/dataforge).
 
+### `Arcane.Zynio` cobre o painel inteiro: transmissores, agenda, luzes, relatórios e o Cliente de API
+
+Tudo o que a aba **Referência** de Desenvolvedores expõe para uma chave
+`zyn_` agora tem método, valida o que vai mandar antes de sair da
+máquina, e existe também no simulador. Os formatos foram conferidos
+contra `app.zynio.com.br` (só leituras) em 11/12/2026.
+
+| Área | Métodos |
+|---|---|
+| Transmissores | `transmissores()`, `transmissor(id ou nome)`, `todos_do_transmissor(id, ligado)`, `testar_transmissor(id)` |
+| Um ar | `botoes(id)`, `pronto_para_gravar(id)`, `temporizador(id, minutos)`, `cancelar_temporizador(id)`, `temporizadores()`, `estado_real(id, {…})` |
+| Salas | `visao_salas()` (custo do mês, projeção, transmissores de cada sala) |
+| Agenda | `agendamentos()`, `criar_agendamento(…)`, `editar_agendamento(…)`, `apagar_agendamento(id)`; `automacoes()`, `executar_automacao(id)` |
+| Luzes, persianas, cafeteira, fechadura | `dispositivos(tipo)`, `comandar(id, acao, valor, cor, cena)` — destrancar é recusado de propósito |
+| Números | `relatorio(dias)`, `exportar_relatorio(formato, dias, arquivo)`, `tabelas_relatorio(dias)`, `metricas()`, `mapa_de_calor(dias)`, `tempo_la_fora()`, `notificacoes()`, `marcar_lida(id)` |
+
+- **`Zynio.colecao(z)`** — a aba **Cliente de API** do painel em código:
+  requisições salvas, ambientes, variáveis `{{ _.nome }}`, uma resposta
+  alimentando a próxima com `{% resposta 'Nome', '$.caminho' %}` (a
+  mesma sintaxe do painel), histórico, `curl()` sem a chave no texto, e
+  `exportar()`/`importar()` em JSON. `colecao(z, pronta := yes)` já vem
+  com a pasta "Controle do ar" do Insomnia.
+- `z.pedir(…, cru := yes)` devolve o corpo em bytes (arquivos).
+- O CSV do relatório do Zynio é um **.zip** com uma planilha por tabela
+  (20 tabelas): `exportar_relatorio("csv")` sem `arquivo` agora explica
+  isso, e `tabelas_relatorio()` abre o zip na memória.
+- Constantes novas: `DISPOSITIVOS`, `CENAS_LUZ`, `FORMATOS_RELATORIO`,
+  `FORMATOS_BINARIOS`, `DIAS` (0 = domingo, como a agenda do Zynio).
+- O simulador ganhou transmissores (com `juntos` e fora da rede),
+  temporizadores, agenda, automações, luzes, persiana, cafeteira,
+  fechadura, avisos, métricas, mapa de calor, tempo e relatório.
+- Sete exemplos novos em zynio.com.br/desenvolvedores/dataforge, todos
+  com classes (`blueprint`, `record`, `enum`, `contract`, `trait`,
+  `abstract`), rodando no simulador e com testes `crucible`.
+
+### `Arcane.Zynio` conferido contra a API de verdade
+
+O simulador foi comparado campo a campo com `app.zynio.com.br`, e
+divergia em três pontos que um programa sente. Um dublê que diverge
+aprova o programa que quebra no escritório: o exemplo `04-relatorio`
+lia `l['aparelho']`, campo que só o simulador tinha, e imprimia `-` no
+lugar do nome de cada ar.
+
+| No simulador | Na API | Agora |
+|---|---|---|
+| linha da Atividade com `aparelho`, `criado_em`, ação `"ligou"` | `aparelho_nome`, `quando`, `"Ligar: Frio 21° · ventilação auto"` | a forma da API |
+| `ligado` booleano | `0`/`1` | inteiro — `ar["ligado"] is yes` passava no simulador e era sempre falso de verdade |
+| sem `ligado_desde`, `hub_online`, `potencia_w` | presentes | presentes, e acompanham os comandos |
+
+Também no simulador: os filtros da Atividade, o painel, as falhas
+agrupadas com a mesma tabela de dicas do Zynio, cinco ferramentas MCP
+com o esquema real (o servidor tem 35), e um escritório próprio que é
+completado em vez de estourar com `A chave "fora" não está neste vault`.
+`out z` diz *simulador* — antes dizia *com chave*.
+
+Novo no cliente:
+
+- `Zynio.do_ambiente()` — o cliente real se `ZYNIO_CHAVE` existe, o
+  simulador se não; `z.simulado` diz qual.
+- `z.atividade(…, de, ate, busca)` — os filtros que a API já tinha; o
+  limite fora de 1 a 500 é recusado em vez de cortado calado.
+- `z.falhas(dias)` — as falhas agrupadas pelo motivo, com a dica e a
+  tela do painel onde se resolve.
+- `z.ultima_ligada(id)` — quem ligou este ar, e quando.
+
+E `dataforge seguranca` passou a reconhecer a chave `zyn_`, o token de
+gancho `zgh_` e o segredo de webhook `zws_` (com pelo menos 32 caracteres
+depois do prefixo, para não acusar o texto de exemplo da própria API).
+
+Documentação: onze páginas em [IoT → Zynio](/docs/iot/zynio) — chave,
+leitura, comandos, atividade, rotinas, webhooks, ganchos, MCP, testes e
+limites —, com cada bloco executado pelo `executar_docs.py`; e a
+referência completa dos métodos do cliente em `/docs/biblioteca/zynio`,
+que antes listava só as nove funções do módulo.
+
 ### Corrigido — defeitos da linguagem achados escrevendo a documentação
 
 Cada um apareceu porque um bloco da documentação que devia rodar não

@@ -265,10 +265,11 @@ def test_simulador_responde_como_a_api_sem_rede():
     z = Z["simulador"]()
     assert len(z.ares()) == 4 and len(z.salas()) == 3
     a = z.ligar(2, 22)
-    assert a["ligado"] is True and a["temperatura"] == 22
+    assert a["ligado"] == 1 and a["temperatura"] == 22
     assert Z["descrever"](a) == "frio em 22°"
     assert z.desligar_sala(1) == {"desligados": 2, "falhas": []}
-    assert z.atividade()[0]["acao"] == "desligou"
+    # o texto da ação é o que a API grava ("Desligar", "Ligar: Frio 22° · …")
+    assert z.atividade()[0]["acao"] == "Desligar"
 
 
 def test_simulador_tem_424_422_e_a_trava_do_compressor():
@@ -313,7 +314,7 @@ def test_o_erro_capturado_mostra_status_e_detalhe():
         'handle e:\n'
         '    out e.status\n'
         '    out e.detalhe\n')
-    assert linhas == ["424", "O transmissor deste ar não respondeu."]
+    assert linhas == ["424", "Transmissor offline: o comando não chegou ao ar."]
 
 
 def test_um_programa_df_lista_filtra_e_comanda():
@@ -325,3 +326,265 @@ def test_um_programa_df_lista_filtra_e_comanda():
         'cycle a in ligados:\n'
         '    out $"{a[\'nome\']}: {Zynio.descrever(a)}"\n')
     assert linhas == ["Ar do escritório: frio em 23°", "Ar da reunião: frio em 21°", "Ar dos devs: seco em 25°"]
+
+
+# ── O simulador tem a forma da API de verdade ───────────────────
+#
+# Um dublê com outros nomes de campo aprova o programa que quebra no
+# escritório: o exemplo '04-relatorio' lia l['aparelho'], que só o
+# simulador tinha, e imprimia '-' no lugar do nome de cada ar contra a
+# API real. Os campos abaixo foram conferidos contra app.zynio.com.br.
+
+CAMPOS_DA_ATIVIDADE = {"id", "quando", "aparelho_id", "aparelho_nome", "origem",
+                       "acao", "ok", "detalhe", "usuario_id", "usuario"}
+
+
+def test_a_linha_da_atividade_tem_os_campos_da_api():
+    z = Z["simulador"]()
+    z.ligar(2, 21, "frio")
+    linha = z.atividade()[0]
+    assert set(linha) == CAMPOS_DA_ATIVIDADE
+    assert linha["aparelho_nome"] == "Ar do diretor"
+    assert linha["acao"] == "Ligar: Frio 21° · ventilação auto"
+
+
+def test_a_atividade_aplica_os_filtros_da_api():
+    z = Z["simulador"]()
+    z.ligar(2)
+    z.desligar(1)
+    z.desconectar(3)
+    with pytest.raises(Exception):
+        z.ligar(3)
+    assert [l["aparelho_id"] for l in z.atividade(10, 2)] == [2]
+    assert [l["aparelho_id"] for l in z.atividade(10, falhas=True)] == [3]
+    assert len(z.atividade(10, busca="diretor")) == 1
+    assert len(z.atividade(1)) == 1
+    assert z.atividade(10, de=10**10) == []
+
+
+def test_limites_da_atividade_e_das_falhas_sao_os_da_api():
+    z = Z["simulador"]()
+    for ruim in (0, 501):
+        with pytest.raises(Exception, match="1 a 500"):
+            z.atividade(ruim)
+    with pytest.raises(Exception, match="1 a 90"):
+        z.falhas(91)
+
+
+def test_falhas_agrupa_e_usa_a_dica_da_api():
+    z = Z["simulador"]()
+    z.desconectar(1)
+    for _ in range(2):
+        with pytest.raises(Exception):
+            z.desligar(1)
+    f = z.falhas(7)
+    assert f["total"] == 2 and len(f["grupos"]) == 1
+    g = f["grupos"][0]
+    assert g["vezes"] == 2 and g["ares"] == ["Ar do escritório"]
+    # a mesma tabela de DICAS_FALHA do backend: "offline" -> transmissores
+    assert g["rota"] == "/transmissores"
+
+
+def test_ligado_desde_e_hub_online_acompanham_o_estado():
+    z = Z["simulador"]()
+    assert z.ar(1)["ligado_desde"] and z.ar(2)["ligado_desde"] is None
+    z.ligar(2)
+    assert z.ar(2)["ligado_desde"]
+    z.desligar(1)
+    assert z.ar(1)["ligado_desde"] is None
+    z.desconectar(4)
+    assert z.ar(4)["hub_online"] == 0
+    z.reconectar(4)
+    assert z.ar(4)["hub_online"] == 1
+
+
+def test_ultima_ligada_acha_quem_ligou():
+    z = Z["simulador"]()
+    assert z.ultima_ligada(2) is None
+    z.ligar(2)
+    assert z.ultima_ligada(2)["aparelho_nome"] == "Ar do diretor"
+
+
+def test_o_painel_traz_os_totais_da_api():
+    z = Z["simulador"]()
+    t = z.painel()["totais"]
+    assert set(t) == {"aparelhos", "ligados", "hubs", "hubs_online", "agendamentos",
+                      "comandos_24h", "falhas_24h"}
+    assert t["aparelhos"] == 4 and t["ligados"] == 2
+
+
+def test_o_mcp_do_simulador_responde_como_o_servidor():
+    z = Z["simulador"]()
+    nomes = [f["name"] for f in z.ferramentas()]
+    assert nomes == ["listar_ares", "ver_ar", "ligar_ar", "desligar_ar", "listar_salas"]
+    assert len(z.chamar("listar_ares")) == 4
+    assert z.chamar("ligar_ar", {"aparelho_id": 2, "temperatura": 20})["temperatura"] == 20
+    with pytest.raises(Exception, match="HTTP 404"):
+        z.chamar("ver_ar", {"aparelho_id": 99})
+    with pytest.raises(Exception, match="Ferramenta desconhecida"):
+        z.chamar("temporizador")
+
+
+def test_o_simulador_diz_que_e_simulador():
+    z = Z["simulador"]()
+    assert z.simulado is True
+    assert "simulador" in repr(z) and "com chave" not in repr(z)
+    assert Z["cliente"]("zyn_" + "a" * 43).simulado is False
+
+
+def test_do_ambiente_escolhe_pela_variavel(monkeypatch):
+    monkeypatch.delenv("ZYNIO_CHAVE", raising=False)
+    assert Z["do_ambiente"]().simulado is True
+    monkeypatch.setenv("ZYNIO_CHAVE", "zyn_" + "b" * 43)
+    z = Z["do_ambiente"]()
+    assert z.simulado is False and z.base == Z["BASE"]
+
+
+def test_a_varredura_acha_as_chaves_do_zynio():
+    from dataforge.stdlib.arcane_seguranca import _PADROES
+    import re
+    corpo = "x" * 43
+    for prefixo in ("zyn_", "zgh_", "zws_"):
+        assert any(re.search(r, f'chave := "{prefixo}{corpo}"') for _, r, _ in _PADROES), prefixo
+    # o texto de exemplo da própria API do Zynio não é segredo
+    for inocente in ("zgh_cole_o_token_do_gancho", "zyn_simulador", "zws_exemplo"):
+        assert not any(n.startswith("Zynio") and re.search(r, inocente) for n, r, _ in _PADROES), inocente
+
+
+def test_ligado_e_inteiro_como_na_api():
+    """A API devolve 0/1; um booleano no simulador mudaria o 'is' da linguagem."""
+    z = Z["simulador"]()
+    assert {a["ligado"] for a in z.ares()} == {0, 1}
+    assert z.ligar(2)["ligado"] == 1 and type(z.ar(2)["ligado"]) is int
+    assert z.desligar_sala(1) and z.ar(1)["ligado"] == 0
+
+
+def test_o_escritorio_proprio_e_completado():
+    z = Z["simulador"]({"salas": [{"id": 9, "nome": "Loja"}],
+                        "ares": [{"id": 5, "nome": "Ar da loja", "projeto_id": 9}]})
+    a = z.ar(5)
+    assert a["projeto_nome"] == "Loja" and a["temp_min"] == 16 and a["ligado"] == 0
+    assert z.ligar(5, 20)["temperatura"] == 20
+    with pytest.raises(Exception, match="precisa de 'nome'"):
+        Z["simulador"]({"ares": [{"id": 1}]})
+
+
+# ── 1.x: transmissores, agenda, dispositivos, relatórios e coleção ─────
+# Os formatos foram conferidos contra a API de produção (só leitura) em
+# 11/12/2026: /hubs, /dispositivos (envelopado em "dispositivos"),
+# /relatorios/exportar?formato=csv (um .zip com 20 tabelas), /temporizadores.
+
+def test_transmissores_agrupam_os_ares_e_mostram_quem_responde_junto():
+    z = Z["simulador"]()
+    hubs = {t["id"]: t for t in z.transmissores()}
+    assert hubs["sim1"]["aparelhos"] == 2 and hubs["sim1"]["juntos"] == [[1, 2]]
+    assert z.transmissor("reunião")["id"] == "sim2"
+    with pytest.raises(Exception, match="nenhum transmissor"):
+        z.transmissor("garagem")
+
+
+def test_transmissor_fora_da_rede_aparece_fora_e_falha_no_todos():
+    z = Z["simulador"]()
+    z.desconectar(1)
+    t = z.transmissor("sim1")
+    assert t["online"] == 0 and t["problema"]
+    r = z.todos_do_transmissor("sim1", False)
+    assert r["feitos"] == [2] and r["falhas"][0]["id"] == 1
+    assert z.testar_transmissor("sim1")["etapa"] == "rede"
+    assert z.testar_transmissor("sim3")["ok"] is True
+
+
+def test_temporizador_valida_e_substitui_o_anterior():
+    z = Z["simulador"]()
+    z.temporizador(1, 30)
+    z.temporizador(1, 60, ligado=True, temperatura=22)
+    lista = z.temporizadores()
+    assert len(lista) == 1 and lista[0]["acao"] == {"ligado": True, "temperatura": 22}
+    for ruim in (0, 1441):
+        with pytest.raises(Exception, match="1 a 1440"):
+            z.temporizador(1, ruim)
+    z.cancelar_temporizador(1)
+    assert z.temporizadores() == []
+
+
+def test_agenda_valida_antes_de_enviar_e_faz_o_ciclo_completo():
+    z = Z["simulador"]()
+    g = z.criar_agendamento(1, "Entrada", [5, 1, 1], "08:00", True, "frio", 23)
+    item = z.agendamentos()[0]
+    assert item["dias"] == [1, 5] and item["acao"] == {"ligado": True, "modo": "frio", "temperatura": 23}
+    z.editar_agendamento(g["id"], 1, "Entrada", [1], "07:30", False)
+    assert z.agendamentos()[0]["hora"] == "07:30" and z.agendamentos()[0]["acao"] == {"ligado": False}
+    z.apagar_agendamento(g["id"])
+    assert z.agendamentos() == []
+    for args, erro in ((([7], "08:00"), "0 \\(domingo\\)"), (([1], "8h"), "HH:MM"), (([], "08:00"), "0 \\(domingo\\)")):
+        with pytest.raises(Exception, match=erro):
+            z.criar_agendamento(1, "x", *args)
+
+
+def test_dispositivos_por_tipo_e_comandos_validados():
+    z = Z["simulador"]()
+    assert [d["nome"] for d in z.dispositivos("luz")] == ["Luz do escritório", "Luz dos devs"]
+    assert z.comandar(2, "cena", cena="apresentacao")["resumo"]["brilho"] == 25
+    assert z.comandar(3, "posicao", 30)["resumo"]["posicao"] == 30
+    with pytest.raises(Exception, match="não é possível pela API"):
+        z.comandar(5, "destrancar")
+    with pytest.raises(Exception, match="0 a 100"):
+        z.comandar(1, "brilho", 101)
+    with pytest.raises(Exception, match="#RRGGBB"):
+        z.comandar(1, "cor", cor="azul")
+    with pytest.raises(Exception, match="tipo 'tv'"):
+        z.dispositivos("tv")
+    # a ação existe, mas não vale para o tipo: quem recusa é a API (400)
+    with pytest.raises(Exception, match="400"):
+        z.comandar(4, "brilho", 50)
+
+
+def test_relatorio_csv_e_um_zip_de_tabelas_como_no_zynio(tmp_path):
+    z = Z["simulador"]()
+    t = z.tabelas_relatorio(7)
+    assert {"resumo", "aparelhos", "projetos"} <= set(t)
+    assert t["aparelhos"][0][:3] == ["Aparelho", "Projeto", "Comandos"]
+    with pytest.raises(Exception, match="relatorio.zip"):
+        z.exportar_relatorio("csv")
+    caminho = z.exportar_relatorio("csv", 7, str(tmp_path / "r.zip"))
+    assert open(caminho, "rb").read(2) == b"PK"
+    assert z.exportar_relatorio("md", 7).startswith("| Aparelho")
+    assert z.relatorio(7)["resumo"]["aparelhos"] == 4
+
+
+def test_colecao_encadeia_respostas_e_mantem_o_tipo():
+    z = Z["simulador"]()
+    c = Z["colecao"](z)
+    c.ambiente("Calor", {"t": 21}).usar("Calor")
+    c.requisicao("Lista", "GET", "/aparelhos")
+    c.requisicao("Ligar", "POST", "/aparelhos/{% resposta 'Lista', '$[1].id' %}/estado",
+                 {"ligado": True, "temperatura": "{{ _.t }}", "nota": "id {% resposta 'Lista', '$[1].id' %}"})
+    m = c.montar("Ligar")
+    assert m["caminho"] == "/aparelhos/2/estado"
+    assert m["corpo"]["temperatura"] == 21 and m["corpo"]["nota"] == "id 2"
+    assert c.enviar("Ligar")["corpo"]["temperatura"] == 21
+    assert [h["nome"] for h in c.historico()] == ["Lista", "Ligar"]
+    assert "$ZYNIO_CHAVE" in c.curl("Ligar") and "zyn_" not in c.curl("Ligar")
+    copia = Z["colecao"](z).importar(c.exportar())
+    assert copia.montar("Ligar")["caminho"] == "/aparelhos/2/estado"
+
+
+def test_colecao_recusa_variavel_ausente_e_ciclo():
+    z = Z["simulador"]()
+    c = Z["colecao"](z)
+    c.requisicao("A", "GET", "/aparelhos/{{ _.nada }}")
+    with pytest.raises(Exception, match="'nada' não existe"):
+        c.montar("A")
+    c.requisicao("B", "GET", "/aparelhos/{% resposta 'C', '$.id' %}")
+    c.requisicao("C", "GET", "/aparelhos/{% resposta 'B', '$.id' %}")
+    with pytest.raises(Exception, match="depende de si mesma"):
+        c.enviar("B")
+    assert Z["caminho_json"]({"a": [{"b": 7}]}, "$.a[0].b") == 7
+    assert Z["caminho_json"]([1, 2, 3], "$.length") == 3
+
+
+def test_colecao_pronta_tem_a_pasta_controle_do_ar():
+    c = Z["colecao"](Z["simulador"](), pronta=True)
+    nomes = [r["nome"] for r in c.requisicoes()]
+    assert "Desligar em 30 min" in nomes and "Transmissores" in nomes
+    assert c.enviar("Transmissores")["status"] == 200

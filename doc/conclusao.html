@@ -196,14 +196,14 @@ tbody tr:hover{background:var(--painel)}
     <p class="sub">
       Não é um DSL nem um transpilador: lexer, parser recursivo descendente, AST
       tipada, analisador estático, seis representações intermediárias e interpretador
-      de árvore próprios, em 152,328 linhas de Python
+      de árvore próprios, em 153,523 linhas de Python
       <strong>sem uma única dependência externa</strong> no runtime.
     </p>
 
     <h3 style="--cor:var(--verde)">A linguagem — 81 palavras reservadas, 231 funções embutidas, 219 códigos de erro</h3>
     <div class="cartoes" id="c-linguagem"></div>
 
-    <h3 style="--cor:var(--azul)">A biblioteca padrão — 92 módulos, 2391 símbolos</h3>
+    <h3 style="--cor:var(--azul)">A biblioteca padrão — 92 módulos, 2400 símbolos</h3>
     <div class="rolagem"><table id="t-modulos">
       <thead><tr><th>Área</th><th>Módulos</th><th>Símbolos</th></tr></thead>
       <tbody></tbody>
@@ -378,8 +378,8 @@ tbody tr:hover{background:var(--painel)}
 
 <footer class="env rodape">
   <p>
-    <b>Gerado</b> em 10/12/2026 por <code>tools/gerar_conclusao.py</code>, a partir do
-    repositório na <code>commit a7d8a74</code>. Não edite este arquivo à mão: rode o
+    <b>Gerado</b> em 11/12/2026 por <code>tools/gerar_conclusao.py</code>, a partir do
+    repositório na <code>commit 1132b75</code>. Não edite este arquivo à mão: rode o
     gerador. Sem CDN, sem fonte remota, sem biblioteca — a linguagem promete zero
     dependência, e este relatório sobre ela não ia desmentir.
   </p>
@@ -392,31 +392,31 @@ tbody tr:hover{background:var(--painel)}
 const N = {
 "versao": "1.0.0",
 "modulos": 92,
-"simbolos": 2391,
+"simbolos": 2400,
 "comandos": 71,
 "erros": 219,
 "palavras": 81,
 "embutidas": 231,
-"testes": 4184,
+"testes": 4206,
 "exercicios": 460,
 "modulos_de_exercicio": 63,
 "exemplos": 50,
 "arquivos_df": 531,
-"paginas": 917,
-"blocos": 3363,
-"blocos_totais": 4997,
-"linhas": 152328,
+"paginas": 928,
+"blocos": 3392,
+"blocos_totais": 5031,
+"linhas": 153523,
 "capitulos": 18,
 "pacotes": 20
 };
 const NUMEROS = [
 {
-"v": "4.184",
+"v": "4.206",
 "r": "testes passando",
 "c": "var(--verde)"
 },
 {
-"v": "2.391",
+"v": "2.400",
 "r": "símbolos em 92 módulos",
 "c": "var(--azul)"
 },
@@ -426,12 +426,12 @@ const NUMEROS = [
 "c": "var(--roxo)"
 },
 {
-"v": "917",
+"v": "928",
 "r": "páginas de documentação",
 "c": "var(--marca)"
 },
 {
-"v": "3.363",
+"v": "3.392",
 "r": "blocos da doc que compilam",
 "c": "var(--laranja)"
 },
@@ -542,8 +542,8 @@ const AREAS_STDLIB = [
 ],
 [
 "Sistema e rede",
-"OS (43), Process (15), Time (54), Http (17), Web (11), Async (52), Concurrent (35), Ponte (12), Malha (23), Rede (16), Email (6), Url (14), GitHub (19), Zynio (14)",
-"331"
+"OS (43), Process (15), Time (54), Http (17), Web (11), Async (52), Concurrent (35), Ponte (12), Malha (23), Rede (16), Email (6), Url (14), GitHub (19), Zynio (23)",
+"340"
 ],
 [
 "Qualidade",
@@ -985,7 +985,7 @@ const MEDIDAS_MAQUINA = [
 const PORTOES = [
 [
 "<code>pytest tests/</code>",
-"4184 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
+"4206 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
 "verde"
 ],
 [
@@ -1000,7 +1000,7 @@ const PORTOES = [
 ],
 [
 "<code>tools/verificar_docs.py</code>",
-"3363 blocos de DataForge publicados no site, compilados a cada mudança",
+"3392 blocos de DataForge publicados no site, compilados a cada mudança",
 "verde"
 ],
 [
@@ -1020,7 +1020,7 @@ const PORTOES = [
 ],
 [
 "<code>npm run build</code>",
-"917 páginas de doc geradas e compiladas",
+"928 páginas de doc geradas e compiladas",
 "verde"
 ],
 [

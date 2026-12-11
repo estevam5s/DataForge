@@ -12524,11 +12524,16 @@
   },
   "zynio": {
    "nome": "Arcane.Zynio",
-   "desc": "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede.",
+   "desc": "A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave zyn_ do ambiente, uma coleção de requisições igual ao Cliente de API do painel, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede.",
    "curto": "Zynio",
    "funcoes": [
     {
      "nome": "BASE",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "CENAS_LUZ",
      "sig": "",
      "tipo": "const"
     },
@@ -12538,9 +12543,34 @@
      "tipo": "funcao"
     },
     {
+     "nome": "Colecao",
+     "sig": "(cliente_, nome)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "DIAS",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "DISPOSITIVOS",
+     "sig": "{ … }",
+     "tipo": "grupo"
+    },
+    {
      "nome": "EVENTOS",
      "sig": "{ … }",
      "tipo": "grupo"
+    },
+    {
+     "nome": "FORMATOS_BINARIOS",
+     "sig": "",
+     "tipo": "const"
+    },
+    {
+     "nome": "FORMATOS_RELATORIO",
+     "sig": "",
+     "tipo": "const"
     },
     {
      "nome": "MODOS",
@@ -12568,8 +12598,18 @@
      "tipo": "funcao"
     },
     {
+     "nome": "caminho_json",
+     "sig": "(valor, expr)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "cliente",
      "sig": "(chave, base, prazo)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "colecao",
+     "sig": "(cliente_, nome, pronta)",
      "tipo": "funcao"
     },
     {
@@ -12580,6 +12620,11 @@
     {
      "nome": "descrever",
      "sig": "(ar)",
+     "tipo": "funcao"
+    },
+    {
+     "nome": "do_ambiente",
+     "sig": "(base, prazo)",
      "tipo": "funcao"
     },
     {
@@ -16819,7 +16864,7 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4184,
+  "testes": 4206,
   "exemplos": 50,
   "arquivosDf": 531
  },

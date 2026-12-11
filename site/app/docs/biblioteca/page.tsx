@@ -7,7 +7,7 @@ import { Renderer } from '@/components/Renderer';
 
 export const metadata: Metadata = {
   title: "Biblioteca Arcane",
-  description: "92 módulos e 2391 símbolos, sem uma única dependência externa.",
+  description: "92 módulos e 2400 símbolos, sem uma única dependência externa.",
 };
 
 const blocos: Bloco[] = [
@@ -25,7 +25,7 @@ const blocos: Bloco[] = [
     "h2": "Os 92 módulos"
   },
   {
-    "p": "São **2391 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
+    "p": "São **2400 símbolos** ao todo. Esta tabela é gerada do próprio código: a contagem sai dos módulos e a descrição, do catálogo."
   },
   {
     "table": {
@@ -301,6 +301,11 @@ const blocos: Bloco[] = [
           "Execução de processos externos, com stdout, stderr e código de saída."
         ],
         [
+          "[`Arcane.Zynio`](/docs/biblioteca/zynio)",
+          "15",
+          "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede."
+        ],
+        [
           "[`Arcane.Logging`](/docs/biblioteca/logging)",
           "14",
           "Registro estruturado de eventos, com níveis e destinos."
@@ -309,11 +314,6 @@ const blocos: Bloco[] = [
           "[`Arcane.Url`](/docs/biblioteca/url)",
           "14",
           "Endereços: ler um URL em partes, montar a partir delas, resolver caminho relativo como um navegador, trocar parâmetros preservando os outros, query string em vault (ou em cluster, quando a chave repete) e escape para caminho e para valor."
-        ],
-        [
-          "[`Arcane.Zynio`](/docs/biblioteca/zynio)",
-          "14",
-          "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede."
         ],
         [
           "[`Arcane.Archive`](/docs/biblioteca/archive)",
@@ -558,7 +558,7 @@ export default function Pagina() {
   return (
     <DocPage
       title={"Biblioteca Arcane"}
-      description={"92 módulos e 2391 símbolos, sem uma única dependência externa."}
+      description={"92 módulos e 2400 símbolos, sem uma única dependência externa."}
       href={"/docs/biblioteca"}
       headings={headings}
     >

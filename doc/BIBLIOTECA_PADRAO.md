@@ -43,7 +43,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Politica`](#arcanepolitica) | `Politica` | 6 | Motor de autorização: RBAC com herança, ABAC por atributo, ACL por objeto, grupos, isolamento por inquilino, negação explícita que vence o papel e delegação com prazo. O padrão é negar, e toda decisão diz qual regra a tomou — um motor que responde só sim/não é impossível de auditar. |
 | [`Arcane.Chaves`](#arcanechaves) | `Chaves` | 6 | Ciclo de vida de chave criptográfica: propósito cobrado, prazo, rotação que mantém as antigas decifrando o passado, identificador no dado cifrado, cifragem em envelope (DEK/KEK), recifragem, derivação por contexto (HKDF) e exportação do cofre cifrada pela senha mestra. |
 | [`Arcane.Deteccao`](#arcanedeteccao) | `Deteccao` | 7 | Regras de detecção sobre eventos, com correlação por chave em janela deslizante, supressão, gravidade e mapa para MITRE ATT&CK; indicadores de comprometimento com prazo e normalização; padrões sobre conteúdo e leitura de log de acesso. O alerta carrega os eventos que o causaram. |
-| [`Arcane.Zynio`](#arcanezynio) | `Zynio` | 14 | A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede. |
+| [`Arcane.Zynio`](#arcanezynio) | `Zynio` | 23 | A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave zyn_ do ambiente, uma coleção de requisições igual ao Cliente de API do painel, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede. |
 | [`Arcane.GitHub`](#arcanegithub) | `GitHub` | 19 | O que um programa precisa para viver no GitHub: no Actions, saídas, variáveis e resumo com delimitador seguro, anotações escapadas que aparecem na linha do PR, máscara linha a linha e grupos; webhooks com assinatura HMAC conferida em tempo constante sobre os bytes originais; e a API REST com paginação por Link e o limite de taxa que sobrou. |
 | [`Arcane.Gramatica`](#arcanegramatica) | `Gramatica` | 10 | A gramática da linguagem como dado: as produções em EBNF, cada uma com um exemplo conferido contra o parser, a tabela de precedência provada pela árvore, os tokens de um texto, as instruções que o parser entendeu e a validação de sintaxe sem executar nada. |
 | [`Arcane.Privacidade`](#arcaneprivacidade) | `Privacidade` | 10 | O que a LGPD pede, como operações sobre dado: pseudonimização com chave (e não hash sem chave, que se desfaz), generalização de quase-identificadores, a medida do k-anonimato, minimização por lista de permitidos, retenção, consentimento por titular e por finalidade com histórico, os direitos de acesso e eliminação percorrendo todo lugar onde o dado mora, e contagem com privacidade diferencial. |
@@ -1608,7 +1608,7 @@ adopt Arcane.Deteccao as Deteccao
 
 ## Arcane.Zynio
 
-A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede.
+A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave zyn_ do ambiente, uma coleção de requisições igual ao Cliente de API do painel, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede.
 
 ```dataforge
 adopt Arcane.Zynio as Zynio
@@ -1619,21 +1619,30 @@ adopt Arcane.Zynio as Zynio
 | Nome | Valor |
 |------|-------|
 | `BASE` | `'https://app.zynio.com.br'` |
+| `CENAS_LUZ` | `['foco', 'leitura', 'reuniao', 'apresentacao', 're…` |
+| `DIAS` | `['domingo', 'segunda', 'terça', 'quarta', 'quinta'…` |
+| `DISPOSITIVOS` | `{'luz': ['ligar', 'desligar', 'brilho', 'cor', 'br…` |
 | `EVENTOS` | `{'ar.ligado': 'Um ar foi ligado (painel, API, Alex…` |
+| `FORMATOS_BINARIOS` | `['pdf', 'docx', 'xlsx', 'csv']` |
+| `FORMATOS_RELATORIO` | `['pdf', 'docx', 'xlsx', 'csv', 'json', 'md', 'html…` |
 | `MODOS` | `['frio', 'quente', 'ventilar', 'seco', 'auto']` |
 | `NIVEIS` | `{'leitura': 'Consulta ares, salas, transmissores, …` |
 | `VENTILACOES` | `['auto', 'baixa', 'media', 'alta']` |
 
-**Funções (9)**
+**Funções (13)**
 
 | Assinatura |
 |------------|
 | `ClienteZynio(chave='', base='https://app.zynio.com.br', prazo=20.0, _transporte=None)` |
+| `Colecao(cliente_, nome='Minha coleção')` |
 | `assinatura_gancho(segredo, corpo)` |
 | `assinatura_webhook(segredo, corpo, momento=None)` |
+| `caminho_json(valor, expr)` |
 | `cliente(chave='', base='https://app.zynio.com.br', prazo=20.0)` |
+| `colecao(cliente_, nome='Minha coleção', pronta=False)` |
 | `conferir_webhook(segredo, corpo, assinatura, tolerancia=300, agora=None)` |
 | `descrever(ar)` |
+| `do_ambiente(base='https://app.zynio.com.br', prazo=20.0)` |
 | `evento_de_webhook(cabecalhos, corpo, segredo, tolerancia=300)` |
 | `gancho(token, corpo=None, segredo='', base='https://app.zynio.com.br', prazo=20.0, _transporte=None)` |
 | `simulador(escritorio=None)` |
