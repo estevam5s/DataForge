@@ -365,8 +365,10 @@ pool.fechar()
 assert avulso is serie
 assert com_processos is serie
 assert com_threads is serie
-out round(ms_serie / ms_processos, 2)
-out round(ms_serie / ms_threads, 2)
+// o relógio do Windows anda de ~15 ms: um lado medido em zero não pode
+// virar divisão por zero
+out round(ms_serie / max(ms_processos, 0.001), 2)
+out round(ms_serie / max(ms_threads, 0.001), 2)
 """
     # O acelerador fica DESLIGADO aqui: cada trabalhador recebe uma
     # chamada só e nunca chega ao limiar dele, enquanto a série, no
@@ -474,7 +476,11 @@ segundo := Time.monotonic() - t
 
 pool.fechar()
 assert a is b, "o mesmo trabalho deu resultados diferentes"
-out round(primeiro / segundo, 2)
+// O relógio do Windows anda de ~15 em 15 ms, e com o acelerador o laço
+// dos trabalhadores ficou rápido o bastante para a segunda chamada caber
+// num tique: 'segundo' saía 0 e a conta dividia por zero. Abaixo de 1 ms
+// a resposta já é a que o teste quer — o pool não reabriu os processos.
+out round(primeiro / max(segundo, 0.001), 2)
 """)
     assert float(saida) > 1.2, (
         f"a segunda chamada nao foi mais rapida que a primeira ({saida}x): "
