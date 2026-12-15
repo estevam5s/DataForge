@@ -1180,5 +1180,217 @@
       "Crucible.expect(r[\"ok\"]).to_be(yes)"
     ],
     "description": "Para rede e relógio — não para esconder bug"
+  },
+  "tipo refinado": {
+    "prefix": "type",
+    "body": [
+      "type ${1:Positivo} := ${2:Integer} where ${3:valor bigger 0}",
+      "$0"
+    ],
+    "description": "Tipo com regra (where): conferido em toda fronteira — declaração, parâmetro, retorno e campo"
+  },
+  "tipo opaco": {
+    "prefix": "opaque",
+    "body": [
+      "opaque type ${1:Cpf} := ${2:String} where ${3:len(valor) is 11}",
+      "${4:doc} := ${1:Cpf}(${5:\"12345678901\"})",
+      "$0"
+    ],
+    "description": "Tipo opaco: embrulha o valor, e um String comum não passa onde se pede um Cpf"
+  },
+  "tipo união de literais": {
+    "prefix": "typeu",
+    "body": [
+      "type ${1:Estado} := \"${2:ativo}\" | \"${3:inativo}\"",
+      "$0"
+    ],
+    "description": "Só aceita estes valores; o check acusa um literal fora da lista"
+  },
+  "tupla tipada": {
+    "prefix": "tupla",
+    "body": [
+      "${1:par}: Tuple<${2:Integer}, ${3:String}> := (${4:1}, ${5:\"a\"})",
+      "$0"
+    ],
+    "description": "Tupla: uma forma com um tipo por posição"
+  },
+  "conjunto": {
+    "prefix": "conjunto",
+    "body": [
+      "${1:vistos} := {${2:1, 2, 3}}",
+      "$0"
+    ],
+    "description": "Set: {1, 2}. O conjunto vazio é set(); {} é vault"
+  },
+  "decimal exato": {
+    "prefix": "dec",
+    "body": [
+      "${1:preco} := ${2:19.99}d",
+      "$0"
+    ],
+    "description": "Literal Decimal (sufixo d): 0.1d + 0.2d is 0.3d, sem arredondamento binário"
+  },
+  "laço sobre chave e valor": {
+    "prefix": "cyclekv",
+    "body": [
+      "cycle ${1:chave}, ${2:valor} in ${3:{\"a\": 1}}:",
+      "\tout $\"{${1:chave}} = {${2:valor}}\"",
+      "$0"
+    ],
+    "description": "Percorre os pares de um vault"
+  },
+  "laço com rótulo": {
+    "prefix": "cyclelabel",
+    "body": [
+      "cycle ${1:linha} in ${2:[[1, 2], [3, 4]]} as ${3:fora}:",
+      "\tcycle ${4:valor} in ${1:linha}:",
+      "\t\tgiven ${5:valor bigger 2}:",
+      "\t\t\thalt ${3:fora}",
+      "$0"
+    ],
+    "description": "halt/skip com rótulo: sai do laço de fora de dentro do laço de dentro"
+  },
+  "defer": {
+    "prefix": "defer",
+    "body": [
+      "defer ${1:out \"limpeza\"}",
+      "$0"
+    ],
+    "description": "Roda na saída da ação (ou do programa), mesmo se houver erro"
+  },
+  "parallel": {
+    "prefix": "parallel",
+    "body": [
+      "parallel:",
+      "\t${1:a} := ${2:len([1, 2])}",
+      "\t${3:b} := ${4:len([3])}",
+      "$0"
+    ],
+    "description": "Cada instrução numa thread; espera todas, e o erro sobe na linha do bloco"
+  },
+  "parallel em processos": {
+    "prefix": "parallelp",
+    "body": [
+      "parallel processos:",
+      "\t${1:a} := ${2:abs(-1)}",
+      "\t${3:b} := ${4:abs(-2)}",
+      "$0"
+    ],
+    "description": "Cada chamada num processo: usa os núcleos de verdade para trabalho de CPU"
+  },
+  "ação assíncrona": {
+    "prefix": "async",
+    "body": [
+      "async action ${1:buscar}(${2:id}):",
+      "\tyield ${3:{\"id\": id}}",
+      "",
+      "${4:r} := await ${1:buscar}(${5:7})",
+      "$0"
+    ],
+    "description": "async/await: concorrência real para entrada e saída"
+  },
+  "contrato da ação": {
+    "prefix": "promises",
+    "body": [
+      "action ${1:dobro}(${2:x}):",
+      "\tpromises outcome ${3:bigger_eq x}",
+      "\tyield ${4:x * 2}",
+      "$0"
+    ],
+    "description": "Pós-condição: conferida na saída, com 'outcome' e 'before(expr)'"
+  },
+  "invariante": {
+    "prefix": "invariant",
+    "body": [
+      "blueprint ${1:Conta}:",
+      "\tinvariant ${2:self.saldo bigger_eq 0.0}",
+      "",
+      "\taction setup(${3:inicial}):",
+      "\t\tself.saldo := ${3:inicial}",
+      "$0"
+    ],
+    "description": "Invariante do blueprint: cobrada ao fim de cada chamada de fora"
+  },
+  "sobrecarga": {
+    "prefix": "overload",
+    "body": [
+      "overload action ${1:formatar}(${2:valor}: Integer):",
+      "\tyield $\"{${2:valor}}\"",
+      "overload action ${1:formatar}(${2:valor}: Float):",
+      "\tyield $\"{${2:valor}:.2f}\"",
+      "$0"
+    ],
+    "description": "A mesma ação com tipos de parâmetro diferentes"
+  },
+  "blueprint genérico": {
+    "prefix": "bpgen",
+    "body": [
+      "blueprint ${1:Pilha}<T>:",
+      "\titens: Cluster<T> := []",
+      "",
+      "\taction por(${2:x}):",
+      "\t\tself.itens.append(${2:x})",
+      "$0"
+    ],
+    "description": "Blueprint com parâmetro de tipo: Pilha<Integer> é cobrado em execução e no check"
+  },
+  "adopt da raiz": {
+    "prefix": "adoptraiz",
+    "body": [
+      "adopt @/${1:lib/util} as ${2:U}",
+      "$0"
+    ],
+    "description": "Importa a partir da raiz do projeto (a pasta do forge.toml)"
+  },
+  "adopt tudo": {
+    "prefix": "adoptall",
+    "body": [
+      "adopt * from ${1:./modulo}",
+      "$0"
+    ],
+    "description": "Traz todos os nomes exportados (nunca os que começam com _)"
+  },
+  "relay de outro módulo": {
+    "prefix": "relayfrom",
+    "body": [
+      "relay {${1:a}, ${2:b} as ${3:c}} from ${4:./modulo}",
+      "$0"
+    ],
+    "description": "Fachada: reexporta nomes de outro arquivo, com ou sem apelido"
+  },
+  "resultado como valor": {
+    "prefix": "resultado",
+    "body": [
+      "adopt Arcane.Resultado as Res",
+      "",
+      "action ${1:dividir}(a, b):",
+      "\tgiven b is 0:",
+      "\t\tyield Res.falha(\"${2:divisao por zero}\")",
+      "\tyield Res.ok(a / b)",
+      "",
+      "${3:r} := ${1:dividir}(10, 2)",
+      "given ${3:r}.deu_certo():",
+      "\tout ${3:r}.valor()",
+      "$0"
+    ],
+    "description": "A falha como valor (ok/falha), sem monitor em volta de cada chamada"
+  },
+  "quadro: agrupar e resumir": {
+    "prefix": "quadro",
+    "body": [
+      "adopt Arcane.Quadro as Q",
+      "",
+      "${1:vendas} := Q.de_vaults([",
+      "\t{\"${2:produto}\": \"cafe\", \"${3:valor}\": 120.0},",
+      "\t{\"${2:produto}\": \"cha\", \"${3:valor}\": 60.0}",
+      "])",
+      "${4:resumo} := ${1:vendas}",
+      "\t>> onde ${3:valor} bigger 0",
+      "\t>> agrupar ${2:produto}",
+      "\t>> resumir {\"${3:valor}\": \"soma\"}",
+      "\t>> ordenar ${3:valor} desc",
+      "$0"
+    ],
+    "description": "Tabela de dados com os verbos do pipeline: onde, agrupar, resumir, ordenar"
   }
 }

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://dataforge-lang-phi.vercel.app/marca-256.png" width="120" alt="DataForge" />
+<img src="https://dataforge.estevamsouza.com.br/marca-256.png" width="120" alt="DataForge" />
 
 # DataForge para VS Code
 
-**Suporte completo à linguagem [DataForge](https://dataforge-lang-phi.vercel.app)** —
+**Suporte completo à linguagem [DataForge](https://dataforge.estevamsouza.com.br)** —
 servidor de linguagem, Big-O no editor, custo de import, cobertura de
-testes, painéis Vitrine, geradores DevOps, 63 comandos e 123 snippets.
+testes, painéis Vitrine, geradores DevOps, 63 comandos e 144 snippets.
 
-[Documentação](https://dataforge-lang-phi.vercel.app/docs) ·
-[Exercícios](https://dataforge-lang-phi.vercel.app/docs/exercicios) ·
-[Download](https://dataforge-lang-phi.vercel.app/download)
+[Documentação](https://dataforge.estevamsouza.com.br/docs) ·
+[Exercícios](https://dataforge.estevamsouza.com.br/docs/exercicios) ·
+[Download](https://dataforge.estevamsouza.com.br/download)
 
 </div>
 
@@ -45,11 +45,11 @@ rápida onde o analisador sabe o que fazer.
 ### Hover com exemplo que roda
 
 Parar o mouse numa palavra reservada mostra o que ela faz **e três
-linhas de código**. Dizer é metade — os 87 exemplos são executados por
+linhas de código**. Dizer é metade — os 113 exemplos são executados por
 um teste a cada mudança do repositório, porque um exemplo de
 documentação que não compila ensina errado.
 
-O mesmo vale para os 37 módulos e as 228 funções embutidas: hover traz a
+O mesmo vale para os mais de 90 módulos e as 231 funções embutidas: hover traz a
 assinatura e o que a função faz, lido do próprio código.
 
 ### Big-O acima de cada ação
@@ -134,7 +134,7 @@ execuções · depurar · observar e reexecutar · avaliar expressão ·
 perfilar (tempo por ação) · medir desempenho (bench)
 
 **Aprender** — **abrir a documentação do símbolo sob o cursor**
-(`Shift+F1`) · **as 100 palavras da linguagem** (com o exemplo que roda,
+(`Shift+F1`) · **as 113 palavras da linguagem** (com o exemplo que roda,
 e o botão de inserir) · **usar o tema de cores do DataForge** ·
 **idioma das mensagens** (português / inglês)
 
@@ -172,7 +172,7 @@ inventário · gerar documentação · ver o `forge.toml` · limpar caches
 **Bancos** — nova conexão · testar · atualizar · remover · inserir o
 código no editor
 
-**Entender** — explicar um código de erro · todos os 177 códigos · ver
+**Entender** — explicar um código de erro · todos os 219 códigos · ver
 os tokens · ver a árvore sintática · abrir o REPL · abrir a documentação
 · reiniciar o servidor de linguagem
 
@@ -211,12 +211,24 @@ No macOS, `Cmd` no lugar de `Ctrl`.
 
 ---
 
-## 123 snippets
+## 144 snippets
 
 Cobrem a linguagem inteira: `action`, `blueprint` com visibilidade e
 sobrecarga de operadores, `record`, `enum`, `trait`, `match`/`point`,
 pipelines, `stream action`, rotas do Kiln, suítes do Crucible e modelos
 do Forge.
+
+E o que a linguagem ganhou desde a primeira versão da extensão:
+
+| Digite | Sai |
+|---|---|
+| `type` · `typeu` · `opaque` | tipo com regra (`where`), união de literais e tipo opaco |
+| `tupla` · `conjunto` · `dec` | `Tuple<A, B>`, o literal `{1, 2}` e o decimal exato `19.99d` |
+| `cyclekv` · `cyclelabel` | laço sobre chave e valor; `halt fora` com rótulo |
+| `defer` · `parallel` · `parallelp` · `async` | limpeza na saída; threads; processos; `async`/`await` |
+| `promises` · `invariant` · `overload` · `bpgen` | contrato, invariante, sobrecarga e blueprint genérico |
+| `adoptraiz` · `adoptall` · `relayfrom` | `adopt @/…`, `adopt * from`, fachada com `relay {…} from` |
+| `resultado` · `quadro` | a falha como valor; `>> onde`/`agrupar`/`resumir`/`ordenar` |
 
 Os que economizam mais tempo:
 
@@ -359,10 +371,10 @@ A extensão precisa do `dataforge` no PATH:
 
 ```bash
 # macOS e Linux
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 
 # Windows
-irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
 
 # ou, com Python 3.10+
 pip install dataforge-lang
@@ -370,7 +382,7 @@ pip install dataforge-lang
 
 Há também um **instalador gráfico para Windows** e executáveis que não
 precisam de Python, em
-[dataforge-lang-phi.vercel.app/download](https://dataforge-lang-phi.vercel.app/download).
+[dataforge.estevamsouza.com.br/download](https://dataforge.estevamsouza.com.br/download).
 
 Se o executável estiver em outro lugar, aponte em `dataforge.caminho`.
 

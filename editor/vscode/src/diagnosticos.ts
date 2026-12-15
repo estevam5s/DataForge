@@ -138,7 +138,7 @@ export class Verificador {
         diagnostico.code = {
           value: codigo[0],
           target: vscode.Uri.parse(
-            `https://dataforge-lang-phi.vercel.app/docs/erros/${codigo[0].toLowerCase()}`,
+            `https://dataforge.estevamsouza.com.br/docs/erros/${codigo[0].toLowerCase()}`,
           ),
         };
       }
