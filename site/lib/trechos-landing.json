@@ -65,7 +65,7 @@
    "comando": "dataforge test soma_test.df",
    "arquivo": "soma_test.df",
    "entrada": "action somar(a, b):\n    yield a + b\n\naction test_soma_simples():\n    assert somar(2, 3) is 5\n\naction test_soma_negativa():\n    assert somar(-2, -3) is -5\n\naction test_falha_de_proposito():\n    assert somar(2, 2) is 5, \"2 + 2 deveria ser 5?\"",
-   "saida": "✗ soma_test.df (2/3)\n    FALHOU test_falha_de_proposito\n      2 + 2 deveria ser 5?\n      em soma_test.df:11\n\n2 passaram, 1 falharam em 1 arquivo(s) — 0.06s",
+   "saida": "✗ soma_test.df (2/3)\n    FALHOU test_falha_de_proposito\n      2 + 2 deveria ser 5?\n      em soma_test.df:11\n\n2 passaram, 1 falharam em 1 arquivo(s) — 0.05s",
    "codigo_de_saida": 1
   },
   {

@@ -1054,7 +1054,7 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4212 funções de teste |
+| `pytest tests/` | 4213 funções de teste |
 | `exercicios/run_all.py` | 460/460 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
