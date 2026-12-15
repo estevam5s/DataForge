@@ -4,7 +4,6 @@ Converts source code text into a stream of tokens.
 Handles indentation-based scoping with INDENT/DEDENT tokens.
 """
 
-from decimal import Decimal as _Decimal
 
 from .tokens import Token, TokenType, KEYWORDS
 from .errors import DataForgeError, LexError, SyncError
@@ -272,6 +271,7 @@ class Lexer:
             seguinte = self.peek(1)
             if not (seguinte.isalnum() or seguinte == '_'):
                 marca = self.advance()
+                from decimal import Decimal as _Decimal   # so com o sufixo d
                 return Token(TokenType.DECIMAL, _Decimal(text), line, col,
                              text=text + marca)
 

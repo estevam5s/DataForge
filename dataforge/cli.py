@@ -14,7 +14,6 @@ from . import cache as _cache
 from .lexer import tokenize
 from .parser import parse
 from .interpreter import Interpreter
-from .repl import start_repl
 from .caminhos import curto as _curto
 from .errors import DataForgeError
 
@@ -5452,6 +5451,7 @@ def main():
             run_file(args[1], debug=debug, show_time=show_time)
 
     elif command == 'repl':
+        from .repl import start_repl     # so quem abre o console paga o import
         start_repl()
 
     elif command == 'stats':

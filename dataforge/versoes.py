@@ -34,7 +34,6 @@ Os limites, escritos
 """
 
 import os
-import subprocess
 import sys
 
 from . import __version__
@@ -274,6 +273,7 @@ def instalar(versao, executar=True):
                 "feito": False}
     os.makedirs(pasta_de_versoes(), exist_ok=True)
     for passo in passos:
+        import subprocess
         r = subprocess.run(passo, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         if r.returncode != 0:

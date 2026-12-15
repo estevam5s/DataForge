@@ -10,7 +10,6 @@ coisa que o site — a marca é a mesma, em outro meio.
 """
 
 import os
-import shutil
 import sys
 
 #: A pantera, em 40 colunas. Gerada de logo.png; não edite à mão.
@@ -60,6 +59,7 @@ def cor(texto: str, codigo: str) -> str:
 
 def largura_terminal(padrao: int = 80) -> int:
     try:
+        import shutil
         return shutil.get_terminal_size((padrao, 24)).columns
     except OSError:
         return padrao

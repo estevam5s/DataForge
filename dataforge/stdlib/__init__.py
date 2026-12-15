@@ -3,98 +3,137 @@ DataForge Standard Library
 Module registry and loader.
 """
 
-from .arcane_io import ArcaneIO
-from .arcane_math import ArcaneMath
-from .arcane_web import ArcaneWeb
-from .arcane_cortex import ArcaneCortex
-from .arcane_data import ArcaneData
-from .arcane_regex import ArcaneRegex
-from .arcane_test import ArcaneTest
-from .arcane_functional import ArcaneFunctional
-from .arcane_async import ArcaneAsync
-from .arcane_text import ArcaneText
-from .arcane_analytics import ArcaneAnalytics
-from .arcane_database import ArcaneDatabase
-from .arcane_http import ArcaneHttp
-from .arcane_time import ArcaneTime
-from .arcane_os import ArcaneOS
-from .arcane_process import ArcaneProcess
-from .arcane_logging import ArcaneLogging
-from .arcane_crypto import ArcaneCrypto
-from .arcane_collections import ArcaneCollections
-from .arcane_serialization import ArcaneSerialization
-from .kiln import ArcaneKiln
-from .arcane_excel import ArcaneExcel
-from .arcane_meta import ArcaneMeta
-from .crucible import ArcaneCrucible
-from .forge import ArcaneForge
-from .arcane_colecoes_esp import ArcaneCollections as ArcaneColecoesEsp
-from .arcane_iter import ArcaneIter
-from .arcane_cor import ArcaneColor
-from .arcane_paralelo import ArcaneConcurrent
-from .arcane_arquivo_seguro import ArcaneArchive, ArcaneCofre
-from .arcane_seguranca import ArcaneSeguranca
-from .arcane_politica import ArcanePolitica
-from .arcane_chaves import ArcaneChaves
-from .arcane_deteccao import ArcaneDeteccao
-from .arcane_github import ArcaneGitHub
-from .arcane_zynio import ArcaneZynio
-from .arcane_gramatica import ArcaneGramatica
-from .arcane_privacidade import ArcanePrivacidade
-from .arcane_integridade import ArcaneIntegridade
-from .arcane_evolucao import ArcaneEvolucao
-from .arcane_algoritmos import ArcaneAlgoritmos
-from .arcane_pipeline import ArcanePipeline
-from .arcane_qualidade import ArcaneQualidade
-from .arcane_lago import ArcaneLago
-from .arcane_quadro import ArcaneQuadro
-from .arcane_fluxo import ArcaneStream
-from .arcane_observar import ArcaneObservar
-from .arcane_ponte import ArcanePonte
-from .arcane_decimal import ArcaneDecimal
-from .arcane_api import ArcaneAPI
-from .arcane_bytes import ArcaneBytes
-from .arcane_url import ArcaneUrl
-from .arcane_cli import ArcaneCli
-from .arcane_email import ArcaneEmail
-from .arcane_bench import ArcaneBench
-from .arcane_eventos import ArcaneEventos
-from .arcane_c import ArcaneC
-from .arcane_interop import ArcaneInterop, ArcaneJS
-from .arcane_dsl import ArcaneDsl
-from .arcane_compilador import ArcaneCompilador
-from .arcane_abi import ArcaneAbi
-from .arcane_alvo import ArcaneAlvo
-from .arcane_ecossistema import ArcaneEcossistema
-from .arcane_principios import ArcanePrincipios
-from .arcane_percurso import ArcanePercurso
-from .arcane_capacidade import ArcaneCapacidade
-from .arcane_inicio import ArcaneInicio
-from .arcane_laco import ArcaneLaco
-from .arcane_perfil import ArcanePerfil
-from .arcane_macro import ArcaneMacro
-from .arcane_posse import ArcanePosse
-from .arcane_resultado import ArcaneResultado
-from .arcane_stm import ArcaneStm
-from .arcane_tipos import ArcaneTipos
-from .arcane_html import ArcaneHtml
-from .arcane_iot import ArcaneIoT
-from .arcane_janela import ArcaneJanela
-from .arcane_bigorna import ArcaneBigorna
-from .arcane_brasa import ArcaneBrasa
-from .arcane_rede import ArcaneRede
-from .lavra import ArcaneLavra
-from .vitrine import ArcaneVitrine
-from .arcane_malha import ArcaneMalha
-from .arcane_telegram import ArcaneTelegram
-from .arcane_reativo import ArcaneReativo
-from .arcane_dominio import ArcaneDominio
-from .arcane_estrutura import ArcaneEstrutura
-from .arcane_reflexo import ArcaneReflexo
-from .arcane_objetos import ArcaneObjetos
-from .arcane_injecao import ArcaneInjecao
-from .arcane_padroes import ArcanePadroes
-from .arcane_memoria import ArcaneMemoria
+class _Preguica:
+    """Um módulo da biblioteca que só é importado quando alguém o pede.
+
+    A partida importava os 92 de uma vez — asyncio, o cliente HTTP, a
+    Vitrine inteira —, e um programa que só imprime '1' pagava ~60 ms
+    por isso antes da primeira linha. Agora o registro guarda ESTE
+    marcador, e o import acontece no primeiro 'adopt' que precisa dele.
+
+    Chamar o marcador é chamar a classe: quem fazia 'ArcaneIO()' continua
+    fazendo. Um marcador por nome, para a identidade continuar separando
+    os módulos em '_canonicos'.
+    """
+
+    __slots__ = ("modulo", "nome", "_classe")
+
+    def __init__(self, modulo, nome):
+        self.modulo = modulo
+        self.nome = nome
+        self._classe = None
+
+    def carregar(self):
+        classe = self._classe
+        if classe is None:
+            import importlib
+            classe = getattr(importlib.import_module(self.modulo, __name__),
+                             self.nome)
+            self._classe = classe
+        return classe
+
+    def __call__(self, *args, **kwargs):
+        return self.carregar()(*args, **kwargs)
+
+    def __repr__(self):
+        return f"<módulo preguiçoso {self.nome}>"
+
+
+
+ArcaneIO = _Preguica('.arcane_io', 'ArcaneIO')
+ArcaneMath = _Preguica('.arcane_math', 'ArcaneMath')
+ArcaneWeb = _Preguica('.arcane_web', 'ArcaneWeb')
+ArcaneCortex = _Preguica('.arcane_cortex', 'ArcaneCortex')
+ArcaneData = _Preguica('.arcane_data', 'ArcaneData')
+ArcaneRegex = _Preguica('.arcane_regex', 'ArcaneRegex')
+ArcaneTest = _Preguica('.arcane_test', 'ArcaneTest')
+ArcaneFunctional = _Preguica('.arcane_functional', 'ArcaneFunctional')
+ArcaneAsync = _Preguica('.arcane_async', 'ArcaneAsync')
+ArcaneText = _Preguica('.arcane_text', 'ArcaneText')
+ArcaneAnalytics = _Preguica('.arcane_analytics', 'ArcaneAnalytics')
+ArcaneDatabase = _Preguica('.arcane_database', 'ArcaneDatabase')
+ArcaneHttp = _Preguica('.arcane_http', 'ArcaneHttp')
+ArcaneTime = _Preguica('.arcane_time', 'ArcaneTime')
+ArcaneOS = _Preguica('.arcane_os', 'ArcaneOS')
+ArcaneProcess = _Preguica('.arcane_process', 'ArcaneProcess')
+ArcaneLogging = _Preguica('.arcane_logging', 'ArcaneLogging')
+ArcaneCrypto = _Preguica('.arcane_crypto', 'ArcaneCrypto')
+ArcaneCollections = _Preguica('.arcane_collections', 'ArcaneCollections')
+ArcaneSerialization = _Preguica('.arcane_serialization', 'ArcaneSerialization')
+ArcaneKiln = _Preguica('.kiln', 'ArcaneKiln')
+ArcaneExcel = _Preguica('.arcane_excel', 'ArcaneExcel')
+ArcaneMeta = _Preguica('.arcane_meta', 'ArcaneMeta')
+ArcaneCrucible = _Preguica('.crucible', 'ArcaneCrucible')
+ArcaneForge = _Preguica('.forge', 'ArcaneForge')
+ArcaneColecoesEsp = _Preguica('.arcane_colecoes_esp', 'ArcaneCollections')
+ArcaneIter = _Preguica('.arcane_iter', 'ArcaneIter')
+ArcaneColor = _Preguica('.arcane_cor', 'ArcaneColor')
+ArcaneConcurrent = _Preguica('.arcane_paralelo', 'ArcaneConcurrent')
+ArcaneArchive = _Preguica('.arcane_arquivo_seguro', 'ArcaneArchive')
+ArcaneCofre = _Preguica('.arcane_arquivo_seguro', 'ArcaneCofre')
+ArcaneSeguranca = _Preguica('.arcane_seguranca', 'ArcaneSeguranca')
+ArcanePolitica = _Preguica('.arcane_politica', 'ArcanePolitica')
+ArcaneChaves = _Preguica('.arcane_chaves', 'ArcaneChaves')
+ArcaneDeteccao = _Preguica('.arcane_deteccao', 'ArcaneDeteccao')
+ArcaneGitHub = _Preguica('.arcane_github', 'ArcaneGitHub')
+ArcaneZynio = _Preguica('.arcane_zynio', 'ArcaneZynio')
+ArcaneGramatica = _Preguica('.arcane_gramatica', 'ArcaneGramatica')
+ArcanePrivacidade = _Preguica('.arcane_privacidade', 'ArcanePrivacidade')
+ArcaneIntegridade = _Preguica('.arcane_integridade', 'ArcaneIntegridade')
+ArcaneEvolucao = _Preguica('.arcane_evolucao', 'ArcaneEvolucao')
+ArcaneAlgoritmos = _Preguica('.arcane_algoritmos', 'ArcaneAlgoritmos')
+ArcanePipeline = _Preguica('.arcane_pipeline', 'ArcanePipeline')
+ArcaneQualidade = _Preguica('.arcane_qualidade', 'ArcaneQualidade')
+ArcaneLago = _Preguica('.arcane_lago', 'ArcaneLago')
+ArcaneQuadro = _Preguica('.arcane_quadro', 'ArcaneQuadro')
+ArcaneStream = _Preguica('.arcane_fluxo', 'ArcaneStream')
+ArcaneObservar = _Preguica('.arcane_observar', 'ArcaneObservar')
+ArcanePonte = _Preguica('.arcane_ponte', 'ArcanePonte')
+ArcaneDecimal = _Preguica('.arcane_decimal', 'ArcaneDecimal')
+ArcaneAPI = _Preguica('.arcane_api', 'ArcaneAPI')
+ArcaneBytes = _Preguica('.arcane_bytes', 'ArcaneBytes')
+ArcaneUrl = _Preguica('.arcane_url', 'ArcaneUrl')
+ArcaneCli = _Preguica('.arcane_cli', 'ArcaneCli')
+ArcaneEmail = _Preguica('.arcane_email', 'ArcaneEmail')
+ArcaneBench = _Preguica('.arcane_bench', 'ArcaneBench')
+ArcaneEventos = _Preguica('.arcane_eventos', 'ArcaneEventos')
+ArcaneC = _Preguica('.arcane_c', 'ArcaneC')
+ArcaneInterop = _Preguica('.arcane_interop', 'ArcaneInterop')
+ArcaneJS = _Preguica('.arcane_interop', 'ArcaneJS')
+ArcaneDsl = _Preguica('.arcane_dsl', 'ArcaneDsl')
+ArcaneCompilador = _Preguica('.arcane_compilador', 'ArcaneCompilador')
+ArcaneAbi = _Preguica('.arcane_abi', 'ArcaneAbi')
+ArcaneAlvo = _Preguica('.arcane_alvo', 'ArcaneAlvo')
+ArcaneEcossistema = _Preguica('.arcane_ecossistema', 'ArcaneEcossistema')
+ArcanePrincipios = _Preguica('.arcane_principios', 'ArcanePrincipios')
+ArcanePercurso = _Preguica('.arcane_percurso', 'ArcanePercurso')
+ArcaneCapacidade = _Preguica('.arcane_capacidade', 'ArcaneCapacidade')
+ArcaneInicio = _Preguica('.arcane_inicio', 'ArcaneInicio')
+ArcaneLaco = _Preguica('.arcane_laco', 'ArcaneLaco')
+ArcanePerfil = _Preguica('.arcane_perfil', 'ArcanePerfil')
+ArcaneMacro = _Preguica('.arcane_macro', 'ArcaneMacro')
+ArcanePosse = _Preguica('.arcane_posse', 'ArcanePosse')
+ArcaneResultado = _Preguica('.arcane_resultado', 'ArcaneResultado')
+ArcaneStm = _Preguica('.arcane_stm', 'ArcaneStm')
+ArcaneTipos = _Preguica('.arcane_tipos', 'ArcaneTipos')
+ArcaneHtml = _Preguica('.arcane_html', 'ArcaneHtml')
+ArcaneIoT = _Preguica('.arcane_iot', 'ArcaneIoT')
+ArcaneJanela = _Preguica('.arcane_janela', 'ArcaneJanela')
+ArcaneBigorna = _Preguica('.arcane_bigorna', 'ArcaneBigorna')
+ArcaneBrasa = _Preguica('.arcane_brasa', 'ArcaneBrasa')
+ArcaneRede = _Preguica('.arcane_rede', 'ArcaneRede')
+ArcaneLavra = _Preguica('.lavra', 'ArcaneLavra')
+ArcaneVitrine = _Preguica('.vitrine', 'ArcaneVitrine')
+ArcaneMalha = _Preguica('.arcane_malha', 'ArcaneMalha')
+ArcaneTelegram = _Preguica('.arcane_telegram', 'ArcaneTelegram')
+ArcaneReativo = _Preguica('.arcane_reativo', 'ArcaneReativo')
+ArcaneDominio = _Preguica('.arcane_dominio', 'ArcaneDominio')
+ArcaneEstrutura = _Preguica('.arcane_estrutura', 'ArcaneEstrutura')
+ArcaneReflexo = _Preguica('.arcane_reflexo', 'ArcaneReflexo')
+ArcaneObjetos = _Preguica('.arcane_objetos', 'ArcaneObjetos')
+ArcaneInjecao = _Preguica('.arcane_injecao', 'ArcaneInjecao')
+ArcanePadroes = _Preguica('.arcane_padroes', 'ArcanePadroes')
+ArcaneMemoria = _Preguica('.arcane_memoria', 'ArcaneMemoria')
 
 _MODULES = {
     "Arcane.IO": ArcaneIO,
@@ -476,6 +515,11 @@ def reiniciar_por_execucao():
     primeiro registrou. Nem a cada 'run': o REPL chama 'run' por linha,
     e a suite montada na linha 3 precisa existir na linha 4.
     """
+    # Se ninguem importou o Crucible ainda, nao ha registro a zerar — e
+    # importa-lo so para isso custava ~2 ms em toda partida.
+    import sys
+    if __name__ + ".crucible" not in sys.modules:
+        return
     from .crucible import REGISTRO
     REGISTRO.reiniciar()
 

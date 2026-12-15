@@ -48,7 +48,6 @@ import hashlib
 import hmac
 import os
 import pickle
-import secrets
 
 from . import __version__
 
@@ -151,6 +150,7 @@ def _segredo():
                                os.stat(arquivo).st_mode & 0o077):
             return None
     except FileNotFoundError:
+        import secrets
         chave = secrets.token_bytes(32)
         try:
             fd = os.open(arquivo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

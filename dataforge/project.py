@@ -30,7 +30,6 @@ Estrutura reconhecida:
 
 import os
 
-from .stdlib.arcane_serialization import ArcaneSerialization
 
 ARQUIVO = "forge.toml"
 
@@ -170,6 +169,9 @@ def carregar(inicio="."):
     if not caminho:
         return None
     texto = open(caminho, encoding="utf-8").read()
+    # importado aqui: o projeto e lido em toda partida, e a serializacao
+    # (com o que ela importa) so e preciso quando ha um forge.toml
+    from .stdlib.arcane_serialization import ArcaneSerialization
     dados = ArcaneSerialization()["from_toml"](texto)
     return Manifest(dados, caminho)
 

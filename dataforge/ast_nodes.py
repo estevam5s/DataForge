@@ -3,8 +3,30 @@ DataForge AST Node Definitions
 Abstract Syntax Tree nodes produced by the parser.
 """
 
-from dataclasses import dataclass, field
+import dataclasses as _dataclasses
+from dataclasses import field
 from typing import Any
+
+
+#: As classes da árvore, na ordem em que nascem: o construtor de todas
+#: é gerado num lote só, no fim do arquivo.
+_CLASSES = []
+
+
+def dataclass(cls):
+    """O '@dataclass' de sempre, com o construtor gerado em lote.
+
+    O 'dataclasses' gera __init__, __repr__ e __eq__ com um 'exec' por
+    função: 134 classes custavam ~20 ms em TODA partida da linguagem —
+    um terço do tempo de um 'dataforge run' num arquivo vazio. Aqui os
+    campos continuam sendo de um dataclass de verdade ('fields()',
+    'replace()', 'is_dataclass' funcionam igual), e só o construtor muda
+    de forma: um 'compile' para todos. '__repr__' e '__eq__' moram em
+    ASTNode, com o mesmo comportamento dos gerados.
+    """
+    cls = _dataclasses.dataclass(init=False, repr=False, eq=False)(cls)
+    _CLASSES.append(cls)
+    return cls
 
 
 # ═══════════════════════════════════════════════════════════
@@ -16,6 +38,29 @@ class ASTNode:
     """Base class for all AST nodes."""
     line: int = 0
     column: int = 0
+
+    # O que o '@dataclass' geraria, escrito uma vez: a mesma forma do
+    # repr ('Classe(campo=valor, ...)') e a mesma igualdade (mesma classe
+    # e campos iguais, em ordem). Definir __eq__ aqui faz o Python tirar
+    # o __hash__, como o dataclass fazia: um nó continua não-hashável.
+    def __repr__(self):
+        if self in _EM_REPR:
+            return "..."
+        _EM_REPR.append(self)
+        try:
+            partes = ", ".join(f"{f.name}={getattr(self, f.name)!r}"
+                               for f in _dataclasses.fields(self) if f.repr)
+        finally:
+            _EM_REPR.pop()
+        return f"{self.__class__.__qualname__}({partes})"
+
+    def __eq__(self, outro):
+        if outro.__class__ is not self.__class__:
+            return NotImplemented
+        for f in _dataclasses.fields(self):
+            if f.compare and getattr(self, f.name) != getattr(outro, f.name):
+                return False
+        return True
 
 
 # ═══════════════════════════════════════════════════════════
@@ -1217,3 +1262,53 @@ class SlotsDeclaration(ASTNode):
     dicionário — 64% menos memória por objeto.
     """
     names: list = field(default_factory=list)
+
+
+# ═══════════════════════════════════════════════════════════
+#  Os construtores, num lote só
+# ═══════════════════════════════════════════════════════════
+
+_EM_REPR = []
+
+
+def _gerar_construtores():
+    padroes = {}
+    linhas = []
+    for indice, cls in enumerate(_CLASSES):
+        params, corpo = [], []
+        for f in _dataclasses.fields(cls):
+            if not f.init:
+                continue
+            if f.default_factory is not _dataclasses.MISSING:
+                chave = f"_F{len(padroes)}"
+                padroes[chave] = f.default_factory
+                params.append(f"{f.name}=_FABRICA")
+                corpo.append(f"    self.{f.name} = {chave}() if {f.name} is _FABRICA else {f.name}")
+            elif f.default is not _dataclasses.MISSING:
+                chave = f"_D{len(padroes)}"
+                padroes[chave] = f.default
+                params.append(f"{f.name}={chave}")
+                corpo.append(f"    self.{f.name} = {f.name}")
+            else:
+                params.append(f.name)
+                corpo.append(f"    self.{f.name} = {f.name}")
+        if hasattr(cls, "__post_init__"):
+            corpo.append("    self.__post_init__()")
+        linhas.append(f"def _init{indice}(self, {', '.join(params)}):")
+        linhas += corpo or ["    pass"]
+    ns = dict(padroes)
+    ns["_FABRICA"] = _FABRICA
+    exec(compile("\n".join(linhas) + "\n", "<ast_nodes>", "exec"), ns)
+    for indice, cls in enumerate(_CLASSES):
+        construtor = ns[f"_init{indice}"]
+        construtor.__qualname__ = f"{cls.__qualname__}.__init__"
+        cls.__init__ = construtor
+
+
+class _Fabrica:
+    def __repr__(self):
+        return "<fábrica>"
+
+
+_FABRICA = _Fabrica()
+_gerar_construtores()
