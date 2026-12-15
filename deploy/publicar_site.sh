@@ -70,7 +70,19 @@ EOF
 find site/out -name '._*' -type f -delete 2>/dev/null || true
 
 echo "== enviando o site para $HOST:$REMOTO/html"
-rsync -az --delete --exclude '._*' --exclude '.DS_Store' site/out/ "$HOST:$REMOTO/html/"
+# O exFAT entrega tudo como 0700 do usuario local, e o nginx (outro
+# usuario, dentro do container) responderia 403 a TUDO. O rsync do macOS
+# (openrsync) ignora --chmod, entao o envio vai para uma pasta de
+# preparo, as permissoes sao acertadas LA, e so depois a pasta servida e
+# sincronizada pelo rsync da VPS — o site nunca fica com 0700 no ar.
+# A pasta servida e montada no container: troca-la por 'mv' deixaria o
+# container olhando a antiga.
+rsync -rltz --delete --exclude '._*' --exclude '.DS_Store' \
+    site/out/ "$HOST:$REMOTO/html.preparo/"
+ssh "$HOST" "set -e
+chown -R root:root $REMOTO/html.preparo
+chmod -R u=rwX,go=rX $REMOTO/html.preparo
+rsync -a --delete $REMOTO/html.preparo/ $REMOTO/html/"
 
 echo "== testando a configuracao do nginx"
 scp -q "$CONF" "$HOST:$REMOTO/conf/default.conf.novo"
