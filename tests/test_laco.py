@@ -140,6 +140,26 @@ def test_uma_tarefa_cancelada_nao_roda(L):
     assert L["cancelada"](tarefa)
 
 
+def test_cancelar_vale_para_o_prazo_que_venceu_no_mesmo_lote(L):
+    """Os prazos vencidos são recolhidos em lote e só então chamados.
+
+    Se um deles cancela outro do MESMO lote, o cancelado não pode rodar.
+    Rodava: no Windows o relógio anda de 15 em 15 ms, os dois prazos
+    venciam juntos, e /docs/runtime/prazos via uma batida depois do
+    cancelamento. Aqui o lote é forçado: a primeira tarefa segura o laço
+    até os dois prazos vencerem.
+    """
+    laco = L["novo"]()
+    visto = []
+    L["agendar"](laco, lambda: time.sleep(0.05))
+    alvo = {}
+    L["apos"](laco, 5, lambda: L["cancelar"](alvo["t"]))
+    alvo["t"] = L["apos"](laco, 10, lambda: visto.append("nao devia"))
+    L["apos"](laco, 80, lambda: L["parar"](laco))
+    L["rodar"](laco)
+    assert visto == []
+
+
 def test_um_erro_num_retorno_de_chamada_nao_derruba_o_laco(L):
     """Um laço que morre no primeiro erro derruba o servidor inteiro."""
     laco = L["novo"]()

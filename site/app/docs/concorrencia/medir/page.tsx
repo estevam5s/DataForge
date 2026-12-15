@@ -58,16 +58,19 @@ out $"{round(razao, 2)}× — e o limite cobrado é um fator, não um prazo"`, l
   {"p": "Alfa de 0,05 **significa** que uma em vinte comparações de coisas iguais cruza o limiar. Um teste que compara uma ação com ela mesma e só olha o `p` falha 5% das vezes — por definição, e não por defeito."},
   { code: `adopt Arcane.Perfil as P
 
+// Cada amostra precisa durar alguns milissegundos: com ~1 ms, uma
+// interrupção do sistema já passa do piso de 3%, e num runner
+// compartilhado isso acontece. Medir trabalho grande é medir o código.
 action trabalho():
     total := 0
-    cycle i in range(0, 3000):
+    cycle i in range(0, 30000):
         total += i
     yield total
 
 // 'comparar' exige as DUAS perguntas: a ordem das amostras é
 // acidente (o p), e daí? (o efeito, com piso). E ele alterna a ordem
 // dentro da volta, porque quem mede primeiro paga a entrada dela.
-r := P.comparar(trabalho, trabalho, {"amostras": 15})
+r := P.comparar(trabalho, trabalho, {"amostras": 21})
 out $"comparando uma ação com ela mesma: {r['mais_rapido']}"
 out $"  fator {r['fator']}, p = {r['p_valor']}, significativo: {r['significativo']}"
 assert r["mais_rapido"] is "empate"`, lang: 'df' },

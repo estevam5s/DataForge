@@ -577,6 +577,12 @@ class Laco:
                     heapq.heappush(self._prazos,
                                    (tarefa.quando, next(_SEQUENCIA), tarefa))
         for quando, tarefa in vencidos:
+            # Conferido de novo AQUI: um prazo anterior do mesmo lote
+            # pode ter cancelado este. Sem isto, com dois prazos vencendo
+            # juntos (o relógio do Windows anda de 15 em 15 ms), a batida
+            # de um relógio já cancelado ainda rodava uma vez.
+            if tarefa.cancelada():
+                continue
             atraso = (agora - quando) * 1000.0
             if atraso > self._contas["maior_atraso_ms"]:
                 self._contas["maior_atraso_ms"] = round(atraso, 2)
