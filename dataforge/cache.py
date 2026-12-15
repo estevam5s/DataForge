@@ -45,8 +45,10 @@ otimização, e uma otimização nunca pode ser um motivo de erro.
 """
 
 import hashlib
+import hmac
 import os
 import pickle
+import secrets
 
 from . import __version__
 
@@ -55,7 +57,7 @@ from . import __version__
 DESLIGADO = os.environ.get("DATAFORGE_SEM_CACHE", "") not in ("", "0")
 
 #: Formato do que é guardado. Subir isto invalida tudo de uma vez.
-FORMATO = 1
+FORMATO = 2      # 2: cada árvore leva a assinatura HMAC à frente
 
 _resumo_da_implementacao = None
 
@@ -104,6 +106,68 @@ def _chave(caminho):
     return hashlib.sha256(cru.encode("utf-8")).hexdigest()
 
 
+def _pasta_confiavel(caminho):
+    """A pasta é deste usuário, e ninguém mais escreve nela?
+
+    O cache guarda **pickle**, e `pickle.loads` executa código. Uma pasta
+    que outro usuário consegue escrever — um `DATAFORGE_CACHE` apontado
+    para `/tmp`, um `~` montado de outro dono — faria um arquivo plantado
+    ali rodar como quem chamou `dataforge`. Na dúvida, o cache cala.
+    """
+    if os.name != "posix":
+        return True        # no Windows a proteção é a ACL do perfil
+    try:
+        st = os.stat(caminho)
+    except OSError:
+        return False
+    return st.st_uid == os.getuid() and not (st.st_mode & 0o022)
+
+
+def _criar_pasta(caminho):
+    os.makedirs(caminho, mode=0o700, exist_ok=True)
+    return _pasta_confiavel(caminho)
+
+
+_chave_hmac = None
+
+
+def _segredo():
+    """A chave que assina cada árvore guardada, criada uma vez com 0600.
+
+    A assinatura é a segunda linha: mesmo que a pasta seja trocada por
+    baixo, um arquivo que não foi escrito por este usuário não é aberto.
+    """
+    global _chave_hmac
+    if _chave_hmac is not None:
+        return _chave_hmac
+    raiz = os.path.dirname(pasta())
+    if not _criar_pasta(raiz):
+        return None
+    arquivo = os.path.join(raiz, "chave-do-cache")
+    try:
+        with open(arquivo, "rb") as f:
+            chave = f.read()
+        if len(chave) < 32 or (os.name == "posix" and
+                               os.stat(arquivo).st_mode & 0o077):
+            return None
+    except FileNotFoundError:
+        chave = secrets.token_bytes(32)
+        try:
+            fd = os.open(arquivo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:          # outro processo criou agora
+            return _segredo()
+        with os.fdopen(fd, "wb") as f:
+            f.write(chave)
+    except OSError:
+        return None
+    _chave_hmac = chave
+    return chave
+
+
+def _assinatura(dados, chave):
+    return hmac.new(chave, dados, hashlib.sha256).digest()
+
+
 def _arquivo_de(chave):
     # Duas letras de prefixo: um diretório com dez mil arquivos fica lento
     # de listar em alguns sistemas, e o cache de um monorepo chega lá.
@@ -117,9 +181,18 @@ def ler(caminho):
     chave = _chave(caminho)
     if chave is None:
         return None
+    segredo = _segredo()
+    if segredo is None or not _pasta_confiavel(pasta()):
+        return None
     try:
         with open(_arquivo_de(chave), "rb") as arquivo:
-            return pickle.loads(arquivo.read())
+            bruto = arquivo.read()
+        assinado, dados = bruto[:32], bruto[32:]
+        # Comparação em tempo constante, e ANTES do pickle: um arquivo
+        # que não foi escrito com esta chave nunca chega ao 'loads'.
+        if not hmac.compare_digest(assinado, _assinatura(dados, segredo)):
+            return None
+        return pickle.loads(dados)
     except Exception:                                  # noqa: BLE001
         # Corrompido, versão de pickle diferente, sem permissão: refaz.
         return None
@@ -133,15 +206,20 @@ def guardar(caminho, arvore):
     if chave is None:
         return False
     destino = _arquivo_de(chave)
+    segredo = _segredo()
+    if segredo is None:
+        return False
     try:
-        os.makedirs(os.path.dirname(destino), exist_ok=True)
+        if not (_criar_pasta(pasta()) and
+                _criar_pasta(os.path.dirname(destino))):
+            return False
         # Escreve ao lado e renomeia: um processo interrompido no meio
         # deixaria um arquivo pela metade, e o `ler` seguinte o leria.
         # `os.replace` é atômico no POSIX e no Windows.
         temporario = destino + f".{os.getpid()}.parcial"
         with open(temporario, "wb") as arquivo:
-            arquivo.write(pickle.dumps(arvore,
-                                       protocol=pickle.HIGHEST_PROTOCOL))
+            dados = pickle.dumps(arvore, protocol=pickle.HIGHEST_PROTOCOL)
+            arquivo.write(_assinatura(dados, segredo) + dados)
         os.replace(temporario, destino)
         return True
     except Exception:                                  # noqa: BLE001

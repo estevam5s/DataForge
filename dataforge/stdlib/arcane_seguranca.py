@@ -982,7 +982,15 @@ _PADROES = [
     ("Google", r"\bAIza[0-9A-Za-z_-]{35}\b", 1.0),
     ("OpenAI", r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b", 0.9),
     ("Anthropic", r"\bsk-ant-[A-Za-z0-9_-]{20,}\b", 1.0),
-    ("PyPI", r"\bpypi-[A-Za-z0-9_-]{16,}\b", 1.0),
+    # O token do PyPI e um macaroon em base64 que comeca SEMPRE com
+    # 'pypi-AgE' (o cabecalho binario codificado). O padrao largo de antes
+    # acusava o badge 'pypi-dataforge--lang-blue' de todo README.
+    ("PyPI", r"\bpypi-AgE[A-Za-z0-9_-]{40,}", 1.0),
+    # Zynio: prefixo + token_urlsafe(30 ou 32). O piso de 32 deixa de fora
+    # o texto de exemplo da propria API ('zgh_cole_o_token_do_gancho').
+    ("Zynio (chave de API)", r"\bzyn_[A-Za-z0-9_-]{32,}", 1.0),
+    ("Zynio (token de gancho)", r"\bzgh_[A-Za-z0-9_-]{32,}", 1.0),
+    ("Zynio (segredo de webhook)", r"\bzws_[A-Za-z0-9_-]{32,}", 1.0),
     ("Telegram", r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b", 0.9),
     ("JWT com papel privilegiado",
      r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b", 0.9),

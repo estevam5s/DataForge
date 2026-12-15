@@ -405,7 +405,7 @@ FORMATOS = [
     ("Stripe", _forma("sk" + "_live_", "9Zq4WvNbTx2KmRd7YpLcHs3F")),
     ("chave privada", "-----BEGIN RSA PRIVATE KEY-----"),
     # NAO derivada de token nenhum de verdade: digitos e letras a esmo.
-    ("PyPI", _forma("py" + "pi-", "AgQ7bZmK4TxV9rLpWnHc2FdJ8sYqEuXa")),
+    ("PyPI", _forma("py" + "pi-", "AgEIcHlwaS5vcmcCJDQ7bZmK4TxV9rLpWnHc2FdJ8sYqEuXaZ")),
     ("Slack", _forma("xo" + "xb-", "12345678901-abcdefghijkl")),
     ("Google", _forma("AI" + "za", "SyD-1234567890abcdefghijklmnopqrstu")),
 ]
@@ -928,3 +928,14 @@ def test_a_familia_de_erro_esta_no_catalogo():
     for e in da_familia:
         assert cat.familia(e["codigo"]) == "seguranca"
         assert e["explicacao"] and e["solucao"] and e["exemplo"]
+
+
+def test_o_badge_do_pypi_num_readme_nao_e_um_token():
+    """O nome do badge do PyPI no shields.io (pypi + dataforge--lang) e o
+    padrao largo de antes o acusava em todo README que anuncia o pacote.
+    Um token do PyPI e um macaroon: comeca sempre com 'pypi-AgE'."""
+    from dataforge.stdlib.arcane_seguranca import ArcaneSeguranca
+    Seg = ArcaneSeguranca()
+    texto = "[![PyPI](https://img.shields.io/badge/py" + "pi-dataforge--lang-blue.svg)]"
+    achados = Seg["procurar_segredos"](texto)
+    assert not [a for a in achados if "PyPI" in str(a)], achados
