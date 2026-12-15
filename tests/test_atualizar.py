@@ -34,7 +34,7 @@ def test_o_executavel_se_atualiza_pelo_instalador():
     comando = A.plano("9.9.9", {"modo": "executavel", "python": None, "detalhe": ""})
     texto = " ".join(comando)
     assert ("instalar.ps1" if os.name == "nt" else "instalar.sh") in texto
-    assert "dataforge-lang-phi.vercel.app" in texto
+    assert "dataforge.estevamsouza.com.br" in texto
 
 
 def test_a_copia_do_repositorio_nao_se_atualiza_sozinha(capsys):

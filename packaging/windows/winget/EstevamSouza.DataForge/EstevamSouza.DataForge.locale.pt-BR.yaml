@@ -3,16 +3,16 @@ PackageIdentifier: EstevamSouza.DataForge
 PackageVersion: 1.0.0
 PackageLocale: pt-BR
 Publisher: Estevam Souza
-PublisherUrl: https://dataforge-lang-phi.vercel.app
+PublisherUrl: https://dataforge.estevamsouza.com.br
 PackageName: DataForge
-PackageUrl: https://dataforge-lang-phi.vercel.app
+PackageUrl: https://dataforge.estevamsouza.com.br
 License: MIT
 LicenseUrl: https://github.com/estevam5s/DataForge/blob/main/LICENSE
-ShortDescription: Linguagem de programacao interpretada, com 91 modulos de biblioteca padrao.
+ShortDescription: Linguagem de programacao interpretada, com 92 modulos de biblioteca padrao.
 Description: >-
   Linguagem de proposito geral com lexer, parser, analisador estatico e
-  interpretador proprios. Traz 91 modulos de biblioteca
-  (2377 simbolos), dois frameworks web, depurador, LSP e
+  interpretador proprios. Traz 92 modulos de biblioteca
+  (2400 simbolos), dois frameworks web, depurador, LSP e
   gerenciador de pacotes. O instalador embute o runtime: nao e preciso
   ter Python na maquina.
 Moniker: dataforge

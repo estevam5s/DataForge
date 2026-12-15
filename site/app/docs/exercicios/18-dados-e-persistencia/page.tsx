@@ -165,8 +165,11 @@ Bruno,25,ti`, lang: 'text' },
   {"p": "**Enunciado.** leia, escreva e organize arquivos com Arcane.IO."},
   { code: `adopt Arcane.IO as IO
 adopt Arcane.Serialization as Serde
+adopt Arcane.OS as OS
 
-pasta := "_exercicio_164"
+// uma subpasta propria no temporario do sistema: nada fica na pasta
+// de quem roda, e dois processos ao mesmo tempo nao se atrapalham
+pasta := $"{OS.temp_dir()}/df-165-{randint(100000, 999999)}"
 IO.mkdir(pasta)
 assert IO.exists(pasta) is yes, "pasta criada"
 
@@ -304,7 +307,7 @@ out textos      // ["a.txt"]`, lang: 'df' },
 tamanho: 47 bytes
 
 nome:      notas.txt
-pasta:     _exercicio_164
+pasta:     /tmp/df-165-482913      (o numero muda a cada execucao)
 extensao:  .txt
 
 config lida: {tema: escuro, fonte: 14, plugins: [a, b]}

@@ -950,9 +950,9 @@
         },
         {
           "chave": "zynio",
-          "desc": "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do com",
+          "desc": "A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave z",
           "nome": "Arcane.Zynio",
-          "simbolos": 14
+          "simbolos": 23
         }
       ],
       "rotulo": "Sistema e rede"
@@ -1375,9 +1375,9 @@
     "existem": 35,
     "grupos_de_comando": 7,
     "modulos": 92,
-    "modulos_do_nucleo": 69,
+    "modulos_do_nucleo": 68,
     "nao_existem": 5,
-    "simbolos": 2391
+    "simbolos": 2400
   },
   "semGrupo": []
 }

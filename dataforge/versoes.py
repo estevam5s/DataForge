@@ -243,7 +243,7 @@ def disponiveis(prazo=10):
 
     endereco = os.environ.get(
         "DATAFORGE_VERSOES_URL",
-        "https://dataforge-lang-phi.vercel.app/api/index.json")
+        "https://dataforge.estevamsouza.com.br/api/index.json")
     try:
         with urllib.request.urlopen(endereco, timeout=prazo) as resposta:
             dados = json.loads(resposta.read().decode("utf-8"))

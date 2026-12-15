@@ -239,7 +239,7 @@ def _atributos(texto: str) -> dict:
     return attrs
 
 
-SITE = "https://dataforge-lang-phi.vercel.app"
+SITE = "https://dataforge.estevamsouza.com.br"
 
 
 def _ambiente(pasta: str) -> dict:
@@ -553,7 +553,7 @@ def montar_html(capitulos, paginas=None):
              'ele produziu, e não uma transcrição.</p>'
              '<p>Código-fonte da linguagem e deste livro: '
              'github.com/estevam5s/DataForge · Licença MIT.</p>'
-             '<p>Documentação: dataforge-lang-phi.vercel.app</p></section>')
+             '<p>Documentação: dataforge.estevamsouza.com.br</p></section>')
     return ("<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
             "<title>DataForge — a linguagem de programação</title>"
             f"<style>{css}</style></head><body>{capa}{rosto}"

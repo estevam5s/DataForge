@@ -8,7 +8,7 @@ leitura pode melhorar os dois.
 
 | Para | Onde |
 |---|---|
-| a documentação completa, com exemplos que rodam no navegador | `https://dataforge-lang-phi.vercel.app` |
+| a documentação completa, com exemplos que rodam no navegador | `https://dataforge.estevamsouza.com.br` |
 | o código-fonte, os exercícios e os projetos | `https://github.com/estevam5s/DataForge` |
 | instalar pelo gerenciador de pacotes do Python | `pip install dataforge-lang` |
 

@@ -6,14 +6,14 @@
     <version>1.0.0</version>
     <title>DataForge</title>
     <authors>Estevam Souza</authors>
-    <projectUrl>https://dataforge-lang-phi.vercel.app</projectUrl>
+    <projectUrl>https://dataforge.estevamsouza.com.br</projectUrl>
     <licenseUrl>https://github.com/estevam5s/DataForge/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <projectSourceUrl>https://github.com/estevam5s/DataForge</projectSourceUrl>
-    <docsUrl>https://dataforge-lang-phi.vercel.app/docs</docsUrl>
+    <docsUrl>https://dataforge.estevamsouza.com.br/docs</docsUrl>
     <bugTrackerUrl>https://github.com/estevam5s/DataForge/issues</bugTrackerUrl>
     <tags>dataforge programming-language interpreter cli</tags>
-    <summary>Linguagem interpretada com 91 modulos de biblioteca padrao.</summary>
+    <summary>Linguagem interpretada com 92 modulos de biblioteca padrao.</summary>
     <description>
 Linguagem de proposito geral com lexer, parser, analisador estatico e
 interpretador proprios. O instalador embute o runtime: nao e preciso ter

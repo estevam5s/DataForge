@@ -23,6 +23,7 @@ const blocos: Bloco[] = [
 adopt Arcane.Text as Text
 adopt Arcane.Collections as Col
 adopt Arcane.Time as Time
+adopt Arcane.OS as OS
 
 // ═══ MODELO ═══
 
@@ -52,7 +53,9 @@ action formatar_bytes(n: Number) -> String:
 
 // ═══ PREPARO: uma pasta de exemplo ═══
 
-pasta := "_projeto_175"
+// Uma subpasta PROPRIA do temporario: escrever na pasta atual deixava
+// "_projeto_175" na raiz do repositorio quando a execucao era interrompida.
+pasta := $"{OS.temp_dir()}/df-176-{randint(100000, 999999)}"
 IO.mkdir(pasta)
 
 exemplos := {

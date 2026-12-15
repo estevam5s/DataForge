@@ -1,7 +1,7 @@
 <#
     Instalador do DataForge para Windows.
 
-        irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+        irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
 
     Variáveis (opcionais, antes de rodar):
         $env:DATAFORGE_VERSION = "1.0.0"
@@ -39,7 +39,7 @@ try {
 
 $Versao  = if ($env:DATAFORGE_VERSION) { $env:DATAFORGE_VERSION } else { '1.0.0' }
 $Prefixo = if ($env:DATAFORGE_PREFIX)  { $env:DATAFORGE_PREFIX }  else { "$HOME\.dataforge" }
-$Site    = if ($env:DATAFORGE_SITE)    { $env:DATAFORGE_SITE }    else { 'https://dataforge-lang-phi.vercel.app' }
+$Site    = if ($env:DATAFORGE_SITE)    { $env:DATAFORGE_SITE }    else { 'https://dataforge.estevamsouza.com.br' }
 
 $Extras      = if ($env:DATAFORGE_EXTRAS) { $env:DATAFORGE_EXTRAS } else { '' }
 $ComEditor   = -not ($Extras -match '--sem-editor') -and -not $env:DATAFORGE_SEM_EDITOR
@@ -254,7 +254,7 @@ Write-Host "  Comece por:"
 Write-Host "    dataforge repl" -ForegroundColor Cyan
 Write-Host "    dataforge init meu-projeto" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  documentação: https://dataforge-lang-phi.vercel.app/docs" -ForegroundColor DarkGray
+Write-Host "  documentação: https://dataforge.estevamsouza.com.br/docs" -ForegroundColor DarkGray
 Write-Host "  atualizar:    dataforge atualizar" -ForegroundColor DarkGray
 Write-Host "  desinstalar:  Remove-Item -Recurse -Force $Prefixo" -ForegroundColor DarkGray
 Write-Host ""

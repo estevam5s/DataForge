@@ -210,7 +210,7 @@ python3 scripts/neon_aplicar.py --estado   # tabelas, políticas, usuários`} />
               O Neon Auth só aceita pedidos de origens confiáveis:
             </p>
             <CodeBlock lang="bash" code={
-`neon neon-auth domain add https://dataforge-lang-phi.vercel.app
+`neon neon-auth domain add https://dataforge.estevamsouza.com.br
 neon neon-auth domain allow-localhost enable`} />
           </Passo>
 

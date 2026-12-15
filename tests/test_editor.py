@@ -75,9 +75,17 @@ def test_manifesto_forca_espacos_na_indentacao():
 
 
 def test_versao_do_manifesto_acompanha_a_da_linguagem():
+    """A extensão anda na mesma versão MAIOR da linguagem.
+
+    O resto do número é dela: o Marketplace não aceita republicar a
+    1.0.0, e atualizar a extensão sem mudar a linguagem exige um número
+    novo — como o pacote do PyPI, que segue a própria contagem.
+    """
     from dataforge import VERSAO as __version__  # a versão da linguagem
+    from dataforge.atualizar import _numero
     pkg = carregar("package.json")
-    assert pkg["version"].split(".")[:2] == __version__.split(".")[:2]
+    assert pkg["version"].split(".")[0] == __version__.split(".")[0]
+    assert _numero(pkg["version"]) >= _numero(__version__)
 
 
 # ── Toda palavra reservada tem cor ───────────────────────────
@@ -392,9 +400,7 @@ def test_a_pasta_da_extensao_casa_com_o_que_a_loja_instala():
     esperado = f"{pkg['publisher'].lower()}.{pkg['name']}-{pkg['version']}"
     assert _obter_nome_extensao() == esperado
 
-    from dataforge import VERSAO as __version__  # a versão da linguagem
-    assert pkg["version"] == __version__, (
-        "a extensao e a linguagem precisam andar na mesma versao")
+
 
 
 def test_o_tema_de_icone_de_arquivo_existe():

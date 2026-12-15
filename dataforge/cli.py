@@ -964,7 +964,7 @@ def ajuda_geral():
     linhas.append(f"      dataforge init meu-app     cria um projeto")
     linhas.append(f"      dataforge repl             experimenta a linguagem")
     linhas.append(f"      dataforge help run         ajuda de um comando\n")
-    linhas.append(color("  documentacao: https://dataforge-lang-phi.vercel.app/docs",
+    linhas.append(color("  documentacao: https://dataforge.estevamsouza.com.br/docs",
                         "0;90"))
     return "\n".join(linhas)
 
@@ -2158,7 +2158,7 @@ def login_command(token=None):
     if not token:
         print(color("Cole o token de publicacao.", "1;36"))
         print(color("  Ele e criado em "
-                    "https://dataforge-lang-phi.vercel.app/painel/tokens",
+                    "https://dataforge.estevamsouza.com.br/painel/tokens",
                     "0;90"))
         print(color("  e aparece UMA vez so — depois disso, so o hash "
                     "dele existe.", "0;90"))
@@ -4579,7 +4579,7 @@ def explain_command(codigo):
             print(f"      {linha}")
     if dados.get('doc'):
         print()
-        print(color(f"  doc: https://dataforge-lang-phi.vercel.app/docs/"
+        print(color(f"  doc: https://dataforge.estevamsouza.com.br/docs/"
                     f"{dados['doc']}", "0;90"))
     print()
 

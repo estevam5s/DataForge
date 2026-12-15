@@ -216,6 +216,11 @@ const blocos: Bloco[] = [
           "Chamada entre serviços que não mente: cliente HTTP com prazo, retry com recuo e tremor, disjuntor de três estados, descoberta por nome e propagação automática do rastro do pedido."
         ],
         [
+          "[`Arcane.Zynio`](/docs/biblioteca/zynio)",
+          "23",
+          "A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave zyn_ do ambiente, uma coleção de requisições igual ao Cliente de API do painel, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede."
+        ],
+        [
           "[`Arcane.Observar`](/docs/biblioteca/observar)",
           "22",
           "Observabilidade: métricas com percentil, tracing aninhado e linhagem de dados."
@@ -299,11 +304,6 @@ const blocos: Bloco[] = [
           "[`Arcane.Process`](/docs/biblioteca/process)",
           "15",
           "Execução de processos externos, com stdout, stderr e código de saída."
-        ],
-        [
-          "[`Arcane.Zynio`](/docs/biblioteca/zynio)",
-          "15",
-          "A API do Zynio (Clima Escritório): ares, salas, cenas, zonas e fluxos com a chave zyn_ do ambiente, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede."
         ],
         [
           "[`Arcane.Logging`](/docs/biblioteca/logging)",

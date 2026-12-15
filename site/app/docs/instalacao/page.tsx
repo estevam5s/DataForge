@@ -13,13 +13,13 @@ const blocos: Bloco[] = [
 
   {"h2": "Instalação em um comando"},
   {"h3": "macOS e Linux"},
-  { code: `curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
+  { code: `curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh`, lang: 'bash' },
   {"p": "Com `wget`, se preferir:"},
-  { code: `wget -qO- https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
-  {"callout": {"tipo": "dica", "titulo": "Ler antes de executar", "texto": "Canalizar um script da internet direto para o `sh` pede confiança na origem. Para conferir o que ele faz antes: `curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh -o instalar.sh`, leia, e então `sh instalar.sh`."}},
+  { code: `wget -qO- https://dataforge.estevamsouza.com.br/instalar.sh | sh`, lang: 'bash' },
+  {"callout": {"tipo": "dica", "titulo": "Ler antes de executar", "texto": "Canalizar um script da internet direto para o `sh` pede confiança na origem. Para conferir o que ele faz antes: `curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh -o instalar.sh`, leia, e então `sh instalar.sh`."}},
 
   {"h3": "Windows (PowerShell)"},
-  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex`, lang: 'powershell' },
+  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex`, lang: 'powershell' },
   {"p": "O instalador acrescenta o DataForge ao PATH do usuário. Abra um terminal novo depois."},
   {"callout": {"tipo": "atencao", "titulo": "O `3072` não é enfeite", "texto": "É o código do TLS 1.2. O `powershell.exe` de todo Windows 10 e 11 é o **5.1**, e ele negocia TLS 1.0 por padrão; o host do site recusa abaixo de 1.2. Sem essa metade, o `irm` falha com *«Could not create SSL/TLS secure channel»* **antes de baixar qualquer coisa** — e a mensagem não menciona TLS versão nenhuma."}},
 
@@ -37,13 +37,13 @@ const blocos: Bloco[] = [
   {"h3": "A forma auditável"},
   {"p": "`irm … | iex` executa o que vier, e quem colou a linha não viu o que veio. Em etapas:"},
   { code: `[Net.ServicePointManager]::SecurityProtocol = 3072
-irm https://dataforge-lang-phi.vercel.app/instalar.ps1 -OutFile instalar.ps1
+irm https://dataforge.estevamsouza.com.br/instalar.ps1 -OutFile instalar.ps1
 notepad instalar.ps1        # leia
 .\\instalar.ps1`, lang: 'powershell' },
 
   {"h3": "Não funcionou? O diagnóstico"},
   {"p": "Ele confere as **seis** coisas que quebram uma instalação no Windows e diz qual delas está errada — porque *\"a instalação falhou\"* não é uma informação. Ele **não instala nada**."},
-  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/diagnostico.ps1 | iex`, lang: 'powershell' },
+  { code: `[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge.estevamsouza.com.br/diagnostico.ps1 | iex`, lang: 'powershell' },
   {"table": {"head": ["Ele confere", "O que costuma estar errado"], "rows": [
     ["a versão do PowerShell", "o 5.1 tem duas armadilhas que o 7 não tem: TLS 1.0 e saída cp1252"],
     ["o TLS negociado", "a causa número um — e o erro não menciona TLS"],
@@ -69,10 +69,10 @@ $env:DATAFORGE_PREFIX = "$env:USERPROFILE\\.dataforge"
     ["sem rede para o Python portátil", "tenta o **executável** pronto, do release mais recente"]]}},
   {"p": "O Python portátil existe para Linux (glibc e musl, inclusive Alpine), macOS e Windows, em x86-64 e ARM. Para forçar um caminho de propósito:"},
   { code: `# o Python portátil, mesmo havendo outro na máquina
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | DATAFORGE_PYTHON_PORTATIL=1 sh
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | DATAFORGE_PYTHON_PORTATIL=1 sh
 
 # o executável pronto, sem Python nenhum
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | DATAFORGE_BINARIO=1 sh`, lang: 'bash' },
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | DATAFORGE_BINARIO=1 sh`, lang: 'bash' },
   {"p": "No Windows, a mesma variável: `$env:DATAFORGE_PYTHON_PORTATIL = 1` antes do `irm … | iex`. Os executáveis também podem ser baixados à mão em [releases](https://github.com/estevam5s/DataForge/releases), com `SHA256SUMS.txt` ao lado para conferir."},
   {"callout": {"tipo": "dica", "texto": "Use o **executável** para escrever programas em DataForge; use o **Python** (do sistema ou o portátil) para contribuir com a linguagem e usar `pip install` de pacotes Python. Os dois rodam exatamente o mesmo interpretador."}},
 
@@ -93,7 +93,7 @@ dataforge atualizar --voltar <versão>   # volta a uma versão anterior`, lang: 
   {"h3": "Ajustar a instalação"},
   {"table": {"head": ["Variável", "Padrão", "Para que serve"], "rows": [["`DATAFORGE_PREFIX`", "`~/.dataforge`", "onde instalar"], ["`DATAFORGE_VERSION`", "`1.0.0`", "qual versão"], ["`DATAFORGE_SITE`", "o site oficial", "de onde baixar"], ["`DATAFORGE_BINARIO`", "`0`", "`1` força o executável, sem Python"], ["`DATAFORGE_PYTHON_PORTATIL`", "`0`", "`1` força o Python portátil"], ["`DATAFORGE_FONTE`", "—", "instala de uma pasta local (Windows); no shell, `--local`"]]}},
   { code: `# instalar em outro lugar
-DATAFORGE_PREFIX=/opt/dataforge curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+DATAFORGE_PREFIX=/opt/dataforge curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 
 # desinstalar é apagar a pasta
 rm -rf ~/.dataforge`, lang: 'bash' },
@@ -124,8 +124,8 @@ docker compose run --rm repl`, lang: 'bash' },
 
   {"h2": "Baixar o tarball direto"},
   {"p": "Se você prefere controlar cada passo:"},
-  { code: `curl -fsSL -O https://dataforge-lang-phi.vercel.app/dist/dataforge-1.0.0.tar.gz
-curl -fsSL -O https://dataforge-lang-phi.vercel.app/dist/dataforge-1.0.0.tar.gz.sha256
+  { code: `curl -fsSL -O https://dataforge.estevamsouza.com.br/dist/dataforge-1.0.0.tar.gz
+curl -fsSL -O https://dataforge.estevamsouza.com.br/dist/dataforge-1.0.0.tar.gz.sha256
 shasum -a 256 -c dataforge-1.0.0.tar.gz.sha256
 
 tar -xzf dataforge-1.0.0.tar.gz

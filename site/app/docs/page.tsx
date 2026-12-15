@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'article',
     locale: 'pt_BR',
-    url: 'https://dataforge-lang-phi.vercel.app/docs',
+    url: 'https://dataforge.estevamsouza.com.br/docs',
     siteName: 'DataForge',
     title: 'Documentação do DataForge',
     description: DESCRICAO,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     description: DESCRICAO,
     images: ['/og-docs.png'],
   },
-  alternates: { canonical: 'https://dataforge-lang-phi.vercel.app/docs' },
+  alternates: { canonical: 'https://dataforge.estevamsouza.com.br/docs' },
 };
 
 const headings = [

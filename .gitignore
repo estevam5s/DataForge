@@ -87,3 +87,12 @@ login-admin.md
 livro/.cache/
 livro/saida/livro.html
 livro/saida/imagens/
+
+# Anotacoes locais com chave de API de verdade (Zynio): nunca no repositorio.
+api-zynio.md
+prompt/
+# Resto de execucao interrompida de exercicio que escrevia na pasta atual.
+_projeto_*/
+
+# Historico de conversa do Claude Code: contem caminhos e trechos de chave.
+continuar-conversa/

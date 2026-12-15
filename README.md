@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://dataforge-lang-phi.vercel.app/marca-256.png" alt="DataForge" width="120" height="120">
+<img src="https://dataforge.estevamsouza.com.br/marca-256.png" alt="DataForge" width="120" height="120">
 
 # DataForge
 
@@ -39,7 +39,7 @@ E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
 Mais **Janela** para aplicação de mesa nativa, e **IoT** para falar com um
 Arduino — as duas com zero dependência.
 
-[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [460 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge-lang-phi.vercel.app) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
+[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [460 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge.estevamsouza.com.br) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
 
 </div>
 
@@ -128,19 +128,19 @@ nenhuma: `pip` baixa um pacote e mais nada.
 **macOS e Linux** — um comando, com ambiente próprio:
 
 ```bash
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 ```
 
 Com `wget`, se preferir:
 
 ```bash
-wget -qO- https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+wget -qO- https://dataforge.estevamsouza.com.br/instalar.sh | sh
 ```
 
 **Windows** (PowerShell):
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
 ```
 
 O instalador cria um ambiente próprio em `~/.dataforge`. Não mexe no Python
@@ -181,7 +181,7 @@ pip install -e .
 
 Guia completo, com solução de problemas:
 [`doc/INSTALACAO.md`](doc/INSTALACAO.md) ou
-[dataforge-lang-phi.vercel.app/docs/instalacao](https://dataforge-lang-phi.vercel.app/docs/instalacao).
+[dataforge.estevamsouza.com.br/docs/instalacao](https://dataforge.estevamsouza.com.br/docs/instalacao).
 
 ### Primeiro projeto
 
@@ -214,7 +214,7 @@ out Tb.render([["Ana", 30]], ["Nome", "Idade"])
 
 Semver (`^1.2.3`, `~1.2`, `>=1.0 <2.0`), lockfile com sha256, dependências
 de registro, pasta local, git ou URL. Detalhes em
-[Pacotes](https://dataforge-lang-phi.vercel.app/docs/pacotes).
+[Pacotes](https://dataforge.estevamsouza.com.br/docs/pacotes).
 
 ---
 
@@ -675,7 +675,7 @@ catálogo, ficha, relatório, login e um `/relatorio.xlsx` gerado no pedido —
 com 29 testes que rodam em 0,06 s.
 
 Documentação: [doc/KILN.md](doc/KILN.md) ou
-[dataforge-lang-phi.vercel.app/docs/kiln](https://dataforge-lang-phi.vercel.app/docs/kiln).
+[dataforge.estevamsouza.com.br/docs/kiln](https://dataforge.estevamsouza.com.br/docs/kiln).
 
 ---
 
@@ -730,7 +730,7 @@ assert not t.falhou()
 Rode `dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir` para ver.
 
 Documentação: [doc/VITRINE.md](doc/VITRINE.md) ou
-[dataforge-lang-phi.vercel.app/docs/vitrine](https://dataforge-lang-phi.vercel.app/docs/vitrine).
+[dataforge.estevamsouza.com.br/docs/vitrine](https://dataforge.estevamsouza.com.br/docs/vitrine).
 
 ---
 
@@ -1054,7 +1054,7 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4197 funções de teste |
+| `pytest tests/` | 4212 funções de teste |
 | `exercicios/run_all.py` | 460/460 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
@@ -1089,7 +1089,7 @@ A lista viva: `dataforge ecossistema`. O roadmap completo está em
 
 | Onde | O quê |
 |---|---|
-| [dataforge-lang-phi.vercel.app/docs](https://dataforge-lang-phi.vercel.app/docs) | a documentação navegável, com busca |
+| [dataforge.estevamsouza.com.br/docs](https://dataforge.estevamsouza.com.br/docs) | a documentação navegável, com busca |
 | [dataforge-df/docs](https://github.com/dataforge-df/docs) | a mesma documentação em Markdown, para ler no GitHub ou clonar |
 | [dataforge-df](https://github.com/dataforge-df) | a organização |
 | [estevan5s/dataforge](https://hub.docker.com/r/estevan5s/dataforge) | a imagem Docker |

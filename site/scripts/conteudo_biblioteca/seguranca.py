@@ -42,7 +42,7 @@ assert chave.igual("sk_live_exemplo_de_chave")`, title: `Segredo` }''',
 
     r'''{"h2": "Varredura de segredo, e o que a faz calar"}''',
 
-    r'''{"p": "Ela acha por **formato** — `ghp_`, `sk_live_`, `AKIA`, bloco de chave privada, token do PyPI —, e por isso acha o que quem escreveu esqueceu, que é o único tipo que importa. O que ela **não** acusa custou mais que o que ela acusa:"}''',
+    r'''{"p": "Ela acha por **formato** — `ghp_`, `sk_live_`, `AKIA`, bloco de chave privada, token do PyPI, a chave `zyn_` e os tokens `zgh_`/`zws_` do [Zynio](/docs/iot/zynio/chave) —, e por isso acha o que quem escreveu esqueceu, que é o único tipo que importa. O que ela **não** acusa custou mais que o que ela acusa:"}''',
 
     r'''{"table": {"head": ["Cala sobre", "Porque"], "rows": [
       ["um valor que se anuncia como exemplo", "`\"123456:AAHexemplo\"` num exercício que **ensina** a não escrever token no arquivo. Uma varredura que acusa o material didático do próprio projeto é desligada no mesmo dia — e junto com ela vão os achados de verdade."],

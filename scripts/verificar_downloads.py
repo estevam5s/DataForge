@@ -43,7 +43,7 @@ sys.path.insert(0, RAIZ)
 
 from dataforge.marca import preparar_saida          # noqa: E402
 
-SITE = "https://dataforge-lang-phi.vercel.app"
+SITE = "https://dataforge.estevamsouza.com.br"
 
 #: Abaixo disto, o "arquivo" é uma página de erro disfarçada.
 #:

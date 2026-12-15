@@ -627,7 +627,7 @@ def readme():
 
 def test_o_readme_traz_o_logo_da_linguagem(readme):
     assert "marca-256.png" in readme
-    assert "dataforge-lang-phi.vercel.app" in readme
+    assert "dataforge.estevamsouza.com.br" in readme
 
 
 def test_os_numeros_do_readme_batem_com_a_realidade(readme):

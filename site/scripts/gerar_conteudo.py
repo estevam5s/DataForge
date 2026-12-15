@@ -26,6 +26,7 @@ MODULOS = [
     "idiomas",
     "tipos_literais",
     "iot",
+    "iot_zynio",
     "receitas_cli",
     "lavra_mais",
     "posse_mais",

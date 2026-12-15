@@ -39,7 +39,7 @@ from . import VERSAO, __version__
 
 PACOTE = "dataforge-lang"
 PYPI = f"https://pypi.org/pypi/{PACOTE}/json"
-SITE = os.environ.get("DATAFORGE_SITE", "https://dataforge-lang-phi.vercel.app")
+SITE = os.environ.get("DATAFORGE_SITE", "https://dataforge.estevamsouza.com.br")
 
 
 def _numero(versao):

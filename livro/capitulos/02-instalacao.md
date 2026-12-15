@@ -32,7 +32,7 @@ Há três caminhos, e todos chegam ao mesmo lugar.
 executa:
 
 ```console
-$ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+$ curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 ```
 
 O instalador cria um ambiente próprio em `~/.dataforge`, sem tocar no
@@ -45,7 +45,7 @@ executá-lo (e é um bom hábito), baixe primeiro e rode depois:
 
 ```console
 $ curl -fsSL -o instalar.sh \
-    https://dataforge-lang-phi.vercel.app/instalar.sh
+    https://dataforge.estevamsouza.com.br/instalar.sh
 $ less instalar.sh
 $ sh instalar.sh
 ```
@@ -54,7 +54,7 @@ $ sh instalar.sh
 
 ```console
 $ [Net.ServicePointManager]::SecurityProtocol = 3072
-$ irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+$ irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
 ```
 
 A primeira linha liga o TLS 1.2 (o número 3072), que o PowerShell do

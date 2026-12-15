@@ -1,8 +1,8 @@
 {
   "_comentario": "Gerado por 'packaging/gerar_pacotes.py'. Nao edite aqui.",
   "version": "1.0.0",
-  "description": "Linguagem interpretada com 91 modulos de biblioteca padrao.",
-  "homepage": "https://dataforge-lang-phi.vercel.app",
+  "description": "Linguagem interpretada com 92 modulos de biblioteca padrao.",
+  "homepage": "https://dataforge.estevamsouza.com.br",
   "license": "MIT",
   "architecture": {
     "64bit": {

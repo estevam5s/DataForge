@@ -100,14 +100,22 @@ assert tratados is ["trata 1", "trata 2", "trata 3", "trata 4", "trata 5"]''', "
 
 laco := L.novo()
 batidas := []
+no_cancelamento := {"n": 0}
 relogio := L.a_cada(laco, 10, lambda => batidas.append("tique"))
-L.apos(laco, 35, lambda => L.cancelar(relogio))     // para o relógio
-L.apos(laco, 60, lambda => L.parar(laco))
+
+action cancelar_relogio():
+    L.cancelar(relogio)
+    no_cancelamento["n"] := len(batidas)
+
+L.apos(laco, 35, cancelar_relogio)
+L.apos(laco, 80, lambda => L.parar(laco))
 L.rodar(laco)
 
-// cancelado aos 35 ms: no máximo 3 batidas de 10 ms — e ao menos uma.
-// Num computador carregado podem ser menos; nunca mais.
-assert len(batidas) bigger_eq 1 and len(batidas) smaller_eq 3
+// Quantas batidas cabem em 35 ms depende do relógio da máquina (no
+// Windows ele anda de 15 em 15 ms). O que o cancelamento promete é
+// outra coisa: depois dele, nenhuma batida a mais.
+assert len(batidas) bigger_eq 1
+assert len(batidas) is no_cancelamento["n"]
 assert L.cancelada(relogio)''', "lang": "df"},
  {"table": {"head": ["Função", "Faz"], "rows": [
    ["`L.agendar(laco, acao)`", "na próxima volta"],

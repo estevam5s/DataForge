@@ -12,3 +12,22 @@ dist/
 .pytest_cache/
 pagecloner_*/
 vercel_token.txt
+
+# A extensao e compilada na etapa 'extensao' do Dockerfile: o out/ e o
+# node_modules daqui sao da maquina de quem constroi (e o node_modules
+# traz o typescript).
+editor/vscode/node_modules/
+editor/vscode/out/
+
+# Nada disto entra na imagem, e so pesa no contexto enviado ao daemon.
+build/
+livro/
+projetos/
+melhorias/
+prompt/
+_projeto_*/
+node_modules/
+
+# O macOS cria '._<nome>' ao gravar em volume exFAT/FAT.
+**/._*
+**/.DS_Store

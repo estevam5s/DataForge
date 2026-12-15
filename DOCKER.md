@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://dataforge-lang-phi.vercel.app/marca-256.png" alt="DataForge" width="120" height="120">
+<img src="https://dataforge.estevamsouza.com.br/marca-256.png" alt="DataForge" width="120" height="120">
 
 # DataForge
 
@@ -8,7 +8,7 @@
 
 <sub>
 
-`Python 3.12` · `sem dependências no runtime` · `multi-estágio` · `usuário sem privilégio` · `~120 MB`
+`Python 3.13` · `sem dependências no runtime` · `multi-estágio` · `usuário sem privilégio` · `~120 MB`
 
 </sub>
 
@@ -16,8 +16,8 @@
 [![Image Size](https://img.shields.io/docker/image-size/estevan5s/dataforge/latest)](https://hub.docker.com/r/estevan5s/dataforge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Documentação](https://dataforge-lang-phi.vercel.app/docs) ·
-[Tutorial](https://dataforge-lang-phi.vercel.app/docs/primeiros-passos) ·
+[Documentação](https://dataforge.estevamsouza.com.br/docs) ·
+[Tutorial](https://dataforge.estevamsouza.com.br/docs/primeiros-passos) ·
 [GitHub](https://github.com/estevam5s/DataForge)
 
 </div>
@@ -49,7 +49,7 @@ trabalho da imagem. Sem ele, o container não enxerga arquivo nenhum seu.
 
 | | |
 |---|---|
-| Base | `python:3.12-slim` |
+| Base | `python:3.13-slim` |
 | Usuário | `forge` — **não é root** |
 | Diretório | `/app` |
 | Entrypoint | `dataforge` |
@@ -277,9 +277,9 @@ out [1, 2, 3, 4, 5, 6]
 
 ## Links
 
-- **Documentação:** https://dataforge-lang-phi.vercel.app/docs
-- **Primeiros passos:** https://dataforge-lang-phi.vercel.app/docs/primeiros-passos
-- **216 exercícios:** https://dataforge-lang-phi.vercel.app/docs/exercicios
+- **Documentação:** https://dataforge.estevamsouza.com.br/docs
+- **Primeiros passos:** https://dataforge.estevamsouza.com.br/docs/primeiros-passos
+- **216 exercícios:** https://dataforge.estevamsouza.com.br/docs/exercicios
 - **GitHub:** https://github.com/estevam5s/DataForge
 
 ## Licença

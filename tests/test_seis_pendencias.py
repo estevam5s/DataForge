@@ -337,7 +337,9 @@ def test_mexer_no_PARSER_invalida_tudo(cache_isolado, tmp_path):
     parser = os.path.join(RAIZ, "dataforge", "parser.py")
     st = os.stat(parser)
     try:
-        os.utime(parser, ns=(st.st_atime_ns, st.st_mtime_ns + 10 ** 6))
+        # 2 s, e nao 1 ms: exFAT e FAT guardam o horario de 10 ms em 10 ms
+        # (ou de 2 em 2 s), e uma soma menor nao muda nada no disco.
+        os.utime(parser, ns=(st.st_atime_ns, st.st_mtime_ns + 2 * 10 ** 9))
         cache_isolado._resumo_da_implementacao = None
         assert cache_isolado.ler(str(alvo)) is None
     finally:

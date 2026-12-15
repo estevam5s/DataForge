@@ -2,7 +2,7 @@
   "nome": "DataForge",
   "versao": "1.0.0",
   "descricao": "API pública da linguagem: sintaxe, biblioteca, comandos e conteúdos. Tudo gerado do código-fonte.",
-  "documentacao": "https://dataforge-lang-phi.vercel.app/docs",
+  "documentacao": "https://dataforge.estevamsouza.com.br/docs",
   "rotas": {
     "sintaxe": "/api/sintaxe.json",
     "embutidas": "/api/embutidas.json",

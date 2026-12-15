@@ -40,7 +40,7 @@ out chave.revelar()
 assert chave.igual("sk_live_exemplo_de_chave")`, title: `Segredo` },
   {"p": "Ele **não** protege da memória nem de quem chama `revelar()`. O que ele faz é transformar um vazamento acidental numa linha explícita, que aparece na revisão de código."},
   {"h2": "Varredura de segredo, e o que a faz calar"},
-  {"p": "Ela acha por **formato** — `ghp_`, `sk_live_`, `AKIA`, bloco de chave privada, token do PyPI —, e por isso acha o que quem escreveu esqueceu, que é o único tipo que importa. O que ela **não** acusa custou mais que o que ela acusa:"},
+  {"p": "Ela acha por **formato** — `ghp_`, `sk_live_`, `AKIA`, bloco de chave privada, token do PyPI, a chave `zyn_` e os tokens `zgh_`/`zws_` do [Zynio](/docs/iot/zynio/chave) —, e por isso acha o que quem escreveu esqueceu, que é o único tipo que importa. O que ela **não** acusa custou mais que o que ela acusa:"},
   {"table": {"head": ["Cala sobre", "Porque"], "rows": [
       ["um valor que se anuncia como exemplo", "`\"123456:AAHexemplo\"` num exercício que **ensina** a não escrever token no arquivo. Uma varredura que acusa o material didático do próprio projeto é desligada no mesmo dia — e junto com ela vão os achados de verdade."],
       ["JWT com papel `anon`", "A chave `anon` do Supabase vai no pacote do navegador **de propósito**: quem protege a linha é o RLS. A `service_role` ignora o RLS e é comprometimento total. As duas têm o mesmo formato, e só o conteúdo as separa — então o papel é lido de dentro do próprio token."],

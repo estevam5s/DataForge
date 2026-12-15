@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://dataforge-lang-phi.vercel.app/marca-256.png" alt="DataForge" width="120">
+  <img src="https://dataforge.estevamsouza.com.br/marca-256.png" alt="DataForge" width="120">
 </p>
 
 <h1 align="center">DataForge</h1>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://dataforge-lang-phi.vercel.app">Site</a> ·
-  <a href="https://dataforge-lang-phi.vercel.app/docs">Documentação</a> ·
+  <a href="https://dataforge.estevamsouza.com.br">Site</a> ·
+  <a href="https://dataforge.estevamsouza.com.br/docs">Documentação</a> ·
   <a href="https://github.com/estevam5s/DataForge">Código</a> ·
   <a href="https://github.com/dataforge-df/docs">Docs em Markdown</a>
 </p>
@@ -84,7 +84,7 @@ out [1, 2, 3, 4, 5, 6]
 | `//` (divisão inteira) | **`~/`** |
 
 A tabela completa está em
-[/docs/referencia](https://dataforge-lang-phi.vercel.app/docs/referencia).
+[/docs/referencia](https://dataforge.estevamsouza.com.br/docs/referencia).
 
 ---
 
@@ -93,12 +93,12 @@ A tabela completa está em
 | | |
 |---|---|
 | **Tamanho** | 51 MB comprimida, 259 MB no disco |
-| **Base** | `python:3.12-slim` |
+| **Base** | `python:3.13-slim` |
 | **Usuário** | `forge` (UID 1000) — **não** roda como root |
 | **Diretório** | `/app` |
 | **Entrypoint** | `dataforge` |
 | **CMD padrão** | `repl` |
-| **Biblioteca** | 92 módulos, 2391 símbolos |
+| **Biblioteca** | 92 módulos, 2400 símbolos |
 | **Comandos** | 71, de `run` a `mobile` |
 
 ### Zero dependência, de verdade
@@ -110,7 +110,7 @@ o `.xlsx`, o ChaCha20-Poly1305 (RFC 8439), o WebSocket (RFC 6455) e os
 gráficos em SVG.
 
 É por isso que o build não precisa de compilador, e a imagem sai de
-`python:3.12-slim` sem uma única camada de `apt-get`.
+`python:3.13-slim` sem uma única camada de `apt-get`.
 
 Dos 259 MB, cerca de 130 são o Python base. O resto é a linguagem
 inteira — interpretador, 92 módulos de biblioteca, as ferramentas, e a
@@ -195,7 +195,7 @@ ignite loja on 8080 at "0.0.0.0"
 ```
 
 O Kiln tem upload `multipart`, SSE e WebSocket — ver
-[/docs/kiln](https://dataforge-lang-phi.vercel.app/docs/kiln).
+[/docs/kiln](https://dataforge.estevamsouza.com.br/docs/kiln).
 
 ### Numa pipeline de CI
 

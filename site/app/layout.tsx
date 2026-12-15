@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   // Todo canonico e todo Open Graph iam para um endereco inexistente:
   // um link compartilhado nao mostra previa, e um buscador indexa o
   // lugar errado.
-  metadataBase: new URL('https://dataforge-lang-phi.vercel.app'),
+  metadataBase: new URL('https://dataforge.estevamsouza.com.br'),
   title: {
     default: 'DataForge — documentação da linguagem',
     template: '%s | DataForge',
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://dataforge-lang-phi.vercel.app',
+    url: 'https://dataforge.estevamsouza.com.br',
     siteName: 'DataForge',
     title: 'DataForge — a linguagem de programação em português',
     // O LinkedIn e o Facebook mostram a descrição INTEIRA no card, e é
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     images: ['/og.png'],
     creator: '@estevam5s',
   },
-  alternates: { canonical: 'https://dataforge-lang-phi.vercel.app' },
+  alternates: { canonical: 'https://dataforge.estevamsouza.com.br' },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -116,7 +116,7 @@ const DADO_ESTRUTURADO = {
   '@graph': [
     {
       '@type': 'SoftwareApplication',
-      '@id': 'https://dataforge-lang-phi.vercel.app/#linguagem',
+      '@id': 'https://dataforge.estevamsouza.com.br/#linguagem',
       name: 'DataForge',
       alternateName: 'DataForge Language',
       applicationCategory: 'DeveloperApplication',
@@ -124,9 +124,9 @@ const DADO_ESTRUTURADO = {
       operatingSystem: 'macOS, Linux, Windows',
       softwareVersion: '1.0.0',
       description: DESCRICAO_LONGA,
-      url: 'https://dataforge-lang-phi.vercel.app',
-      downloadUrl: 'https://dataforge-lang-phi.vercel.app/download',
-      image: 'https://dataforge-lang-phi.vercel.app/og.png',
+      url: 'https://dataforge.estevamsouza.com.br',
+      downloadUrl: 'https://dataforge.estevamsouza.com.br/download',
+      image: 'https://dataforge.estevamsouza.com.br/og.png',
       license: 'https://opensource.org/licenses/MIT',
       inLanguage: 'pt-BR',
       programmingLanguage: 'Python',
@@ -157,25 +157,25 @@ const DADO_ESTRUTURADO = {
     },
     {
       '@type': 'WebSite',
-      '@id': 'https://dataforge-lang-phi.vercel.app/#site',
-      url: 'https://dataforge-lang-phi.vercel.app',
+      '@id': 'https://dataforge.estevamsouza.com.br/#site',
+      url: 'https://dataforge.estevamsouza.com.br',
       name: 'DataForge',
       description: DESCRICAO_CURTA,
       inLanguage: 'pt-BR',
-      publisher: { '@id': 'https://dataforge-lang-phi.vercel.app/#linguagem' },
+      publisher: { '@id': 'https://dataforge.estevamsouza.com.br/#linguagem' },
     },
     {
       '@type': 'TechArticle',
-      '@id': 'https://dataforge-lang-phi.vercel.app/docs#doc',
+      '@id': 'https://dataforge.estevamsouza.com.br/docs#doc',
       headline: 'Documentação do DataForge',
       description:
         'Mais de 460 páginas, 460 exercícios que verificam o próprio ' +
         'resultado, e cada trecho de código compilado a cada mudança.',
-      url: 'https://dataforge-lang-phi.vercel.app/docs',
-      image: 'https://dataforge-lang-phi.vercel.app/og-docs.png',
+      url: 'https://dataforge.estevamsouza.com.br/docs',
+      image: 'https://dataforge.estevamsouza.com.br/og-docs.png',
       inLanguage: 'pt-BR',
-      isPartOf: { '@id': 'https://dataforge-lang-phi.vercel.app/#site' },
-      about: { '@id': 'https://dataforge-lang-phi.vercel.app/#linguagem' },
+      isPartOf: { '@id': 'https://dataforge.estevamsouza.com.br/#site' },
+      about: { '@id': 'https://dataforge.estevamsouza.com.br/#linguagem' },
     },
   ],
 };

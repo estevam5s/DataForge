@@ -522,6 +522,22 @@ const secoes: NavSection[] = [
     ],
   },
   {
+    title: 'IoT: Zynio (ar-condicionado)',
+    items: [
+      { title: 'Visão geral', href: '/docs/iot/zynio' },
+      { title: 'A chave de API', href: '/docs/iot/zynio/chave' },
+      { title: 'Ler o escritório', href: '/docs/iot/zynio/ler' },
+      { title: 'Comandar os ares', href: '/docs/iot/zynio/comandar' },
+      { title: 'Atividade e falhas', href: '/docs/iot/zynio/atividade' },
+      { title: 'Rotinas: o esquecido ligado', href: '/docs/iot/zynio/rotinas' },
+      { title: 'Receber avisos (webhooks)', href: '/docs/iot/zynio/webhooks' },
+      { title: 'Ganchos', href: '/docs/iot/zynio/ganchos' },
+      { title: 'MCP', href: '/docs/iot/zynio/mcp' },
+      { title: 'Testar sem escritório', href: '/docs/iot/zynio/testar' },
+      { title: 'Os limites', href: '/docs/iot/zynio/limites' },
+    ],
+  },
+  {
     title: 'Reativo',
     items: [
       { title: 'Visão geral', href: '/docs/reativo' },
@@ -1222,6 +1238,7 @@ const ORDEM_DOS_GRUPOS: { title: string; secoes: string[] }[] = [
       'Aplicações de mesa',
       'Aplicativos móveis',
       'IoT e Arduino',
+      'IoT: Zynio (ar-condicionado)',
     ],
   },
   { title: 'Dados', secoes: ['Banco de dados', 'Dados, ETL e SQLite', 'Matemática e ciência'] },

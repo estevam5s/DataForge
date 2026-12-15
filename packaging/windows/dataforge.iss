@@ -13,7 +13,7 @@
 #define Nome "DataForge"
 #define Versao "1.0.0"
 #define Autor "Estevam Souza"
-#define Site "https://dataforge-lang-phi.vercel.app"
+#define Site "https://dataforge.estevamsouza.com.br"
 
 [Setup]
 AppId={{7F3A9C21-4E8B-4D6A-9B12-DA7AF0RGE001}

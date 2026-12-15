@@ -43,7 +43,7 @@ DESTINOS = (
     os.path.join(RAIZ, "site", "public", "llms.txt"),
 )
 
-SITE = "https://dataforge-lang-phi.vercel.app"
+SITE = "https://dataforge.estevamsouza.com.br"
 
 
 def _linguagem():

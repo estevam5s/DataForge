@@ -108,7 +108,7 @@ lidas 3 linhas
 tamanho: 47 bytes
 
 nome:      notas.txt
-pasta:     _exercicio_164
+pasta:     /tmp/df-165-482913      (o numero muda a cada execucao)
 extensao:  .txt
 
 config lida: {tema: escuro, fonte: 14, plugins: [a, b]}

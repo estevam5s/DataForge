@@ -6,7 +6,7 @@ cada número significa, e o que pode quebrar entre versões, está em
 `tests/test_estabilidade.py`, não só prometido.
 
 > O histórico completo da 1.0.0, com tudo o que ela reúne, está em
-> [dataforge-lang-phi.vercel.app/docs/versoes](https://dataforge-lang-phi.vercel.app/docs/versoes).
+> [dataforge.estevamsouza.com.br/docs/versoes](https://dataforge.estevamsouza.com.br/docs/versoes).
 > Aqui ficam as mudanças **depois** dela, que é o que interessa a quem
 > já tem código escrito.
 
@@ -20,6 +20,26 @@ cada número significa, e o que pode quebrar entre versões, está em
 > própria contagem (`pyproject.toml`).
 
 ## Não lançado
+
+### O site sai da Vercel
+
+- O site mora na VPS (`https://dataforge.estevamsouza.com.br`), atrás de
+  um nginx. Instaladores, extensão do editor, `doc:` das mensagens de
+  erro, registro de pacotes e `dataforge atualizar` apontam para lá.
+- `site/vercel.json` virou `site/hospedagem.json`, um manifesto neutro,
+  e `deploy/nginx/dataforge.conf` sai dele (`tools/gerar_nginx.py`, com
+  `--check` no CI).
+- A documentação ganhou o botão **Voltar ao site** no cabeçalho e no
+  menu do celular.
+
+### Segurança
+
+- O cache de árvores (`~/.dataforge/cache`) guarda pickle, e pickle
+  executa código ao abrir. Cada árvore agora leva uma assinatura HMAC
+  com uma chave local `0600`, conferida **antes** do `loads`; a pasta é
+  criada `0700`, e uma pasta alheia ou gravável por outros é ignorada.
+- A varredura de segredos deixou de acusar o badge `pypi-…` de todo
+  README: o token do PyPI começa sempre com `pypi-AgE`.
 
 ### Novo — `Arcane.Zynio`, a API do Zynio (Clima Escritório)
 

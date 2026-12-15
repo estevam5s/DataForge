@@ -10,11 +10,11 @@ Se você só quer **usar** a linguagem, não precisa instalar nada antes — nem
 Python:
 
 ```bash
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 ```
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
 ```
 
 Sem um Python 3.10 ou mais novo na máquina, o instalador baixa um Python só
@@ -24,7 +24,7 @@ Para atualizar depois: `dataforge atualizar`.
 Há também um executável pronto, que dispensa até o Python portátil:
 
 ```bash
-curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | DATAFORGE_BINARIO=1 sh
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | DATAFORGE_BINARIO=1 sh
 ```
 
 Ou pegue o arquivo à mão em

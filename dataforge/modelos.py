@@ -135,7 +135,7 @@ forge.toml   o manifesto: nome, versão, dependências, scripts
 ```
 
 {notas}
-Feito com [DataForge](https://dataforge-lang-phi.vercel.app) v{{version}}.
+Feito com [DataForge](https://dataforge.estevamsouza.com.br) v{{version}}.
 '''
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Instalador do DataForge para Linux e macOS.
 #
-#   curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh
+#   curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
 #
 # Variáveis:
 #   DATAFORGE_VERSION=1.0.0     versão a instalar (padrão: a mais recente)
@@ -23,7 +23,7 @@ set -eu
 
 VERSAO="${DATAFORGE_VERSION:-1.0.0}"
 PREFIXO="${DATAFORGE_PREFIX:-$HOME/.dataforge}"
-SITE="${DATAFORGE_SITE:-https://dataforge-lang-phi.vercel.app}"
+SITE="${DATAFORGE_SITE:-https://dataforge.estevamsouza.com.br}"
 
 #: A marca que identifica a linha que ESTE script escreveu no rc do
 #: shell. Sem ela, reinstalar empilha um 'export PATH' a cada vez.
@@ -101,7 +101,7 @@ detectar_sistema() {
         Darwin*)  SISTEMA=macos ;;
         MINGW*|MSYS*|CYGWIN*)
             erro "no Windows, use o PowerShell:
-  irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex" ;;
+  irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex" ;;
         *) erro "sistema não reconhecido: $(uname -s)" ;;
     esac
 }
@@ -465,7 +465,7 @@ depois_de_instalar() {
         configurar_path
     fi
 
-    printf "  ${apagado}documentação: https://dataforge-lang-phi.vercel.app/docs${fim}\n"
+    printf "  ${apagado}documentação: https://dataforge.estevamsouza.com.br/docs${fim}\n"
     printf "  ${apagado}atualizar:    dataforge atualizar${fim}\n"
     printf "  ${apagado}desinstalar:  rm -rf %s${fim}\n\n" "$PREFIXO"
 
@@ -486,7 +486,7 @@ despedida_binario() {
     # O "comece por" ja saiu de 'configurar_path', que sabe se o PATH
     # precisa de um passo a mais nesta janela. Repetir aqui daria a
     # mesma instrucao duas vezes na mesma tela.
-    printf "\n  ${apagado}documentação: https://dataforge-lang-phi.vercel.app/docs${fim}\n"
+    printf "\n  ${apagado}documentação: https://dataforge.estevamsouza.com.br/docs${fim}\n"
     printf "  ${apagado}atualizar:    rode este instalador de novo${fim}\n"
     printf "  ${apagado}atualizar:    dataforge atualizar${fim}\n"
     printf "  ${apagado}desinstalar:  rm -rf %s${fim}\n\n" "$PREFIXO"

@@ -3,8 +3,11 @@
 
 adopt Arcane.IO as IO
 adopt Arcane.Serialization as Serde
+adopt Arcane.OS as OS
 
-pasta := "_exercicio_164"
+// uma subpasta propria no temporario do sistema: nada fica na pasta
+// de quem roda, e dois processos ao mesmo tempo nao se atrapalham
+pasta := $"{OS.temp_dir()}/df-165-{randint(100000, 999999)}"
 IO.mkdir(pasta)
 assert IO.exists(pasta) is yes, "pasta criada"
 

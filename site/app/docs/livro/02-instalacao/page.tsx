@@ -22,15 +22,15 @@ const blocos: Bloco[] = [
   {"h2": "Instalando"},
   {"p": "Há três caminhos, e todos chegam ao mesmo lugar."},
   {"p": "**macOS e Linux, pelo instalador.** Um comando baixa o instalador e o executa:"},
-  { code: `$ curl -fsSL https://dataforge-lang-phi.vercel.app/instalar.sh | sh`, lang: 'bash' },
+  { code: `$ curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh`, lang: 'bash' },
   {"p": "O instalador cria um ambiente próprio em `~/.dataforge`, sem tocar no Python do sistema e sem pedir senha de administrador, e põe o comando `dataforge` no seu caminho. Ele precisa de um Python 3.10 ou mais novo; se a máquina não tiver um — o `python3` de um Mac novo é o 3.9, e o Windows não traz nenhum —, o instalador baixa um Python só para o DataForge, dentro da mesma pasta. Você não precisa instalar nada antes. Se você prefere ler um script antes de executá-lo (e é um bom hábito), baixe primeiro e rode depois:"},
   { code: `$ curl -fsSL -o instalar.sh \\
-    https://dataforge-lang-phi.vercel.app/instalar.sh
+    https://dataforge.estevamsouza.com.br/instalar.sh
 $ less instalar.sh
 $ sh instalar.sh`, lang: 'bash' },
   {"p": "**Windows, pelo PowerShell:**"},
   { code: `$ [Net.ServicePointManager]::SecurityProtocol = 3072
-$ irm https://dataforge-lang-phi.vercel.app/instalar.ps1 | iex`, lang: 'bash' },
+$ irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex`, lang: 'bash' },
   {"p": "A primeira linha liga o TLS 1.2 (o número 3072), que o PowerShell do Windows 10 não usa sozinho: sem ela, o download falha antes de começar, com uma mensagem que não fala em TLS."},
   {"p": "**Qualquer sistema, pelo pip.** Se você já tem Python 3.10 ou mais novo, o DataForge está no índice de pacotes do Python com o nome `dataforge-lang`:"},
   { code: `$ pip install dataforge-lang`, lang: 'bash' },
