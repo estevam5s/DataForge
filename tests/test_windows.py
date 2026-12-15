@@ -278,16 +278,16 @@ def test_todo_script_que_a_pagina_manda_CANALIZAR_e_servido_como_texto():
     `.ps1` como octet-stream, a VM nunca reportou nada, e o silêncio
     parecia problema de rede.
 
-    A Vercel faz a mesma coisa: `instalar.ps1` tinha o cabeçalho
-    declarado em `vercel.json` e `diagnostico.ps1` não — e a página
+    O nginx faz a mesma coisa: `instalar.ps1` tinha o cabeçalho
+    declarado em `hospedagem.json` e `diagnostico.ps1` não — e a página
     manda canalizar os dois. Como é um arquivo de configuração de host,
     nada no repositório denunciava.
     """
     import json
 
-    config = os.path.join(RAIZ, "site", "vercel.json")
-    vercel = json.load(open(config, encoding="utf-8"))
-    cabecalhos = vercel.get("headers") or []
+    config = os.path.join(RAIZ, "site", "hospedagem.json")
+    hospedagem = json.load(open(config, encoding="utf-8"))
+    cabecalhos = hospedagem.get("headers") or []
 
     tipo_de = {}
     for entrada in cabecalhos:
@@ -304,7 +304,7 @@ def test_todo_script_que_a_pagina_manda_CANALIZAR_e_servido_como_texto():
     # O que a página manda canalizar: 'irm .../x.ps1 | iex' e
     # 'curl .../x.sh | sh'.
     canalizados = set(re.findall(
-        r"dataforge-lang(?:-phi)?\.vercel\.app(/[\w.-]+\.(?:ps1|sh))\b[^\n]*\|", pagina))
+        r"dataforge\.estevamsouza\.com\.br(/[\w.-]+\.(?:ps1|sh))\b[^\n]*\|", pagina))
     assert canalizados, (
         "nenhum comando canalizado na página — se a forma mudou, ajuste "
         "este padrão em vez de deixar a trava passar vazia")
@@ -323,8 +323,8 @@ def test_todo_script_que_a_pagina_manda_CANALIZAR_e_servido_como_texto():
             binarios.append(f"{rota} ({tipo})")
 
     assert not sem_tipo, (
-        "a página manda canalizar estes arquivos e 'site/vercel.json' não "
-        "declara o Content-Type deles — a edge serve como "
+        "a página manda canalizar estes arquivos e 'site/hospedagem.json' não "
+        "declara o Content-Type deles — o servidor serve como "
         "application/octet-stream, e o 'iex' recebe bytes:\n  "
         + "\n  ".join(sem_tipo))
     assert not binarios, (

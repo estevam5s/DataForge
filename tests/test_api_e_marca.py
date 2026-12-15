@@ -69,7 +69,6 @@ def test_a_versao_e_a_da_serie_1():
 MOLDES_DE_VERSAO = [
     ("Dockerfile", 'image.version="{v}"'),
     ("scripts/instalar.sh", "DATAFORGE_VERSION:-{v}"),
-    ("editor/vscode/package.json", '"version": "{v}"'),
     ("packaging/windows/scoop/dataforge.json", '"version": "{v}"'),
 ]
 
@@ -82,6 +81,23 @@ def test_versao_bate_em_todo_lugar(arquivo, molde):
     marcador = molde.format(v=VERSAO)
     assert marcador in conteudo, (
         f"{arquivo} nao diz {VERSAO} (procurei por {marcador!r})")
+
+
+def test_a_extensao_tem_numero_proprio_que_so_sobe():
+    """A extensão do VS Code segue a própria numeração, como o pacote do PyPI.
+
+    O Marketplace já publicou a 1.0.0 e, como o PyPI, não aceita o mesmo
+    número duas vezes: atualizar a extensão exige um número novo, e ele
+    não pode ser o da linguagem. A trava é a mesma do pyproject — só sobe.
+    """
+    import json
+    from dataforge.atualizar import _numero
+    pacote = json.load(open(os.path.join(RAIZ, "editor", "vscode", "package.json"),
+                            encoding="utf-8"))
+    assert _numero(pacote["version"]) >= _numero("1.1.0"), pacote["version"]
+    trava = json.load(open(os.path.join(RAIZ, "editor", "vscode", "package-lock.json"),
+                           encoding="utf-8"))
+    assert trava["version"] == pacote["version"], "package-lock.json ficou para trás"
 
 
 def test_o_pacote_do_pypi_tem_numero_proprio_que_so_sobe():
@@ -1259,7 +1275,7 @@ def test_o_download_sai_pelo_dominio_do_site():
     mapa e não o território.
 
     Hoje o caminho é `/baixar/<arquivo>`, um **rewrite** no
-    `vercel.json`: a edge busca o asset e o serve pelo domínio do site.
+    `site/hospedagem.json` (o nginx da VPS o aplica): o pedido nasce no domínio do site.
     Quem instala não sai da página, e um ambiente que bloqueia o GitHub
     não impede a instalação.
     """
@@ -1276,11 +1292,11 @@ def test_o_download_sai_pelo_dominio_do_site():
         not in fonte, "sobrou um link direto para o release"
 
     # E o rewrite que faz isso funcionar tem de existir.
-    config = os.path.join(raiz, "site", "vercel.json")
+    config = os.path.join(raiz, "site", "hospedagem.json")
     with open(config, encoding="utf-8") as f:
-        vercel = json.load(f)
+        hospedagem = json.load(f)
 
-    rewrites = vercel.get("rewrites") or []
+    rewrites = hospedagem.get("rewrites") or []
     baixar = [r for r in rewrites if r.get("source", "").startswith("/baixar")]
     assert baixar, "sem o rewrite, '/baixar/x' e um 404 do proprio site"
 
@@ -1295,7 +1311,7 @@ def test_o_download_sai_pelo_dominio_do_site():
         f"o padrao ficou largo demais: {baixar[0]['source']}")
 
     # E o cabeçalho que faz baixar em vez de exibir.
-    cabecalhos = vercel.get("headers") or []
+    cabecalhos = hospedagem.get("headers") or []
     de_baixar = [h for h in cabecalhos
                  if h.get("source", "").startswith("/baixar")]
     assert de_baixar, "sem Content-Disposition, um .zip pode abrir no navegador"
@@ -1484,7 +1500,7 @@ def test_o_metadatabase_e_o_dominio_onde_o_site_vive():
         pytest.skip("o site não está neste checkout")
 
     fonte = open(caminho, encoding="utf-8").read()
-    assert "dataforge-lang-phi.vercel.app" in fonte
+    assert "dataforge.estevamsouza.com.br" in fonte
     assert "dataforge-lang.dev" not in fonte, (
         "o metadataBase voltou para um domínio que não responde")
 
@@ -1534,7 +1550,7 @@ def test_o_sitemap_construido_nao_tem_url_repetida_nem_rota_morta():
     assert len(urls) == len(set(urls)), "URL repetida no sitemap"
 
     app = os.path.join(raiz, "site", "app")
-    base = "https://dataforge-lang-phi.vercel.app"
+    base = "https://dataforge.estevamsouza.com.br"
     mortas = []
     for url in urls:
         rota = url[len(base):] or "/"
@@ -2142,7 +2158,7 @@ def test_a_chave_SECRETA_do_turnstile_nao_esta_no_repositorio():
                   "dataforge", "scripts", "tools", "doc", "tests"):
         alvos += glob.glob(os.path.join(raiz, pasta, "**", "*.*"), recursive=True)
     alvos += [os.path.join(raiz, "site", "README.md"),
-              os.path.join(raiz, "site", "vercel.json"),
+              os.path.join(raiz, "site", "hospedagem.json"),
               os.path.join(raiz, "CLAUDE.md")]
 
     # '__pycache__' fica de fora: o .pyc guarda as constantes deste
@@ -2607,3 +2623,27 @@ def test_todo_modulo_de_exercicio_tem_assunto_e_nivel():
     for pagina in ex.PAGINAS:
         assert not pagina["description"].endswith(": ."), pagina["href"]
         assert "1 exercícios" not in pagina["description"], pagina["href"]
+
+
+def test_a_configuracao_do_nginx_sai_do_manifesto_de_hospedagem():
+    """O site mora na VPS, atrás de um nginx, e não mais na Vercel.
+
+    O que o servidor faz além de servir arquivos (o Content-Type dos
+    scripts canalizados, o CORS do registro, o '/baixar') está em
+    `site/hospedagem.json`, e `deploy/nginx/dataforge.conf` sai dele.
+    Uma cópia escrita à mão divergiria do manifesto que os testes leem.
+    """
+    import subprocess
+    import sys
+
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([sys.executable, os.path.join(raiz, "tools", "gerar_nginx.py"),
+                        "--check"], capture_output=True, text=True,
+                       encoding="utf-8")
+    assert r.returncode == 0, r.stdout + r.stderr
+    conf = open(os.path.join(raiz, "deploy", "nginx", "dataforge.conf"),
+                encoding="utf-8").read()
+    # Um segmento só, como no manifesto.
+    assert "(?<arquivo>[A-Za-z0-9._-]+)$" in conf
+    assert not os.path.exists(os.path.join(raiz, "site", "vercel.json")), (
+        "o site não é mais publicado pela Vercel")

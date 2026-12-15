@@ -3815,7 +3815,7 @@ pegou as duas chamadas novas ao `icacls` no mesmo dia.
 ### O host também é configuração, e nenhum teste o lê
 
 A página publica `irm https://…/diagnostico.ps1 | iex`, e o
-`site/vercel.json` declarava o `Content-Type` do `instalar.ps1` e **não**
+`site/vercel.json` (hoje `site/hospedagem.json`) declarava o `Content-Type` do `instalar.ps1` e **não**
 o do `diagnostico.ps1`. O `Invoke-RestMethod` decide pelo tipo: com
 texto devolve a string, com `application/octet-stream` devolve os
 **bytes** — e o `iex` recebe um `Byte[]`, não tem o que executar e
@@ -3823,13 +3823,17 @@ texto devolve a string, com `application/octet-stream` devolve os
 
 Foi assim que o harness da máquina virtual falhou calado (o
 `http.server` do Python serve `.ps1` como octet-stream), e eu corrigi o
-harness sem olhar o `vercel.json`. Todo script que a página manda
+harness sem olhar a configuração do host. Todo script que a página manda
 canalizar precisa do tipo declarado ali — há trava em
 `tests/test_windows.py`.
 
 ## Instaladores
 
-**O domínio é `dataforge-lang-phi.vercel.app`.** O `dataforge-lang.vercel.app`
+**O site NÃO está mais na Vercel.** Ele é estático (`site/out`) e mora
+na VPS, atrás de nginx; o que o servidor faz além de servir arquivos está
+em `site/hospedagem.json`, e o `.conf` sai dele. Não recrie `vercel.json`.
+
+**O domínio é `dataforge.estevamsouza.com.br`.** O `dataforge-lang.vercel.app`
 responde **402** (desativado), e estava nos instaladores, nos comandos da
 página `/instalar`, na extensão do editor e no `doc:` de toda mensagem de
 erro: a instalação pelo site estava quebrada para todo mundo, calada.
@@ -3911,7 +3915,8 @@ GitHub responde 200 em alguns caminhos** e devolve HTML de ~10 KB, que
 passaria por um teste que só olha o status.
 
 O download sai pelo **domínio do site**: `/baixar/<arquivo>` é um
-`rewrite` no `site/vercel.json` que a edge resolve contra o release.
+redirecionamento declarado em `site/hospedagem.json`, aplicado pelo nginx
+da VPS (`deploy/nginx/dataforge.conf`, gerado por `tools/gerar_nginx.py`).
 Quem instala não sai da página, e um ambiente que bloqueia o GitHub não
 fica sem instalar. O padrão é `:arquivo` — um segmento só, para não
 haver como montar caminho para fora do release.

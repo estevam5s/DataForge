@@ -126,7 +126,8 @@ for gerador in \
     site/scripts/gerar_indices.py \
     site/scripts/gerar_trechos_landing.py \
     site/scripts/gerar_execucao_docs.py \
-    scripts/gerar_superficie.py
+    scripts/gerar_superficie.py \
+    tools/gerar_nginx.py
 do
     [ -f "$gerador" ] || continue
     # Alguns geradores do site esperam rodar de dentro de site/scripts.

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "_leia": "O que o servidor do site precisa fazer além de servir site/out: os cabeçalhos e o /baixar. Daqui sai deploy/nginx/dataforge.conf (tools/gerar_nginx.py); o teste confere que os dois estão em dia.",
   "rewrites": [
     {
       "source": "/baixar/:arquivo",
