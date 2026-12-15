@@ -11,7 +11,6 @@ import re as _re
 import sys
 import threading
 import time
-import asyncio
 
 from . import ast_nodes as ast
 from .environment import Environment
@@ -276,6 +275,8 @@ def _dict_delete(d, key):
 #:
 #: `//` NAO entra: nesta linguagem a divisao inteira e `~/`, e o `//`
 #: chega aqui so pela forma antiga.
+from .acelerador import LIGADO as _ACELERAR, entrar_acao as _entrar_acelerado
+
 _ARITMETICA_RAPIDA = {
     '+': operator.add,
     '-': operator.sub,
@@ -590,6 +591,14 @@ class DFAction:
         #: trava — ou None. E a UNICA leitura que uma chamada comum paga
         #: por esses recursos: ver 'objetos.py'.
         self.extras = None
+
+        #: O acelerador ('acelerador.py'): None enquanto nao foi tentado,
+        #: False quando a acao nao e pura, ou a porta de entrada. E
+        #: 'rapida_fn' e a funcao gerada, chamada direto por outra acao
+        #: acelerada — sem passar pelo interpretador.
+        self.rapida = None
+        self.rapida_fn = None
+        self.chamadas_lentas = 0
 
     def __call__(self, *args, **kwargs):
         """Allow DFAction to be called like a Python function."""
@@ -2468,6 +2477,11 @@ class Interpreter:
         # que enxerga metade das instrucoes e pior que um interpretador
         # mais lento.
         self.compilar_corpos = True
+        #: O acelerador ('acelerador.py') e o degrau nativo. Por
+        #: interpretador, e nao so pelo ambiente: um teste que compara
+        #: dois motores (a serie contra os processos) precisa dos dois
+        #: no mesmo motor.
+        self.acelerar = _ACELERAR
 
         # Estado de biblioteca que pertence a UMA execucao — hoje so o
         # registro de testes do Crucible — e zerado na primeira, e nao
@@ -4676,6 +4690,7 @@ class Interpreter:
                 isinstance(item, DFTarefa) for item in valor):
             return [self._aguardar(item) for item in valor]
 
+        import asyncio      # so quem aguarda uma corrotina paga o import
         if asyncio.iscoroutine(valor):
             loop = asyncio.new_event_loop()
             try:
@@ -9763,6 +9778,15 @@ class Interpreter:
             action.tem_cauda = analisar(action)
         if action.tem_cauda:
             return self._corpo_com_salto(action, args, kwargs, node, instance)
+
+        # O acelerador: uma acao PURA roda como codigo Python gerado. Se
+        # ele desistir, nada aconteceu fora da acao, e ela roda aqui
+        # desde o comeco — com o erro, a linha e a pilha de sempre.
+        if (instance is None and not kwargs and action.rapida is not False
+                and self.compilar_corpos and self.acelerar):
+            feito, valor = _entrar_acelerado(self, action, args)
+            if feito:
+                return valor
 
         return self._corpo_da_acao(action, args, kwargs, node, instance)
 

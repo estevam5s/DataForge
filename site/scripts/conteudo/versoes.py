@@ -99,7 +99,7 @@ PAGINAS = [
  {"h2": "O que ainda não existe"},
  {"p": "Declarado, para não haver surpresa. Esta lista é conferida **rodando** a cada revisão: cinco itens que estavam aqui saíram porque passaram a existir, e deixá-los seria a documentação mentindo sobre a linguagem — o defeito mais caro que uma página destas pode ter."},
  {"list": [
-   "**Bytecode** — é interpretador de árvore com **compilação para fechamentos** (1,5× a 1,8×, medido). Uma VM de bytecode escrita em Python tem teto de ~6,5%, porque continua sendo Python rodando o laço de despacho; o resto exigiria sair do Python. Para CPU pesada a resposta é `P.map_processos` (4,71× em 10 núcleos) ou a ponte para o `numpy`.",
+   "**Bytecode** — é interpretador de árvore com **compilação para fechamentos** (1,5× a 1,8×, medido). Acima dela há o acelerador (texto Python para ações puras e laços quentes) e o degrau nativo (C, para o que só faz conta, com o `cc` da máquina). Para CPU pesada a resposta é `P.map_processos` (4,71× em 10 núcleos) ou a ponte para o `numpy`.",
    "**HTTP/3 no Kiln** — HTTPS e HTTP/2 existem (`Kiln.https`, HPACK conferido contra a RFC 7541, h2c na mesma porta), e WebSocket e SSE também. QUIC exige UDP e um TLS que o `ssl` do Python não oferece.",
    "**`Cluster<T>` e `Vault<K,V>`** — o limite de um parâmetro de tipo é cobrado; o tipo do **conteúdo** de uma coleção, não.",
    "**Sincronização automática** — `mutex`, `semaforo`, `barreira`, `contador` e canal bloqueante existem, mas nada é aplicado sozinho: o `check` **avisa** sobre escrita concorrente, e recusar proibiria o uso correto com mutex.",

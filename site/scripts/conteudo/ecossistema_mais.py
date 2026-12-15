@@ -109,7 +109,7 @@ assert a.parar() is 5
 assert Res.ok(3).deu_certo()''', "lang": "df"},
  {"h2": "O que ficou de fora, de propósito"},
  {"list": [
-   "**Compilação para código nativo.** O interpretador compila a árvore para fechamentos do Python (1,5× a 1,8×); o teto dessa técnica é ~6,5×. Ir além exigiria sair do Python — e da dependência zero.",
+   "**Compilação para código nativo — em parte.** Fechamentos (1,5× a 1,8×), texto Python para ações puras e laços quentes, e C para o que só faz conta (com o `cc` da máquina, quando existe). Texto, vault e objeto continuam mais lentos que o Python: ver [o backend](/docs/compilador/backend).",
    "**Operadores de bits.** `>>`, `|` e `&` já têm dono (pipeline, união e interseção de tipos); as [operações de bits](/docs/estruturas/operacoes-de-bits) são funções.",
    "**Macro que reescreve sintaxe.** Há [macro sobre a árvore](/docs/metaprogramacao/macros), mas não uma que invente palavra nova."]},
 ]},

@@ -636,6 +636,58 @@ Três regras ao mexer nele:
 ligada e desligada e compara a saída caractere por caractere. É esse teste que
 pega um fechamento que divergiu do método que ele espelha.
 
+### O acelerador e o degrau nativo
+
+Dois degraus acima do compilador de fechamentos, e a regra que os torna
+seguros é a mesma: **o que eles não sabem, eles devolvem** ao interpretador,
+que é a semântica de referência.
+
+| Degrau | Arquivo | Sobe quando |
+|---|---|---|
+| texto Python → `compile()` do CPython | `acelerador.py` | ação **pura** chamada 8 vezes (`LIMIAR_DE_CHAMADAS`); laço depois de 48 voltas; pipeline com mais de 48 itens |
+| C → `cc` da máquina → `ctypes` | `nativo.py` | a ação/laço só faz conta (inteiro de 64 bits, real, `given`, `cycle from/to`, `persist`) |
+
+Quatro regras ao mexer, e o defeito que cada uma evita:
+
+1. **A ação acelerada é PURA, e a desistência a roda de novo do começo.**
+   Puro é: não imprime, não escreve nome de fora, só muta coleção que
+   nasceu nela (`frescos`). `_Entrada.entrar` confere na entrada que
+   nenhum nome escrito existe fora (`Environment.set` subiria a cadeia).
+   Qualquer exceção no código gerado vira `Desistir`, e o
+   `_corpo_da_acao` refaz — com o erro, a linha e a pilha de sempre.
+2. **O laço é transacional por VOLTA.** As variáveis de fora escritas são
+   guardadas no fim de cada volta confirmada (não no começo: o que falha
+   entre duas voltas não pode desfazer a anterior), `out` vai para um
+   buffer que só sai no fim da volta, e cada escrita em coleção deixa o
+   caminho de volta em `DESFAZER` — menos a da ÚLTIMA instrução da volta,
+   depois da qual nada falha (`ultima_da_volta`). Uma volta que desiste é
+   desfeita, e `compilador.py` continua o laço dali (`_volta_lenta`).
+   **Um iterador que falha não é desistência**: um gerador que levantou
+   está encerrado, e o laço lento o acharia vazio e terminaria calado — o
+   erro sobe como está (`if _item is NADA: raise`). Achado pelo
+   `test_next_infinito_para_e_explica`.
+3. **O C é conferido onde difere do Python**: estouro de `int64_t`
+   (`__builtin_*_overflow` → desiste, e o Python faz a conta com o inteiro
+   grande), `%` e `~/` com negativo, divisão por zero, comparação mista
+   inteiro/real (fica de fora). A biblioteca em
+   `~/.dataforge/cache/nativo/` é **assinada** com a chave do cache — carregar
+   é executar.
+4. **A compilação é num PROCESSO destacado**, não numa thread: uma thread
+   daemon morre com o programa, e um script curto nunca deixava a
+   biblioteca no cache. E carregar do cache é na thread principal: numa
+   thread à parte, cada leitura de arquivo devolvia o GIL à recursão em
+   andamento, e ela só terminava junto com o programa.
+
+Efeitos que valem lembrar: a chamada ao nativo **solta o GIL**, então
+threads comuns rodam em paralelo numa ação só de números (3,6× com quatro
+blocos); e uma comparação de TEMPO entre duas versões de um algoritmo
+pode deixar de mostrar a diferença, porque o exponencial em C empata com
+o linear interpretado — o exercício 216 conta **chamadas**. Um teste que
+compara dois motores (série × processos) desliga o acelerador:
+`interp.acelerar = False`. `DF_ACELERAR=0` desliga os dois degraus;
+`DF_NATIVO=0`, só o C. `tests/test_acelerador.py` roda cada caso nos dois
+modos e exige saída e erro idênticos.
+
 ### Comparar dois tempos medidos exige margem
 
 `assert a_ms bigger b_ms` é um sorteio quando os dois lados são
@@ -4026,11 +4078,13 @@ O que **ainda não existe** (não invente que existe):
   vigiar a leitura de uma expressão composta (`v["k"].campo`). No
   **terminal** as paradas de threads diferentes se enfileiram: um terminal
   é uma conversa só.
-- **Bytecode** — continua sendo interpretador de árvore. O que existe é
-  **compilação para fechamentos** (`compilador.py`): a árvore é percorrida
-  uma vez e vira funções Python, o que tira o despacho do caminho quente.
-  Medido: 1,5× a 1,8× conforme a carga. O teto dessa técnica, e o de uma VM
-  de bytecode escrita em Python, é ~6,5× — o resto exigiria sair do Python.
+- **Uma VM de bytecode própria** — não há, e não vai haver: o teto dela,
+  escrita em Python, é ~6,5×. O que há são três degraus (ver "O acelerador
+  e o degrau nativo"): fechamentos (`compilador.py`), texto Python para o
+  bytecode do CPython (`acelerador.py`) e C para o que só faz conta
+  (`nativo.py`). Conta passa do Python; texto, vault e objeto não — a
+  chamada de método de `blueprint` é ~20× mais lenta que a do Python, e o
+  acelerador ainda não compila código com efeito colateral.
 - **Sincronização automática** — `Arcane.Concurrent` tem mutex, semáforo,
   barreira, contador atômico e canal bloqueante, mas nada é aplicado sozinho.
   O Kiln atende um pedido por thread: o `Arcane.Database` serializa o acesso

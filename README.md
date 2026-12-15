@@ -1054,7 +1054,7 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4213 funções de teste |
+| `pytest tests/` | 4224 funções de teste |
 | `exercicios/run_all.py` | 460/460 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
@@ -1073,7 +1073,7 @@ falta quatro coisas que já existiam:
 
 | Não há | O que há no lugar |
 |--------|-------------------|
-| **LLVM Backend** | o backend e 'compilador.py': a arvore e percorrida uma vez e vira fechamentos Python, o que tira o despacho do caminho quente. Medido: 1,5x a 1,8x |
+| **LLVM Backend** | dois backends em camadas: 'compilador.py' percorre a arvore uma vez e a transforma em fechamentos Python (1,5x a 1,8x), e 'acelerador.py' gera TEXTO Python para… |
 | **Code Generator** | nao ha. O que sai do compilador e um fechamento, e quem o executa e 'interpreter.py' |
 | **Allocator** | o alocador e o do CPython. 'Arcane.Memoria' da arena, referencia fraca, mapa fraco e controle do coletor (ligar, desligar, limiares, congelar) |
 | **Bare-Metal Runtime** | nao ha, e nao ha caminho a partir daqui: o runtime e o CPython |

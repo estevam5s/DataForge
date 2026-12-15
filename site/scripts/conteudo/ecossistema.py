@@ -87,10 +87,10 @@ out $"{n['modulos']} modulos, {n['simbolos']} simbolos, {n['comandos']} comandos
  {"p": "As duas maiores ausências, e são a mesma: **não há compilação para código de máquina.**"},
  {"table": {"head": ["No desenho", "Aqui", "Medido"], "rows": [
    ["`LLVM Backend`", "`compilador.py` — a árvore é percorrida uma vez e vira fechamentos Python, o que tira o despacho do caminho quente", "**1,5× a 1,8×** conforme a carga"],
-   ["`Code Generator`", "não há. O que sai do compilador é um fechamento, e quem o executa é `interpreter.py`", "—"],
-   ["`Machine Code / WASM`", "não há. O artefato é a árvore compilada, em memória", "—"]]}},
+   ["`Code Generator`", "`acelerador.py` gera texto Python (bytecode do CPython); `nativo.py` gera C para o que só faz conta", "fib 7×, laço 6× mais rápido que o Python"],
+   ["`Machine Code / WASM`", "código de máquina só pelo degrau nativo, da máquina que roda o programa e em cache; WASM, não", "—"]]}},
  {"p": "O motivo não é falta de tempo. Amarrar o LLVM tiraria **a única propriedade inegociável do projeto**: zero dependência externa no runtime. E o teto desta técnica é conhecido."},
- {"callout": {"tipo": "atencao", "titulo": "O teto é ~6,5×, e ele não é do compilador de fechamentos", "texto": "É o teto de **qualquer** técnica que fique dentro do Python — inclusive uma VM de bytecode escrita em Python. O resto exigiria sair do CPython, que é outra linguagem de implementação, não outra fase do compilador. Dizer \"ainda não temos backend\" sugeriria que ele vem depois; a verdade é que ele é uma decisão de arquitetura, e ela está tomada."}},
+ {"callout": {"tipo": "atencao", "titulo": "O teto dos fechamentos foi passado — saindo do Python onde dá", "texto": "Os fechamentos rendem 1,5× a 1,8×, e o teto de uma técnica que fique dentro do Python é ~6,5×. O que passou dele foram dois degraus novos: `acelerador.py` gera texto Python para as ações puras e os laços quentes (o bytecode do próprio CPython), e `nativo.py` escreve em **C** o que só faz conta, compilado pelo `cc` da máquina quando ele existe. Conta passou do Python (laço de 10 milhões: 6× mais rápido); texto, vault e objeto continuam mais lentos que ele. Os números estão em [o backend](/docs/compilador/backend)."}},
  {"p": "A fase continua **no mapa**, marcada como ausente. Uma fase apagada do desenho não deixa a ausência aparecer — e é em `dataforge ir --fase=lir` que ela fica visível, porque o LIR mostra o que desceu para fechamento e o que **recuou** para a árvore."},
 
  {"h2": "Gerenciador de versões, e workspace — eram ausências, e não são mais"},
@@ -292,7 +292,7 @@ out "as palavras do framework continuam livres\"""", "lang": "df"},
 
  {"h2": "Portabilidade × performance"},
  {"p": "A portabilidade é **herdada** do CPython. É o que dá Linux, macOS, Windows, ARM e ARM64 sem uma linha de código de arquitetura, e o que faz `adopt Python.numpy` existir."},
- {"p": "É também o que põe o teto em ~6,5×. As duas coisas são a mesma decisão vista de dois lados, e não há como ficar só com uma."},
+ {"p": "Ela também punha um teto de ~6,5× — e o que passa dele é o degrau nativo, que sai do Python só no trecho que é conta, e só onde há um compilador C. Sem ele, a portabilidade é a mesma de sempre."},
 
  {"h2": "Controle × segurança: onde a proteção para"},
  {"p": "FFI sem ponteiro não é FFI. `Arcane.C` recusa o nulo e confere o layout da struct contra a ABI — e aritmética de ponteiro é aritmética de ponteiro."},
@@ -412,7 +412,7 @@ IO.remove_tree(pasta)""", "lang": "df"},
  {"p": "`dataforge percurso --desenho` imprime o caminho com as ausências no lugar delas. As cinco divergências em relação ao desenho da referência:"},
  {"table": {"head": ["No desenho", "Aqui", "Por quê"], "rows": [
    ["`Borrow + Dataflow Checker`", "o Dataflow existe; o Borrow, não", "num mundo com coletor, o que se protege é o protocolo — e quem o protege é `Arcane.Posse` mais três códigos do `check`"],
-   ["`LLVM Backend`", "`compilador.py` — fechamentos", "o LLVM tiraria a zero dependência. Medido: 1,5× a 1,8×, com teto ~6,5×"],
+   ["`LLVM Backend`", "`compilador.py` — fechamentos", "o LLVM tiraria a zero dependência. Fechamentos 1,5× a 1,8×; o acelerador e o C (opcional) passam do Python em conta"],
    ["`Machine Code / WASM`", "não há; o artefato é a árvore compilada", "rodar **em** WASM funciona pelo Pyodide, e isso é outra frase"],
    ["`Bare-Metal Runtime`", "não há", "o runtime é o CPython"],
    ["*(ausente no desenho)* `Execution Engine`", "`interpreter.py` — o centro", "o desenho supõe compilação antecipada, e por isso não tem onde pôr o interpretador"]]}},

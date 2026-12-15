@@ -133,11 +133,20 @@ ARVORE = (
          "porque": ""},
         {"no": "LLVM Backend", "estado": "nao-existe",
          "onde": ("dataforge/compilador.py", "dataforge/otimizar.py",
-                  "dataforge/cauda.py"),
+                  "dataforge/cauda.py", "dataforge/acelerador.py",
+                  "dataforge/nativo.py"),
          "o_que_e": "emitir IR do LLVM e deixa-lo gerar codigo nativo",
-         "aqui": "o backend e 'compilador.py': a arvore e percorrida uma "
-                 "vez e vira fechamentos Python, o que tira o despacho do "
-                 "caminho quente. Medido: 1,5x a 1,8x",
+         "aqui": "dois backends em camadas: 'compilador.py' percorre a "
+                 "arvore uma vez e a transforma em fechamentos Python "
+                 "(1,5x a 1,8x), e 'acelerador.py' gera TEXTO Python para "
+                 "as acoes puras e os lacos quentes, que o CPython "
+                 "compila para o bytecode dele (fib 18x, laco 6x). Quando "
+                 "o codigo gerado desiste, o interpretador refaz. As "
+                 "acoes e lacos NUMERICOS vao alem: 'nativo.py' os escreve "
+                 "em C, compila com o 'cc' do sistema e guarda no cache "
+                 "(fib(30) 10x, soma de 10 milhoes 47x mais rapido que o "
+                 "Python). Nao e LLVM: e o compilador C que ja esta na "
+                 "maquina, e sem ele tudo continua no degrau Python",
          "porque": "amarrar o LLVM tiraria a unica propriedade inegociavel "
                    "do projeto — zero dependencia externa no runtime. E o "
                    "teto desta tecnica, como o de uma VM de bytecode "

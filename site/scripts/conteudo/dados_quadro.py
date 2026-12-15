@@ -296,7 +296,7 @@ out onde + pegar + agrupar
    ["filas, tópicos, offset, janelas", "**nativo** — `Arcane.Stream`: topico, publicar, consumir, offset, janela, confirmar"],
    ["Spark, Hadoop, Flink, Kafka", "**fora** — são sistemas distribuídos, não bibliotecas. O que a linguagem oferece é o modelo deles numa máquina"],
    ["dados maiores que a memória", "**parcial** — por partes, sim; o motor distribuído, não"]]}},
- {"callout": {"tipo": "nota", "titulo": "O teto, dito com número", "texto": "Uma VM de bytecode **escrita em Python** tem teto de ~6,5×. Para trabalho pesado de CPU a resposta é `map_processos` (processos de verdade) ou a ponte para o `numpy`, onde a conta acontece fora do interpretador. Isso está medido em [complexidade em paralelo](/docs/big-o/paralelo)."}},
+ {"callout": {"tipo": "nota", "titulo": "O que acelera sozinho, e o que não", "texto": "Conta pura sobe para o degrau nativo sozinha ([o backend](/docs/compilador/backend)); para o resto do trabalho pesado de CPU a resposta é `map_processos` (processos de verdade) ou a ponte para o `numpy`, onde a conta acontece fora do interpretador. Isso está medido em [complexidade em paralelo](/docs/big-o/paralelo)."}},
 
  {"h2": "10 e 25 — Visualização e BI"},
  {"table": {"head": ["O que se pede", "Onde está"], "rows": [

@@ -31,6 +31,9 @@ continua funcionando sem tocar aqui; só não fica mais rápido.
 """
 
 from . import ast_nodes as ast
+from .acelerador import (LIGADO as _ACELERAR, LIMIAR_DE_VOLTAS as _LIMIAR_DE_VOLTAS,
+                         NADA as _NADA, rodar_laco as _rodar_laco,
+                         rodar_pipeline as _rodar_pipeline)
 from .errors import (ControlSignal, DataForgeError, HaltSignal, IndexError_,
                      HaltRotulado, SkipRotulado,
                      RuntimeError_, SkipSignal, TypeError_, YieldSignal)
@@ -425,7 +428,19 @@ def _cycle_de_ate(interp, no):
         salto = passo(env) if passo is not None else 1
 
         reusavel = escopo_de_laco(no, env, "<cycle>")
+        voltas = 0
         while (salto > 0 and i <= limite) or (salto < 0 and i >= limite):
+            if voltas == _LIMIAR_DE_VOLTAS and _acelerar(interp):
+                # O resto do laço vai para o código gerado, a partir
+                # desta volta. Se uma volta desistir, ela é desfeita e
+                # o laço continua aqui, a partir dela.
+                estado = {"i": i, "e": limite, "s": salto}
+                feito = _rodar_laco(interp, no, env, estado)
+                if feito:
+                    return None
+                if feito is False:
+                    i = estado.get("i", i)
+            voltas += 1
             if reusavel is None:
                 loop_env = env.child("<cycle>")
             else:
@@ -469,7 +484,36 @@ def _cycle_em(interp, no):
                 no.line, no.column)
 
         reusavel = escopo_de_laco(no, env, "<cycle>")
-        for item in itens_do_laco(colecao, nomes):
+        iterador = iter(itens_do_laco(colecao, nomes))
+        voltas = 0
+        for item in iterador:
+            if voltas == _LIMIAR_DE_VOLTAS and _acelerar(interp):
+                # Esta volta e as seguintes vão para o código gerado, que
+                # consome o MESMO iterador. Se uma volta desistir, ela é
+                # refeita aqui ('item') e o laço segue pelo iterador.
+                estado = {"it": _com_o_primeiro(item, iterador)}
+                feito = _rodar_laco(interp, no, env, estado)
+                if feito:
+                    return None
+                if feito is None:
+                    iterador = estado["it"]
+                    item = next(iterador)
+                else:
+                    # 'item' é a volta que desistiu; _NADA quando quem
+                    # falhou foi o próprio iterador — aí ele falha de
+                    # novo aqui, com o erro de sempre
+                    item = estado.get("item", _NADA)
+                    iterador = estado["it"]
+                    if item is not _NADA and _volta_lenta(
+                            interp, no, env, corpo, reusavel,
+                            nomes, var, espalhar, item):
+                        return None
+                    for item in iterador:
+                        if _volta_lenta(interp, no, env, corpo, reusavel,
+                                        nomes, var, espalhar, item):
+                            return None
+                    return None
+            voltas += 1
             if reusavel is None:
                 loop_env = env.child("<cycle>")
             else:
@@ -496,7 +540,23 @@ def _persist(interp, no):
 
     def executar(env):
         reusavel = escopo_de_laco(no, env, "<persist>")
-        while verdade(condicao(env), no):
+        voltas = 0
+        while True:
+            if voltas == _LIMIAR_DE_VOLTAS and _acelerar(interp):
+                estado = {}
+                feito = _rodar_laco(interp, no, env, estado)
+                if feito:
+                    return None
+                if feito is False and estado.get("fase") == "corpo":
+                    # a condição desta volta já deu verdadeiro: refaz só
+                    # o corpo, e o laço segue normal
+                    voltas += 1
+                    if _volta_lenta(interp, no, env, corpo, reusavel,
+                                    None, None, None, _NADA):
+                        return None
+            if not verdade(condicao(env), no):
+                break
+            voltas += 1
             if reusavel is None:
                 loop_env = env.child("<persist>")
             else:
@@ -509,6 +569,38 @@ def _persist(interp, no):
             except SkipSignal:
                 continue
     return executar
+
+
+def _volta_lenta(interp, no, env, corpo, reusavel, nomes, var, espalhar, item):
+    """Uma volta pelo caminho de sempre. Devolve True num 'halt'."""
+    rotulo = "<persist>" if no.__class__ is ast.PersistBlock else "<cycle>"
+    if reusavel is None:
+        loop_env = env.child(rotulo)
+    else:
+        loop_env = reusavel
+        loop_env.limpar()
+    if item is not _NADA:
+        if nomes:
+            espalhar(nomes, item, loop_env, no)
+        else:
+            loop_env.set_local(var, item)
+    try:
+        corpo(loop_env)
+    except HaltSignal:
+        return True
+    except SkipSignal:
+        pass
+    return False
+
+
+def _com_o_primeiro(item, iterador):
+    """O iterador, com 'item' devolvido à frente."""
+    yield item
+    yield from iterador
+
+
+def _acelerar(interp):
+    return interp.acelerar and interp.compilar_corpos
 
 
 # ── Montagem ─────────────────────────────────────────────────
@@ -604,6 +696,14 @@ def _pipeline(interp, no):
     def avaliar(env):
         dados = percorrer(fonte(env), no)
         conferir(dados, no)
+        # Muitos elementos: o pipeline inteiro como código Python gerado.
+        # Os corpos são expressões puras — se o caminho rápido desistir,
+        # nada aconteceu, e as etapas abaixo fazem a conta de novo.
+        if dados.__class__ is list and len(dados) > _LIMIAR_DE_VOLTAS \
+                and _acelerar(interp):
+            valor = _rodar_pipeline(interp, no, env, dados)
+            if valor is not _NADA:
+                return valor
         for etapa in etapas:
             dados = etapa(dados, env)
         return dados

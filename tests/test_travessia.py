@@ -29,8 +29,9 @@ from dataforge.parser import parse  # noqa: E402
 from dataforge.travessia import nomes_livres  # noqa: E402
 
 
-def run(source: str) -> str:
+def run(source: str, acelerar=True) -> str:
     interp = Interpreter()
+    interp.acelerar = acelerar
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         interp.run(parse(tokenize(source), "<travessia>"))
@@ -367,7 +368,11 @@ assert com_threads is serie
 out round(ms_serie / ms_processos, 2)
 out round(ms_serie / ms_threads, 2)
 """
-    saida = run(fonte).splitlines()
+    # O acelerador fica DESLIGADO aqui: cada trabalhador recebe uma
+    # chamada só e nunca chega ao limiar dele, enquanto a série, no
+    # processo principal, chama 'cpu' oito vezes e vira código nativo.
+    # A razão compararia dois motores, e não o paralelismo.
+    saida = run(fonte, acelerar=False).splitlines()
     ganho_processos, ganho_threads = float(saida[0]), float(saida[1])
     assert ganho_processos > 1.5, (
         f"processos nao ganharam da serie: {ganho_processos}x — "

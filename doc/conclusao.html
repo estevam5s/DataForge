@@ -196,7 +196,7 @@ tbody tr:hover{background:var(--painel)}
     <p class="sub">
       Não é um DSL nem um transpilador: lexer, parser recursivo descendente, AST
       tipada, analisador estático, seis representações intermediárias e interpretador
-      de árvore próprios, em 153,610 linhas de Python
+      de árvore próprios, em 156,655 linhas de Python
       <strong>sem uma única dependência externa</strong> no runtime.
     </p>
 
@@ -379,7 +379,7 @@ tbody tr:hover{background:var(--painel)}
 <footer class="env rodape">
   <p>
     <b>Gerado</b> em 15/12/2026 por <code>tools/gerar_conclusao.py</code>, a partir do
-    repositório na <code>commit 9961f2e</code>. Não edite este arquivo à mão: rode o
+    repositório na <code>commit 88c2b6c</code>. Não edite este arquivo à mão: rode o
     gerador. Sem CDN, sem fonte remota, sem biblioteca — a linguagem promete zero
     dependência, e este relatório sobre ela não ia desmentir.
   </p>
@@ -397,21 +397,21 @@ const N = {
 "erros": 219,
 "palavras": 81,
 "embutidas": 231,
-"testes": 4213,
+"testes": 4224,
 "exercicios": 460,
 "modulos_de_exercicio": 63,
 "exemplos": 50,
 "arquivos_df": 531,
 "paginas": 928,
-"blocos": 3392,
+"blocos": 3393,
 "blocos_totais": 5031,
-"linhas": 153610,
+"linhas": 156655,
 "capitulos": 18,
 "pacotes": 20
 };
 const NUMEROS = [
 {
-"v": "4.213",
+"v": "4.224",
 "r": "testes passando",
 "c": "var(--verde)"
 },
@@ -431,7 +431,7 @@ const NUMEROS = [
 "c": "var(--marca)"
 },
 {
-"v": "3.392",
+"v": "3.393",
 "r": "blocos da doc que compilam",
 "c": "var(--laranja)"
 },
@@ -812,7 +812,7 @@ const CABE = [
 const DECISAO = [
 [
 "LLVM Backend <small>(dfc — o compilador)</small>",
-"O backend e 'compilador.py': a arvore e percorrida uma vez e vira fechamentos python, o que tira o despacho do caminho quente. medido: 1,5x a 1,8x. <b>Por quê:</b> amarrar o LLVM tiraria a unica propriedade inegociavel do projeto — zero dependencia externa no runtime. E o teto desta tecnica, como o de uma VM de bytecode escrita em Python, e ~6,5x: o resto exigiria sair do Python, que e outra linguagem, nao outra fase."
+"Dois backends em camadas: 'compilador.py' percorre a arvore uma vez e a transforma em fechamentos python (1,5x a 1,8x), e 'acelerador.py' gera texto python para as acoes puras e os lacos quentes, que o cpython compila para o bytecode dele (fib 18x, laco 6x). quando o codigo gerado desiste, o interpretador refaz. as acoes e lacos numericos vao alem: 'nativo.py' os escreve em c, compila com o 'cc' do sistema e guarda no cache (fib(30) 10x, soma de 10 milhoes 47x mais rapido que o python). nao e llvm: e o compilador c que ja esta na maquina, e sem ele tudo continua no degrau python. <b>Por quê:</b> amarrar o LLVM tiraria a unica propriedade inegociavel do projeto — zero dependencia externa no runtime. E o teto desta tecnica, como o de uma VM de bytecode escrita em Python, e ~6,5x: o resto exigiria sair do Python, que e outra linguagem, nao outra fase."
 ],
 [
 "Code Generator <small>(dfc — o compilador)</small>",
@@ -985,7 +985,7 @@ const MEDIDAS_MAQUINA = [
 const PORTOES = [
 [
 "<code>pytest tests/</code>",
-"4213 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
+"4224 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
 "verde"
 ],
 [
@@ -1000,7 +1000,7 @@ const PORTOES = [
 ],
 [
 "<code>tools/verificar_docs.py</code>",
-"3392 blocos de DataForge publicados no site, compilados a cada mudança",
+"3393 blocos de DataForge publicados no site, compilados a cada mudança",
 "verde"
 ],
 [

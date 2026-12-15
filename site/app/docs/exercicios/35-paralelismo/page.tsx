@@ -36,11 +36,16 @@ adopt Arcane.Time as Time
 
 out $"nucleos disponiveis: {P.nucleos()}"
 
+// O trabalho guarda numa LISTA de proposito. Uma acao so de numeros
+// seria compilada para C pelo acelerador ('dataforge/nativo.py'), e a
+// chamada ao codigo nativo SOLTA o GIL: ai as threads rodam em paralelo
+// de verdade — medido, 3,6x com quatro threads. A licao deste exercicio
+// e sobre o trabalho que fica no Python, e e esse que a lista garante.
 action cpu(n):
-    soma := 0
+    restos := []
     cycle i from 1 to n:
-        soma += i * i
-    yield soma
+        restos.append(i * i % 7)
+    yield len(restos)
 
 steady BLOCOS := [150000, 150000, 150000, 150000]
 

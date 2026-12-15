@@ -127,9 +127,14 @@ out "ok"`, lang: 'df', title: `exercicios/26-complexidade/215_medir_o_cresciment
 // recalculam o que ja foi calculado. Guardar o resultado derruba para
 // O(n) — e e a troca mais lucrativa que existe.
 
-adopt Crucible
+// Quantas vezes cada uma e chamada. O tempo nao serve para comparar as
+// duas: o acelerador compila o 'fib_lento' para C quando pode, e ai o
+// exponencial em codigo nativo empata com o linear interpretado. As
+// CHAMADAS nao dependem do motor — e sao elas que crescem como 2^n.
+chamadas := {"lento": 0, "memo": 0}
 
 action fib_lento(n):
+    chamadas["lento"] += 1
     given n smaller 2:
         yield n
     yield fib_lento(n - 1) + fib_lento(n - 2)
@@ -137,6 +142,7 @@ action fib_lento(n):
 cache := {}
 
 action fib(n):
+    chamadas["memo"] += 1
     given n smaller 2:
         yield n
     chave := str(n)
@@ -153,27 +159,20 @@ cycle i from 0 to 15:
 assert fib(10) is 55, "o decimo"
 assert fib(20) is 6765, "o vigesimo"
 
-// A diferenca de custo, medida
-lento := Crucible.timed(lambda => fib_lento(22))
+// A diferenca de custo, contada
+chamadas := {"lento": 0, "memo": 0}
 cache := {}
-rapido := Crucible.timed(lambda => fib(22))
+assert fib_lento(22) is fib(22), "mesmo valor"
 
-out "fib(22) ingenuo:  ", round(lento["total_ms"], 2), "ms"
-out "fib(22) memoizado:", round(rapido["total_ms"], 3), "ms"
-// A razao nao e IMPRESSA: ela varia a cada execucao (687x, 441x…), e o
-// teste que compara a saida com a compilacao ligada e desligada roda o
-// arquivo DUAS vezes e exige saida identica. Ele normaliza numeros com
-// unidade de tempo — '12.3ms' — e um numero solto seguido de 'x' passa
-// por fora.
-//
-// O 'assert' abaixo cobre o que importa, e sem imprimir nada instavel.
-out "razao:             duas ordens de grandeza"
-// Margem, e nao 'bigger': medido, a razao fica em ~440x. Comparar
-// dois tempos com 'bigger' passa por acidente quando a medicao
-// quebra — e foi o que aconteceu no 215, que tinha margem de 2x e
-// reprovou a CI num macOS carregado.
-assert lento["total_ms"] / rapido["total_ms"] bigger 20,
-"o memoizado ganha por duas ordens de grandeza"
+out "fib(22) ingenuo:  ", chamadas["lento"], "chamadas"
+out "fib(22) memoizado:", chamadas["memo"], "chamadas"
+// 2^n contra n: o ingenuo chama 57313 vezes, e o memoizado 43 — cada
+// valor de 2 a 22 e calculado uma vez, e as outras chamadas acham o
+// resultado guardado.
+assert chamadas["lento"] is 57313, "o ingenuo recalcula tudo"
+assert chamadas["memo"] smaller 50, "o memoizado calcula cada valor uma vez"
+assert chamadas["lento"] / chamadas["memo"] bigger 1000,
+"o memoizado ganha por tres ordens de grandeza"
 
 // E o que so o memoizado consegue: fib(90) tem 19 digitos, e o
 // ingenuo levaria mais tempo que a idade do universo.
@@ -211,6 +210,7 @@ action fib(n):
   {"h3": "O que observar"},
   {"p": "**A conta que decide a troca:**"},
   {"table": {"head": ["", "tempo", "memória"], "rows": [["`fib(50)` ingênuo", "~10¹⁵ chamadas (semanas)", "O(n) de pilha"], ["`fib(50)` memoizado", "~50 chamadas (µs)", "50 valores"]]}},
+  {"p": "**Conte chamadas, não milissegundos.** O exercício compara `fib(22)` pelo número de chamadas: 57.313 no ingênuo, 43 no memoizado. O tempo engana aqui — uma ação só de números é compilada para C pelo acelerador, e o exponencial em código nativo chega a empatar com o linear interpretado. A contagem não depende do motor, e é ela que cresce como 2ⁿ."},
   {"p": "**O snippet `memo`** no VS Code escreve esse padrão."},
   {"p": "**O analisador reconhece os dois.** Ele distingue divisão e conquista (O(n log n)) de recursão exponencial (O(2ⁿ)) olhando o argumento da chamada recursiva — metade contra n−1."},
   {"h3": "Armadilhas"},

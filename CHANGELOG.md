@@ -21,6 +21,40 @@ cada número significa, e o que pode quebrar entre versões, está em
 
 ## Não lançado
 
+### Mais rápida que o Python no que é conta
+
+Medido contra o Python 3.13 na mesma máquina, contando a partida:
+`fib(30)` 0,05 s contra 0,06 s, um laço de 10 milhões 0,06 s contra
+0,36 s (**6×**), primos até 200 mil 0,06 s contra 0,29 s (**4,8×**).
+
+- **`acelerador.py`** — as ações puras, os laços quentes e os pipelines
+  viram texto Python, entregue ao `compile()` do CPython: variável vira
+  variável local, conta de dois inteiros vira uma instrução da máquina
+  virtual dele. `fib(24)` ficou 18× mais rápido que antes.
+- **`nativo.py`** — o que só faz conta é escrito em C, compilado pelo `cc`
+  da máquina (quando há um) num processo à parte, e guardado assinado em
+  `~/.dataforge/cache/nativo/`. Estouro de 64 bits, resto e divisão
+  inteira com negativo e divisão por zero desistem para o Python, que
+  faz a conta exata. A chamada nativa solta o GIL: threads comuns rodam
+  em paralelo numa ação só de números.
+- **O resultado não muda**: o que os dois degraus não sabem tratar volta
+  ao interpretador — a ação pura roda de novo do começo, a volta do laço
+  é desfeita e refeita. `tests/test_acelerador.py` roda cada caso nos dois
+  modos e exige a mesma saída e o mesmo erro; os 482 programas do
+  repositório também foram comparados assim. `DF_ACELERAR=0` e
+  `DF_NATIVO=0` desligam.
+- **A partida caiu de 0,13 s para 0,04 s**: a biblioteca padrão é
+  importada no primeiro `adopt` que a pede (eram 92 módulos, asyncio e o
+  cliente HTTP incluídos, em toda execução), e os construtores das 134
+  classes da árvore são gerados num `compile` só.
+- O que continua mais lento que o Python, e está dito em
+  `/docs/compilador/backend`: vault (2×), texto (3×) e, sobretudo,
+  chamada de método de `blueprint` (20×).
+- Achado no caminho: o exercício 216 media o custo do Fibonacci ingênuo
+  por tempo, e o ingênuo em C empatava com o memoizado — ele passou a
+  contar chamadas (57.313 contra 43). O 238 usa uma lista, para a lição
+  sobre o GIL continuar sendo sobre o trabalho que fica no Python.
+
 ### O site sai da Vercel
 
 - O site mora na VPS (`https://dataforge.estevamsouza.com.br`), atrás de

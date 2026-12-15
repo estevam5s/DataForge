@@ -34,6 +34,12 @@ action fib(n):
 | `fib(50)` ingênuo | ~10¹⁵ chamadas (semanas) | O(n) de pilha |
 | `fib(50)` memoizado | ~50 chamadas (µs) | 50 valores |
 
+**Conte chamadas, não milissegundos.** O exercício compara `fib(22)` pelo
+número de chamadas: 57.313 no ingênuo, 43 no memoizado. O tempo engana aqui —
+uma ação só de números é compilada para C pelo acelerador, e o exponencial em
+código nativo chega a empatar com o linear interpretado. A contagem não depende
+do motor, e é ela que cresce como 2ⁿ.
+
 **O snippet `memo`** no VS Code escreve esse padrão.
 
 **O analisador reconhece os dois.** Ele distingue divisão e conquista

@@ -298,6 +298,6 @@ assert Cap.executar(com_o_que_recebeu, [], [IO])""", "lang": "df"},
 
  {"h2": "O resumo honesto"},
  {"p": "Das três partes, **nenhuma tem implementação a fazer**, e duas coisas transferiram: a **ideia** de layout colunar (que o `Quadro` já usa) e as **convenções de chamada**, que são reais na fronteira com o C."},
- {"callout": {"tipo": "nota", "titulo": "Por que escrever um mapa de coisas que não existem", "texto": "Porque a pergunta aparece, e um silêncio é lido como \"ainda não\". Dizer **não se aplica, e aqui está o porquê** custa uma página e evita que alguém procure por semanas uma opção que não pode existir. O teto da compilação para fechamentos está [medido em ~6,5×](/docs/compilador/backend): passar disso exige sair do Python, e aí não é mais esta linguagem."}},
+ {"callout": {"tipo": "nota", "titulo": "Por que escrever um mapa de coisas que não existem", "texto": "Porque a pergunta aparece, e um silêncio é lido como \"ainda não\". Dizer **não se aplica, e aqui está o porquê** custa uma página e evita que alguém procure por semanas uma opção que não pode existir. O que passa do teto da compilação para fechamentos está [medido no backend](/docs/compilador/backend): sai do Python só no trecho que é conta, e só onde há um compilador C."}},
 ]},
 ]
