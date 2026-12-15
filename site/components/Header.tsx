@@ -92,6 +92,20 @@ export function Header() {
           </div>
 
           <nav aria-label="Principal" className="ml-auto flex items-center gap-0.5">
+            {/* Na documentação a marca leva ao início DELA, e quem chegou
+                por um link direto não tinha como voltar à página
+                principal sem editar o endereço. */}
+            {naDocumentacao && (
+              <Link
+                href="/"
+                className="link-topo inline-flex items-center gap-1.5"
+                title="Voltar à página principal do DataForge"
+              >
+                <Icone nome="voltar" tamanho={14} />
+                <span className="hidden sm:inline">Voltar ao site</span>
+                <span className="sm:hidden">Site</span>
+              </Link>
+            )}
             {!naDocumentacao && (
               <>
                 <Link href="/docs/primeiros-passos" className="link-topo hidden lg:block">
@@ -213,6 +227,7 @@ export function Header() {
                   está nela — a do roadmap de propósito. */}
               <div className="mb-4 grid grid-cols-2 gap-1.5 border-b border-line pb-4 lg:hidden">
                 {[
+                  { href: '/', rotulo: 'Voltar ao site' },
                   { href: '/docs/livro', rotulo: 'Livro' },
                   { href: '/roadmap', rotulo: 'Roadmap' },
                   { href: '/download', rotulo: 'Download' },
