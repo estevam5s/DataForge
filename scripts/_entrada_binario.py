@@ -22,4 +22,11 @@ if __name__ == "__main__":
     # Linux passou a entregar ao filho uma conexao SQLite herdada por
     # memoria; foi a correcao que trouxe esta exigencia junto.
     multiprocessing.freeze_support()
+    import sys
+    # O degrau nativo compila em segundo plano chamando o PRÓPRIO
+    # executável (no congelado não há 'python -c'): este é o subcomando.
+    from dataforge.nativo import SUBCOMANDO, _compilar_destacado
+    if len(sys.argv) == 4 and sys.argv[1] == SUBCOMANDO:
+        _compilar_destacado(sys.argv[2], sys.argv[3])
+        raise SystemExit(0)
     raise SystemExit(main())

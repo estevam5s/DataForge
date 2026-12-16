@@ -713,16 +713,26 @@ def _destacar(fonte, alvo):
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ambiente = dict(os.environ)
     ambiente["PYTHONPATH"] = raiz + os.pathsep + ambiente.get("PYTHONPATH", "")
+    if getattr(sys, "frozen", False):
+        # No executável único, 'sys.executable' é o próprio 'dataforge':
+        # '-c' não existe ali. A entrada dele reconhece este subcomando.
+        comando = [sys.executable, SUBCOMANDO, fonte, alvo]
+    else:
+        comando = [sys.executable, "-c",
+                   "import sys; from dataforge.nativo import _compilar_destacado; "
+                   "_compilar_destacado(sys.argv[1], sys.argv[2])", fonte, alvo]
     try:
         return subprocess.Popen(
-            [sys.executable, "-c",
-             "import sys; from dataforge.nativo import _compilar_destacado; "
-             "_compilar_destacado(sys.argv[1], sys.argv[2])", fonte, alvo],
+            comando,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, env=ambiente,
             start_new_session=(os.name == "posix"))
     except OSError:
         return None
+
+
+#: O subcomando interno do executável único que compila em segundo plano.
+SUBCOMANDO = "__compilar-nativo"
 
 
 def _compilar_destacado(fonte, alvo):

@@ -195,8 +195,12 @@ def construir() -> str:
             "--clean",
             # Sem console extra no Windows: é uma ferramenta de terminal.
             "--console",
-            # A stdlib da linguagem é importada estaticamente em
-            # 'stdlib/__init__.py', então a análise a encontra sozinha.
+            # A biblioteca da linguagem é importada SOB DEMANDA (o
+            # registro guarda o nome do módulo, e o import acontece no
+            # primeiro 'adopt'), e a análise do PyInstaller só enxerga
+            # import escrito no código: sem esta linha o executável
+            # sairia sem os 92 módulos, e todo 'adopt' falharia.
+            "--collect-submodules", "dataforge",
             # 'pkg_resources' e 'setuptools' não: entram por engano pelo
             # metadado do pacote instalado e engordam o binário à toa.
             "--exclude-module", "pkg_resources",
@@ -267,6 +271,16 @@ assert [n * n cycle n in [1, 2, 3]] is [1, 4, 9], "compreensao"
 async action tarefa(n):
     yield n + 1
 assert await tarefa(1) is 2, "async"
+
+// um modulo da biblioteca que so e importado no 'adopt'
+adopt Arcane.Text as T
+assert T.moeda(1234.5) is "R$ 1.234,50", "biblioteca sob demanda"
+
+// o laco numerico: acelerado, e nativo quando ha compilador
+soma := 0
+cycle i from 1 to 200000:
+    soma += i % 7
+assert soma is 599997, "laco acelerado"
 
 out "ok"'''
 
