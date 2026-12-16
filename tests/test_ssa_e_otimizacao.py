@@ -355,7 +355,12 @@ def _saida_de(fonte_ou_no, caminho):
         return None
     finally:
         os.chdir(anterior)
-    return saida.getvalue()
+    # Tempo medido não é semântica. No Windows o relógio anda de ~15 ms:
+    # duas execuções davam o mesmo "0µs" por acaso, a terceira não, e o
+    # filtro "dá a mesma saída duas vezes?" deixava passar.
+    import re
+    return re.sub(r"\d+(?:[.,]\d+)?\s?(?:µs|us|ms|ns|s)\b", "<tempo>",
+                  saida.getvalue())
 
 
 # ══════════════════════════════════════════════════════════════

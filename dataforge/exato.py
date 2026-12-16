@@ -865,21 +865,31 @@ def gerar_corpo(interp, acao):
     return texto, g, locais
 
 
-class CorpoExato:
-    __slots__ = ("fn", "locais", "texto")
+def _entrada(fn, locais):
+    """A porta do corpo exato: uma FUNÇÃO, e não um objeto com __call__.
 
-    def __call__(self, call_env, closure):
+    Chamar um objeto passa pela pilha C do CPython; uma função Python
+    chamando outra, não. Com um objeto, cada nível de recursão da
+    linguagem gastava pilha C, e no Windows — pilha menor — o limite do
+    Python estourava antes do teto de mil quadros da linguagem: a
+    mensagem mudava e a dica da chamada de cauda sumia.
+    """
+    if not locais:
+        def entrar(call_env, closure):
+            return fn(call_env)
+        return entrar
+
+    def entrar(call_env, closure):
         # um nome escrito no corpo que exista fora seria escrito LÁ
-        locais = self.locais
-        if locais:
-            e = closure
-            while e is not None:
-                variaveis = e.variables
-                for nome in locais:
-                    if nome in variaveis and nome not in e.embutidas:
-                        return _NAO
-                e = e.parent
-        return self.fn(call_env)
+        e = closure
+        while e is not None:
+            variaveis = e.variables
+            for nome in locais:
+                if nome in variaveis and nome not in e.embutidas:
+                    return _NAO
+            e = e.parent
+        return fn(call_env)
+    return entrar
 
 
 _NAO = object()
@@ -907,8 +917,6 @@ def corpo_exato(interp, acao):
         exec(compile(texto, f"<exato {acao.name}>", "exec"), ns)
     except SyntaxError:
         return False
-    c = CorpoExato()
-    c.fn = ns["corpo"]
-    c.locais = tuple(locais)
-    c.texto = texto
-    return c
+    entrar = _entrada(ns["corpo"], tuple(locais))
+    entrar.texto = texto
+    return entrar
