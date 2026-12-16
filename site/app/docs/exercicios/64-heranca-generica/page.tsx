@@ -29,7 +29,7 @@ blueprint Caixa<T>:
 
 // A filha herda a caixa COM o parametro: 'extends Caixa<T>'. Antes isso
 // era erro de sintaxe — o 'extends' aceitava o nome e nao a instanciacao.
-blueprint Rotulada<T> extends Caixa<T>:
+blueprint Rotulada<T> extends Caixa < T >:
     rotulo: String := ""
     action descrever():
         yield $"{self.rotulo}: {self.pegar()}"
@@ -53,7 +53,7 @@ handle Error as e:
     assert e.type is "TypeError", "o campo herdado e conferido"
 
 // Duas camadas: a neta tambem pode repassar o parametro.
-blueprint Etiquetada<T> extends Rotulada<T>:
+blueprint Etiquetada<T> extends Rotulada < T >:
     cor := "azul"
 
 e := spawn Etiquetada()
