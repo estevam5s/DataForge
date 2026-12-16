@@ -183,7 +183,10 @@ export function DocPage({
     <div className="flex w-full min-w-0 items-stretch gap-8 xl:gap-12">
       <div className="min-w-0 flex-1">
         <article className="entra-conteudo min-w-0 px-4 pb-16 pt-6 sm:px-8 lg:px-12 lg:pt-8">
-          <div className="mx-auto max-w-content xl:mx-0">
+          {/* O texto fica no meio do espaço entre as duas barras, e
+              cresce um pouco em monitor largo: 860 px é a medida de
+              leitura, e 960 ainda é, numa tela de 2560. */}
+          <div className="mx-auto max-w-content min-[1920px]:max-w-[960px]">
             <nav aria-label="Caminho" className="mb-4">
               <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-muted">
                 {migalhas.map((m, i) => (
@@ -278,7 +281,7 @@ export function DocPage({
       <Redimensionavel
         id="docs-indice"
         lado="direita"
-        padrao={232}
+        padrao={260}
         minimo={180}
         maximo={420}
         rotulo="Largura do índice desta página"

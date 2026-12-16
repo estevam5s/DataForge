@@ -8,6 +8,7 @@ gramática do editor já teve.
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -2017,7 +2018,7 @@ def test_as_DUAS_barras_da_doc_sao_redimensionaveis():
         "cada barra precisa do seu puxador")
     # A largura inicial vai no style: sem ela, a barra nasceria com a
     # largura do conteúdo antes de o JavaScript rodar.
-    assert "width:268px" in html and "width:232px" in html, html[:0]
+    assert "width:288px" in html and "width:260px" in html, html[:0]
 
 
 def test_o_puxador_funciona_pelo_TECLADO_e_se_anuncia():
@@ -2622,7 +2623,8 @@ def test_todo_modulo_de_exercicio_tem_assunto_e_nivel():
 
     for pagina in ex.PAGINAS:
         assert not pagina["description"].endswith(": ."), pagina["href"]
-        assert "1 exercícios" not in pagina["description"], pagina["href"]
+        # com limite de palavra: "461 exercícios" contém "1 exercícios"
+        assert not re.search(r"(?<!\d)1 exercícios", pagina["description"]), pagina["href"]
 
 
 def test_a_configuracao_do_nginx_sai_do_manifesto_de_hospedagem():

@@ -35,14 +35,18 @@ export function CascaDaDocumentacao({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-base">
       <Header />
 
-      <div className="mx-auto flex max-w-[1600px] items-start">
+      {/* A casca ocupa a LARGURA INTEIRA: a navegação encosta na
+          esquerda, o índice na direita, e o texto fica no meio. Com um
+          teto de 1600 px centralizado, num monitor largo as duas barras
+          ficavam no meio da tela, com faixas vazias dos lados. */}
+      <div className="flex w-full items-start">
         {/* A largura é de quem lê: um nome como
             `Arcane.Arquivo_Seguro.abrir_zip_seguro` não cabe em 260 px,
             e num monitor largo sobra tela. Ver `Redimensionavel.tsx`. */}
         <Redimensionavel
           id="docs-lateral"
           lado="esquerda"
-          padrao={268}
+          padrao={288}
           minimo={220}
           maximo={520}
           rotulo="Largura da barra de navegação"

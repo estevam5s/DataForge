@@ -59,7 +59,7 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 h-14 border-b border-line bg-base">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center gap-2 px-3 sm:px-4">
+        <div className="flex h-full w-full items-center gap-2 px-3 sm:px-4">
           <button
             onClick={() => setMenuAberto(true)}
             className="-ml-1 rounded-md p-2 text-muted transition-colors hover:bg-raised hover:text-strong lg:hidden"
