@@ -277,6 +277,11 @@ def _dict_delete(d, key):
 #: chega aqui so pela forma antiga.
 from .acelerador import LIGADO as _ACELERAR, entrar_acao as _entrar_acelerado
 
+from .exato import NAO as _NAO_EXATO
+
+#: O corpo exato nao rodou (nao cabe, ou cedeu): roda o de sempre.
+_SEM_CORPO_EXATO = object()
+
 _ARITMETICA_RAPIDA = {
     '+': operator.add,
     '-': operator.sub,
@@ -599,6 +604,9 @@ class DFAction:
         self.rapida = None
         self.rapida_fn = None
         self.chamadas_lentas = 0
+        #: O corpo no modo exato ('exato.py'): None enquanto nao foi
+        #: tentado, False quando nao cabe, ou a funcao.
+        self.corpo_exato = None
 
     def __call__(self, *args, **kwargs):
         """Allow DFAction to be called like a Python function."""
@@ -10078,16 +10086,28 @@ class Interpreter:
         if action.arquivo:
             self.filename = action.arquivo
         try:
+            result = _SEM_CORPO_EXATO
             if self.compilar_corpos:
-                corpo = action.corpo_compilado
-                if corpo is None:
-                    from .compilador import compilar_bloco
-                    corpo = action.corpo_compilado = compilar_bloco(
-                        self, action.body)
-                corpo(call_env)
+                # O corpo exato devolve o valor com 'return', sem levantar
+                # um YieldSignal por chamada. Ele cede ao de sempre quando
+                # um nome que o corpo escreve passou a existir fora.
+                exato = action.corpo_exato
+                if exato is None and self.acelerar:
+                    from .exato import corpo_exato
+                    exato = action.corpo_exato = corpo_exato(self, action)
+                if exato:
+                    result = exato(call_env, action.closure)
+                if result is _SEM_CORPO_EXATO or result is _NAO_EXATO:
+                    corpo = action.corpo_compilado
+                    if corpo is None:
+                        from .compilador import compilar_bloco
+                        corpo = action.corpo_compilado = compilar_bloco(
+                            self, action.body)
+                    corpo(call_env)
+                    result = None
             else:
                 self.exec_block(action.body, call_env)
-            result = None
+                result = None
         except YieldSignal as ys:
             result = ys.value
         except (HaltSignal, SkipSignal, HaltRotulado, SkipRotulado) as sinal:

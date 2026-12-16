@@ -436,6 +436,9 @@ def _cycle_de_ate(interp, no):
                 # o laço continua aqui, a partir dela.
                 estado = {"i": i, "e": limite, "s": salto}
                 feito = _rodar_laco(interp, no, env, estado)
+                if feito is None:
+                    # não é puro: o modo exato (sem desistir) faz o resto
+                    feito = _rodar_exato(interp, no, env, estado)
                 if feito:
                     return None
                 if feito is False:
@@ -493,6 +496,8 @@ def _cycle_em(interp, no):
                 # refeita aqui ('item') e o laço segue pelo iterador.
                 estado = {"it": _com_o_primeiro(item, iterador)}
                 feito = _rodar_laco(interp, no, env, estado)
+                if feito is None:
+                    feito = _rodar_exato(interp, no, env, estado)
                 if feito:
                     return None
                 if feito is None:
@@ -545,6 +550,8 @@ def _persist(interp, no):
             if voltas == _LIMIAR_DE_VOLTAS and _acelerar(interp):
                 estado = {}
                 feito = _rodar_laco(interp, no, env, estado)
+                if feito is None:
+                    feito = _rodar_exato(interp, no, env, estado)
                 if feito:
                     return None
                 if feito is False and estado.get("fase") == "corpo":
@@ -597,6 +604,11 @@ def _com_o_primeiro(item, iterador):
     """O iterador, com 'item' devolvido à frente."""
     yield item
     yield from iterador
+
+
+def _rodar_exato(interp, no, env, estado):
+    from .exato import rodar_laco
+    return rodar_laco(interp, no, env, estado)
 
 
 def _acelerar(interp):

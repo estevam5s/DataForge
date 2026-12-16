@@ -29,7 +29,10 @@ action cpu(n):
         restos.append(i * i % 7)
     yield len(restos)
 
-steady BLOCOS := [150000, 150000, 150000, 150000]
+// 600 mil por bloco: com o laço acelerado, 150 mil viravam ~10 ms de
+// trabalho, e com tão pouco a PARTIDA dos processos dominava a medida —
+// a razão ia de 1,2x a 2,3x conforme o momento.
+steady BLOCOS := [600000, 600000, 600000, 600000]
 
 action cronometrar(f):
     inicio := Time.monotonic()

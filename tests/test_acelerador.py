@@ -210,6 +210,94 @@ cycle i from 1 to 100:
     dentro := i * 2
 out dentro ?? "nao existe fora"
 """,
+    # ── o modo exato: código com efeito colateral ──
+    "metodo_que_muda_o_objeto": """
+blueprint Conta(saldo):
+    action depositar(v):
+        self.saldo := self.saldo + v
+        yield self.saldo
+c := spawn Conta(0)
+cycle i from 1 to 300:
+    c.depositar(i)
+out c.saldo
+""",
+    "privado_estatico_e_propriedade": """
+blueprint Caixa(valor):
+    private segredo := 7
+    static action dobro(n):
+        yield n * 2
+    get triplo():
+        yield self.valor * 3
+    action usa(x):
+        yield self.segredo + x + self.triplo
+cx := spawn Caixa(2)
+t := 0
+cycle i from 1 to 120:
+    t += cx.usa(i) + Caixa.dobro(i)
+out t
+""",
+    "erro_dentro_de_metodo_com_pilha": """
+blueprint Div(base):
+    action por(n):
+        yield self.base / n
+action chama(d, n):
+    yield d.por(n)
+d := spawn Div(10)
+cycle i from -60 to 60:
+    out chama(d, i)
+""",
+    "assert_explica_os_valores": """
+action confere(xs):
+    total := 0
+    cycle x in xs:
+        total += x
+    assert total smaller 100, "passou de cem"
+    yield total
+cycle i from 1 to 60:
+    out confere([i, i])
+""",
+    "acao_que_imprime_e_escreve_global": """
+log := []
+action registra(n):
+    out $"n={n}"
+    log.append(n)
+    yield n
+cycle i from 1 to 80:
+    registra(i)
+out len(log)
+""",
+    "global_aparece_depois": """
+action f(n):
+    total := n * 2
+    yield total
+cycle i from 1 to 30:
+    out f(i)
+total := 1000
+cycle i from 1 to 30:
+    out f(i)
+out total
+""",
+    # a ausência em QUALQUER nível da leitura à esquerda do '??' conta:
+    # o modo exato só a tolerava no último, e um bloco da doc pegou
+    "coalesce_aninhado_com_efeito": """
+vistos := []
+action numero(ev):
+    vistos.append(1)
+    yield ev["pull_request"]["number"] ?? void
+cycle i from 1 to 60:
+    out numero({}) ?? "sem"
+    out numero({"pull_request": {"number": i}})
+out len(vistos)
+""",
+    "texto_e_metodos_de_lista": """
+action monta(n):
+    partes := []
+    cycle i from 1 to n:
+        partes.append($"{i}")
+    yield ", ".join(partes).upper().length()
+cycle k from 1 to 60:
+    out monta(k)
+""",
 }
 
 
@@ -340,3 +428,11 @@ def test_a_biblioteca_em_cache_e_assinada(tmp_path, monkeypatch):
     with open(caminho, "ab") as f:
         f.write(b"plantado")
     assert nativo._biblioteca(texto, so_cache=True) is None
+
+
+def test_o_corpo_do_metodo_roda_no_modo_exato():
+    _s, _e, interp = rodar(CASOS["metodo_que_muda_o_objeto"], True)
+    conta = interp.global_env.variables["Conta"]
+    corpo = conta.methods["depositar"].corpo_exato
+    assert corpo not in (None, False)
+    assert "return" in corpo.texto

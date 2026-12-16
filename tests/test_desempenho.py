@@ -336,11 +336,13 @@ dobro(2)
 dobro(3)''', "t"), "t"), "t")
 
     acao = interp.global_env.get("dobro")
-    assert acao.corpo_compilado is not None, "o corpo nao foi compilado"
+    # Quem roda o corpo pode ser o fechamento ou o modo exato
+    # ('exato.py'); o que não pode é nenhum dos dois ficar guardado.
+    feito = acao.corpo_exato or acao.corpo_compilado
+    assert feito, "o corpo nao foi compilado"
 
-    primeiro = acao.corpo_compilado
     interp.run(parse(tokenize("dobro(4)", "t"), "t"), "t")
-    assert acao.corpo_compilado is primeiro, "recompilou"
+    assert (acao.corpo_exato or acao.corpo_compilado) is feito, "recompilou"
 
 
 def test_o_depurador_desliga_a_compilacao():
