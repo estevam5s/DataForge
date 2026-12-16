@@ -132,18 +132,23 @@
         "dataforge/otimizar.py",
         "dataforge/cauda.py",
         "dataforge/acelerador.py",
-        "dataforge/nativo.py"
+        "dataforge/nativo.py",
+        "dataforge/exato.py"
       ],
       "porque": "amarrar o LLVM tiraria a unica propriedade inegociavel do projeto — zero dependencia externa no runtime. E o teto desta tecnica, como o de uma VM de bytecode escrita em Python, e ~6,5x: o resto exigiria sair do Python, que e outra linguagem, nao outra fase"
     },
     {
-      "aqui": "nao ha. O que sai do compilador e um fechamento, e quem o executa e 'interpreter.py'",
-      "estado": "nao-existe",
+      "aqui": "dois geradores: TEXTO Python ('acelerador.py' para o que e puro, 'exato.py' para o que tem efeito colateral), que o CPython compila para o bytecode dele, e C ('nativo.py') para o que so faz conta, compilado pelo 'cc' da maquina. Codigo de maquina so por este ultimo",
+      "estado": "equivale",
       "grupo": "dfc — o compilador",
       "no": "Code Generator",
       "o_que_e": "emitir codigo de maquina",
-      "onde": [],
-      "porque": "sem backend nativo nao ha o que gerar. 'dataforge ir --fase=lir' e onde isso fica visivel, e e de proposito: a fase existe no mapa para que a ausencia tenha lugar"
+      "onde": [
+        "dataforge/acelerador.py",
+        "dataforge/exato.py",
+        "dataforge/nativo.py"
+      ],
+      "porque": "nao e um gerador de codigo de maquina proprio: o C passa pelo compilador do sistema, e so quando ele existe. Sem ele, o texto Python cobre o resto"
     },
     {
       "aqui": "o instalador traz um Python portatil quando a maquina nao tem um; 'atualizar' troca a versao pelo mesmo caminho da instalacao (instalador, pip, pipx, executavel); uma venv por versao em '~/.dataforge/versoes/<versao>'; 'versions' lista, 'use' fixa (no forge.toml, ou global com '--global'), 'upgrade' instala ao lado. E o pino e COBRADO: 'run' num projeto que exige outra versao entrega a execucao a ela",
@@ -1312,7 +1317,8 @@
         "dataforge/otimizar.py",
         "dataforge/cauda.py",
         "dataforge/acelerador.py",
-        "dataforge/nativo.py"
+        "dataforge/nativo.py",
+        "dataforge/exato.py"
       ],
       "o_que_e": "emitir IR do LLVM e deixa-lo gerar codigo nativo",
       "onde": [
@@ -1320,19 +1326,10 @@
         "dataforge/otimizar.py",
         "dataforge/cauda.py",
         "dataforge/acelerador.py",
-        "dataforge/nativo.py"
+        "dataforge/nativo.py",
+        "dataforge/exato.py"
       ],
       "porque": "amarrar o LLVM tiraria a unica propriedade inegociavel do projeto — zero dependencia externa no runtime. E o teto desta tecnica, como o de uma VM de bytecode escrita em Python, e ~6,5x: o resto exigiria sair do Python, que e outra linguagem, nao outra fase"
-    },
-    {
-      "aqui": "nao ha. O que sai do compilador e um fechamento, e quem o executa e 'interpreter.py'",
-      "estado": "nao-existe",
-      "grupo": "dfc — o compilador",
-      "no": "Code Generator",
-      "no_disco": [],
-      "o_que_e": "emitir codigo de maquina",
-      "onde": [],
-      "porque": "sem backend nativo nao ha o que gerar. 'dataforge ir --fase=lir' e onde isso fica visivel, e e de proposito: a fase existe no mapa para que a ausencia tenha lugar"
     },
     {
       "aqui": "o alocador e o do CPython. 'Arcane.Memoria' da arena, referencia fraca, mapa fraco e controle do coletor (ligar, desligar, limiares, congelar)",
@@ -1377,12 +1374,12 @@
     "alvos": 6,
     "comandos": 71,
     "componentes": 47,
-    "equivalem": 7,
+    "equivalem": 8,
     "existem": 35,
     "grupos_de_comando": 7,
     "modulos": 92,
-    "modulos_do_nucleo": 70,
-    "nao_existem": 5,
+    "modulos_do_nucleo": 71,
+    "nao_existem": 4,
     "simbolos": 2400
   },
   "semGrupo": []

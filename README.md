@@ -1,528 +1,369 @@
 <div align="center">
 
-<img src="https://dataforge.estevamsouza.com.br/marca-256.png" alt="DataForge" width="120" height="120">
+<img src="https://dataforge.estevamsouza.com.br/marca-256.png" alt="DataForge" width="112" />
 
 # DataForge
 
-**Uma linguagem de programação interpretada, de propósito geral,
-com vocabulário próprio.**
+**Uma linguagem de programação de propósito geral, com vocabulário próprio em português: do primeiro `out "olá"` a servidor web, painel de dados, app de celular e placa Arduino.**
 
-<sub>
+Lexer, parser, árvore tipada, analisador estático e interpretador escritos do zero. Os trechos que só fazem conta
+são compilados para **C** e passam do Python; o resto roda num interpretador que compila a árvore para o bytecode do
+próprio CPython. Zero dependência externa no runtime, e um executável único para quem não quer instalar Python.
 
-`Python 3.10+` · `sem dependências no runtime` · `Next.js 15` · `React 19` ·
-`TypeScript` · `Tailwind CSS` · `Supabase` · `SQLite` · `Docker` · `Vercel`
+[Site](https://dataforge.estevamsouza.com.br) · [Documentação](https://dataforge.estevamsouza.com.br/docs) · [O livro](https://dataforge.estevamsouza.com.br/docs/livro) · [Downloads](https://dataforge.estevamsouza.com.br/download) · [Roadmap](https://dataforge.estevamsouza.com.br/roadmap) · [API pública](https://dataforge.estevamsouza.com.br/api) · [PyPI](https://pypi.org/project/dataforge-lang/) · [Guia para quem vai mexer no código](CLAUDE.md)
 
-</sub>
+![Python](https://img.shields.io/badge/runtime-Python_3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![C](https://img.shields.io/badge/degrau_nativo-C-A8B9CC?style=flat-square&logo=c&logoColor=black)
+![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias_no_runtime-nenhuma-2EA043?style=flat-square)
+![Next.js](https://img.shields.io/badge/site-Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![VS Code](https://img.shields.io/badge/editor-VS_Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Arduino](https://img.shields.io/badge/IoT-Arduino_·_ESP32-00979D?style=flat-square&logo=arduino&logoColor=white)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow?style=flat-square)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/estevam5s/DataForge)
-[![PyPI](https://img.shields.io/badge/pypi-dataforge--lang-blue.svg)](https://pypi.org/project/dataforge-lang/)
-[![Tests](https://img.shields.io/badge/testes-5868%20passando-brightgreen.svg)](tests/)
-[![Exercises](https://img.shields.io/badge/exerc%C3%ADcios-387%2F387-brightgreen.svg)](exercicios/)
-[![Runtime deps](https://img.shields.io/badge/depend%C3%AAncias%20no%20runtime-nenhuma-brightgreen.svg)](pyproject.toml)
-
-DataForge não é um DSL nem um transpilador. Tem **lexer, parser recursivo
-descendente, AST tipada, analisador estático e interpretador de árvore
-próprios**, escritos em Python puro — um programa `.df` roda em qualquer
-máquina com Python 3.10+, sem `pip install` de mais nada.
-
-Traz tipos verificados com limite (`<T extends Number>`), pattern matching
-estrutural com exaustividade, pipelines na gramática, generators preguiçosos,
-records imutáveis, 95 métodos mágicos, gerenciador de pacotes com semver e
-lockfile, depurador com ponto de parada e vigia (no terminal e no editor), e
-**92 módulos** de biblioteca padrão com **2400 símbolos**.
-
-E cinco frameworks dentro dela: **Kiln** (web, com WebSocket e SSE),
-**Vitrine** (painéis de dados no navegador), **Crucible** (testes),
-**Lavra** (consulta tipada, o equivalente de GraphQL) e **Forge** (ORM).
-Mais **Janela** para aplicação de mesa nativa, e **IoT** para falar com um
-Arduino — as duas com zero dependência.
-
-[Instalação](#instalação) • [Tutorial](doc/TUTORIAL.md) • [Referência](doc/REFERENCIA.md) • [460 exercícios](exercicios/) • [Biblioteca](doc/BIBLIOTECA_PADRAO.md) • [Site](https://dataforge.estevamsouza.com.br) • [Roadmap](doc/ANALISE_E_ROADMAP.md)
+[![CI](https://github.com/estevam5s/DataForge/actions/workflows/ci.yml/badge.svg)](https://github.com/estevam5s/DataForge/actions/workflows/ci.yml)
+[![Release](https://github.com/estevam5s/DataForge/actions/workflows/release.yml/badge.svg)](https://github.com/estevam5s/DataForge/actions/workflows/release.yml)
 
 </div>
 
----
-
-```dataforge
-adopt Arcane.Collections as Col
-
-record Produto:
-    nome: String
-    preco: Number
-    estoque: Integer
-
-enum Situacao:
-    EmFalta
-    Critico
-    Normal
-
-action situacao_de(p: Produto) -> Situacao:
-    match p:
-        point Produto(estoque := 0):
-            yield Situacao.EmFalta
-        point Produto(estoque := e) when e smaller 5:
-            yield Situacao.Critico
-        default:
-            yield Situacao.Normal
-
-estoque := [
-    Produto("Mouse", 80.0, 15),
-    Produto("Teclado", 200.0, 3),
-    Produto("Monitor", 1200.0, 0)
-]
-
-patrimonio := estoque
-    >> morph p: p.preco * p.estoque
-    >> distill acc, v: acc + v 0
-
-cycle p in Col.sort_by_field(estoque, "preco", yes):
-    out $"{p.nome.pad_end(10)} {situacao_de(p).name.pad_end(10)} R$ {p.preco * p.estoque}"
-
-out $"\npatrimônio: R$ {patrimonio}"
-out $"repor: {[p.nome cycle p in estoque given situacao_de(p) isnt Situacao.Normal]}"
-```
-
-```
-Monitor    EmFalta    R$ 0.0
-Teclado    Critico    R$ 600.0
-Mouse      Normal     R$ 1200.0
-
-patrimônio: R$ 1800.0
-repor: [Teclado, Monitor]
-```
+> **Vai continuar o projeto (pessoa ou agente de IA)?** Leia o [`CLAUDE.md`](CLAUDE.md) antes da primeira mudança.
+> Ele tem o mapa do código, as armadilhas da linguagem, as decisões e o motivo de cada uma, e o que é gerado
+> (e portanto não se edita à mão). O portão de entrega é `bash scripts/verificar_tudo.sh`.
 
 ---
 
-## Por que DataForge
+## Sumário
 
-| | |
+1. [Em números](#em-números)
+2. [Como funciona em 30 segundos](#como-funciona-em-30-segundos)
+3. [Plataformas](#plataformas)
+4. [A linguagem](#a-linguagem)
+5. [Funcionalidades](#funcionalidades)
+6. [Desempenho](#desempenho)
+7. [Arquitetura](#arquitetura)
+8. [Um programa de ponta a ponta](#um-programa-de-ponta-a-ponta)
+9. [Stack](#stack)
+10. [Estrutura do repositório](#estrutura-do-repositório)
+11. [Biblioteca padrão](#biblioteca-padrão)
+12. [Ferramentas de linha de comando](#ferramentas-de-linha-de-comando)
+13. [Segurança](#segurança)
+14. [Configuração](#configuração)
+15. [Instalar](#instalar)
+16. [Rodar a partir do código](#rodar-a-partir-do-código)
+17. [Publicar](#publicar)
+18. [Editor, Docker e API](#editor-docker-e-api)
+19. [Aprender](#aprender)
+20. [Versões e novidades](#versões-e-novidades)
+21. [Testes e checklist de entrega](#testes-e-checklist-de-entrega)
+22. [Problemas comuns](#problemas-comuns)
+23. [Perguntas frequentes](#perguntas-frequentes)
+24. [Apêndices técnicos](#apêndices-técnicos)
+25. [Estado do projeto](#estado-do-projeto)
+26. [Repositórios e CI/CD](#repositórios-e-cicd)
+27. [Licença](#licença)
+
+---
+
+## Em números
+
+Conferidos no código em 15/12/2026 (linguagem 1.0.0, pacote do PyPI 1.1.1).
+
+| Item | Quantidade |
 |---|---|
-| **Vocabulário que descreve intenção** | `given`/`orif`/`otherwise`, `cycle`, `blueprint`, `monitor`/`handle`/`ensure` — as palavras dizem o que o código faz |
-| **Tipos quando você quiser** | anotações opcionais, verificadas em tempo de execução **e** por análise estática |
-| **Erros que ensinam** | `dataforge check` aponta linha, coluna e sugere a correção antes de executar |
-| **Pattern matching estrutural** | por tipo, sequência, record, vault, enum — com guardas |
-| **Pipelines são sintaxe** | `>> sift`, `>> morph`, `>> distill` fazem parte da gramática |
-| **Generators preguiçosos** | `stream action` + `emit`, inclusive sequências infinitas |
-| **Ferramentas oficiais** | 71 comandos: `check`, `test`, `fmt`, `lint`, `doc`, `repl`, `debug`, `profile`, `big-o`, `devops`, `vitrine`, `desktop`, `iot`… |
-| **Depurador de verdade** | ponto de parada, condição, contagem, logpoint, **vigia de escrita e de leitura** — no terminal e no painel do editor (DAP) |
-| **Editor** | LSP com hover, ir-para, renomear, e autocompletar **sensível ao contexto**: depois de `p.` ele oferece os campos daquele record |
-| **Bateria inclusa** | 92 módulos com 2400 símbolos + 231 funções globais |
-| **Zero dependências** | Python 3.10+ e nada mais — inclusive a janela nativa, a planilha `.xlsx`, o WebSocket, o MQTT e a porta serial |
+| Palavras reservadas | 81, mais 32 contextuais (as do Kiln, os verbos de quadro, as de OOP), que continuam livres como nome |
+| Funções embutidas | 231, sem `adopt` |
+| Biblioteca padrão | 92 módulos e 2400 símbolos, todos em Python puro |
+| Comandos da CLI | 71, em 7 grupos |
+| Códigos de erro | 219, cada um com explicação em `dataforge explain` |
+| Funções de teste (pytest) | mais de 4.200, em 7 ambientes da CI (Linux, macOS e Windows; Python 3.10 a 3.13) |
+| Exercícios | 461, em 64 pastas por assunto, todos com `assert` e rodando a cada CI |
+| Programas completos, projetos e pacotes | 50 programas, 5 projetos com `forge.toml` e testes, 20 pacotes no registro |
+| Páginas da documentação | 928, com 3.393 trechos de código que compilam e 3.048 que **rodam** e mostram a saída verificada |
+| O livro | 56 capítulos e apêndices, cada bloco executado na construção do PDF |
+| Snippets do VS Code | 144, mais servidor de linguagem, depurador (DAP) e Big-O acima de cada ação |
+| Linhas de Python do núcleo e da biblioteca | ~156 mil |
+| Mais rápida que o Python | 6× num laço numérico de 10 milhões, 4,8× contando primos, 1,2× em `fib(30)` |
 
 ---
 
-## Instalação
+## Como funciona em 30 segundos
 
-**Pelo pip** — a forma mais curta, em qualquer sistema:
-
-```bash
-pip install dataforge-lang
-```
-
-Ela traz o interpretador, os 92 módulos da biblioteca, os 65 comandos e a
-extensão do VS Code (`dataforge editor` a instala). Sem dependência externa
-nenhuma: `pip` baixa um pacote e mais nada.
-
-**macOS e Linux** — um comando, com ambiente próprio:
-
-```bash
-curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
-```
-
-Com `wget`, se preferir:
-
-```bash
-wget -qO- https://dataforge.estevamsouza.com.br/instalar.sh | sh
-```
-
-**Windows** (PowerShell):
-
-```powershell
-[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
-```
-
-O instalador cria um ambiente próprio em `~/.dataforge`. Não mexe no Python
-do sistema, não pede sudo, e desinstalar é apagar a pasta. **Não precisa de
-Python antes**: se a máquina não tiver um 3.10 ou mais novo (o de um Mac novo
-é o 3.9; o Windows não traz nenhum), ele baixa um Python só para o DataForge,
-dentro da mesma pasta.
-
-**Atualizar**, em qualquer sistema:
-
-```bash
-dataforge atualizar          # a mais nova publicada
-dataforge atualizar --check  # só mostra o que faria
-```
-
-Ele descobre como a linguagem foi instalada (instalador, `pip`, `pipx` ou
-executável) e atualiza pelo mesmo caminho.
-
-Ele também instala a **coloração de sintaxe** no VS Code, Insiders, Cursor,
-VSCodium e Windsurf — todos os que encontrar. Reinicie o editor e todo `.df`
-abre com as palavras reservadas coloridas, 23 snippets e a indentação de 4
-espaços que a linguagem exige. Para refazer isso depois: `dataforge editor`.
-
-**Docker** — sem instalar nada, nem Python:
-
-```bash
-docker run --rm -it estevan5s/dataforge repl
-docker run --rm -v "$PWD:/app" estevan5s/dataforge run main.df
-```
-
-**Do código-fonte**:
-
-```bash
-git clone https://github.com/estevam5s/DataForge.git
-cd DataForge
-pip install -e .
-```
-
-Guia completo, com solução de problemas:
-[`doc/INSTALACAO.md`](doc/INSTALACAO.md) ou
-[dataforge.estevamsouza.com.br/docs/instalacao](https://dataforge.estevamsouza.com.br/docs/instalacao).
-
-### Primeiro projeto
-
-```bash
-dataforge init meu-app
-cd meu-app
-dataforge run
-dataforge test
-```
-
-### Pacotes
-
-O gerenciador vem junto — não há binário separado:
-
-```bash
-dataforge add validador       # instala e grava no forge.toml
-dataforge add tabela datas
-dataforge install             # instala o que o forge.toml declara
-dataforge search cpf          # procura no registro
-dataforge list                # o que está instalado
-```
+1. Você escreve um arquivo `.df` com o vocabulário da linguagem: `given` para decidir, `cycle` para repetir, `action` para função, `blueprint` para classe.
+2. `dataforge check` lê o arquivo **e os que ele adota**, e acusa antes de rodar: nome que não existe, aridade errada, tipo errado, campo inexistente num objeto, chave ausente num vault literal, ciclo de import.
+3. `dataforge run` executa. O interpretador compila cada corpo para fechamentos; as ações puras e os laços quentes viram texto Python que o CPython compila; o que só faz conta vira **C**, compilado pelo `cc` da máquina e guardado no cache.
+4. Se um degrau rápido não souber tratar algo, ele devolve o trabalho ao interpretador: o resultado, a mensagem de erro, a linha e a pilha são sempre os mesmos.
 
 ```dataforge
-adopt validador as V
-adopt tabela as Tb
+action fib(n):
+    given n smaller 2:
+        yield n
+    yield fib(n - 1) + fib(n - 2)
 
-out V.cpf("529.982.247-25")                        // yes
-out Tb.render([["Ana", 30]], ["Nome", "Idade"])
+out fib(30)        // 832040, em C, depois da primeira execução
 ```
 
-Semver (`^1.2.3`, `~1.2`, `>=1.0 <2.0`), lockfile com sha256, dependências
-de registro, pasta local, git ou URL. Detalhes em
-[Pacotes](https://dataforge.estevamsouza.com.br/docs/pacotes).
+---
+
+## Plataformas
+
+| Onde | Como | Observações |
+|---|---|---|
+| macOS (Intel e Apple Silicon) | instalador `curl`, `pip`, executável único | o degrau nativo usa o `clang` das ferramentas de linha de comando do Xcode |
+| Linux (x86-64 e ARM64, glibc e musl) | instalador `curl`, `pip`, `.deb`, PKGBUILD, executável único | testado no Debian slim e no Alpine **sem Python instalado**: o instalador traz um portátil |
+| Windows 10 e 11 | instalador PowerShell, `pip`, Inno Setup, winget, Scoop, Chocolatey, executável único | o degrau nativo entra quando há `gcc`/`clang` no `PATH` |
+| Docker | imagem multi-estágio, usuário sem privilégio | `docker run --rm -v "$PWD":/app dataforge run app.df` |
+| Navegador | o interpretador inteiro no Pyodide | é o botão **Executar** de cada exemplo do site |
+| Arduino UNO, UNO R4, Mega, ESP32 | `Arcane.IoT` pela serial (Firmata próprio) | a linguagem **controla** a placa; ela não roda dentro dela |
+| Android | `dataforge mobile apk` | um APK assinado com WebView, montado sem Gradle |
 
 ---
 
 ## A linguagem
 
-### Fundamentos
-
 ```dataforge
-nome := "DataForge"
-steady VERSAO := "4.0.0"
-idade: Integer := 30                 // tipo opcional, verificado
+// variáveis, constantes, tipos opcionais, interpolação
+x := 10
+steady PI := 3.14159
+idade: Integer := 30
+out $"x vale {x}, o dobro é {x * 2}"
 
-out $"Ola {nome}, versão {VERSAO}"   // interpolação
-out 7 ~/ 2, 2 ** 10, 0 <= 5 <= 10    // operadores
-out "a" in "casa", void ?? "padrão"  // pertinência, coalescência
-```
-
-### Controle de fluxo
-
-```dataforge
-idade := 30
-
-given idade bigger_eq 18:
-    out "adulto"
-orif idade bigger_eq 12:
-    out "adolescente"
+// decisão e repetição
+given x bigger 5:
+    out "grande"
+orif x is 5:
+    out "cinco"
 otherwise:
-    out "criança"
-
-rotulo := "par" given idade % 2 is 0 otherwise "impar"    # ternário
+    out "pequeno"
 
 cycle i from 1 to 5 step 2:
     out i
 
-persist idade bigger 0:
-    idade -= 10
-```
+// coleções, compreensões, fatias, espalhamento
+nums := [1, 2, 3, 4, 5]
+out [n * n cycle n in nums given n % 2 is 0]
+out nums[1:3], [...nums, 6]
 
-### Coleções
-
-```dataforge
-nums := [1, 2, 3, 4, 5, 6]
-
-out [n * n cycle n in nums given n % 2 is 0]    // compreensão
-out {n: n * 2 cycle n in nums}                  // compreensão de vault
-out nums[1:4], nums[::-1]                       // fatiamento
-out [...nums, 7]                                // spread
-
-primeiro, ...resto := nums                      // desestruturação
-{nome, idade} := {"nome": "Ana", "idade": 30}
-```
-
-### Ações
-
-```dataforge
-action somar(a: Integer, b: Integer := 0) -> Integer:
+// ações com tipo, records imutáveis, enums
+action somar(a: Integer, b: Integer) -> Integer:
     yield a + b
 
-dobro := lambda x: x * 2
-
-action registrar(fn):                  # um decorador é uma ação que envolve outra
-    action envolvida(dados):
-        out $"processando {len(dados)} item(ns)"
-        yield fn(dados)
-    yield envolvida
-
-mark @registrar
-action processar(dados):
-    defer:
-        out "limpou"                   # roda em qualquer caminho de saída
-    yield dados >> morph d: d * 2
-
-out somar(2), dobro(21), processar([1, 2, 3])
-```
-
-### Records e enums
-
-```dataforge
-record Usuario:
-    nome: String
-    idade: Integer
-    email: String := "sem@email"
-
-    action maior_de_idade():
-        yield self.idade bigger_eq 18
-
-u := Usuario("Ana", 30)
-u2 := u with {"idade": 31}          // cópia; records são imutáveis
-out Usuario("Ana", 30) is u          // yes — igualdade estrutural
+record Ponto:
+    x: Integer
+    y: Integer
 
 enum Status:
     Ativo
     Inativo := "off"
 
-out Status.Ativo.name, Status.from_value("off").name
-```
+// pattern matching estrutural
+match Ponto(3, 4):
+    point Ponto(x, y) when x bigger 2:
+        out "à direita"
+    default:
+        out "outro"
 
-### Pattern matching
-
-```dataforge
-action descrever(valor):
-    match valor:
-        point 0:
-            yield "zero"
-        point Integer as n when n bigger 100:
-            yield "grande"
-        point [primeiro, ...resto]:
-            yield $"lista de {len(resto) + 1}"
-        point Usuario(nome := n, idade := i) when i smaller 18:
-            yield $"{n} é menor"
-        point {"tipo": t}:
-            yield $"vault {t}"
-        point Status.Ativo:
-            yield "ligado"
-        default:
-            yield "outro"
-
-out descrever(0), descrever(500), descrever([1, 2, 3])
-out descrever(Usuario("Kid", 12)), descrever(Status.Ativo)
-```
-
-### Erros
-
-```dataforge
-record Conta:
-    titular: String
-    saldo: Number
-
-action sacar(conta, valor):
-    guard valor bigger 0, "valor precisa ser positivo"
-    guard valor smaller_eq conta.saldo, "saldo insuficiente"
-    yield conta with {"saldo": conta.saldo - valor}
-
-conta := Conta("Ana", 100)
-out sacar(conta, 30)
-
+// erros
 monitor:
-    sacar(conta, 9999)
-handle SaldoInsuficienteError:
-    out "sem saldo"
-handle KeyError as e:
-    out $"conta inexistente: {e.message}"
-handle e:
-    out $"{e.type}: {e.message}"
-ensure:
-    out "sempre roda"
+    trigger "falhou"
+handle Error as e:
+    out e.message
 
-tentativas := {"n": 0}
-retry 3:
-    tentativas["n"] := tentativas["n"] + 1
-    given tentativas["n"] smaller 3:
-        trigger "instabilidade"
-    out $"conseguiu na tentativa {tentativas["n"]}"
-handle e:
-    out $"desistiu: {e}"
+// pipeline
+out nums >> sift n: n % 2 is 0 >> morph n: n * 10 >> distill a, v: a + v 0
 ```
 
-Erros trazem a pilha de chamadas:
+### Tabela de tradução
 
-```
-RuntimeError: Division by zero
-  em calculadora.df:12:15
+| Conceito | DataForge |
+|---|---|
+| `=` / `const` / `print` | `:=` / `steady` / `out` |
+| `if`/`elif`/`else`, ternário | `given`/`orif`/`otherwise`, `a given c otherwise b` |
+| `for`, `while`, `do..while` | `cycle … from … to` / `cycle … in`, `persist`, `perform … persist` |
+| `break`/`continue` | `halt`/`skip` (com rótulo: `halt fora`) |
+| `def`/`return`, gerador | `action`/`yield`, `stream action` + `emit` |
+| `class`/`new`, `@dataclass(frozen)`, `interface` | `blueprint`/`spawn`, `record`, `trait` |
+| `self`/`super` | `self`/`root` |
+| `import`/`export` | `adopt`/`relay` (`adopt Python.numpy as np` traz qualquer biblioteca do Python) |
+| `try/catch/finally`, `throw` | `monitor/handle/ensure`, `trigger` |
+| `true/false/null` | `yes/no/void` |
+| `//` (divisão inteira) | `~/` (`//` é comentário) |
+| `Decimal("19.99")` | `19.99d` |
 
-    12 |     yield total / divisor
-       |           ^
-
-  Pilha de chamadas (mais recente primeiro):
-    em media                  calculadora.df:12
-    em relatorio              calculadora.df:28
-    em main                   calculadora.df:45
-```
-
-### Pipelines e generators
-
-```dataforge
-record Venda:
-    cliente: String
-    valor: Number
-
-vendas := [Venda("Ana", 250), Venda("Bruno", 80), Venda("Carla", 400)]
-
-out vendas
-    >> sift v: v.valor bigger 100
-    >> morph v: v.valor * 1.1
-    >> distill acc, v: acc + v 0
-
-stream action fibonacci():
-    a := 0
-    b := 1
-    persist yes:
-        emit a
-        a, b := b, a + b
-
-out fibonacci().take(10)      // [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
-```
-
-### Módulos
-
-```dataforge
-adopt Arcane.Math as Math              # o módulo inteiro
-adopt Arcane.Math.{sqrt, floor}        # seletivo
-adopt {sqrt as raiz} from Arcane.Math  # com apelido
-
-out Math.factorial(5), sqrt(16), raiz(25)
-
-action somar(a, b):
-    yield a + b
-
-relay somar                            # controla o que este módulo exporta
-```
+As armadilhas que mais custam tempo (o `//`, o `yield` que encerra, o escopo do `cycle`) estão na
+[referência](doc/REFERENCIA.md) e no [`CLAUDE.md`](CLAUDE.md#armadilhas--leia-antes-de-escrever-df).
 
 ---
 
-## Tabela de tradução
+## Funcionalidades
 
-| Conceito | DataForge | | Conceito | DataForge |
-|----------|-----------|---|----------|-----------|
-| `=` | `:=` | | `class` / `new` | `blueprint` / `spawn` |
-| `const` | `steady` | | `@dataclass(frozen)` | `record` |
-| `print` | `out` | | `enum` | `enum` |
-| f-string | `$"{x}"` | | `self` / `super` | `self` / `root` |
-| `if/elif/else` | `given/orif/otherwise` | | `interface` | `trait` |
-| ternário | `a given c otherwise b` | | `import` / `export` | `adopt` / `relay` |
-| `match/case` | `match` / `point` / `when` | | `try/catch/finally` | `monitor/handle/ensure` |
-| `for` | `cycle` | | `throw` | `trigger` |
-| `while` | `persist` | | `true/false/null` | `yes/no/void` |
-| `break`/`continue` | `halt`/`skip` | | `??` / `?.` / `in` / `is not` | iguais |
-| `def` / `return` | `action` / `yield` | | `==` / `!=` | `is` / `isnt` |
-| generator | `stream action` / `emit` | | `filter/map/reduce` | `>> sift/morph/distill` |
-| list comprehension | `[e cycle x in f given c]` | | `//` (div. inteira) | **`~/`** |
-| spread / rest `...` | igual | | decorador | `mark @nome` |
+### Linguagem e tipos
+
+- Tipos verificados com genéricos limitados (`<T extends Number>`), `type` com alias, união, interseção, refinamento (`where`) e tipo opaco; tipos literais (`"ativo" | "inativo"`); tuplas; conjuntos; o decimal exato `19.99d`.
+- Pattern matching estrutural com guarda, padrão aninhado, `or` e captura, e aviso de exaustividade sobre enums.
+- OOP completa: herança com MRO, traits, propriedades, contratos (`expects`/`promises`/`invariant`), sobrecarga, métodos mágicos, metaclasses, `readonly`, `exclusive`, `lazy`, `slots`.
+- Concorrência: `thread`, `parallel` (que espera e propaga o erro), `parallel processos` (um núcleo por chamada), `async`/`await`, canais, STM, laço de eventos com fibras.
+- Recursão de cauda sem teto (`yield f(…)` vira salto), `defer` que roda na saída da ação, laços com rótulo.
+
+### Ferramentas
+
+- `check` (tipos e nomes atravessando arquivos), `lint`, `fmt` idempotente, `test` com cobertura de linha, `debug` no terminal e `dap` no editor (com vigia de escrita e de leitura), `profile`, `big-o`, `oop` (métricas CK e cheiros de SOLID), `doc`, `ir` (as seis representações intermediárias).
+- Gerenciador de pacotes com semver, lockfile que trava de verdade, sha256 conferido e registro estático.
+- `devops`: Dockerfile, compose, CI do GitHub e do GitLab, Kubernetes, Helm, Terraform, nginx, SBOM.
+- `empacotar` (um `.pyz` que roda em qualquer Python) e `mobile apk`.
+
+### Frameworks
+
+| Framework | Para | Em uma linha |
+|---|---|---|
+| **Kiln** | web | rotas, templates, middleware, HTTPS, HTTP/2, upload, SSE e WebSocket, com `Kiln.test` sem socket |
+| **Vitrine** | painéis e apps de dados | 213 componentes e 27 tipos de gráfico em SVG, zero JavaScript de terceiros |
+| **Bigorna** | aplicações de mesa | telas, menus, atalhos e diálogos sobre Tk |
+| **Brasa** | celular | PWA instalável com abas, lista tocável e os recursos do aparelho |
+| **Crucible** | testes | `crucible`/`trial`, instantâneo, banco isolado por teste, cenário dado/quando/então |
+| **Lavra** | consulta tipada | sobre SQLite, Postgres e MySQL |
+
+### Dados, ciência e integrações
+
+- Banco (SQLite com transação, savepoint, upsert, FTS5, migração com volta), `Arcane.Quadro` (a tabela de dados com seis verbos de pipeline), Parquet, Excel `.xlsx`, ETL com qualidade de dados, estatística, álgebra linear, aprendizado de máquina.
+- IoT: serial escrita do zero (termios/ctypes), Firmata próprio que pergunta o mapa de pinos à placa, MQTT 3.1.1, simulador que fala os mesmos bytes.
+- Telegram, GitHub (Actions e webhook conferido), e-mail, HTTP com disjuntor e saga (`Arcane.Malha`), pontes para C, C++, Rust, Go, Java, JavaScript e Python.
 
 ---
 
-## Ferramentas
+## Desempenho
 
-```bash
-dataforge init [pasta]        # cria forge.toml e o esqueleto
-dataforge new <modelo> <nome> # 9 modelos; todo projeto criado passa nos próprios testes
-dataforge run [arquivo.df]    # executa (sem argumento usa a entrada do manifesto)
-dataforge check <alvo>        # análise estática: nomes, aridade, tipos, exaustividade
-dataforge test [alvo] -v      # descobre e roda *_test.df e tests/; --cobertura e --minimo
-dataforge fmt <alvo> --check  # formata (idempotente, e há teste provando)
-dataforge lint <alvo>         # estilo e higiene
-dataforge doc <alvo> --out=…  # documentação Markdown
-dataforge repl                # console interativo, com :type, :ast e :load
-dataforge info                # mostra o manifesto
-```
+O programa sobe de degrau sozinho, conforme o que cada trecho faz. Nenhum degrau muda o resultado: o que um não
+sabe tratar, ele devolve ao de baixo.
 
-E as que não existem em quase nenhuma linguagem pequena:
+| Degrau | Arquivo | O que faz | Quem sobe |
+|---|---|---|---|
+| fechamentos | `compilador.py` | a árvore vira funções Python, uma vez | todo corpo |
+| texto Python, puro | `acelerador.py` | ação pura e laço quente viram texto Python, compilado pelo CPython; desiste e refaz quando não sabe | ação pura chamada 8 vezes, laço depois de 48 voltas |
+| texto Python, exato | `exato.py` | o mesmo para código **com** efeito colateral (métodos, `out`, escrita em campo), sem desistir nunca: cada operação que não cabe no caminho rápido chama ali o auxiliar do interpretador | todo corpo de ação e todo laço que não é puro |
+| C | `nativo.py` | o que só faz conta vira C, compilado pelo `cc` da máquina num processo à parte e guardado assinado | ação ou laço numérico |
 
-```bash
-dataforge debug <alvo>        # para, mostra o que vale e anda — serve por ssh
-dataforge dap                 # o mesmo no painel do editor (F5)
-dataforge profile <alvo>      # tempo PRÓPRIO por ação (o acumulado passaria de 100%)
-dataforge big-o <alvo>        # lê a árvore e diz a classe de cada ação — e o motivo
-dataforge oop <alvo>          # métricas CK e cheiros, cada um com o princípio SOLID
-dataforge ir <alvo>           # as seis fases do compilador, como dado
-dataforge abi <a> <b>         # que bump de semver esta mudança exige
-dataforge seguranca           # varre segredo e caminho de fora no projeto inteiro
-dataforge devops <artefato>   # Dockerfile, compose, CI, k8s, Helm, nginx, SBOM
-dataforge vitrine run         # sobe um painel de dados
-dataforge desktop novo|empacotar   # aplicação de mesa nativa, e o .app/.exe
-dataforge mobile pwa          # o app que o Android instala na tela inicial
-dataforge iot doctor|piscar   # a placa Arduino, do terminal
-dataforge ecossistema         # o inventário da implementação, conferido contra o disco
-```
+Medido contra o Python 3.13 na mesma máquina, contando a partida do processo, melhor de três com o cache aquecido:
 
-### `dataforge check` — o que ele encontra
+| Carga | DataForge | Python | |
+|---|---|---|---|
+| laço de 10 milhões com resto e soma | 0,06 s | 0,36 s | **6× mais rápido** |
+| primos até 200 mil (laços aninhados) | 0,06 s | 0,29 s | **4,8× mais rápido** |
+| `fib(30)` recursivo | 0,05 s | 0,06 s | **1,2× mais rápido** |
+| 200 mil chamadas de método num `blueprint` | 0,33 s | 0,02 s | 16× mais lento |
+| vault com 1 milhão de escritas | 0,17 s | 0,08 s | 2× mais lento |
+| pipeline de 1 milhão | 0,13 s | 0,06 s | 2× mais lento |
+| 300 mil textos interpolados | 0,09 s | 0,03 s | 3× mais lento |
+| partida (`out 1`) | 0,04 s | 0,01 s | 4× mais lento |
+
+O que é conta passa do Python porque sai dele. Texto, vault e objeto usam as estruturas do próprio CPython, e ali o
+limite é chegar perto. A chamada nativa solta o GIL: numa ação só de números, threads comuns rodam em paralelo
+(3,6× com quatro blocos). `DF_ACELERAR=0` desliga os degraus de texto Python e C; `DF_NATIVO=0`, só o C.
+Detalhes em [/docs/compilador/backend](https://dataforge.estevamsouza.com.br/docs/compilador/backend).
+
+---
+
+## Arquitetura
 
 ```
-src/main.df:9:11: erro: Parameter 'a' of 'somar' expects Integer but got String
-    sugestão: Pass a Integer
-src/main.df:10:5: erro: Undefined action 'sommar'
-    sugestão: Did you mean 'somar'?
-src/main.df:23:1: aviso: Action 'processar' declares '-> Integer' but can end without a 'yield'
-    sugestão: Add a 'yield' at the end, or drop the return type
+ arquivo.df
+     │
+     ▼
+ lexer.py ──► parser.py ──► árvore (ast_nodes.py) ──► typechecker.py      (dataforge check)
+                                   │                   superficie.py: o que os outros .df oferecem
+                                   ▼
+ ┌─────────────────────────────────────────────────────────────────────────────────────┐
+ │ interpreter.py — a semântica de referência                                            │
+ │                                                                                       │
+ │   compilador.py   a árvore vira fechamentos, uma vez                                  │
+ │        │                                                                              │
+ │        ├── acelerador.py   ação PURA, laço quente, pipeline ──► texto Python ──► CPython │
+ │        │        │                                    (desiste e refaz quando não sabe) │
+ │        │        └── nativo.py   o que só faz conta ──► C ──► cc ──► ~/.dataforge/cache │
+ │        │                                                                              │
+ │        └── exato.py     corpo e laço COM efeito ──► texto Python, sem desistir         │
+ └─────────────────────────────────────────────────────────────────────────────────────┘
+     │ adopt Arcane.X              │ adopt Python.x / ./lib.rs / ./x.java
+     ▼                             ▼
+ stdlib/ (92 módulos,          pontes: Python, C, C++, Rust, Go, Java, JavaScript
+ importados sob demanda)
 ```
 
-Nomes indefinidos, aridade errada, tipos incompatíveis, campos de record, membros
-de enum, constantes reatribuídas, código inalcançável, retorno ausente — tudo
-antes de executar uma linha.
+**Princípios**
 
-### `forge.toml`
+- **Zero dependência no runtime.** `dataforge/` usa só a biblioteca padrão do Python. O compilador C é opcional: sem ele, o degrau nativo não entra e nada quebra.
+- **O resultado nunca depende do degrau.** Há teste rodando cada caso com o acelerador ligado e desligado, e os 482 programas do repositório são comparados assim.
+- **O analisador é otimista de propósito.** Ele só acusa o que consegue provar; um falso alarme ensina a ignorar o resto. Calibragem: zero erros em 550 arquivos conhecidamente bons.
+- **Uma cópia de cada regra.** A resolução de módulo mora em `resolucao.py`, a superfície em `superficie.py`, a lista do sitemap em `nav.ts`; duas cópias divergem, e já divergiram.
+- **Nenhuma mensagem fala de tipo do Python.** O usuário vê `Cluster`, não `list`; e as mensagens saem em português (`DF_IDIOMA=en` ou `es` troca).
 
-```toml
-[project]
-name = "meu-app"
-version = "0.1.0"
-entry = "src/main.df"
-dataforge = ">=4.0"
+---
 
-[scripts]
-start = "run src/main.df"
-test = "test tests/"
+## Um programa de ponta a ponta
+
+| Etapa | Onde | Erro típico e o que significa |
+|---|---|---|
+| 1. Texto → tokens | `lexer.py` | `Tab` na indentação (`SyncError`); `//` lido como comentário quando era divisão (use `~/`) |
+| 2. Tokens → árvore | `parser.py` | palavra reservada usada como nome (`no`, `in`, `point`…); instrução sobrando na mesma linha |
+| 3. Análise | `typechecker.py` | `Undefined name`, aridade, `generic-bound`, `chave-ausente`, ciclo de import entre arquivos |
+| 4. Execução | `interpreter.py` e os degraus | o erro sai com código `DFxxxx`, linha, coluna, o trecho desenhado, nota, dica e o link da doc |
+| 5. Pilha | `errors.py` | cada quadro com o arquivo onde a ação nasceu, e recursão infinita resumida em uma linha |
+
+`dataforge run arquivo.df --debug` mostra tokens, árvore e o traceback interno; `dataforge ir arquivo.df` mostra as seis
+representações; `dataforge explain DF0602` explica um código.
+
+---
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Núcleo | Python 3.10+ sem dependências (lexer, parser, analisador, interpretador, compiladores) |
+| Degrau nativo | C99 compilado pelo `cc`/`clang`/`gcc` do sistema, carregado por `ctypes`, cache assinado com HMAC-SHA256 |
+| Biblioteca | 92 módulos em Python puro (criptografia ChaCha20-Poly1305, HTTP/2 e HPACK, MQTT, Firmata, Parquet, XLSX escritos aqui) |
+| Site e documentação | Next.js 15 (export estático), React 19, TypeScript, Tailwind CSS, Three.js no roadmap, Pyodide para o botão Executar |
+| Hospedagem | VPS própria com nginx (`deploy/publicar_site.sh`), TLS no Traefik |
+| Editor | extensão do VS Code em TypeScript: gramática gerada de `tokens.py`, LSP, DAP |
+| Distribuição | PyPI (`dataforge-lang`), executável PyInstaller por sistema, `.deb`, PKGBUILD, Inno Setup, winget, Scoop, Chocolatey, Docker |
+| CI | GitHub Actions: 7 ambientes de teste, instaladores em 3 sistemas e 2 imagens sem Python, release por tag |
+
+---
+
+## Estrutura do repositório
+
 ```
-
-Qualquer chave em `[scripts]` vira um comando: `dataforge start`.
-
-### Em integração contínua
-
-```bash
-dataforge fmt . --check && dataforge check . && dataforge test
+DataForge/
+├── CLAUDE.md            guia completo para quem vai mexer (mapa, armadilhas, decisões)
+├── dataforge/           a linguagem
+│   ├── lexer.py · parser.py · ast_nodes.py · tokens.py
+│   ├── typechecker.py · superficie.py · resolucao.py
+│   ├── interpreter.py   a semântica de referência
+│   ├── compilador.py    fechamentos
+│   ├── acelerador.py    texto Python para o que é puro
+│   ├── exato.py         texto Python para o que tem efeito colateral
+│   ├── nativo.py        C para o que só faz conta
+│   ├── cli.py · lsp.py · dap.py · depurador.py · formatter.py · linter.py · testrunner.py
+│   ├── packages.py · project.py · versoes.py · atualizar.py
+│   ├── idiomas/         catálogos de mensagens (pt, es; o inglês é o texto original)
+│   └── stdlib/          92 módulos: Kiln, Vitrine, Bigorna, Brasa, Crucible, IoT, Quadro…
+├── doc/                 referência, tutorial, biblioteca padrão, Kiln, Vitrine, OOP (pt-BR)
+├── exercicios/          461 exercícios em 64 pastas + run_all.py
+├── trilha/              18 capítulos com assert
+├── projetos/            5 projetos completos com forge.toml e testes
+├── packages/            20 pacotes escritos em DataForge, publicados no registro
+├── livro/               o livro em PDF, construído executando cada bloco
+├── editor/vscode/       a extensão
+├── site/                o site e a documentação (Next.js); conteúdo em site/scripts/conteudo/
+├── deploy/              nginx gerado e o script de publicação na VPS
+├── packaging/           .deb, PKGBUILD, Windows (Inno, winget, Scoop, Chocolatey)
+├── scripts/ · tools/    instaladores, geradores e o portão verificar_tudo.sh
+└── tests/               a suíte (pytest)
 ```
 
 ---
 
 ## Biblioteca padrão
+
+Gerada de `dataforge/stdlib/catalogo.py` por `tools/gerar_doc_stdlib.py`; não edite à mão.
 
 <!-- stdlib:inicio -->
 92 módulos, 2400 símbolos, mais 231 funções globais sem import.
@@ -623,429 +464,230 @@ dataforge fmt . --check && dataforge check . && dataforge test
 | `Arcane.Percurso` | 5 | O caminho inteiro de um arquivo, fase por fase, MEDIDO: lexer, parser, HIR, tipos, MIR, analises, SSA, passes e LIR, com o que cada fase produziu e quanto tempo levou. Responde 'onde o tempo vai' quando um arquivo demora a abrir no editor. Ele NAO executa o programa — executar e o que o programa faz, e um comando que mostra fases nao pode abrir soquete. Traz tambem as divergencias entre o caminho real e o desenho da referencia. |
 <!-- stdlib:fim -->
 
-Referência completa: [`doc/BIBLIOTECA_PADRAO.md`](doc/BIBLIOTECA_PADRAO.md)
-(gerada a partir do código com `tools/gerar_doc_stdlib.py`).
+---
+
+## Ferramentas de linha de comando
+
+| Comando | Faz |
+|---|---|
+| `dataforge run arquivo.df` | executa (`--time`, `--debug`) |
+| `dataforge check pasta/` | tipos, nomes, aridade e alcance, atravessando arquivos (`--strict`, `--formato=github`) |
+| `dataforge test` | descobre `*_test.df` e `tests/`; `--cobertura`, `--minimo=80` |
+| `dataforge fmt` · `lint` · `fix` | formata, aponta higiene, corrige o que é mecânico |
+| `dataforge debug` · `dap` | depurador no terminal e no editor |
+| `dataforge profile` · `big-o` · `oop` | tempo próprio por ação, complexidade, métricas de OOP |
+| `dataforge new` · `init` · `info` | projetos a partir de 10 modelos que passam nos próprios testes |
+| `dataforge add` · `install` · `update` · `outdated` · `publish` | pacotes |
+| `dataforge devops` · `empacotar` · `mobile apk` | infraestrutura, `.pyz`, APK |
+| `dataforge seguranca` | segredos no projeto e caminhos vindos de fora |
+| `dataforge ir` · `gramatica` · `palavras` · `explain` | a linguagem por dentro |
+| `dataforge atualizar` | atualiza pelo mesmo caminho em que foi instalada |
+| `dataforge repl` | console com `:type`, `:ast`, `:load` |
+
+A lista completa, com exemplos: `dataforge help` ou [/docs/cli/referencia](https://dataforge.estevamsouza.com.br/docs/cli/referencia).
 
 ---
 
-## Kiln — o framework web
+## Segurança
 
-O DataForge tem um framework web próprio, com **sintaxe na linguagem**. Não é
-um módulo com `lambda` dentro: uma rota se lê como uma rota.
-
-```dataforge
-adopt Kiln
-
-server loja on 8080:
-    middleware Kiln.logger()
-    views "./paginas"
-
-    route GET "/":
-        render "catalogo.html" with {"produtos": produtos}
-
-    route GET "/api/produtos/:id":
-        p := achar(int(params["id"]))
-        given p is void:
-            respond 404 json {"erro": "não achei"}
-        respond json p
-
-    route POST "/api/produtos":
-        respond 201 json criar(body)
-
-ignite loja
-```
-
-Roteamento com `:param` e `*curinga`, middleware, CORS, limite de taxa,
-autenticação, sessão com cookie, templates com escape automático, arquivos
-estáticos e páginas de erro. **Zero dependências** — `http.server` e mais nada.
-
-E dá para testar sem abrir socket:
-
-```dataforge
-r := Kiln.test(loja, "GET", "/api/produtos/2")
-assert r["status"] is 200
-```
-
-O 404 e o **405 com `Allow`** vêm de graça; um erro na rota vira 500 sem
-derrubar o servidor; `../` num caminho estático é recusado antes de o arquivo
-ser aberto.
-
-O projeto [`projetos/loja-web`](projetos/loja-web/) é um site completo —
-catálogo, ficha, relatório, login e um `/relatorio.xlsx` gerado no pedido —
-com 29 testes que rodam em 0,06 s.
-
-Documentação: [doc/KILN.md](doc/KILN.md) ou
-[dataforge.estevamsouza.com.br/docs/kiln](https://dataforge.estevamsouza.com.br/docs/kiln).
+- **Cache confiável.** A árvore guardada em `~/.dataforge/cache` é assinada com HMAC-SHA256 (chave local, 0600) e conferida antes de ser lida; a pasta precisa ser do usuário e não gravável por outros. As bibliotecas do degrau nativo seguem a mesma regra: carregar é executar.
+- **Pacotes.** Extração recusa `../`, links simbólicos, FIFO e dispositivo; o sha256 do lockfile é comparado com o que chegou.
+- **Desserialização.** `Serialization.from_bytes` é JSON, nunca `pickle`; `from_xml` recusa DOCTYPE e ENTITY.
+- **SQL.** Nome de coluna, ordenação e agregação passam por lista fechada; valores sempre por parâmetro.
+- **Web.** Escape por destino (HTML, atributo, CSV, log, shell), CSRF, cabeçalhos, limite de corpo, upload com nome e extensão conferidos, SSRF bloqueado por resolução de DNS.
+- **Módulos de segurança.** `Arcane.Seguranca`, `Politica` (autorização que nega por padrão), `Chaves` (ciclo de vida com rotação e envelope), `Deteccao`, `Privacidade` (pseudonimização, k-anonimato), `Integridade` (SRI, manifesto assinado).
+- **Varredura.** `dataforge seguranca .` procura segredo em qualquer arquivo do projeto e cala sobre exemplo, chave `anon` do Supabase e credencial de `localhost`.
 
 ---
 
-## Vitrine: um programa vira uma página web
+## Configuração
 
-Para **painel e aplicação de dados**, onde a página é o programa:
+| Variável | Para |
+|---|---|
+| `DF_IDIOMA` | idioma das mensagens: `pt` (padrão), `en`, `es` |
+| `DF_IDIOMA_CAMINHO` | pasta com catálogos de tradução de fora |
+| `DF_ACELERAR=0` | desliga o acelerador, o modo exato e o nativo |
+| `DF_NATIVO=0` | desliga só o degrau em C |
+| `DATAFORGE_CACHE` | onde ficam as árvores e as bibliotecas nativas (padrão `~/.dataforge/cache`) |
+| `DF_DOCS_URL` | o domínio dos links `doc:` das mensagens de erro |
+| `DATAFORGE_SEM_TROCA=1` | ignora o pino de versão do `forge.toml` |
+| `DF_OBSOLETOS=erro` | uso de símbolo obsoleto vira erro |
+| `NO_COLOR` | saída sem cor |
 
-```dataforge
-adopt Arcane.Vitrine as V
-
-mark @V.cache
-action vendas():
-    yield DB.query(banco, "SELECT mes, receita, meta FROM vendas")
-
-action painel():
-    lado := V.lateral()
-    regiao := lado.escolha("Região", ["Sudeste", "Sul", "Norte"])
-
-    V.titulo("Dashboard de Vendas", icone := "📊")
-
-    colunas := V.colunas(4)
-    colunas[0].metrica("Receita", "R$ 850.000", variacao := 18.0)
-    colunas[1].metrica("Clientes", "12.450", variacao := 8.0)
-    colunas[2].metrica("Pedidos", "32.500", variacao := 14.0)
-    colunas[3].metrica("Conversão", "8.4%", variacao := 1.2)
-
-    V.grafico_linha(vendas(), x := "mes", y := ["receita", "meta"])
-    V.frame(vendas())
-    V.exportar_csv(vendas())
-
-V.rodar(painel, porta := 8501)
-```
-
-A cada interação **o programa inteiro roda de novo**, e o estado da sessão
-sobrevive — é o que dispensa callback e diffing. Não há HTML, CSS,
-JavaScript nem build: o gráfico é SVG escrito no servidor, e o cliente são
-~4 KB sem uma única CDN, porque painel de dados costuma rodar em rede
-fechada.
-
-Testar não precisa de navegador, porque a árvore de componentes é um dado:
-
-```dataforge
-t := V.testar(painel)
-assert t.quantos("metrica") is 4
-
-antes := t.metrica("Receita")
-t.selecionar("Região", "Norte")
-assert t.metrica("Receita") is not antes
-assert not t.falhou()
-```
-
-Rode `dataforge run exercicios/62-programas-completos/457_vitrine_dashboard.df -- --servir` para ver.
-
-Documentação: [doc/VITRINE.md](doc/VITRINE.md) ou
-[dataforge.estevamsouza.com.br/docs/vitrine](https://dataforge.estevamsouza.com.br/docs/vitrine).
+O projeto vive no `forge.toml` (nome, versão, versão da linguagem, dependências); o `forge.lock` fixa o que foi instalado.
 
 ---
 
-## Dados: banco, análise e planilhas
-
-```dataforge
-adopt Arcane.Database as DB
-adopt Arcane.Analytics as An
-adopt Arcane.Excel as Xls
-
-registros := DB.query(banco, "SELECT * FROM vendas")
-An.describe(An.from_records(registros))     # descreve cada coluna
-
-livro := Xls.new()
-aba := Xls.sheet(livro, "Vendas", registros)
-Xls.formula(aba, "E7", "SUM(E2:E6)")        # o Excel calcula ao abrir
-Xls.save(livro, "relatorio.xlsx")
-```
-
-O `.xlsx` é escrito e lido sem dependência externa — o arquivo abre no Excel,
-no LibreOffice e no Google Sheets, e é lido de volta por openpyxl e pandas.
-
----
-
-## Domínio: DDD com as distinções cobradas
-
-```dataforge
-adopt Arcane.Dominio as D
-
-steady Dinheiro := D.valor("Dinheiro", ["quantia", "moeda"],
-    regra := lambda v => v["quantia"] bigger_eq 0)
-
-pedido := D.agregado("Pedido", "PED-7", total := 0)
-pedido.invariante("o total nunca e negativo",
-    lambda p => p.ler("total", 0) bigger_eq 0)
-
-mark @pedido.comando("acrescentar")
-action acrescentar(p, preco):
-    p.mudar(total := p.ler("total", 0) + preco)
-    p.aconteceu("ItemAcrescentado", {"preco": preco})
-
-pedido.mudar(total := 999)      // recusado: só muda dentro de um comando
-```
-
-Um `blueprint` chamado `Pedido` com um comentário `// agregado` não impede
-ninguém de mexer nos itens por fora. Aqui a invariante é conferida na **saída**
-de cada comando, o comando recusado é **desfeito por inteiro** (estado, eventos
-e versão), e o evento só é publicado quando a unidade de trabalho confirma —
-publicar antes faz o mundo reagir a um fato que a transação ainda pode desfazer.
-
----
-
-## Reativo: um valor que outros valores acompanham
-
-```dataforge
-adopt Arcane.Reativo as R
-
-preco := R.sinal(10.0)
-quantidade := R.sinal(3)
-total := R.derivado(lambda => preco.ler() * quantidade.ler())
-
-out total.ler()          // 30.0
-quantidade.escrever(5)
-out total.ler()          // 50.0 — ninguém recalculou à mão
-```
-
-O derivado é **preguiçoso e memorizado**, e as dependências são **descobertas**
-na execução — não há lista para escrever, e por isso ela não envelhece na
-primeira condição nova dentro da fórmula. A propagação tem duas fases: marcar o
-grafo inteiro e, só então, avisar. Sem isso, um losango entrega um valor que
-nunca existiu — um número errado na tela, que aparece e some sozinho.
-
-**Sinal é valor; observável é fluxo.** Um clique é fluxo; um saldo é valor.
-Frameworks que chamam os dois de "stream" fazem a pergunta *"qual é o valor
-agora?"* deixar de ter resposta.
-
----
-
-## Estruturas: layout binário com nome
-
-```dataforge
-adopt Arcane.Estrutura as Est
-
-steady Cabecalho := Est.definir("Cabecalho", [
-    ["magia", "u32"], ["versao", "u16"], ["registros", "u16"]
-], ordem := "rede")
-
-c := Cabecalho.ler(dados)
-out c["versao"]
-
-// E as janelas percorrem um arquivo de registros sem copiar nada:
-cycle linha in Est.janelas(arquivo, Registro):
-    out linha.ler("id"), linha.ler("preco")
-```
-
-Ele fica entre dois módulos que já existiam. `Arcane.Bytes` empacota por
-**formato** e o resultado é posicional — `dados[3]` três meses depois não diz
-nada. `Arcane.C` tem estrutura e ponteiro de verdade, e exige **FFI**: ler o
-cabeçalho de um PNG não deveria precisar de `ctypes`.
-
-A ordem dos bytes é obrigatória, o alinhamento é declarado e conferido, a janela
-lê e escreve **no bloco**, e o ponteiro anda por **elemento** — `p + 1` num
-`u32*` anda quatro bytes, como no C.
-
----
-
-## Engenharia de dados: as três formas de errar em silêncio
-
-Uma análise erra e alguém percebe. Um **pipeline** erra e ninguém percebe: o
-número é plausível, o processo termina com código zero, e a conclusão errada
-vira decisão.
-
-```dataforge
-adopt Arcane.Quadro as Q
-adopt Arcane.Qualidade as Qual
-
-// 1. a JANELA que não atravessa o grupo
-vendas.acumulado("valor", "soma", void, "loja")     // por loja, e não geral
-
-// 2. a JUNÇÃO que não infla
-vendas.juntar(clientes, "cli", "dentro", "muitos_para_um")
-
-// 3. a DERIVA de esquema, antes de processar
-Qual.exigir_esquema(lote, contrato)
-```
-
-Sem a partição, "média móvel de sete dias por loja" atravessa a fronteira das
-lojas. Sem a cardinalidade, uma tabela de apoio com a chave duplicada
-multiplica o fato — medido: duas vendas somando 30 viraram três linhas somando
-**40**. Sem a conferência de esquema, o `id` chega como texto e o `join` para
-de casar, sem erro nenhum.
-
-Os seis verbos do pipeline são **sintaxe**:
-
-```dataforge
-relatorio := vendas
-    >> onde valor bigger 50
-    >> agrupar "loja"
-    >> resumir {"valor": "soma", "qtd": "media"}
-    >> ordenar "valor_soma"
-```
-
----
-
-## Desktop: uma janela nativa, com zero dependência
-
-O Tk vem na biblioteca padrão do Python — é a única forma de desenhar uma
-janela nativa nos três sistemas sem trazer nada de fora.
-
-```dataforge
-adopt Arcane.Janela as J
-
-action tela(t):
-    t.titulo("Estoque")
-    nome := t.entrada("Produto", "")
-    qtd := t.numero("Quantidade", 1)
-    given t.botao("Adicionar", yes):
-        t.aviso($"{nome}: {qtd} em estoque")
-    t.tabela(["nome", "qtd"], itens)
-
-J.abrir(J.app("Estoque", 700, 560), tela)
-```
-
-O programa **inteiro roda de novo a cada interação**, como na Vitrine: é o que
-dispensa callback — e o que torna a tela testável **sem display nenhum**, que é
-como o CI roda:
-
-```dataforge
-s := J.testar(tela)
-s.digitar("Produto", "café")
-s.clicar("Adicionar")
-assert s.tem("café: 1 em estoque")
-```
-
-`dataforge desktop empacotar src/main.df --nome=Estoque` chama o PyInstaller e
-devolve um `.app`, um `.exe` ou um binário. Para Android **não há APK** — há
-PWA: `dataforge mobile pwa` gera o manifesto, o ícone e o service worker de uma
-aplicação Vitrine, e o Android a instala na tela inicial.
-
----
-
-## IoT: um Arduino de verdade
-
-```dataforge
-adopt Arcane.IoT as IoT
-
-placa := IoT.conectar()             // acha a porta sozinha, se houver uma só
-placa.modo(13, "saida")
-placa.escrever(13, yes)
-
-placa.modo(14, "analogico")
-placa.relatar_analogico(0)          // sem isto, a leitura é zero e ninguém avisa
-temperatura := IoT.tmp36(placa.analogico(0))
-placa.fechar()                      // desliga as saídas ao sair
-```
-
-Porta serial escrita aqui (`termios` e a API do Windows, **sem `pyserial`**),
-Firmata 2.x completo, MQTT 3.1.1, seis sketches em C++ que o `arduino-cli`
-compila — e um **simulador de placa** que fala os mesmos bytes, para o programa
-de hardware ter teste:
-
-```dataforge
-placa := IoT.conectar_simulada("uno")
-placa.simulador.definir_analogico(0, 733)
-```
-
-`dataforge iot doctor` diz por que a placa não responde, na ordem em que as
-causas acontecem — cabo só de energia, driver ausente, firmware não
-gravado, velocidade errada.
-
----
-
-## Aprendendo
-
-| Recurso | O que é |
-|---------|---------|
-| [**doc/TUTORIAL.md**](doc/TUTORIAL.md) | a linguagem do zero, com exemplos que rodam |
-| [**doc/REFERENCIA.md**](doc/REFERENCIA.md) | gramática EBNF, palavras-chave, precedência, semântica |
-| [**doc/BIBLIOTECA_PADRAO.md**](doc/BIBLIOTECA_PADRAO.md) | assinaturas dos 92 módulos |
-| [**doc/INSTALACAO.md**](doc/INSTALACAO.md) | instalação passo a passo |
-| [**doc/ANALISE_E_ROADMAP.md**](doc/ANALISE_E_ROADMAP.md) | estado técnico e o que falta |
-| [**doc/ESTABILIDADE.md**](doc/ESTABILIDADE.md) | o que pode quebrar entre versões — e o teste que garante |
-| [**CHANGELOG.md**](CHANGELOG.md) | o que mudou depois da 1.0.0 |
-| [**CONTRIBUTING.md**](CONTRIBUTING.md) | como mandar o primeiro patch |
-| [**exercicios/**](exercicios/) | 460 exercícios; do módulo 11 em diante, cada um com `.md` explicativo |
-| [**exercicios/62-programas-completos/**](exercicios/62-programas-completos/) | 50 programas completos (os antigos `examples/`) |
-
-### Os 460 exercícios
+## Instalar
 
 ```bash
-python3 exercicios/run_all.py        # todos
-python3 exercicios/run_all.py 14     # só o módulo 14
+# macOS e Linux
+curl -fsSL https://dataforge.estevamsouza.com.br/instalar.sh | sh
+
+# Windows (PowerShell)
+irm https://dataforge.estevamsouza.com.br/instalar.ps1 | iex
+
+# pelo pip, em qualquer sistema com Python 3.10+
+pip install dataforge-lang
+
+# Docker
+docker run --rm -v "$PWD":/app dataforge run app.df
 ```
 
-Cada exercício **verifica o próprio resultado com `assert`**. Do módulo 11 em
-diante, cada `.df` traz um `.md` ao lado — com o enunciado, o defeito que a
-regra evita e o motivo de cada decisão. Há teste cobrando que nenhum fique
-sem ele.
+Sem Python na máquina, o instalador baixa um Python portátil para `~/.dataforge`. Para não depender de Python nenhum,
+há o **executável único** por sistema em [/download](https://dataforge.estevamsouza.com.br/download): um arquivo com o
+interpretador e a biblioteca dentro.
 
-| Módulo | N | Tema |
-|--------|---|------|
-| 01 | 12 | fundamentos: tipos, operadores, precedência |
-| 02 | 12 | controle de fluxo: condicionais e os quatro laços |
-| 03 | 14 | coleções: clusters, fatiamento, vaults, busca |
-| 04 | 10 | strings: métodos, regex, templates |
-| 05 | 14 | ações: aridade, recursão, closures, lambdas, decoradores |
-| 06 | 14 | blueprints: herança, traits, polimorfismo |
-| 07 | 10 | erros: `monitor`, `handle` tipado, `guard`, `retry` |
-| 08 | 12 | pipelines: `sift`/`morph`/`distill`, composição |
-| 09 | 12 | módulos: `adopt`, Math, Analytics, IO, SQLite |
-| 10 | 10 | avançado: async, threads, árvore binária, RPN |
-| **11** | 6 | **tipos e checagem estática** |
-| **12** | 6 | **records e enums** |
-| **13** | 6 | **desestruturação, spread, compreensões, interpolação** |
-| **14** | 6 | **pattern matching estrutural** |
-| **15** | 6 | **streams e generators** |
-| **16** | 6 | **módulos, testes, biblioteca publicável** |
-| **17** | 6 | **tempo, sistema, processos, logging** |
-| **18** | 6 | **serialização, arquivos, SQLite, HTTP** |
-| **19** | 6 | **concorrência: async, threads, canais, retry** |
-| **20** | 6 | **projetos finais: CLI, análise de dados, interpretador** |
-| 21–34 | 84 | OOP avançado, Kiln, Vitrine, banco, testes, complexidade, binário |
-| 35–49 | 90 | paralelismo, quadro, tipos, metaprogramação, FFI, compilador, ABI |
-| **50** | 15 | **domínio e DDD: valor, agregado, evento, regra, unidade** |
-| **51** | 15 | **programação reativa: sinal, derivado, efeito, observável** |
-| **52** | 15 | **estruturas e ponteiros: layout binário, janela, bloco** |
-| **53** | 15 | **regex avançado: grupos nomeados, explicação, risco** |
-| **54** | 15 | **erros: as famílias, `defer`, `Resultado`, contratos** |
-| **55** | 15 | **métodos mágicos: texto, ordem, coleção, acesso, reflexão** |
-| **56** | 15 | **bots de Telegram: comandos, conversa, webhook, teste** |
-| **57** | 15 | **Vitrine: layout, gráficos, cache, sessão, fragmento** |
+```bash
+dataforge new meu-app        # escolhe um dos modelos
+cd meu-app && dataforge test
+dataforge run src/main.df
+```
 
 ---
 
-## Desenvolvimento
+## Rodar a partir do código
 
 ```bash
-pip install -e ".[dev]"
-
-python3 -m pytest tests/ -q       # 5868 testes
-python3 exercicios/run_all.py     # 460 exercícios, em 63 áreas
-python3 trilha/run_all.py         # 18 capítulos, em ordem
-python3 tools/verificar_docs.py   # os 2393 blocos do site compilam
-bash scripts/verificar_tudo.sh    # o portão completo: regera tudo e confere o diff
+git clone https://github.com/estevam5s/DataForge && cd DataForge
+python3 -m venv .venv && .venv/bin/pip install -e .    # editável: nunca envelhece
+.venv/bin/dataforge run exercicios/01-fundamentos/001_ola.df
 ```
 
-Contexto para trabalhar no interpretador: [`CLAUDE.md`](CLAUDE.md).
+Cuidado com instalação velha no `PATH` (`.venv`, `~/.dataforge` e o Python do sistema): uma cópia antiga produz erros
+que não existem no repositório. O site: `cd site && npm install && npm run dev`.
 
-### Arquitetura
+---
 
+## Publicar
+
+| O quê | Como |
+|---|---|
+| PyPI | `cd editor/vscode && npx tsc -p .`, depois `python3 -m build` e `twine upload` dos dois arquivos **nomeados** (a seção "Publicar no PyPI" do `CLAUDE.md`) |
+| Release com binários | uma tag `v*` dispara o `release.yml`: executáveis para Linux, macOS Intel e ARM e Windows, instalador do Windows, `.deb`, PKGBUILD e `SHA256SUMS.txt` |
+| Site | `CONSTRUIR=1 sh deploy/publicar_site.sh`: compila, envia por rsync, testa o nginx antes de trocar e confere as páginas no ar |
+| Documentação da organização | `python3 scripts/sincronizar_docs_org.py` |
+
+---
+
+## Editor, Docker e API
+
+- **VS Code:** `dataforge editor` instala a extensão (cores, 144 snippets, erros sublinhados, hover, completar, ir-para, depurador com F5, Big-O acima de cada ação, painel de bancos).
+- **Docker:** a imagem roda como usuário sem privilégio; `dataforge devops` gera o Dockerfile e o compose de um projeto.
+- **API pública:** a linguagem inteira em JSON em `/api/*.json` (sintaxe, 2400 símbolos, 71 comandos, 219 erros), com CORS aberto. Contrato em [/api](https://dataforge.estevamsouza.com.br/api).
+- **Para agentes de IA:** [`llms.txt`](llms.txt) resume a linguagem para modelos.
+
+---
+
+## Aprender
+
+| Caminho | Para quem |
+|---|---|
+| [Tutorial](doc/TUTORIAL.md) e [/docs](https://dataforge.estevamsouza.com.br/docs) | quem está começando |
+| [O livro](https://dataforge.estevamsouza.com.br/docs/livro) | do primeiro programa ao interpretador, 56 capítulos com exercícios |
+| `trilha/` | 18 capítulos curtos com `assert` |
+| `exercicios/` | 461 exercícios; os módulos 11 a 23 têm um `.md` explicativo por exercício |
+| `exercicios/62-programas-completos/` | 50 programas maiores |
+| [Referência](doc/REFERENCIA.md) | a linguagem inteira, com a gramática EBNF |
+
+---
+
+## Versões e novidades
+
+A linguagem é a **1.0.0** (`dataforge.VERSAO`). O pacote do PyPI tem numeração própria (1.1.1) porque o PyPI não aceita
+reusar um número publicado; a extensão do VS Code também (1.1.0). O histórico está em [`CHANGELOG.md`](CHANGELOG.md) e
+em [/docs/versoes](https://dataforge.estevamsouza.com.br/docs/versoes).
+
+---
+
+## Testes e checklist de entrega
+
+```bash
+python3 -m pytest tests/ -q                 # mais de 4.200 testes
+python3 tools/rodar_programas.py            # exercícios, trilha, projetos e pacotes (503)
+python3 tools/verificar_docs.py             # os trechos do site compilam
+python3 tools/executar_docs.py              # e rodam
+for d in exercicios projetos packages trilha; do dataforge check "$d"; done
+bash scripts/verificar_tudo.sh              # o portão completo
 ```
-arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(ast)
-             lexer.py     parser.py  typechecker.py   interpreter.py
-```
 
-| Arquivo | Responsabilidade | Linhas |
-|---------|------------------|--------|
-| `dataforge/tokens.py` | TokenType e as 81 palavras reservadas | 305 |
-| `dataforge/lexer.py` | texto → tokens, INDENT/DEDENT, interpolação | 556 |
-| `dataforge/parser.py` | recursivo descendente: tokens → AST | 1941 |
-| `dataforge/ast_nodes.py` | nós da AST como dataclasses | 706 |
-| `dataforge/interpreter.py` | interpretador de árvore: a semântica | 2703 |
-| `dataforge/typechecker.py` | análise estática | 1752 |
-| `dataforge/formatter.py` | `dataforge fmt` | 280 |
-| `dataforge/linter.py` | `dataforge lint` | 394 |
-| `dataforge/testrunner.py` | `dataforge test` | 194 |
-| `dataforge/docgen.py` | `dataforge doc` | 218 |
-| `dataforge/project.py` | `forge.toml` | 184 |
-| `dataforge/builtins.py` | 228 funções globais | 1224 |
-| `dataforge/compilador.py` | a árvore vira fechamentos, uma vez (1,5× a 1,8×) | 330 |
-| `dataforge/hir.py`, `mir.py`, `lir.py`, `ssa.py` | as representações do meio, e as análises sobre elas | 2020 |
-| `dataforge/lsp.py` | o servidor de linguagem: hover, completar, ir-para | 1100 |
-| `dataforge/dap.py` | o depurador falando o protocolo do editor | 700 |
-| `dataforge/travessia.py` | o que uma ação leva consigo para outro núcleo | 964 |
-| `dataforge/stdlib/` | os 92 módulos, incluindo Kiln, Vitrine, Crucible, Lavra, Forge, Janela e IoT | 8200 |
+O `verificar_tudo.sh` também **regera tudo e confere o diff**, compila o site e a extensão, e pede cada arquivo do
+release para ver se ele baixa de verdade. Antes de entregar: tudo verde, ou dizer o que ficou vermelho e por quê.
+
+---
+
+## Problemas comuns
+
+| Sintoma | Causa e solução |
+|---|---|
+| `LexError: Unexpected character` num arquivo que funciona | instalação velha no `PATH`: `which -a dataforge`, e use a do `.venv` editável |
+| `x // 2` dá um valor estranho | `//` é comentário quando seguido de nome: use `~/` para divisão inteira |
+| `'rotulo' is not defined` depois de um `cycle` | o corpo do `cycle` tem escopo próprio: crie o nome antes do laço |
+| `SyncError` | tab na indentação: use quatro espaços |
+| `handle RuntimeError` não pega o `trigger` | `trigger` levanta `TriggerError`; use `handle Error` para pegar qualquer coisa |
+| A primeira execução de um laço numérico demora ~0,5 s | é a compilação para C, uma vez; a partir da segunda execução sai do cache |
+| O degrau nativo não entra | não há `cc`/`clang`/`gcc` no `PATH`, ou `DF_NATIVO=0`; o programa roda igual, só no degrau Python |
+| Uma comparação de tempo num exercício ficou estranha | o acelerador pode compilar uma das versões para C; compare contagens de operações, não milissegundos |
+| `dataforge test` diz "Tudo verde" e há falha | não diz mais desde a 1.0: cada `trial` é contado; confira se o arquivo segue `*_test.df` |
+| `import` de pacote falha num projeto | `dataforge install` lê o `forge.lock`; `dataforge update` resolve de novo |
+
+---
+
+## Perguntas frequentes
+
+**É mais rápida que o Python?**
+No que é conta, sim: laços e recursões numéricas viram C e passam do Python (6× num laço de 10 milhões). Em texto,
+dicionário e objetos ela fica de 2 a 16 vezes mais lenta, porque usa as estruturas do próprio CPython. A tabela
+completa está em [Desempenho](#desempenho).
+
+**Preciso ter Python instalado?**
+Não. O executável único traz tudo, e o instalador baixa um Python portátil quando a máquina não tem um que sirva.
+Para usar `pip install`, sim, Python 3.10 ou mais novo.
+
+**Por que palavras em inglês (`given`, `cycle`, `action`) numa linguagem em português?**
+O vocabulário é próprio, e escolhido para não colidir com nomes que as pessoas usam: `se`, `para` e `fim` seriam
+reservados e tirariam do programador nomes comuns. As mensagens, a documentação e a biblioteca são em português.
+
+**Dá para usar bibliotecas do Python?**
+Sim: `adopt Python.numpy as np`. O objeto continua sendo do Python (um `ndarray` faz a conta vetorizada dele), e o
+interpretador conversa com ele por protocolo.
+
+**Roda dentro de um Arduino?**
+Não. A linguagem controla a placa pelo cabo (Firmata próprio) e gera e grava sketches com o `arduino-cli`.
+
+**O que acontece se o código rápido errar?**
+Ele não erra calado: o acelerador puro desiste e o interpretador refaz; o modo exato chama o próprio auxiliar do
+interpretador em cada operação; o nativo desiste em qualquer estouro de 64 bits ou divisão por zero. E há teste
+comparando os dois modos em cada caso.
+
+---
+
+## Apêndices técnicos
+
+### A. Como o acelerador decide
+
+1. Uma ação é analisada depois de 8 chamadas; um laço, depois de 48 voltas; um pipeline, com mais de 48 itens.
+2. É **pura** se não imprime, não escreve nome de fora e só muta coleção que nasceu nela. Pura → `acelerador.py`; com efeito → `exato.py`.
+3. Na ação pura, qualquer surpresa (tipo inesperado, divisão por zero) faz desistir, e a ação roda de novo no interpretador, desde o começo.
+4. No laço puro, cada volta é uma transação: o estado de fora é guardado no fim de cada volta confirmada, o `out` espera a volta terminar e cada escrita em coleção registra como desfazer. A volta que desiste é desfeita e refeita no interpretador.
+
+### B. O degrau nativo
+
+1. A ação ou o laço é reescrito em C, especializado nos tipos que os valores têm (inteiro de 64 bits, real).
+2. Toda soma, subtração, multiplicação e potência confere estouro; `%` e `~/` seguem a regra do Python com negativos; divisão por zero e comparação mista inteiro/real ficam de fora.
+3. A compilação roda num processo destacado e o resultado vai para `~/.dataforge/cache/nativo/`, assinado. Da segunda execução em diante, a biblioteca é carregada em milissegundos.
+4. Uma recursão longa troca de degrau no meio: a próxima chamada já é nativa.
+
+### C. O lockfile que trava
+
+`install` instala o que o `forge.lock` fixa (enquanto couber na faixa do `forge.toml`); `update` resolve de novo; o
+sha256 do lock é comparado com o tarball que chegou, e um tarball trocado numa versão já publicada para a instalação.
+
+### D. O analisador que atravessa arquivos
+
+`superficie.py` lê o que cada `.df` oferece sem executá-lo (ações com aridade e tipos, records, blueprints, enums), e o
+`check` cobra as chamadas entre módulos com a tradução de nomes do lado de quem chama. Ele cala quando não consegue
+provar: o outro arquivo não compila, há ciclo, ou o `relay` nomeia algo que só existe em execução.
 
 ---
 
@@ -1054,15 +696,15 @@ arquivo.df → tokenize() → parse() → check_program() → Interpreter().run(
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4224 funções de teste |
-| `exercicios/run_all.py` | 460/460 |
+| `pytest tests/` | 4228 funções de teste |
+| `exercicios/run_all.py` | 461/461 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
 | Módulos da stdlib | 92 carregam, 2400 símbolos |
 | Comandos da CLI | 71 |
 | Códigos de erro | 219 |
-| `dataforge check` × 5 pastas | 0 erros em 550 arquivos |
-| Componentes do ecossistema | 47 conferidos contra o disco: 35 existem, 7 equivalem, 5 não |
+| `dataforge check` × 5 pastas | 0 erros em 551 arquivos |
+| Componentes do ecossistema | 47 conferidos contra o disco: 35 existem, 8 equivalem, 4 não |
 | Instalação via pip, curl e Docker | funciona |
 
 ### O que ainda não existe
@@ -1074,7 +716,6 @@ falta quatro coisas que já existiam:
 | Não há | O que há no lugar |
 |--------|-------------------|
 | **LLVM Backend** | dois backends em camadas: 'compilador.py' percorre a arvore uma vez e a transforma em fechamentos Python (1,5x a 1,8x), e 'acelerador.py' gera TEXTO Python para… |
-| **Code Generator** | nao ha. O que sai do compilador e um fechamento, e quem o executa e 'interpreter.py' |
 | **Allocator** | o alocador e o do CPython. 'Arcane.Memoria' da arena, referencia fraca, mapa fraco e controle do coletor (ligar, desligar, limiares, congelar) |
 | **Bare-Metal Runtime** | nao ha, e nao ha caminho a partir daqui: o runtime e o CPython |
 | **Bare-Metal** | o interpretador nao roda na placa, e nao ha caminho para isso. O que ha e outra coisa, e ela e real: 'Arcane.IoT' CONTROLA a placa pelo cabo (Firmata) e GERA o … |
@@ -1085,15 +726,23 @@ A lista viva: `dataforge ecossistema`. O roadmap completo está em
 
 ---
 
-## Onde mais
+## Repositórios e CI/CD
 
-| Onde | O quê |
+| Repositório | Para |
 |---|---|
-| [dataforge.estevamsouza.com.br/docs](https://dataforge.estevamsouza.com.br/docs) | a documentação navegável, com busca |
-| [dataforge-df/docs](https://github.com/dataforge-df/docs) | a mesma documentação em Markdown, para ler no GitHub ou clonar |
-| [dataforge-df](https://github.com/dataforge-df) | a organização |
-| [estevan5s/dataforge](https://hub.docker.com/r/estevan5s/dataforge) | a imagem Docker |
+| [`estevam5s/DataForge`](https://github.com/estevam5s/DataForge) | a linguagem, o site, o livro e a extensão |
+| [`dataforge-df/docs`](https://github.com/dataforge-df/docs) | a documentação espelhada para a organização |
+
+**CI (`ci.yml`)**, a cada push: a suíte em 7 ambientes, os exercícios, os programas completos, o próprio código
+passando nas próprias ferramentas, "nada gerado está atrasado" (regera tudo e compara), os trechos da documentação
+compilando e rodando, o site e a extensão compilando, e os instaladores em macOS, Linux, Windows (PowerShell e pwsh,
+com e sem Python) e em Debian slim e Alpine sem Python.
+
+**Release (`release.yml`)**, por tag `v*`: executáveis para Linux, macOS Intel, macOS ARM e Windows testados rodando os
+exemplos e exercícios pelo binário, instalador do Windows, `.deb`, PKGBUILD e `SHA256SUMS.txt`, anexados ao release.
+
+---
 
 ## Licença
 
-MIT — veja [LICENSE](LICENSE).
+[MIT](LICENSE).

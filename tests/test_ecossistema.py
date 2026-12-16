@@ -98,7 +98,9 @@ def test_os_tres_estados_sao_fechados():
 def test_toda_ausencia_tem_motivo_e_o_que_esta_no_lugar():
     """Uma ausência sem motivo é a linha que o leitor não pode usar."""
     faltam = eco.o_que_nao_existe()
-    assert len(faltam) >= 5
+    # Eram cinco; o 'Code Generator' passou a 'equivale' quando o
+    # acelerador e o degrau nativo passaram a gerar texto Python e C.
+    assert len(faltam) >= 4
     for c in faltam:
         assert c["porque"].strip(), f"{c['no']} sem porque"
         assert c["aqui"].strip(), f"{c['no']} sem o que esta no lugar"

@@ -172,7 +172,7 @@ cp -r editor/vscode/* ~/.vscode/extensions/dataforge/`, lang: 'bash' },
   {"h2": "Verificar a instalação"},
   { code: `dataforge version
 python3 -m pytest tests/ -q          # 272 testes
-python3 exercicios/run_all.py        # 460 exercícios`, lang: 'bash' },
+python3 exercicios/run_all.py        # 461 exercícios`, lang: 'bash' },
   {"h2": "Problemas comuns"},
   {"h3": "`command not found: dataforge`"},
   {"p": "O ambiente virtual não está ativo, ou o `pip install` não rodou. A alternativa que sempre funciona dentro da pasta do projeto é `python3 -m dataforge run arquivo.df`."},

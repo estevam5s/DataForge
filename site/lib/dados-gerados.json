@@ -16451,6 +16451,16 @@
     "temDoc": true,
     "codigo": "// Exercicio 460 — A ponte para Java\n//\n// Enunciado: use uma classe Java (java/Juros.java) a partir do DataForge:\n// chame os métodos estáticos, leia uma constante, construa um objeto, chame\n// os métodos dele, e pegue com 'handle' uma exceção lançada no Java.\n//\n// A ponte precisa de um JDK (javac e java). Sem ele, o exercício diz isso e\n// termina sem falhar — 'Arcane.Interop.linguagens()' responde sem levantar.\n\nadopt Arcane.Interop as Interop\n\ngiven Interop.linguagens()[\"java\"] is void:\n    out \"sem JDK nesta máquina: a ponte para Java não tem como rodar aqui\"\notherwise:\n    J := adopt(\"./java/Juros.java\")\n\n    // métodos estáticos e uma constante pública\n    out J.CASAS\n    out J.montante(1000.0, 0.01, 12)\n    assert J.montante(1000.0, 0.01, 12) is 1126.83\n    // uma List<Double> do Java chega como Cluster\n    meses := J.evolucao(100.0, 0.1, 3)\n    out meses\n    assert meses is [110.0, 121.0, 133.1]\n\n    // a classe, chamada, constrói o objeto ('new Juros(500.0)')\n    conta := J.Juros(500.0)\n    conta.depositar(250.0)\n    conta.render(0.02)\n    out conta\n    assert conta.getSaldo() is 765.0\n\n    // a exceção do Java vira um erro da linguagem\n    monitor:\n        conta.depositar(-1.0)\n        assert no, \"não devia chegar aqui\"\n    handle Error as e:\n        out \"recusado:\", e.mensagem\n        assert \"IllegalArgumentException\" in e.mensagem\n"
    }
+  ],
+  "64-heranca-generica": [
+   {
+    "num": "461",
+    "titulo": "Herdar de um blueprint generico",
+    "enunciado": "especialize um blueprint generico por heranca, mantendo o",
+    "arquivo": "461_heranca_generica.df",
+    "temDoc": true,
+    "codigo": "// Exercicio 461 — Herdar de um blueprint generico\n// Enunciado: especialize um blueprint generico por heranca, mantendo o\n// parametro de tipo, e confira que o campo herdado continua tipado.\n\n// A mae: uma caixa que guarda um valor de um tipo so.\nblueprint Caixa<T>:\n    guardado: T\n    action pegar() -> T:\n        yield self.guardado\n\n// A filha herda a caixa COM o parametro: 'extends Caixa<T>'. Antes isso\n// era erro de sintaxe — o 'extends' aceitava o nome e nao a instanciacao.\nblueprint Rotulada<T> extends Caixa<T>:\n    rotulo: String := \"\"\n    action descrever():\n        yield $\"{self.rotulo}: {self.pegar()}\"\n\nr := spawn Rotulada()\nr.guardado := 42\nr.rotulo := \"resposta\"\nout r.descrever()\nassert r.descrever() is \"resposta: 42\", \"o metodo herdado le o campo\"\n\n// A anotacao amarra o T, e o campo herdado passa a ser cobrado.\nn: Rotulada<Integer> := spawn Rotulada()\nn.guardado := 7\nassert n.pegar() is 7, \"um inteiro cabe numa Rotulada<Integer>\"\n\nmonitor:\n    n.guardado := \"sete\"\n    assert no, \"nao devia aceitar texto\"\nhandle Error as e:\n    out \"recusado:\", e.type\n    assert e.type is \"TypeError\", \"o campo herdado e conferido\"\n\n// Duas camadas: a neta tambem pode repassar o parametro.\nblueprint Etiquetada<T> extends Rotulada<T>:\n    cor := \"azul\"\n\ne := spawn Etiquetada()\ne.guardado := 3.5\ne.rotulo := \"medida\"\nout e.descrever(), e.cor\nassert e.descrever() is \"medida: 3.5\", \"tres niveis\"\nout \"ok\"\n"
+   }
   ]
  },
  "titulosDosExercicios": {
@@ -16516,7 +16526,8 @@
   "60-fluxo-e-colecoes": "Fluxo e coleções",
   "61-projeto-modular": "Projeto modular",
   "62-programas-completos": "Programas completos",
-  "63-processos-e-pontes": "Processos e a ponte para Java"
+  "63-processos-e-pontes": "Processos e a ponte para Java",
+  "64-heranca-generica": "Herança genérica"
  },
  "palavras": [
   "action",
@@ -16864,9 +16875,9 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4224,
+  "testes": 4228,
   "exemplos": 50,
-  "arquivosDf": 531
+  "arquivosDf": 532
  },
  "mundo": {
   "estrelas": 0,

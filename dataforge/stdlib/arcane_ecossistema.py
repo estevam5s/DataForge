@@ -134,7 +134,7 @@ ARVORE = (
         {"no": "LLVM Backend", "estado": "nao-existe",
          "onde": ("dataforge/compilador.py", "dataforge/otimizar.py",
                   "dataforge/cauda.py", "dataforge/acelerador.py",
-                  "dataforge/nativo.py"),
+                  "dataforge/nativo.py", "dataforge/exato.py"),
          "o_que_e": "emitir IR do LLVM e deixa-lo gerar codigo nativo",
          "aqui": "dois backends em camadas: 'compilador.py' percorre a "
                  "arvore uma vez e a transforma em fechamentos Python "
@@ -152,15 +152,18 @@ ARVORE = (
                    "teto desta tecnica, como o de uma VM de bytecode "
                    "escrita em Python, e ~6,5x: o resto exigiria sair do "
                    "Python, que e outra linguagem, nao outra fase"},
-        {"no": "Code Generator", "estado": "nao-existe",
-         "onde": (),
+        {"no": "Code Generator", "estado": "equivale",
+         "onde": ("dataforge/acelerador.py", "dataforge/exato.py",
+                  "dataforge/nativo.py"),
          "o_que_e": "emitir codigo de maquina",
-         "aqui": "nao ha. O que sai do compilador e um fechamento, e quem "
-                 "o executa e 'interpreter.py'",
-         "porque": "sem backend nativo nao ha o que gerar. 'dataforge ir "
-                   "--fase=lir' e onde isso fica visivel, e e de "
-                   "proposito: a fase existe no mapa para que a ausencia "
-                   "tenha lugar"},
+         "aqui": "dois geradores: TEXTO Python ('acelerador.py' para o que "
+                 "e puro, 'exato.py' para o que tem efeito colateral), "
+                 "que o CPython compila para o bytecode dele, e C "
+                 "('nativo.py') para o que so faz conta, compilado pelo "
+                 "'cc' da maquina. Codigo de maquina so por este ultimo",
+         "porque": "nao e um gerador de codigo de maquina proprio: o C "
+                   "passa pelo compilador do sistema, e so quando ele "
+                   "existe. Sem ele, o texto Python cobre o resto"},
     )),
     ("dfup — versoes", (
         {"no": "Version Manager", "estado": "existe",

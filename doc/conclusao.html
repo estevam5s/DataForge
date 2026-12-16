@@ -196,7 +196,7 @@ tbody tr:hover{background:var(--painel)}
     <p class="sub">
       Não é um DSL nem um transpilador: lexer, parser recursivo descendente, AST
       tipada, analisador estático, seis representações intermediárias e interpretador
-      de árvore próprios, em 156,655 linhas de Python
+      de árvore próprios, em 157,642 linhas de Python
       <strong>sem uma única dependência externa</strong> no runtime.
     </p>
 
@@ -266,7 +266,7 @@ tbody tr:hover{background:var(--painel)}
     <h3 style="--cor:var(--laranja)">Falta, e cabe</h3>
     <div class="cartoes" id="c-cabe"></div>
 
-    <h3 style="--cor:var(--apagado)">Não existe, por decisão — 5 de 47 componentes</h3>
+    <h3 style="--cor:var(--apagado)">Não existe, por decisão — 4 de 47 componentes</h3>
     <div class="rolagem"><table id="t-decisao">
       <thead><tr><th>O que não tem</th><th>O que há no lugar, e por quê</th></tr></thead>
       <tbody></tbody>
@@ -276,7 +276,7 @@ tbody tr:hover{background:var(--painel)}
       <b>Sobre "sem bugs".</b> Toda área nova sondada ainda devolve algo. A taxa cai,
       não chega a zero, e eu não diria que vai. O que mudou é que cada área sondada
       ficou com teste guardando, e o <code>check</code> não ganhou um único falso
-      alarme em 550 arquivos em nenhuma das rodadas.
+      alarme em 551 arquivos em nenhuma das rodadas.
     </div>
     <div class="nota" style="--cor:var(--verde)">
       <b>Quatro ausências desta página deixaram de existir.</b> A versão anterior
@@ -315,7 +315,7 @@ tbody tr:hover{background:var(--painel)}
     <div class="nota" style="--cor:var(--laranja)">
       <b>E a otimização que não rendeu.</b> O inventário do LIR apontou dez nós que
       recuavam dentro de laço, e todos ganharam construtor. Na carga feita
-      <i>daqueles nós</i>, 1,33×; nos 460 exercícios reais, <b>1,01× —
+      <i>daqueles nós</i>, 1,33×; nos 461 exercícios reais, <b>1,01× —
       nada</b>. O que recua é dominado por nós que rodam uma vez. Os três passes
       ficam desligados por padrão, e valem pela informação, não pela velocidade.
     </div>
@@ -379,7 +379,7 @@ tbody tr:hover{background:var(--painel)}
 <footer class="env rodape">
   <p>
     <b>Gerado</b> em 15/12/2026 por <code>tools/gerar_conclusao.py</code>, a partir do
-    repositório na <code>commit 88c2b6c</code>. Não edite este arquivo à mão: rode o
+    repositório na <code>commit 58488e0</code>. Não edite este arquivo à mão: rode o
     gerador. Sem CDN, sem fonte remota, sem biblioteca — a linguagem promete zero
     dependência, e este relatório sobre ela não ia desmentir.
   </p>
@@ -397,21 +397,21 @@ const N = {
 "erros": 219,
 "palavras": 81,
 "embutidas": 231,
-"testes": 4224,
-"exercicios": 460,
-"modulos_de_exercicio": 63,
+"testes": 4228,
+"exercicios": 461,
+"modulos_de_exercicio": 64,
 "exemplos": 50,
-"arquivos_df": 531,
-"paginas": 928,
-"blocos": 3393,
-"blocos_totais": 5031,
-"linhas": 156655,
+"arquivos_df": 532,
+"paginas": 929,
+"blocos": 3395,
+"blocos_totais": 5034,
+"linhas": 157642,
 "capitulos": 18,
 "pacotes": 20
 };
 const NUMEROS = [
 {
-"v": "4.224",
+"v": "4.228",
 "r": "testes passando",
 "c": "var(--verde)"
 },
@@ -421,28 +421,28 @@ const NUMEROS = [
 "c": "var(--azul)"
 },
 {
-"v": "460",
+"v": "461",
 "r": "exercícios com assert",
 "c": "var(--roxo)"
 },
 {
-"v": "928",
+"v": "929",
 "r": "páginas de documentação",
 "c": "var(--marca)"
 },
 {
-"v": "3.393",
+"v": "3.395",
 "r": "blocos da doc que compilam",
 "c": "var(--laranja)"
 },
 {
-"v": "531",
+"v": "532",
 "r": "arquivos .df no repositório",
 "c": "var(--verde)"
 },
 {
 "v": "0",
-"r": "erros do check em 550 arquivos",
+"r": "erros do check em 551 arquivos",
 "c": "var(--azul)"
 },
 {
@@ -815,10 +815,6 @@ const DECISAO = [
 "Dois backends em camadas: 'compilador.py' percorre a arvore uma vez e a transforma em fechamentos python (1,5x a 1,8x), e 'acelerador.py' gera texto python para as acoes puras e os lacos quentes, que o cpython compila para o bytecode dele (fib 18x, laco 6x). quando o codigo gerado desiste, o interpretador refaz. as acoes e lacos numericos vao alem: 'nativo.py' os escreve em c, compila com o 'cc' do sistema e guarda no cache (fib(30) 10x, soma de 10 milhoes 47x mais rapido que o python). nao e llvm: e o compilador c que ja esta na maquina, e sem ele tudo continua no degrau python. <b>Por quê:</b> amarrar o LLVM tiraria a unica propriedade inegociavel do projeto — zero dependencia externa no runtime. E o teto desta tecnica, como o de uma VM de bytecode escrita em Python, e ~6,5x: o resto exigiria sair do Python, que e outra linguagem, nao outra fase."
 ],
 [
-"Code Generator <small>(dfc — o compilador)</small>",
-"Nao ha. o que sai do compilador e um fechamento, e quem o executa e 'interpreter.py'. <b>Por quê:</b> sem backend nativo nao ha o que gerar. 'dataforge ir --fase=lir' e onde isso fica visivel, e e de proposito: a fase existe no mapa para que a ausencia tenha lugar."
-],
-[
 "Allocator <small>(Runtime)</small>",
 "O alocador e o do cpython. 'arcane.memoria' da arena, referencia fraca, mapa fraco e controle do coletor (ligar, desligar, limiares, congelar). <b>Por quê:</b> trocar o alocador exigiria estar do lado de fora do CPython. O que se pode fazer daqui — e se faz — e mandar no COLETOR e medir a pausa dele."
 ],
@@ -985,12 +981,12 @@ const MEDIDAS_MAQUINA = [
 const PORTOES = [
 [
 "<code>pytest tests/</code>",
-"4224 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
+"4228 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
 "verde"
 ],
 [
 "<code>exercicios/run_all.py</code>",
-"460 exercícios em 63 módulos, cada um com <code>assert</code> verificando o próprio resultado",
+"461 exercícios em 64 módulos, cada um com <code>assert</code> verificando o próprio resultado",
 "verde"
 ],
 [
@@ -1000,7 +996,7 @@ const PORTOES = [
 ],
 [
 "<code>tools/verificar_docs.py</code>",
-"3393 blocos de DataForge publicados no site, compilados a cada mudança",
+"3395 blocos de DataForge publicados no site, compilados a cada mudança",
 "verde"
 ],
 [
@@ -1010,7 +1006,7 @@ const PORTOES = [
 ],
 [
 "<code>dataforge check</code> × 5 pastas",
-"550 arquivos: 0 erros",
+"551 arquivos: 0 erros",
 "verde"
 ],
 [
@@ -1020,12 +1016,12 @@ const PORTOES = [
 ],
 [
 "<code>npm run build</code>",
-"928 páginas de doc geradas e compiladas",
+"929 páginas de doc geradas e compiladas",
 "verde"
 ],
 [
 "<code>dataforge ecossistema</code>",
-"47 componentes conferidos contra o disco — 35 existem, 7 equivalem, 5 não",
+"47 componentes conferidos contra o disco — 35 existem, 8 equivalem, 4 não",
 "verde"
 ]
 ];

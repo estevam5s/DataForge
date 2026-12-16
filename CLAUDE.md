@@ -4063,10 +4063,13 @@ O que **ainda não existe** (não invente que existe):
   maioria do código cria instância. **Variância declarada não se
   aplica** — ver abaixo, com a medida.
 - **Herdar com argumento de tipo** (`blueprint Filha<T> extends Caixa<T>`)
-  é erro de sintaxe: o `extends` aceita o nome, não a instanciação. O
-  campo genérico herdado funciona porque o parâmetro da filha resolve o
-  da mãe pelo **nome**; com nomes diferentes (`Caixa<U>`), o analisador
-  cala em vez de adivinhar.
+  é aceito desde a sessão do desempenho: `_pai_generico` lê o `<…>` com a
+  mesma função das anotações (e a mesma conferência de quantidade), e a
+  forma escrita fica em `BlueprintDeclaration.pais_genericos`. O que
+  ainda NÃO há é a tradução dos parâmetros: o campo genérico herdado é
+  conferido porque o parâmetro da filha resolve o da mãe pelo **nome**;
+  com nomes diferentes (`Filha<U> extends Caixa<U>`) a conferência do
+  campo herdado cala em vez de adivinhar.
 - **Exaustividade além do produto de enums** — o `match` avisa em cinco
   formas, inclusive no padrão **aninhado** (`[Cor.A, x]` sem o `Cor.B`).
   O que fica de fora: uma posição com literal faz a regra calar
