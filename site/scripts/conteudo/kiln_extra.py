@@ -230,7 +230,7 @@ assert "event: progresso" in r["body"]
 Kiln.stop(app)""", "lang": "df"},
 
  {"h2": "O que o Kiln continua não tendo"},
- {"p": "HTTP/3 e a renovação automática de certificado. HTTPS e HTTP/2 ele tem ([HTTPS e HTTP/2](/docs/kiln/https)); o WebSocket, hoje, anda no HTTP/1.1 — o *Extended CONNECT* do HTTP/2 (RFC 8441) não foi feito, e um navegador que abre `wss://` cai no HTTP/1.1 sozinho, pelo ALPN."},
+ {"p": "A renovação automática de certificado. HTTPS, HTTP/2 e HTTP/3 ele tem ([HTTPS, HTTP/2 e HTTP/3](/docs/kiln/https)); o WebSocket, hoje, anda no HTTP/1.1 — o *Extended CONNECT* do HTTP/2 (RFC 8441) não foi feito, e um navegador que abre `wss://` cai no HTTP/1.1 sozinho, pelo ALPN."},
  {"p": "Para um painel que só precisa mostrar dado fresco, a [Vitrine](/docs/vitrine/producao) tem `V.atualizar_a_cada(n)`, que é por pergunta e mais simples que os dois."},
 ]},
 ]
@@ -239,8 +239,8 @@ PAGINAS += [
 # ══════════════════════════════════════════════════════════════
 {
 "href": "/docs/kiln/https",
-"title": "HTTPS e HTTP/2",
-"description": "Kiln.https liga o TLS do Python ao servidor, e o HTTP/2 vem junto pelo ALPN — com HPACK, controle de fluxo e h2c na mesma porta.",
+"title": "HTTPS, HTTP/2 e HTTP/3",
+"description": "Kiln.https liga o TLS do Python ao servidor, e o HTTP/2 vem junto pelo ALPN; Kiln.http3 serve o mesmo app por QUIC, na mesma porta em UDP.",
 "blocos": [
  {"p": "Duas linhas transformam um servidor Kiln em HTTPS, e o navegador que fala HTTP/2 passa a usá-lo sem configuração nenhuma: o protocolo é combinado no mesmo aperto de mão do TLS (ALPN)."},
  {"code": """adopt Kiln
@@ -281,9 +281,32 @@ assert Kiln.certificado_local("certs-teste") is par""", "lang": "df"},
    ["h2c", "HTTP/2 sem TLS, com conhecimento prévio", "`curl --http2-prior-knowledge`"]]}},
  {"p": "O h2c serve para o que fica **atrás** de um proxy (o proxy fala TLS com o mundo e HTTP/2 limpo com o Kiln). Ele divide a porta com o HTTP/1.1: o servidor espia os primeiros bytes da conexão, e o prefácio do HTTP/2 (`PRI * HTTP/2.0`) decide."},
 
+ {"h2": "HTTP/3"},
+ {"p": "`Kiln.http3(app)`, depois do `Kiln.https`, sobe o mesmo app também por **QUIC**, na mesma porta, em UDP. Toda resposta HTTPS passa a levar `Alt-Svc: h3=\":porta\"` — é por esse anúncio que o navegador descobre o HTTP/3 e troca sozinho na próxima requisição. As rotas são as mesmas: o pedido passa pelo mesmo `executar_pedido`."},
+ {"code": """adopt Kiln
+
+server loja on 8443:
+    route GET "/":
+        respond text "olá, por QUIC"
+
+par := Kiln.certificado_local("certs")
+Kiln.https(loja, par["certificado"], par["chave"])
+Kiln.http3(loja)                     // a mesma porta, em UDP
+ignite loja""", "lang": "df", "title": "http3.df"},
+ {"p": "O QUIC traz o TLS 1.3 **por dentro**: as mensagens do aperto de mão viajam em quadros do próprio QUIC, e cada pacote é cifrado com chaves que saem dele. O `ssl` do Python só cifra um fluxo TCP inteiro, então essas peças são escritas à mão — e cada uma é conferida por fora:"},
+ {"table": {"head": ["Peça", "Conferida contra"], "rows": [
+   ["AES-128, AES-GCM", "FIPS-197 e o caso 3 do NIST"],
+   ["X25519", "os vetores da RFC 7748"],
+   ["chaves do QUIC (HKDF)", "a RFC 9001, Apêndice A"],
+   ["assinatura RSA-PSS e ECDSA P-256", "a verificação do OpenSSL"],
+   ["QPACK (as 99 entradas da tabela estática)", "o codificador do `pylsqpack`"],
+   ["o protocolo inteiro", "o cliente `aioquic`: 50 pedidos simultâneos, POST de 200 KB, certificado RSA e EC"]]}},
+ {"callout": {"tipo": "atencao", "titulo": "Para rede interna", "texto": "É criptografia escrita à mão, sem tempo constante: o AES em Python puro e a conta do RSA não resistem a quem mede o tempo de resposta. Num serviço exposto à internet, termine o HTTP/3 num proxy (nginx, Caddy) e deixe o Kiln falar HTTP/1.1 ou HTTP/2 com ele."}},
+ {"p": "Ficaram de fora, e o que acontece em cada caso: **0-RTT e retomada** (o cliente faz o aperto de mão inteiro), **troca de chave** e **migração de conexão** (o cliente reabre a conexão), **controle de congestionamento** (não há), e **SSE e streaming** (respondem 501 por HTTP/3 — o HTTP/1.1 e o HTTP/2 continuam servindo). A chave do certificado precisa estar sem senha, e ser RSA ou EC P-256."},
+
  {"h2": "O que não existe"},
  {"list": [
-   "**HTTP/3 (QUIC)** — exige UDP e um TLS que o `ssl` do Python não oferece.",
+   "**HTTP/3 exposto à internet** — `Kiln.http3` existe (acima), mas a criptografia é escrita à mão e sem tempo constante. Para um serviço público, termine o HTTP/3 num proxy.",
    "**Renovação automática de certificado** — é trabalho de borda: o Caddy faz sozinho, ou o certbot com o certificado apontado para o Kiln.",
    "**WebSocket sobre HTTP/2** (RFC 8441) — o `wss://` do navegador cai no HTTP/1.1 pelo ALPN, e funciona.",
    "**Server push** — os navegadores o removeram."]},

@@ -61,6 +61,28 @@ e.guardado := 3.5
 e.rotulo := "medida"
 out e.descrever(), e.cor
 assert e.descrever() is "medida: 3.5", "tres niveis"
+
+// O parametro pode mudar de nome: o 'T' da mae e o 'U' da filha.
+blueprint Pacote<U> extends Caixa < U >:
+    peso := 0
+p: Pacote<String> := spawn Pacote()
+p.guardado := "livro"
+monitor:
+    p.guardado := 10
+    assert no, "U e String aqui"
+handle Error as e:
+    assert e.type is "TypeError", "o U foi traduzido para o T da mae"
+
+// E a mae pode ser fechada: 'Caixa<Integer>' deixa o campo Integer.
+blueprint Contador extends Caixa < Integer >:
+    passo := 1
+c := spawn Contador()
+c.guardado := 5
+monitor:
+    c.guardado := "cinco"
+    assert no, "o campo herdado e Integer"
+handle Error as e:
+    assert e.type is "TypeError", "a mae concreta tambem e cobrada"
 out "ok"`, lang: 'df', title: `exercicios/64-heranca-generica/461_heranca_generica.df` },
   {"h3": "Conceitos"},
   {"p": "`blueprint Rotulada<T> extends Caixa<T>` herda a caixa **com** o parâmetro. A filha declara o próprio `T` e o repassa à mãe; uma anotação como `n: Rotulada<Integer>` amarra o `T`, e a partir dela o campo herdado `guardado: T` só aceita inteiro — na execução e no `check`."},
@@ -75,8 +97,10 @@ blueprint Rotulada<T> extends Caixa<T>:
   {"list": ["A herança atravessa camadas: `Etiquetada<T> extends Rotulada<T>` continua"]},
   {"p": "repassando o mesmo parâmetro."},
   {"h3": "Armadilhas"},
-  {"list": ["O parâmetro é ligado pelo **nome**. `Filha<U> extends Caixa<U>` é aceito,"]},
-  {"p": "mas a conferência do campo herdado cala quando os nomes da filha e da mãe diferem — ela não adivinha a tradução."},
+  {"list": ["O parâmetro **muda de nome sem perder a conferência**: em"]},
+  {"p": "`Pacote<U> extends Caixa<U>`, o `guardado: T` da mãe é um `U` na filha, e `Pacote<String>` recusa um número. A tradução vale na execução e no `check`."},
+  {"list": ["A mãe também pode ser **fechada**: `Contador extends Caixa<Integer>` tem um"]},
+  {"p": "campo `guardado` que é Integer de verdade, sem anotação nenhuma no objeto."},
   {"h3": "Relacionados"},
   {"list": ["[Genéricos](../11-tipos-e-checagem/) e a seção de genéricos da referência."]},
   {"hr": true},

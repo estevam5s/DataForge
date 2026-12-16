@@ -38,11 +38,63 @@ class _Falta:
 FALTA = _Falta()
 
 
+_CURTO = object()
+_FALTA = object()
+_DFInstance = None
+
+
+def _metodo_curto(bp, nome):
+    """A acao que 'obj.nome(…)' chama, se o atalho vale para ela; ou None.
+
+    Guardada em 'cache_magico', que 'esquecer_caches' zera quando um
+    metodo muda em execucao ('augment', 'Reflexo.definir_metodo'). O que
+    muda por OBJETO — um campo com o nome do metodo, uma vigia — e
+    conferido a cada chamada.
+    """
+    from .interpreter import DFAction
+    if nome in bp.nao_publicos or bp.leitura_magica:
+        return None
+    acao = None
+    for atual in bp.linhagem():
+        if nome in atual.methods:
+            acao = atual.methods[nome]
+            break
+        if nome in atual.statics:
+            return None
+    if not isinstance(acao, DFAction) or acao.extras is not None \
+            or acao.param_types or acao.return_type \
+            or getattr(acao, "is_generator", False) \
+            or getattr(acao, "is_async", False):
+        return None
+    if acao.tem_cauda is None:
+        from .cauda import analisar
+        acao.tem_cauda = analisar(acao)
+    if acao.tem_cauda:
+        return None
+    return acao
+
+
+def _leitura_rapida(t, m, k):
+    """'t.m' com o objeto já em 't': o caminho rápido de '_ler_membro_cru'.
+
+    As mesmas condições da leitura de 'e_MemberAccess'. Um membro
+    embutido ('fields', 'methods'…) vai sempre pelo caminho inteiro.
+    """
+    if m in _EMBUTIDOS:
+        return f"R.membro({t}, {k}, ENV)"
+    return (f"({t}._valores[{m!r}] if ({t}.__class__ is DFI and "
+            f"{t}.blueprint.leitura_simples and {m!r} not in {t}.blueprint.nao_publicos "
+            f"and {t}._indice is None and {m!r} in {t}._valores) "
+            f"else R.membro({t}, {k}, ENV))")
+
+
 class RuntimeExato:
     """Os auxiliares do código exato: sempre o método do interpretador."""
 
     def __init__(self, interp):
+        global _DFInstance
         from .interpreter import DFInstance
+        _DFInstance = DFInstance
         self.interp = interp
         self.DFInstance = DFInstance
         i = interp
@@ -62,6 +114,7 @@ class RuntimeExato:
                          dict: _METODOS_DE_VAULT}
         self._ligar = _ligar_ao_objeto
         self.chamar = i._call
+        self._corpo = i._metodo_curto
         self.texto = i._to_str
         self.formatar = i._formatar
         self.traduzir = i._traduzir_excecao
@@ -75,6 +128,22 @@ class RuntimeExato:
         nome do método. Um vault de MÓDULO ('__name__' e o nome dentro)
         e qualquer outro objeto vão pelo caminho inteiro.
         """
+        # O metodo de um blueprint SIMPLES vai direto ao corpo. O caminho
+        # inteiro passa por cinco funcoes (a casca da posicao, o despacho
+        # por tipo, a busca na MRO, '_call_action' e a aridade) e todas
+        # respondem a mesma coisa para um metodo sem extras, sem tipos,
+        # sem vigia e chamado com a quantidade exata de argumentos — o
+        # caso de quase toda chamada. O que nao cabe aqui segue abaixo.
+        if obj.__class__ is _DFInstance and not kwargs:
+            bp = obj.blueprint
+            chave = (_CURTO, no.method)
+            acao = bp.cache_magico.get(chave, _FALTA)
+            if acao is _FALTA:
+                acao = bp.cache_magico[chave] = _metodo_curto(bp, no.method)
+            if acao is not None and len(args) == len(acao.params) \
+                    and acao.corpo_exato and bp.vigias is None \
+                    and not obj._tem_campo(no.method):
+                return self._corpo(acao, args, no, obj)
         tabela = self._tabelas.get(obj.__class__)
         if tabela is not None and not kwargs:
             nome = no.method
@@ -474,7 +543,7 @@ class GeradorExato(Gerador):
             if op:
                 to, t2 = self.novo(), self.novo()
                 self.emitir(nivel, f"{to} = {o}")
-                self.emitir(nivel, f"{t2} = R.membro({to}, {self.k(alvo)}, ENV)")
+                self.emitir(nivel, f"{t2} = {_leitura_rapida(to, alvo.member, self.k(alvo))}")
                 v = self.expr(no.value, escopo, nivel)
                 self.emitir(nivel, f"R.escrever_membro({to}, {alvo.member!r}, "
                                    f"R.op({t2}, {op!r}, ({v}), {k}, ENV), {k}, ENV, {self.k(alvo)})")
@@ -792,7 +861,7 @@ class GeradorCorpo(GeradorExato):
             if no.compound_op:
                 # a ordem do fechamento: o objeto, o membro, e só então a direita
                 t2 = self.novo()
-                self.emitir(nivel, f"{t2} = R.membro({to}, {self.k(alvo)}, ENV)")
+                self.emitir(nivel, f"{t2} = {_leitura_rapida(to, alvo.member, self.k(alvo))}")
                 v = self.expr(no.value, escopo, nivel)
                 op = no.compound_op
                 aop = _ARIT.get(op)

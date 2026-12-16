@@ -309,6 +309,14 @@ class _ServidorKiln(ThreadingHTTPServer):
     app = None
     #: O contexto TLS, quando o servidor fala HTTPS.
     contexto_tls = None
+    #: O servidor HTTP/3 (UDP, na mesma porta), quando o app o pediu.
+    h3 = None
+
+    def server_close(self):
+        if self.h3 is not None:
+            self.h3.parar()
+            self.h3 = None
+        super().server_close()
 
     def finish_request(self, request, client_address):
         """Cada conexão, na thread DELA: o aperto de mão do TLS e a escolha
@@ -369,6 +377,13 @@ def _montar_servidor(app, host, porta):
         servidor.socket = ctx.wrap_socket(servidor.socket, server_side=True,
                                           do_handshake_on_connect=False)
         servidor.contexto_tls = ctx
+        if app.config.get("http3"):
+            # O HTTP/3 mora na MESMA porta, em UDP: é ela que o 'Alt-Svc'
+            # anuncia, e o navegador só tenta o que foi anunciado.
+            from .kiln_http3 import iniciar
+            servidor.h3 = iniciar(app, host, servidor.server_address[1],
+                                  tls["certificado"], tls["chave"])
+            app.config["__h3_porta__"] = servidor.h3.porta
     app.servidor = servidor
     return servidor
 
@@ -555,6 +570,10 @@ def executar_pedido(app, req, inicio=None):
     resp["headers"].setdefault(
         "X-Response-Time",
         f"{(time.perf_counter() - inicio) * 1000:.1f}ms")
+    porta_h3 = app.config.get("__h3_porta__")
+    if porta_h3:
+        # o anúncio: é por ele que o navegador descobre o HTTP/3
+        resp["headers"].setdefault("Alt-Svc", f'h3=":{porta_h3}"; ma=86400')
     return resp
 
 
@@ -1835,6 +1854,12 @@ class ArcaneKiln:
         return ligar(app, certificado, chave)
 
     @staticmethod
+    def _http3(app):
+        """Liga o HTTP/3 (QUIC, UDP) na mesma porta do HTTPS."""
+        from .kiln_https import ligar_http3
+        return ligar_http3(app)
+
+    @staticmethod
     def _certificado_local(pasta="certs", nome="localhost", dias=365):
         """Um certificado autoassinado para desenvolvimento (usa o openssl)."""
         from .kiln_https import certificado_local
@@ -2006,6 +2031,7 @@ class ArcaneKiln:
             "serve": cls._serve,
             # ── HTTPS e HTTP/2 ──
             "https": cls._https,
+            "http3": cls._http3,
             "certificado_local": cls._certificado_local,
             "stop": cls._stop,
             "stats": cls._stats,

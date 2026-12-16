@@ -42,4 +42,26 @@ e.guardado := 3.5
 e.rotulo := "medida"
 out e.descrever(), e.cor
 assert e.descrever() is "medida: 3.5", "tres niveis"
+
+// O parametro pode mudar de nome: o 'T' da mae e o 'U' da filha.
+blueprint Pacote<U> extends Caixa < U >:
+    peso := 0
+p: Pacote<String> := spawn Pacote()
+p.guardado := "livro"
+monitor:
+    p.guardado := 10
+    assert no, "U e String aqui"
+handle Error as e:
+    assert e.type is "TypeError", "o U foi traduzido para o T da mae"
+
+// E a mae pode ser fechada: 'Caixa<Integer>' deixa o campo Integer.
+blueprint Contador extends Caixa < Integer >:
+    passo := 1
+c := spawn Contador()
+c.guardado := 5
+monitor:
+    c.guardado := "cinco"
+    assert no, "o campo herdado e Integer"
+handle Error as e:
+    assert e.type is "TypeError", "a mae concreta tambem e cobrada"
 out "ok"

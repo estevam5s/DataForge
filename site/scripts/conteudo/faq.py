@@ -35,7 +35,7 @@ PAGINAS = [
  {"p": "E ele atende **um pedido por thread**, sem sincronizar nada por você. Uma rota que lê, decide e escreve num estado em memória perde atualizações — medido: seis pedidos simultâneos entregaram **1 de 6**. O `check` avisa (`escrita-concorrente`), e a resposta é `Arcane.Concurrent`."},
 
  {"h2": "Não use onde o ecossistema é o produto"},
- {"p": "A biblioteca padrão tem 92 módulos e 2400 símbolos, sem uma única dependência externa. Isso cobre muito — e não cobre o PyTorch, o Kubernetes client, o driver do seu ERP. A ponte para o Python existe (`adopt Python.pandas as pd`) e é real, mas se **a maior parte** do seu sistema vai ser Python chamado de dentro, escreva em Python."},
+ {"p": "A biblioteca padrão tem 92 módulos e 2401 símbolos, sem uma única dependência externa. Isso cobre muito — e não cobre o PyTorch, o Kubernetes client, o driver do seu ERP. A ponte para o Python existe (`adopt Python.pandas as pd`) e é real, mas se **a maior parte** do seu sistema vai ser Python chamado de dentro, escreva em Python."},
 
  {"h2": "Não use se você precisa de um destes"},
  {"list": [
@@ -249,9 +249,9 @@ out "a regra vale na linha, ou na de cima"
  {"h2": "O que o Kiln não tem, e por quê"},
  {"table": {"head": ["Falta", "Motivo", "O que fazer"], "rows": [
    ["**renovação automática de certificado**", "o TLS existe (`Kiln.https`), mas buscar e renovar o certificado é tarefa de borda", "Caddy, ou certbot com o certificado apontado para o Kiln"],
-   ["**HTTP/3 (QUIC)**", "o HTTP/2 existe, com ALPN e h2c; QUIC exige UDP e um TLS que o `ssl` do Python não oferece", "um proxy que fale HTTP/3 na frente"],
+   ["**HTTP/3 exposto à internet**", "`Kiln.http3` existe, mas a criptografia do QUIC é escrita à mão e não tem tempo constante", "para um serviço público, um proxy que fale HTTP/3 na frente"],
    ["**sincronização automática**", "a linguagem não aplica trava por você", "`Arcane.Concurrent`, e leia o aviso do `check`"]]}},
- {"p": "O que **tem**, e costuma surpreender: HTTPS e HTTP/2 (com HPACK, controle de fluxo e h2c na mesma porta), WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
+ {"p": "O que **tem**, e costuma surpreender: HTTPS, HTTP/2 e HTTP/3 (com HPACK, QPACK, controle de fluxo e h2c na mesma porta), WebSocket com o RFC 6455 falado à mão, Server-Sent Events, streaming de resposta, upload multipart com nome e extensão conferidos, CSRF, cabeçalhos de segurança e limite de corpo como middleware."},
 
  {"h2": "O que o `devops` gera"},
  {"code": """$ dataforge devops dockerfile
@@ -404,7 +404,7 @@ $ python3 -c "import dataforge; print(dataforge.__file__)\"""", "lang": "bash"},
    ["completar", "**olha o contexto**: depois de `p.`, os membros de `p`"],
    ["diagnósticos", "os mesmos do `dataforge check`, enquanto você digita"],
    ["`// df: permitir <regra>`", "silencia ali, lido do **texto do editor**"]]}},
- {"p": "Os nomes do **próprio arquivo** vêm antes dos 2400 símbolos da biblioteca — é o que se procura em nove de cada dez vezes. E o comentário que silencia uma regra é lido do buffer, não do disco: num arquivo não salvo, ler do disco silenciaria a regra errada — ou nenhuma."},
+ {"p": "Os nomes do **próprio arquivo** vêm antes dos 2401 símbolos da biblioteca — é o que se procura em nove de cada dez vezes. E o comentário que silencia uma regra é lido do buffer, não do disco: num arquivo não salvo, ler do disco silenciaria a regra errada — ou nenhuma."},
 
  {"h2": "Depurar"},
  {"code": """$ dataforge debug programa.df      # no terminal, e serve por ssh

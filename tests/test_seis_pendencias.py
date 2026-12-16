@@ -639,3 +639,65 @@ def test_os_quatro_comandos_estao_no_catalogo():
     for nome in ("versions", "versoes", "use", "switch", "upgrade",
                  "workspace", "ws"):
         assert nome in COMANDOS, nome
+
+
+# ═══ Exaustividade sobre um tipo de literais ═══════════════
+
+_ESTADO = '''
+type Estado := "ativo" | "inativo" | "suspenso"
+action rotulo(e: Estado) -> String:
+    match e:
+'''
+
+
+def test_o_literal_esquecido_de_um_tipo_de_literais_e_cobrado():
+    """Um tipo feito só de literais é uma lista fechada, como um enum."""
+    achados = avisos(_ESTADO + '''        point "ativo":
+            yield "A"
+        point "inativo":
+            yield "I"
+    yield "?"
+''', "match-incompleto")
+    assert len(achados) == 1 and '"suspenso"' in achados[0].message
+
+
+def test_o_tipo_de_literais_completo_nao_avisa():
+    assert not avisos(_ESTADO + '''        point "ativo" or "inativo":
+            yield "A"
+        point "suspenso":
+            yield "S"
+    yield "?"
+''', "match-incompleto")
+
+
+def test_um_literal_que_o_tipo_nao_aceita_e_acusado():
+    achados = avisos(_ESTADO + '''        point "ativo" or "inativo" or "suspenso":
+            yield "A"
+        point "ativio":
+            yield "?"
+    yield "?"
+''', "point-fora-do-tipo")
+    assert len(achados) == 1 and "ativio" in achados[0].message
+
+
+def test_numero_literal_tambem_e_lista_fechada():
+    achados = avisos('''
+type Nivel := 1 | 2 | 3
+action n(x: Nivel):
+    match x:
+        point 1:
+            yield "a"
+    yield "b"
+''', "match-incompleto")
+    assert len(achados) == 1 and "2, 3" in achados[0].message
+
+
+def test_sem_tipo_conhecido_um_match_de_texto_cala():
+    """Sem o tipo, a lista de textos não tem como ser completa."""
+    assert not avisos('''
+action f(s):
+    match s:
+        point "a":
+            yield 1
+    yield 0
+''', "match-incompleto")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DataForge 1.0.0 — conclusão do estado da linguagem</title>
+<title>DataForge 1.1.0 — conclusão do estado da linguagem</title>
 <meta name="description" content="O que a linguagem tem, o que foi corrigido, o que ainda falta e se ela aguenta projeto grande — com todo número saindo de um comando.">
 <style>
 /* ──────────────────────────────────────────────────────────────
@@ -167,7 +167,7 @@ tbody tr:hover{background:var(--painel)}
 
 <header>
   <div class="env">
-    <span class="selo">● DataForge v1.0.0 — conclusão</span>
+    <span class="selo">● DataForge v1.1.0 — conclusão</span>
     <h1>O estado da linguagem
       <small>O que existe, o que foi corrigido, o que ainda falta — e se ela aguenta projeto grande.</small>
     </h1>
@@ -196,14 +196,14 @@ tbody tr:hover{background:var(--painel)}
     <p class="sub">
       Não é um DSL nem um transpilador: lexer, parser recursivo descendente, AST
       tipada, analisador estático, seis representações intermediárias e interpretador
-      de árvore próprios, em 157,650 linhas de Python
+      de árvore próprios, em 159,553 linhas de Python
       <strong>sem uma única dependência externa</strong> no runtime.
     </p>
 
     <h3 style="--cor:var(--verde)">A linguagem — 81 palavras reservadas, 231 funções embutidas, 219 códigos de erro</h3>
     <div class="cartoes" id="c-linguagem"></div>
 
-    <h3 style="--cor:var(--azul)">A biblioteca padrão — 92 módulos, 2400 símbolos</h3>
+    <h3 style="--cor:var(--azul)">A biblioteca padrão — 92 módulos, 2401 símbolos</h3>
     <div class="rolagem"><table id="t-modulos">
       <thead><tr><th>Área</th><th>Módulos</th><th>Símbolos</th></tr></thead>
       <tbody></tbody>
@@ -379,7 +379,7 @@ tbody tr:hover{background:var(--painel)}
 <footer class="env rodape">
   <p>
     <b>Gerado</b> em 16/12/2026 por <code>tools/gerar_conclusao.py</code>, a partir do
-    repositório na <code>commit 76cdf00</code>. Não edite este arquivo à mão: rode o
+    repositório na <code>commit a85ed85</code>. Não edite este arquivo à mão: rode o
     gerador. Sem CDN, sem fonte remota, sem biblioteca — a linguagem promete zero
     dependência, e este relatório sobre ela não ia desmentir.
   </p>
@@ -390,33 +390,33 @@ tbody tr:hover{background:var(--painel)}
    OS DADOS — medidos no repositório, não lembrados.
    ═══════════════════════════════════════════════════════════════ */
 const N = {
-"versao": "1.0.0",
+"versao": "1.1.0",
 "modulos": 92,
-"simbolos": 2400,
+"simbolos": 2401,
 "comandos": 71,
 "erros": 219,
 "palavras": 81,
 "embutidas": 231,
-"testes": 4228,
+"testes": 4253,
 "exercicios": 461,
 "modulos_de_exercicio": 64,
 "exemplos": 50,
 "arquivos_df": 532,
 "paginas": 929,
-"blocos": 3395,
-"blocos_totais": 5034,
-"linhas": 157650,
+"blocos": 3396,
+"blocos_totais": 5035,
+"linhas": 159553,
 "capitulos": 18,
 "pacotes": 20
 };
 const NUMEROS = [
 {
-"v": "4.228",
+"v": "4.253",
 "r": "testes passando",
 "c": "var(--verde)"
 },
 {
-"v": "2.400",
+"v": "2.401",
 "r": "símbolos em 92 módulos",
 "c": "var(--azul)"
 },
@@ -431,7 +431,7 @@ const NUMEROS = [
 "c": "var(--marca)"
 },
 {
-"v": "3.395",
+"v": "3.396",
 "r": "blocos da doc que compilam",
 "c": "var(--laranja)"
 },
@@ -527,8 +527,8 @@ const AREAS_STDLIB = [
 ],
 [
 "Frameworks",
-"Kiln (82), Vitrine (221), Bigorna (11), Brasa (19), Telegram (37), Lavra (42), Crucible (61), Forge (31), API (7)",
-"511"
+"Kiln (83), Vitrine (221), Bigorna (11), Brasa (19), Telegram (37), Lavra (42), Crucible (61), Forge (31), API (7)",
+"512"
 ],
 [
 "Dados",
@@ -981,7 +981,7 @@ const MEDIDAS_MAQUINA = [
 const PORTOES = [
 [
 "<code>pytest tests/</code>",
-"4228 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
+"4253 funções de teste — regressões, Kiln, Vitrine, DAP, empacotamento, travessia, malha, complexidade, IoT",
 "verde"
 ],
 [
@@ -996,7 +996,7 @@ const PORTOES = [
 ],
 [
 "<code>tools/verificar_docs.py</code>",
-"3395 blocos de DataForge publicados no site, compilados a cada mudança",
+"3396 blocos de DataForge publicados no site, compilados a cada mudança",
 "verde"
 ],
 [

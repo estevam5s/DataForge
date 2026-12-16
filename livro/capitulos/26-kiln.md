@@ -375,8 +375,15 @@ exemplos da própria especificação). Sem TLS, o servidor ainda aceita
 HTTP/2 de quem já sabe que ele fala (o h2c), que é o caso de um Kiln
 atrás de um proxy.
 
-O que continua de fora: o HTTP/3, que roda sobre UDP, e a renovação
-automática de certificado.
+E o HTTP/3: `Kiln.http3(app)`, depois do `Kiln.https`, serve o mesmo app
+por QUIC, na mesma porta em UDP, e toda resposta HTTPS passa a anunciá-lo
+no cabeçalho `Alt-Svc` — é por ele que o navegador descobre que pode
+trocar. O QUIC traz o TLS 1.3 por dentro, que o `ssl` do Python não
+entrega, e por isso a criptografia dele é escrita à mão e conferida
+contra os vetores das RFCs. Serve para rede interna; para um serviço
+público, o HTTP/3 fica num proxy.
+
+O que continua de fora: a renovação automática de certificado.
 
 ## Na prática: uma API de indicadores
 

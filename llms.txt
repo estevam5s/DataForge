@@ -1,6 +1,6 @@
 # DataForge
 
-> Linguagem de programacao interpretada, de proposito geral, com vocabulario em portugues. Versao 1.0.0. Implementada em Python 3.10+ sem dependencia externa: lexer, parser, AST, analisador estatico e interpretador proprios. Arquivos `.df`. Licenca MIT.
+> Linguagem de programacao interpretada, de proposito geral, com vocabulario em portugues. Versao 1.1.0. Implementada em Python 3.10+ sem dependencia externa: lexer, parser, AST, analisador estatico e interpretador proprios. Arquivos `.df`. Licenca MIT.
 
 Site: https://dataforge.estevamsouza.com.br  ·  Documentacao: https://dataforge.estevamsouza.com.br/docs  ·  API em JSON: https://dataforge.estevamsouza.com.br/api
 
@@ -234,7 +234,7 @@ Todos por `adopt`. Nenhum precisa de instalacao.
 | `Arcane.Vitrine` | 221 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
 | `Arcane.Web` | 11 | Cliente HTTP, URL encoding e JSON. |
 | `Arcane.Zynio` | 23 | A API do Zynio (Clima Escritório): ares, salas, transmissores, temporizador, agenda, luzes, persianas, relatórios, cenas, zonas e fluxos com a chave zyn_ do ambiente, uma coleção de requisições igual ao Cliente de API do painel, cada status com a dica certa (409 é a trava do compressor, 424 é o escritório sem agente), webhooks de saída conferidos sobre os bytes originais e com prazo, ganchos assinados, o servidor MCP, e um simulador que responde como a API sem chave e sem rede. |
-| `Kiln` | 82 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
+| `Kiln` | 83 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
 
 ## As 231 funcoes embutidas
 

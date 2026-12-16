@@ -25,7 +25,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Database`](#arcanedatabase) | `Database / DB` | 64 | Banco de dados SQLite: tabelas, consultas, migrações e importação. |
 | [`Arcane.Excel`](#arcaneexcel) | `Excel / Xlsx` | 29 | Planilhas .xlsx: ler, gravar, fórmulas e conversão para CSV e frame. |
 | [`Arcane.Meta`](#arcanemeta) | `Meta` | 12 | Metadados de decorador: ler @Nome em tempo de execução. |
-| [`Kiln`](#kiln) | `Kiln` | 82 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
+| [`Kiln`](#kiln) | `Kiln` | 83 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
 | [`Arcane.Test`](#arcanetest) | `Test` | 34 | Asserções e organização de suítes de teste. |
 | [`Arcane.Regex`](#arcaneregex) | `Regex` | 46 | Expressões regulares e validadores brasileiros (CPF, CNPJ, telefone). |
 | [`Arcane.IO`](#arcaneio) | `IO` | 35 | Arquivos, diretórios, JSON, CSV e shell. |
@@ -744,7 +744,7 @@ Framework web: rotas, middleware, templates, sessão e arquivos estáticos.
 adopt Kiln as Kiln
 ```
 
-**Funções (82)**
+**Funções (83)**
 
 | Assinatura |
 |------------|
@@ -780,6 +780,7 @@ adopt Kiln as Kiln
 | `head(app, padrao, handler)` |
 | `header(resp, chave, valor)` |
 | `html(texto, status=200, cabecalhos=None)` |
+| `http3(app)` |
 | `https(app, certificado, chave)` |
 | `idempotente(janela=86400)` |
 | `json(dados, status=200, cabecalhos=None)` |

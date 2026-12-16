@@ -13,13 +13,47 @@ cada número significa, e o que pode quebrar entre versões, está em
 ---
 
 
-> **Sobre os números.** A linguagem é apresentada como **DataForge 1.0.0**
-> — é o número do `--version`, do livro e do site. As entradas 1.1.0 e
-> 1.1.1 abaixo são da numeração do **pacote** `dataforge-lang` no PyPI,
-> que não deixa reaproveitar um número já publicado e por isso segue a
-> própria contagem (`pyproject.toml`).
+> **Sobre os números.** A linguagem é apresentada como **DataForge 1.1.0**
+> — é o número do `--version`, do livro, do site e da tag do release. As
+> entradas 1.1.0 e 1.1.1 mais abaixo são da numeração do **pacote**
+> `dataforge-lang` no PyPI, que não deixa reaproveitar um número já
+> publicado e por isso segue a própria contagem (`pyproject.toml`, hoje
+> 1.1.2).
 
-## Não lançado
+## 1.1.0 — a linguagem (pacote 1.1.2)
+
+### Executável único, sem Python
+
+O release traz um executável por sistema (Linux, macOS Intel e ARM,
+Windows) com o interpretador, a biblioteca inteira e o degrau nativo
+dentro. Quem baixa não precisa de Python instalado.
+
+### HTTP/3 no Kiln
+
+`Kiln.http3(app)`, depois do `Kiln.https`, serve o mesmo app por QUIC na
+mesma porta (UDP), e toda resposta HTTPS passa a anunciar `Alt-Svc`. O
+TLS 1.3 de dentro do QUIC e a criptografia dele (AES-GCM, X25519, HKDF,
+RSA-PSS, ECDSA P-256) são escritos aqui, conferidos contra a RFC 9001,
+o NIST, a RFC 7748, o OpenSSL e o cliente `aioquic`. Sem tempo
+constante: é para rede interna, e a página diz isso.
+
+### Herança genérica com parâmetros de outro nome
+
+`blueprint Filha<U> extends Caixa<U>` traduz o `T` da mãe para o `U` da
+filha, e `Inteira extends Caixa<Integer>` deixa o campo herdado Integer
+de verdade — na execução e no `check`. Antes, com nomes diferentes, a
+conferência do campo herdado calava.
+
+### `match` sobre um tipo de literais
+
+`type Estado := "ativo" | "inativo" | "suspenso"` é uma lista fechada,
+como um enum: o `check` avisa o literal esquecido (`match-incompleto`) e
+o `point "ativio"` que o tipo não aceita (`point-fora-do-tipo`).
+
+### Chamada de método mais curta
+
+O método simples de um `blueprint` vai direto ao corpo, pulando cinco
+funções de despacho: 200 mil chamadas, 0,34 s → 0,25 s.
 
 ### Mais rápida que o Python no que é conta
 

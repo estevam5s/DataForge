@@ -29,9 +29,11 @@ blueprint Rotulada<T> extends Caixa<T>:
 
 ## Armadilhas
 
-- O parâmetro é ligado pelo **nome**. `Filha<U> extends Caixa<U>` é aceito,
-  mas a conferência do campo herdado cala quando os nomes da filha e da mãe
-  diferem — ela não adivinha a tradução.
+- O parâmetro **muda de nome sem perder a conferência**: em
+  `Pacote<U> extends Caixa<U>`, o `guardado: T` da mãe é um `U` na filha, e
+  `Pacote<String>` recusa um número. A tradução vale na execução e no `check`.
+- A mãe também pode ser **fechada**: `Contador extends Caixa<Integer>` tem um
+  campo `guardado` que é Integer de verdade, sem anotação nenhuma no objeto.
 
 ## Relacionados
 

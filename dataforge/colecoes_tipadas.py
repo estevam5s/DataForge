@@ -34,6 +34,7 @@ UMA conferencia por item inserido; a conferencia na fronteira e O(n), e
 por isso so acontece onde a anotacao pede.
 """
 
+import re
 from functools import lru_cache
 
 #: As colecoes que declaram o tipo do conteudo, e quantos tipos cada uma
@@ -71,6 +72,34 @@ def partir(tipo):
 
 def juntar(base, argumentos):
     return f"{base}<{', '.join(argumentos)}>" if argumentos else base
+
+
+_PALAVRA_DE_TIPO = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def traduzir(tipo, troca):
+    """Troca cada parametro de tipo pelo que ele vale: 'Cluster<T>', {T: U}.
+
+    E o que faz 'blueprint Filha<U> extends Caixa<U>' funcionar: o campo
+    que a mae declara como 'T' e, na filha, um 'U'. Pelo nome so, o 'T'
+    da mae nao existia na filha, e a conferencia do campo herdado calava.
+    A troca e por PALAVRA inteira: 'Tipo' nao contem um 'T'.
+    """
+    if not troca or not tipo:
+        return tipo
+    return _PALAVRA_DE_TIPO.sub(lambda m: troca.get(m.group(0), m.group(0)),
+                                tipo)
+
+
+def troca_da_mae(parametros_da_mae, pais_genericos, nome_da_mae):
+    """{param da mae: argumento escrito no 'extends'}, ou {}."""
+    curto = nome_da_mae.rsplit(".", 1)[-1]
+    for escrito in pais_genericos or ():
+        base, argumentos = partir(escrito)
+        if base.rsplit(".", 1)[-1] == curto \
+                and len(argumentos) == len(parametros_da_mae or ()):
+            return dict(zip(parametros_da_mae, argumentos))
+    return {}
 
 
 def e_generico(tipo):

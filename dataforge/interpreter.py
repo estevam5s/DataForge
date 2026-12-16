@@ -16,6 +16,8 @@ from . import ast_nodes as ast
 from .environment import Environment
 from . import magicos
 from . import objetos
+from .colecoes_tipadas import (traduzir as _traduzir_tipo,
+                               troca_da_mae as _troca_da_mae)
 from .colecoes_tipadas import (Tupla as _Tupla, partir as _partir_tipo,
                                tipar as _tipar_colecao)
 from .builtins import (BuiltinFunction, get_builtins,
@@ -6617,7 +6619,14 @@ class Interpreter:
                 descritores[nome] = valor
         for parent in parents:
             declarados = {c[0] for c in campos}
-            campos = [c for c in parent.fields_decl
+            # o tipo herdado vem no vocabulario da filha ('T' da mae vira
+            # o 'U' de 'Filha<U> extends Caixa<U>')
+            troca = _troca_da_mae(getattr(parent, "type_params", ()),
+                                  getattr(node, "pais_genericos", None),
+                                  parent.name)
+            campos = [(c[0], _traduzir_tipo(c[1], troca), *c[2:])
+                      if troca and c[1] else c
+                      for c in parent.fields_decl
                       if c[0] not in declarados] + campos
 
         for nome_param, tipo_param in (getattr(node, 'constructor_types', None) or {}).items():
@@ -6656,9 +6665,18 @@ class Interpreter:
             for pai in parents:
                 if getattr(pai, "constructor_params", None):
                     blueprint.constructor_params = list(pai.constructor_params)
-                    blueprint.tipos_do_cabecalho = dict(pai.tipos_do_cabecalho)
+                    # 'Filha<U> extends Caixa<U>': o cabecalho herdado
+                    # fala do 'T' da mae, e aqui ele se chama 'U'.
+                    troca = _troca_da_mae(
+                        getattr(pai, "type_params", ()),
+                        getattr(node, "pais_genericos", None), pai.name)
+                    blueprint.tipos_do_cabecalho = {
+                        c: _traduzir_tipo(t, troca)
+                        for c, t in pai.tipos_do_cabecalho.items()}
                     blueprint.padroes_do_cabecalho = dict(pai.padroes_do_cabecalho)
                     break
+        blueprint.pais_genericos = list(
+            getattr(node, "pais_genericos", None) or ())
         blueprint.type_params = list(getattr(node, 'type_params', None) or [])
         blueprint.type_bounds = dict(getattr(node, 'type_bounds', None) or {})
         blueprint.meta_blueprint = meta_bp
@@ -7667,21 +7685,24 @@ class Interpreter:
         # A primeira versao empilhava e a mae sobrescrevia a filha —
         # 'campo: T' na filha virava o 'campo: String' da mae, e a
         # conferencia passava a falar do tipo errado.
-        ordem = []
-        vistos = set()
-
-        def visitar(atual):
-            if atual is None or id(atual) in vistos:
-                return
-            vistos.add(id(atual))
+        #
+        # E o que vem da mae e TRADUZIDO para o vocabulario da filha:
+        # em 'Filha<U> extends Caixa<U>' o 'guardado: T' da mae e um 'U'
+        # aqui, e em 'Inteira extends Caixa<Integer>' e um Integer de
+        # verdade. Pelo nome so, um 'T' que a filha nao declara calava a
+        # conferencia do campo herdado.
+        def tipos_de(atual, caminho):
+            if atual is None or id(atual) in caminho:
+                return {}
+            caminho = caminho | {id(atual)}
+            tipos = {}
             for mae in getattr(atual, "parents", None) or []:
-                visitar(mae)
-            ordem.append(atual)
-
-        visitar(molde)
-
-        tipos = {}
-        for atual in ordem:
+                troca = _troca_da_mae(
+                    getattr(mae, "type_params", ()),
+                    getattr(atual, "pais_genericos", None),
+                    getattr(mae, "name", ""))
+                for campo, tipo in tipos_de(mae, caminho).items():
+                    tipos[campo] = _traduzir_tipo(tipo, troca)
             for campo, tipo in (getattr(atual, "tipos_do_cabecalho",
                                         None) or {}).items():
                 tipos[campo] = tipo
@@ -7690,7 +7711,9 @@ class Interpreter:
                     nome, tipo = declarado[0], declarado[1]
                     if tipo:
                         tipos[nome] = tipo
-        return tipos
+            return tipos
+
+        return tipos_de(molde, frozenset())
 
     def _checar_composto_anonimo(self, value, declared, what, node,
                                  parametros_de_tipo=(), limites=None):
@@ -10139,6 +10162,59 @@ class Interpreter:
                 f"return value of action '{action.name}'", node,
                 getattr(action, "type_params", ()),
                 getattr(action, "type_bounds", None))
+        return result
+
+    def _metodo_curto(self, action, args, node, instance):
+        """'_corpo_da_acao' para o metodo que o atalho do modo exato chama.
+
+        Sem kwargs, sem tipos, com a quantidade exata de argumentos e com
+        corpo exato: o que sobra e montar o escopo, empilhar o quadro e
+        chamar o corpo. Quando o corpo exato cede (um nome que ele escreve
+        passou a existir fora), nada aconteceu ainda, e o caminho inteiro
+        roda — com a mesma pilha e o mesmo erro de sempre.
+        """
+        nome_do_escopo = action.nome_do_escopo
+        if nome_do_escopo is None:
+            nome_do_escopo = action.nome_do_escopo = f"<action {action.name}>"
+        call_env = Environment(action.closure, nome_do_escopo)
+        variaveis = call_env.variables
+        for param, value in zip(action.params, args):
+            variaveis[param] = value
+        variaveis["self"] = instance
+        variaveis["this"] = instance
+        if action.dono is not None:
+            variaveis["__dono__"] = action.dono
+        por_thread = self._por_thread
+        profundidade = por_thread.depth + 1
+        if profundidade > self.MAX_CALL_DEPTH:
+            return self._corpo_da_acao(action, args, None, node, instance)
+        por_thread.depth = profundidade
+        por_thread.pilha.append(Frame(action.name, node.line, node.column,
+                                      self.filename))
+        arquivo_de_quem_chamou = self.filename
+        if action.arquivo:
+            self.filename = action.arquivo
+        try:
+            result = action.corpo_exato(call_env, action.closure)
+        except YieldSignal as ys:
+            result = ys.value
+        except (HaltSignal, SkipSignal, HaltRotulado, SkipRotulado) as sinal:
+            raise self._erro_de_sinal(sinal) from None
+        except RecursionError:
+            raise StackOverflowError_(
+                f"Python recursion limit reached while running '{action.name}'",
+                node.line, node.column)
+        except DataForgeError as erro:
+            self._attach_stack(erro)
+            raise
+        finally:
+            por_thread.depth = profundidade - 1
+            por_thread.pilha.pop()
+            self.filename = arquivo_de_quem_chamou
+            if call_env._deferred:
+                self._run_deferred(call_env)
+        if result is _NAO_EXATO:
+            return self._corpo_da_acao(action, args, None, node, instance)
         return result
 
     def _iniciar_tarefa(self, action, args, kwargs, node, instance):

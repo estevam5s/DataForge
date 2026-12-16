@@ -1,6 +1,6 @@
 # Gerado por 'packaging/gerar_pacotes.py'. Nao edite aqui.
 PackageIdentifier: EstevamSouza.DataForge
-PackageVersion: 1.0.0
+PackageVersion: 1.1.0
 PackageLocale: pt-BR
 Publisher: Estevam Souza
 PublisherUrl: https://dataforge.estevamsouza.com.br
@@ -12,7 +12,7 @@ ShortDescription: Linguagem de programacao interpretada, com 92 modulos de bibli
 Description: >-
   Linguagem de proposito geral com lexer, parser, analisador estatico e
   interpretador proprios. Traz 92 modulos de biblioteca
-  (2400 simbolos), dois frameworks web, depurador, LSP e
+  (2401 simbolos), dois frameworks web, depurador, LSP e
   gerenciador de pacotes. O instalador embute o runtime: nao e preciso
   ter Python na maquina.
 Moniker: dataforge

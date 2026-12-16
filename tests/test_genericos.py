@@ -739,3 +739,53 @@ blueprint Rotulada<T> extends Caixa<T>:
     filha = arvore.body[1]
     assert filha.parents == ["Caixa"]
     assert filha.pais_genericos == ["Caixa<T>"]
+
+
+# ═══ A mãe fala de 'T', a filha de 'U' ═════════════════════
+
+_TRADUZIDO = '''
+blueprint Caixa<T>:
+    guardado: T
+blueprint Filha<U> extends Caixa<U>:
+    rotulo := ""
+blueprint Inteira extends Caixa<Integer>:
+    extra := 1
+blueprint Par<A, B>:
+    a: A
+    b: B
+blueprint Troca<X, Y> extends Par<Y, X>:
+    z := 0
+'''
+
+
+@pytest.mark.parametrize("uso, campo", [
+    ('f: Filha<Integer> := spawn Filha()\nf.guardado := "x"', "guardado"),
+    ('i := spawn Inteira()\ni.guardado := "x"', "guardado"),
+    ('t: Troca<Integer, String> := spawn Troca()\nt.a := 1', "'a'"),
+])
+def test_parametro_com_outro_nome_e_traduzido_nas_duas_metades(uso, campo):
+    """'Filha<U> extends Caixa<U>': o 'T' da mãe é o 'U' da filha.
+
+    Pelo nome só, o 'T' da mãe não existia na filha, e a conferência do
+    campo herdado CALAVA — na execução e no 'check'. 'Inteira extends
+    Caixa<Integer>' passa a ter um campo Integer de verdade.
+    """
+    fonte = _TRADUZIDO + uso + "\n"
+    erro = erro_de(fonte)
+    assert type(erro).__name__ == "TypeError_", erro
+    assert campo.strip("'") in str(erro)
+    acusados = [d for d in check_program(parse(tokenize(fonte, "<t>"), "<t>"),
+                                         "<t>")
+                if d.severity == "error"]
+    assert acusados, "o check devia acusar o mesmo campo"
+
+
+def test_parametro_traduzido_aceita_o_tipo_certo():
+    assert rodar(_TRADUZIDO + '''
+f: Filha<Integer> := spawn Filha()
+f.guardado := 7
+t: Troca<Integer, String> := spawn Troca()
+t.a := "texto"
+t.b := 5
+out f.guardado, t.a, t.b
+''') == "7 texto 5"

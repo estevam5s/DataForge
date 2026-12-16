@@ -63,6 +63,35 @@ def ligar(app, certificado, chave):
     return app
 
 
+def ligar_http3(app):
+    """Marca o app para servir também HTTP/3, na mesma porta, por UDP.
+
+    Exige o HTTPS ligado antes: o navegador só tenta o HTTP/3 depois de
+    ler o 'Alt-Svc' numa resposta HTTPS, e o certificado é o mesmo. A
+    chave é lida AGORA, porque o QUIC precisa dela aberta (sem senha) e
+    só RSA ou EC P-256 — descobrir isso no 'ignite' seria longe da linha.
+    """
+    tls = app.config.get("tls")
+    if not tls:
+        raise ValueError_(
+            "o HTTP/3 precisa do HTTPS ligado antes",
+            nota="o navegador só tenta o HTTP/3 depois de ver o anúncio "
+                 "'Alt-Svc' numa resposta HTTPS, e o certificado é o mesmo",
+            dica="chame Kiln.https(app, certificado, chave) e depois "
+                 "Kiln.http3(app)",
+            doc="kiln/https")
+    from . import quic_cripto
+    try:
+        with open(tls["chave"], encoding="utf-8") as f:
+            quic_cripto.chave_privada(f.read())
+    except ValueError as erro:
+        raise ValueError_(f"a chave não serve para o HTTP/3: {erro}",
+                          dica="use uma chave RSA ou EC P-256 sem senha",
+                          doc="kiln/https") from None
+    app.config["http3"] = True
+    return app
+
+
 def certificado_local(pasta="certs", nome="localhost", dias=365):
     """Gera um certificado autoassinado para desenvolvimento.
 

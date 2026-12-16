@@ -72,7 +72,7 @@ Conferidos no código em 15/12/2026 (linguagem 1.0.0, pacote do PyPI 1.1.1).
 |---|---|
 | Palavras reservadas | 81, mais 32 contextuais (as do Kiln, os verbos de quadro, as de OOP), que continuam livres como nome |
 | Funções embutidas | 231, sem `adopt` |
-| Biblioteca padrão | 92 módulos e 2400 símbolos, todos em Python puro |
+| Biblioteca padrão | 92 módulos e 2401 símbolos, todos em Python puro |
 | Comandos da CLI | 71, em 7 grupos |
 | Códigos de erro | 219, cada um com explicação em `dataforge explain` |
 | Funções de teste (pytest) | mais de 4.200, em 7 ambientes da CI (Linux, macOS e Windows; Python 3.10 a 3.13) |
@@ -215,7 +215,7 @@ As armadilhas que mais custam tempo (o `//`, o `yield` que encerra, o escopo do 
 
 | Framework | Para | Em uma linha |
 |---|---|---|
-| **Kiln** | web | rotas, templates, middleware, HTTPS, HTTP/2, upload, SSE e WebSocket, com `Kiln.test` sem socket |
+| **Kiln** | web | rotas, templates, middleware, HTTPS, HTTP/2, HTTP/3 (QUIC), upload, SSE e WebSocket, com `Kiln.test` sem socket |
 | **Vitrine** | painéis e apps de dados | 213 componentes e 27 tipos de gráfico em SVG, zero JavaScript de terceiros |
 | **Bigorna** | aplicações de mesa | telas, menus, atalhos e diálogos sobre Tk |
 | **Brasa** | celular | PWA instalável com abas, lista tocável e os recursos do aparelho |
@@ -249,7 +249,7 @@ Medido contra o Python 3.13 na mesma máquina, contando a partida do processo, m
 | laço de 10 milhões com resto e soma | 0,06 s | 0,36 s | **6× mais rápido** |
 | primos até 200 mil (laços aninhados) | 0,06 s | 0,29 s | **4,8× mais rápido** |
 | `fib(30)` recursivo | 0,05 s | 0,06 s | **1,2× mais rápido** |
-| 200 mil chamadas de método num `blueprint` | 0,33 s | 0,02 s | 16× mais lento |
+| 200 mil chamadas de método num `blueprint` | 0,25 s | 0,02 s | 12× mais lento |
 | vault com 1 milhão de escritas | 0,17 s | 0,08 s | 2× mais lento |
 | pipeline de 1 milhão | 0,13 s | 0,06 s | 2× mais lento |
 | 300 mil textos interpolados | 0,09 s | 0,03 s | 3× mais lento |
@@ -319,7 +319,7 @@ representações; `dataforge explain DF0602` explica um código.
 |---|---|
 | Núcleo | Python 3.10+ sem dependências (lexer, parser, analisador, interpretador, compiladores) |
 | Degrau nativo | C99 compilado pelo `cc`/`clang`/`gcc` do sistema, carregado por `ctypes`, cache assinado com HMAC-SHA256 |
-| Biblioteca | 92 módulos em Python puro (criptografia ChaCha20-Poly1305, HTTP/2 e HPACK, MQTT, Firmata, Parquet, XLSX escritos aqui) |
+| Biblioteca | 92 módulos em Python puro (criptografia ChaCha20-Poly1305, HTTP/2 e HPACK, QUIC e HTTP/3, MQTT, Firmata, Parquet, XLSX escritos aqui) |
 | Site e documentação | Next.js 15 (export estático), React 19, TypeScript, Tailwind CSS, Three.js no roadmap, Pyodide para o botão Executar |
 | Hospedagem | VPS própria com nginx (`deploy/publicar_site.sh`), TLS no Traefik |
 | Editor | extensão do VS Code em TypeScript: gramática gerada de `tokens.py`, LSP, DAP |
@@ -366,12 +366,12 @@ DataForge/
 Gerada de `dataforge/stdlib/catalogo.py` por `tools/gerar_doc_stdlib.py`; não edite à mão.
 
 <!-- stdlib:inicio -->
-92 módulos, 2400 símbolos, mais 231 funções globais sem import.
+92 módulos, 2401 símbolos, mais 231 funções globais sem import.
 
 | Módulo | Símbolos | Para quê |
 |--------|----------|----------|
 | `Arcane.Vitrine` | 221 | O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln. |
-| `Kiln` | 82 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
+| `Kiln` | 83 | Framework web: rotas, middleware, templates, sessão e arquivos estáticos. |
 | `Arcane.Math` | 72 | Matemática, álgebra linear e estatística básica. |
 | `Arcane.Color` | 66 | Cor de 24 bits no terminal, tabela, moldura, barra de progresso e árvore. |
 | `Arcane.Analytics` | 65 | Análise de dados: estatística, regressão, clustering e gráficos ASCII. |
@@ -574,7 +574,7 @@ que não existem no repositório. O site: `cd site && npm install && npm run dev
 
 - **VS Code:** `dataforge editor` instala a extensão (cores, 144 snippets, erros sublinhados, hover, completar, ir-para, depurador com F5, Big-O acima de cada ação, painel de bancos).
 - **Docker:** a imagem roda como usuário sem privilégio; `dataforge devops` gera o Dockerfile e o compose de um projeto.
-- **API pública:** a linguagem inteira em JSON em `/api/*.json` (sintaxe, 2400 símbolos, 71 comandos, 219 erros), com CORS aberto. Contrato em [/api](https://dataforge.estevamsouza.com.br/api).
+- **API pública:** a linguagem inteira em JSON em `/api/*.json` (sintaxe, 2401 símbolos, 71 comandos, 219 erros), com CORS aberto. Contrato em [/api](https://dataforge.estevamsouza.com.br/api).
 - **Para agentes de IA:** [`llms.txt`](llms.txt) resume a linguagem para modelos.
 
 ---
@@ -696,11 +696,11 @@ provar: o outro arquivo não compila, há ciclo, ou o `relay` nomeia algo que s�
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4228 funções de teste |
+| `pytest tests/` | 4253 funções de teste |
 | `exercicios/run_all.py` | 461/461 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
-| Módulos da stdlib | 92 carregam, 2400 símbolos |
+| Módulos da stdlib | 92 carregam, 2401 símbolos |
 | Comandos da CLI | 71 |
 | Códigos de erro | 219 |
 | `dataforge check` × 5 pastas | 0 erros em 551 arquivos |

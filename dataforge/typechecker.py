@@ -246,6 +246,7 @@ def compatible(esperado: str, obtido: str) -> bool:
 
 
 from .colecoes_tipadas import partir as partir_tipo, juntar as juntar_tipo  # noqa: E402
+from .colecoes_tipadas import traduzir as traduzir_tipo, troca_da_mae  # noqa: E402
 from .tipos_nomeados import (base_de_tipo_literal, e_tipo_literal,
                              valor_do_tipo_literal)
 from .tipos_nomeados import separar_uniao  # noqa: E402
@@ -426,6 +427,7 @@ class TypeChecker:
         self.enums = {}          # nome -> [membros]
         self.blueprints = {}     # nome -> set(membros proprios)
         self.tipos_de_campo = {}  # blueprint -> {campo: tipo declarado}
+        self.pais_genericos = {}  # blueprint -> ['Caixa<U>', ...] do extends
         self.maes = {}           # nome -> [blueprints e traits de quem herda]
         #: Campos que alguem acrescentou DE FORA, com 'obj.x := …'.
         #: Quem faz isso perde a conferencia naquele nome, e e a escolha
@@ -1020,6 +1022,8 @@ class TypeChecker:
                         getattr(stmt, "is_abstract", False):
                     self.abstratos.add(stmt.name)
                 if isinstance(stmt, ast.BlueprintDeclaration):
+                    self.pais_genericos[stmt.name] = list(
+                        getattr(stmt, "pais_genericos", None) or ())
                     self.maes[stmt.name] = [
                         p if isinstance(p, str) else getattr(p, "name", "")
                         for p in (list(stmt.parents or [])
@@ -1851,7 +1855,9 @@ class TypeChecker:
         return False
 
     def st_MatchBlock(self, node, escopo):
-        self.infer(node.expression, escopo)
+        # o tipo do valor casado: é ele que diz se uma lista de literais
+        # pode ser completa ('type Estado := "ativo" | "inativo"')
+        self._tipo_do_casado = self.infer(node.expression, escopo)
         ramos = []
         for caso in node.points:
             if isinstance(caso, tuple):
@@ -1973,6 +1979,7 @@ class TypeChecker:
 
         for conferir in (self._exaustividade_de_enum,
                          self._exaustividade_booleana,
+                         self._exaustividade_de_literais,
                          self._exaustividade_aninhada,
                          self._exaustividade_de_sequencia,
                          self._exaustividade_de_hierarquia):
@@ -2022,6 +2029,61 @@ class TypeChecker:
                 "Um booleano tem dois valores: trate os dois, ou use "
                 "'default:'")
         return True
+
+    def _exaustividade_de_literais(self, node, padroes, todos):
+        """'match e:' com 'e: Estado', e 'Estado := "ativo" | "inativo"'.
+
+        Um tipo feito SÓ de literais tem lista fechada, como um enum, e o
+        literal esquecido devolve 'void' calado do mesmo jeito. O tipo vem
+        do valor casado — uma anotação, um parâmetro, um retorno. Sem
+        tipo conhecido, um 'match' de textos não tem como ser completo, e
+        acusá-lo seria acusar todo 'match' de texto com 'default' fora do
+        lugar: aí a regra cala.
+
+        Um literal que o tipo NÃO aceita também é acusado: é um ramo que
+        nunca casa, quase sempre um erro de digitação ("ativio").
+        """
+        if not todos or not all(isinstance(p, ast.LiteralPattern)
+                                for p in todos):
+            return False
+        tipo = getattr(self, "_tipo_do_casado", None)
+        if not isinstance(tipo, str) or tipo in (UNKNOWN, ANY):
+            return False
+        valores = self._valores_do_tipo_literal(tipo)
+        if not valores:
+            return False
+
+        def igual(a, b):
+            return a == b and type(a) is type(b)
+
+        for padrao in todos:
+            if not any(igual(padrao.value, v) for v in valores):
+                self.warn(
+                    f"'point {self._literal_em_texto(padrao.value)}' nunca "
+                    f"casa: o tipo '{tipo}' só aceita "
+                    f"{', '.join(self._literal_em_texto(v) for v in valores)}",
+                    padrao, "Confira a grafia, ou acrescente o valor ao tipo",
+                    "point-fora-do-tipo")
+        faltando = [v for v in valores
+                    if not any(igual(p.value, v) for p in padroes)]
+        if faltando:
+            self._avisar_incompleto(
+                node,
+                f"'match' não cobre {len(faltando)} valor(es) de "
+                f"'{tipo}': "
+                f"{', '.join(self._literal_em_texto(v) for v in faltando)}",
+                "Trate cada um, ou acrescente 'default:' para o resto")
+        return True
+
+    @staticmethod
+    def _literal_em_texto(valor):
+        if isinstance(valor, bool):
+            return "yes" if valor else "no"
+        if valor is None:
+            return "void"
+        if isinstance(valor, str):
+            return f'"{valor}"'
+        return str(valor)
 
     @staticmethod
     def _irrefutavel(padrao):
@@ -4989,7 +5051,10 @@ class TypeChecker:
         for mae in self.maes.get(molde, []):
             herdado = self._tipo_declarado_do_campo(mae, campo, vistos)
             if herdado:
-                return herdado
+                # 'Filha<U> extends Caixa<U>': o 'T' da mae e o 'U' daqui
+                parametros = self.genericos_de_tipo.get(mae, ((), {}))[0]
+                return traduzir_tipo(herdado, troca_da_mae(
+                    parametros, self.pais_genericos.get(molde), mae))
         return None
 
     def _conferir_campo_generico(self, node, escopo):
@@ -5038,7 +5103,8 @@ class TypeChecker:
                 f"{do_objeto} — so {declarado} is {esperado}, but got "
                 f"{obtido}", node.value or node,
                 f"Assign a {esperado}, or annotate "
-                f"'{alvo.object.name}' as {base}<{obtido}>",
+                f"'{alvo.object.name}' as {base}<{obtido}>"
+                if len(argumentos) == 1 else f"Assign a {esperado}",
                 "generic-field")
 
     def _conferir_chamada_de_modulo(self, node, escopo=None):

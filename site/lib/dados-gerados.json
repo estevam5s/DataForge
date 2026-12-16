@@ -6224,6 +6224,11 @@
      "tipo": "funcao"
     },
     {
+     "nome": "http3",
+     "sig": "(app)",
+     "tipo": "funcao"
+    },
+    {
      "nome": "https",
      "sig": "(app, certificado, chave)",
      "tipo": "funcao"
@@ -16459,7 +16464,7 @@
     "enunciado": "especialize um blueprint generico por heranca, mantendo o",
     "arquivo": "461_heranca_generica.df",
     "temDoc": true,
-    "codigo": "// Exercicio 461 — Herdar de um blueprint generico\n// Enunciado: especialize um blueprint generico por heranca, mantendo o\n// parametro de tipo, e confira que o campo herdado continua tipado.\n\n// A mae: uma caixa que guarda um valor de um tipo so.\nblueprint Caixa<T>:\n    guardado: T\n    action pegar() -> T:\n        yield self.guardado\n\n// A filha herda a caixa COM o parametro: 'extends Caixa<T>'. Antes isso\n// era erro de sintaxe — o 'extends' aceitava o nome e nao a instanciacao.\nblueprint Rotulada<T> extends Caixa < T >:\n    rotulo: String := \"\"\n    action descrever():\n        yield $\"{self.rotulo}: {self.pegar()}\"\n\nr := spawn Rotulada()\nr.guardado := 42\nr.rotulo := \"resposta\"\nout r.descrever()\nassert r.descrever() is \"resposta: 42\", \"o metodo herdado le o campo\"\n\n// A anotacao amarra o T, e o campo herdado passa a ser cobrado.\nn: Rotulada<Integer> := spawn Rotulada()\nn.guardado := 7\nassert n.pegar() is 7, \"um inteiro cabe numa Rotulada<Integer>\"\n\nmonitor:\n    n.guardado := \"sete\"\n    assert no, \"nao devia aceitar texto\"\nhandle Error as e:\n    out \"recusado:\", e.type\n    assert e.type is \"TypeError\", \"o campo herdado e conferido\"\n\n// Duas camadas: a neta tambem pode repassar o parametro.\nblueprint Etiquetada<T> extends Rotulada < T >:\n    cor := \"azul\"\n\ne := spawn Etiquetada()\ne.guardado := 3.5\ne.rotulo := \"medida\"\nout e.descrever(), e.cor\nassert e.descrever() is \"medida: 3.5\", \"tres niveis\"\nout \"ok\"\n"
+    "codigo": "// Exercicio 461 — Herdar de um blueprint generico\n// Enunciado: especialize um blueprint generico por heranca, mantendo o\n// parametro de tipo, e confira que o campo herdado continua tipado.\n\n// A mae: uma caixa que guarda um valor de um tipo so.\nblueprint Caixa<T>:\n    guardado: T\n    action pegar() -> T:\n        yield self.guardado\n\n// A filha herda a caixa COM o parametro: 'extends Caixa<T>'. Antes isso\n// era erro de sintaxe — o 'extends' aceitava o nome e nao a instanciacao.\nblueprint Rotulada<T> extends Caixa < T >:\n    rotulo: String := \"\"\n    action descrever():\n        yield $\"{self.rotulo}: {self.pegar()}\"\n\nr := spawn Rotulada()\nr.guardado := 42\nr.rotulo := \"resposta\"\nout r.descrever()\nassert r.descrever() is \"resposta: 42\", \"o metodo herdado le o campo\"\n\n// A anotacao amarra o T, e o campo herdado passa a ser cobrado.\nn: Rotulada<Integer> := spawn Rotulada()\nn.guardado := 7\nassert n.pegar() is 7, \"um inteiro cabe numa Rotulada<Integer>\"\n\nmonitor:\n    n.guardado := \"sete\"\n    assert no, \"nao devia aceitar texto\"\nhandle Error as e:\n    out \"recusado:\", e.type\n    assert e.type is \"TypeError\", \"o campo herdado e conferido\"\n\n// Duas camadas: a neta tambem pode repassar o parametro.\nblueprint Etiquetada<T> extends Rotulada < T >:\n    cor := \"azul\"\n\ne := spawn Etiquetada()\ne.guardado := 3.5\ne.rotulo := \"medida\"\nout e.descrever(), e.cor\nassert e.descrever() is \"medida: 3.5\", \"tres niveis\"\n\n// O parametro pode mudar de nome: o 'T' da mae e o 'U' da filha.\nblueprint Pacote<U> extends Caixa < U >:\n    peso := 0\np: Pacote<String> := spawn Pacote()\np.guardado := \"livro\"\nmonitor:\n    p.guardado := 10\n    assert no, \"U e String aqui\"\nhandle Error as e:\n    assert e.type is \"TypeError\", \"o U foi traduzido para o T da mae\"\n\n// E a mae pode ser fechada: 'Caixa<Integer>' deixa o campo Integer.\nblueprint Contador extends Caixa < Integer >:\n    passo := 1\nc := spawn Contador()\nc.guardado := 5\nmonitor:\n    c.guardado := \"cinco\"\n    assert no, \"o campo herdado e Integer\"\nhandle Error as e:\n    assert e.type is \"TypeError\", \"a mae concreta tambem e cobrada\"\nout \"ok\"\n"
    }
   ]
  },
@@ -16875,7 +16880,7 @@
  },
  "totalBuiltins": 231,
  "contagem": {
-  "testes": 4228,
+  "testes": 4253,
   "exemplos": 50,
   "arquivosDf": 532
  },
@@ -16886,5 +16891,5 @@
   "baixados": 71,
   "instalacoes": 13
  },
- "versaoDaLinguagem": "1.0.0"
+ "versaoDaLinguagem": "1.1.0"
 }

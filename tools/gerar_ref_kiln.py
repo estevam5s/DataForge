@@ -52,7 +52,7 @@ GRUPOS = [
     ("Tempo real", ["sse", "evento", "stream", "ws", "sala", "Sala"]),
     ("API HTTP", ["problema", "negociar", "etiqueta", "precondicao",
                   "cursor", "ler_cursor", "links"]),
-    ("HTTPS e HTTP/2", ["https", "certificado_local"]),
+    ("HTTPS, HTTP/2 e HTTP/3", ["https", "http3", "certificado_local"]),
     ("Ciclo de vida", ["listen", "serve", "stop", "test"]),
 ]
 
@@ -156,6 +156,9 @@ RESUMOS = {
     "https": ("Liga o HTTPS: `Kiln.https(app, certificado, chave)`. O "
               "HTTP/2 vem junto pelo ALPN; os arquivos são conferidos na "
               "hora, e não no `ignite`."),
+    "http3": ("Liga o HTTP/3 (QUIC) na mesma porta, em UDP: "
+              "`Kiln.http3(app)`, depois do `Kiln.https`. As respostas "
+              "HTTPS passam a anunciar `Alt-Svc`. Para rede interna."),
     "certificado_local": ("Gera, com o `openssl` da máquina, um par "
                           "autoassinado para desenvolvimento e devolve "
                           "`{certificado, chave}`."),

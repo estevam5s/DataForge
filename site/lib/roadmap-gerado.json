@@ -734,7 +734,7 @@
           "chave": "kiln",
           "desc": "Framework web: rotas, middleware, templates, sessão e arquivos estáticos",
           "nome": "Kiln",
-          "simbolos": 82
+          "simbolos": 83
         },
         {
           "chave": "vitrine",
@@ -1380,7 +1380,7 @@
     "modulos": 92,
     "modulos_do_nucleo": 71,
     "nao_existem": 4,
-    "simbolos": 2400
+    "simbolos": 2401
   },
   "semGrupo": []
 }

@@ -96,3 +96,9 @@ _projeto_*/
 
 # Historico de conversa do Claude Code: contem caminhos e trechos de chave.
 continuar-conversa/
+
+# credenciais locais: NUNCA versionar
+doc/credentials/
+
+# o acervo e o avatar do agente do OpenClaw (gerados por agente/gerar_acervo.py)
+agente/saida/

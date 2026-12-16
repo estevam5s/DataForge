@@ -110,10 +110,11 @@ ela faz. Os do DataForge, na versão deste livro:
 - **A linguagem não sincroniza sozinha.** Duas threads que escrevem na
   mesma variável perdem atualizações; o analisador avisa, e os mutex,
   semáforos e canais do `Arcane.Concurrent` são a solução.
-- **O framework web não fala HTTP/3.** HTTPS e HTTP/2 ele fala
-  (`Kiln.https`); a renovação automática de certificado e o trabalho de
-  borda de um serviço público grande continuam sendo de um nginx ou de
-  um Caddy na frente.
+- **O HTTP/3 do framework web é para rede interna.** HTTPS, HTTP/2 e
+  HTTP/3 ele fala (`Kiln.https`, `Kiln.http3`), mas a criptografia do
+  QUIC é escrita à mão, sem tempo constante; a renovação automática de
+  certificado e o trabalho de borda de um serviço público grande
+  continuam sendo de um nginx ou de um Caddy na frente.
 - **O interpretador não roda dentro do celular.** O APK que
   `dataforge mobile apk` monta é a casca nativa de um aplicativo que roda
   no servidor.

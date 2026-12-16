@@ -2069,6 +2069,7 @@
       "head",
       "header",
       "html",
+      "http3",
       "https",
       "idempotente",
       "json",
@@ -3463,5 +3464,5 @@
     "yes",
     "yield"
   ],
-  "versao": "1.0.0"
+  "versao": "1.1.0"
 }
