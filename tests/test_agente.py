@@ -91,6 +91,9 @@ def test_argumento_que_falta_explica_o_que_aceita(servidor):
 
 @pytest.fixture()
 def executor(monkeypatch):
+    # o executor roda num contêiner Linux: limites por 'resource' e grupo de
+    # processos por 'setsid', que o Windows não tem
+    pytest.importorskip("resource")
     monkeypatch.setenv("EXEC_TOKEN", "t")
     import importlib
     import executor as E
