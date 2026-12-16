@@ -12,8 +12,8 @@ implementada em Python 3.10+ **sem dependências externas no runtime**. Não é 
 DSL nem um transpilador: tem lexer, parser recursivo descendente, AST tipada,
 analisador estático e interpretador de árvore próprios.
 
-- Versão da linguagem: **1.0.0** (`dataforge.VERSAO`, a que se mostra). O pacote
-  do PyPI tem número próprio (`__version__`, hoje 1.1.1), que nunca aparece
+- Versão da linguagem: **1.1.0** (`dataforge.VERSAO`, a que se mostra). O pacote
+  do PyPI tem número próprio (`__version__`, hoje 1.1.2), que nunca aparece
   para quem usa e só sobe — o PyPI não reaproveita número publicado.
 - Extensão dos arquivos: `.df`
 - Entrypoints: `dataforge` e `df` (mesmo `main`)
@@ -3675,6 +3675,75 @@ O APK foi conferido por `apksigner verify`, `aapt2 dump badging` e
 `dexdump`; **não** foi instalado num aparelho (o AVD desta máquina não
 tem `system.img`).
 
+## HTTP/3: o QUIC e o TLS escritos aqui
+
+`Kiln.http3(app)`, depois do `Kiln.https`, sobe o mesmo app por QUIC na
+mesma porta (UDP), e `executar_pedido` acrescenta `Alt-Svc` a toda
+resposta — é o anúncio que faz o navegador trocar. O `ssl` do Python não
+serve: o QUIC usa o TLS 1.3 **por dentro** (mensagens em quadros CRYPTO,
+chaves por espaço de pacote), e o `ssl` só cifra um fluxo TCP inteiro.
+
+| Arquivo | O quê |
+|---|---|
+| `stdlib/quic_cripto.py` | AES-128 (tabelas T), GCM (tabela de 16×256 para o GHASH), HKDF, X25519, PEM/DER, RSA-PSS e ECDSA P-256 |
+| `stdlib/kiln_http3.py` | pacotes e proteção de cabeçalho, os três espaços, ACK, retransmissão, controle de fluxo, o aperto de mão do TLS 1.3, QPACK estático e a ponte para `executar_pedido` |
+
+**Criptografia escrita à mão só vale conferida por fora**, e cada peça
+tem o seu juiz em `tests/test_http3.py`: FIPS-197, NIST GCM caso 3, RFC
+7748, RFC 9001 Apêndice A, e a assinatura verificada pelo `openssl`. A
+tabela estática do QPACK (99 entradas) foi conferida contra o
+`pylsqpack`, e o protocolo inteiro contra o cliente `aioquic` (50
+pedidos simultâneos, POST de 200 KB, RSA e EC) — o teste de ponta a
+ponta **pula** sem o `aioquic`, que o CI não instala. Não há tempo
+constante, e a página diz isso: para um serviço público, um proxy.
+
+Três detalhes que custariam:
+
+| O quê | Sem isso |
+|---|---|
+| o Initial que pede confirmação é **enchido por dentro** (quadros PADDING) até 1200 bytes, e sai sozinho | zeros DEPOIS do pacote são lidos como um pacote curto com o bit fixo zerado, e o cliente descarta o datagrama |
+| antes do Finished do cliente, no máximo **3×** o recebido (RFC 9000, 8.1) | o servidor vira amplificador de ataque com endereço forjado |
+| a tabela dinâmica do QPACK é anunciada com **tamanho zero** | o decodificador precisaria dos streams do codificador, e uma referência dinâmica ficaria bloqueada para sempre |
+
+Fora, de propósito: 0-RTT, troca de chave, migração, controle de
+congestionamento, e SSE/streaming por HTTP/3 (respondem 501).
+
+## O atalho do método no modo exato
+
+`RuntimeExato.metodo` chama `_metodo_curto` direto quando o objeto é um
+`DFInstance` (classe exata) e o método é "simples": sem extras, sem tipo
+de parâmetro nem de retorno, sem `stream`/`async`, sem cauda, chamado
+com a quantidade exata de argumentos e com corpo exato. Pula cinco
+funções (a casca da posição, o despacho por tipo, a busca na MRO,
+`_call_action` e a aridade): 200 mil chamadas, **0,34 s → 0,25 s**. A
+decisão por blueprint fica em `cache_magico` (zerado por
+`esquecer_caches`), e o que muda por objeto — campo com o nome do método,
+vigia — é conferido a cada chamada. A leitura de `self.x` num `+=`
+também ganhou o caminho rápido (`_leitura_rapida`).
+
+## O agente DataForge no OpenClaw — `agente/`
+
+O agente **DataForge** de `openclaw.estevamsouza.com.br` responde sobre a
+linguagem e roda código. Três peças, publicadas por
+`deploy/publicar_agente.sh` (e `deploy/configurar_agente_openclaw.sh`, que
+liga a entrada na configuração do OpenClaw com `config patch --dry-run`
+antes e cópia `openclaw.json.antes-dataforge-*`):
+
+| Peça | Arquivo | Onde roda |
+|---|---|---|
+| o acervo: as páginas de /docs, a navegação, módulos, erros, CLI, palavras, exercícios | `agente/gerar_acervo.py` → `agente/saida/acervo.json.gz` (ignorado no git) | sai do `site/out` — **construa o site antes** |
+| o servidor MCP (busca BM25, leitura por partes, biblioteca, ponte ao executor) | `agente/servidor.py` | serviço `dataforge-mcp`, redes `easypanel-saas` + `dataforge-exec` |
+| o executor (`run`/`check`/`lint`/`fmt`, prazo de 20 s) | `agente/executor.py` | serviço `dataforge-executor`, só na rede **interna** `dataforge-exec` |
+
+**Executar DataForge é executar código arbitrário** (FFI, ponte para o
+Python): o isolamento é do contêiner — rede interna sem internet e sem os
+outros serviços do VPS, `nobody`, disco só de leitura, `/tmp` em memória,
+limites de memória, CPU e processos, e nenhum segredo no ambiente do
+programa. Os tokens moram só no VPS (`/opt/dataforge-agente/segredos.env`).
+O workspace do agente (`agente/workspace/*.md`) segue o formato dos outros
+agentes daquele OpenClaw, e cada agente nega as ferramentas dos demais
+(`dataforge__*` entra no `deny` deles).
+
 ## O que é gerado — não edite à mão
 
 | Arquivo | Gerador | Guardado por |
@@ -4063,18 +4132,25 @@ O que **ainda não existe** (não invente que existe):
   maioria do código cria instância. **Variância declarada não se
   aplica** — ver abaixo, com a medida.
 - **Herdar com argumento de tipo** (`blueprint Filha<T> extends Caixa<T>`)
-  é aceito desde a sessão do desempenho: `_pai_generico` lê o `<…>` com a
-  mesma função das anotações (e a mesma conferência de quantidade), e a
-  forma escrita fica em `BlueprintDeclaration.pais_genericos`. O que
-  ainda NÃO há é a tradução dos parâmetros: o campo genérico herdado é
-  conferido porque o parâmetro da filha resolve o da mãe pelo **nome**;
-  com nomes diferentes (`Filha<U> extends Caixa<U>`) a conferência do
-  campo herdado cala em vez de adivinhar.
-- **Exaustividade além do produto de enums** — o `match` avisa em cinco
-  formas, inclusive no padrão **aninhado** (`[Cor.A, x]` sem o `Cor.B`).
-  O que fica de fora: uma posição com literal faz a regra calar
-  (`[Cor.A, 0]` não cobre `[Cor.A, *]`), e um ramo com **guarda** nunca
-  conta como cobertura.
+  é aceito: `_pai_generico` lê o `<…>` com a mesma função das anotações
+  (e a mesma conferência de quantidade), e a forma escrita fica em
+  `BlueprintDeclaration.pais_genericos`. **Os parâmetros são traduzidos**
+  (`colecoes_tipadas.traduzir`/`troca_da_mae`): em `Filha<U> extends
+  Caixa<U>` o `guardado: T` da mãe é um `U`, e em `Inteira extends
+  Caixa<Integer>` é um Integer de verdade. A tradução acontece em TRÊS
+  lugares, e esquecer um deles foi o primeiro defeito: a cópia dos campos
+  da mãe em `exec_BlueprintDeclaration` (a filha copia `fields_decl`, e a
+  cópia sem tradução vencia a linhagem), o cabeçalho herdado, e
+  `_tipos_de_campo_do_molde`; no `check`, `_tipo_declarado_do_campo`.
+- **Exaustividade além do produto de enums** — o `match` avisa em seis
+  formas, inclusive no padrão **aninhado** (`[Cor.A, x]` sem o `Cor.B`) e
+  sobre um **tipo de literais** (`type Estado := "ativo" | "inativo"`:
+  o literal esquecido é `match-incompleto`, e um `point "ativio"` que o
+  tipo não aceita é `point-fora-do-tipo`). O tipo vem do valor casado
+  (`st_MatchBlock` guarda `_tipo_do_casado`); sem tipo conhecido, um
+  `match` de textos cala — não há como ele ser completo. O que fica de
+  fora: uma posição com literal faz a regra aninhada calar (`[Cor.A, 0]`
+  não cobre `[Cor.A, *]`), e um ramo com **guarda** nunca conta.
 - **Vigia de leitura por EXPRESSÃO** — parar quando um valor é lido
   existe (`r saldo`, `--vigiar-leitura=saldo`, data breakpoint de leitura
   no editor), e ela casa por **nome** ou por nome de campo. O que não há é
@@ -4086,16 +4162,16 @@ O que **ainda não existe** (não invente que existe):
   e o degrau nativo"): fechamentos (`compilador.py`), texto Python para o
   bytecode do CPython (`acelerador.py`) e C para o que só faz conta
   (`nativo.py`). Conta passa do Python; texto, vault e objeto não — a
-  chamada de método de `blueprint` é ~20× mais lenta que a do Python, e o
+  chamada de método de `blueprint` é ~12× mais lenta que a do Python, e o
   acelerador ainda não compila código com efeito colateral.
 - **Sincronização automática** — `Arcane.Concurrent` tem mutex, semáforo,
   barreira, contador atômico e canal bloqueante, mas nada é aplicado sozinho.
   O Kiln atende um pedido por thread: o `Arcane.Database` serializa o acesso
   à conexão (sem isso, a primeira consulta de qualquer servidor estoura), mas
   estado em memória compartilhado entre rotas não é protegido.
-- **HTTP/3 e renovação automática de certificado** — o Kiln fala
-  **HTTPS e HTTP/2** (ver "HTTPS, HTTP/2, Java, APK e .pyz", abaixo); o
-  QUIC exige UDP e um TLS que o `ssl` do Python não oferece.
+- **Renovação automática de certificado** — o Kiln fala **HTTPS, HTTP/2
+  e HTTP/3** (ver "HTTP/3: o QUIC e o TLS escritos aqui", abaixo). O
+  HTTP/3 é para rede interna: a criptografia do QUIC é escrita à mão.
   **WebSocket e streaming de resposta existem** desde o
   `kiln_tempo_real.py` (`Kiln.ws`, `Kiln.sse`, `Kiln.stream`, `Kiln.sala`),
   com o RFC 6455 falado à mão — esta linha dizia que não, e era a própria
