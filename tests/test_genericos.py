@@ -689,3 +689,53 @@ def test_o_check_do_campo_generico_CALA_quando_nao_prova(fonte, porque):
     """Um falso alarme ensina a desligar a verificação inteira."""
     acusados = diagnosticos(fonte, "generic-field")
     assert not acusados, f"{porque}: {[str(d) for d in acusados]}"
+
+
+# ═══ Herdar com argumento de tipo ══════════════════════════
+
+def test_extends_aceita_o_argumento_de_tipo_e_o_campo_herdado_e_cobrado():
+    """'blueprint Filha<T> extends Caixa<T>' era erro de sintaxe."""
+    assert rodar('''
+blueprint Caixa<T>:
+    guardado: T
+    action pegar() -> T:
+        yield self.guardado
+blueprint Rotulada<T> extends Caixa<T>:
+    rotulo := ""
+r := spawn Rotulada()
+r.guardado := 42
+out r.pegar()
+''') == "42"
+    erro = erro_de('''
+blueprint Caixa<T>:
+    guardado: T
+blueprint Rotulada<T> extends Caixa<T>:
+    rotulo := ""
+n: Rotulada<Integer> := spawn Rotulada()
+n.guardado := "sete"
+''')
+    assert type(erro).__name__ == "TypeError_"
+
+
+def test_extends_confere_quantos_argumentos_a_mae_declara():
+    from dataforge.errors import ParseError
+    with pytest.raises(ParseError) as exc:
+        parse(tokenize('''
+blueprint Caixa<T>:
+    guardado: T
+blueprint F<T> extends Caixa<T, T>:
+    x := 1
+''', "<t>"), "<t>")
+    assert "Caixa" in str(exc.value)
+
+
+def test_a_arvore_guarda_a_forma_escrita_da_mae():
+    arvore = parse(tokenize('''
+blueprint Caixa<T>:
+    guardado: T
+blueprint Rotulada<T> extends Caixa<T>:
+    rotulo := ""
+''', "<t>"), "<t>")
+    filha = arvore.body[1]
+    assert filha.parents == ["Caixa"]
+    assert filha.pais_genericos == ["Caixa<T>"]

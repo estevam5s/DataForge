@@ -215,9 +215,11 @@ PRODUCOES = [
        'enum Cor:\n    Verde\n    Azul := "a"', ["EnumDeclaration"]),
     _p("blueprint", "declaracoes",
        'blueprint     = { modificador } "blueprint" nome [ genericos ] [ "(" campos ")" ]\n'
-       '                [ "extends" nome ] [ "with" nome { "," nome } ] ":" bloco ;',
+       '                [ "extends" nome [ "<" tipo { "," tipo } ">" ] ] [ "with" nome { "," nome } ] ":" bloco ;',
        "blueprint Forma:\n    action area():\n        yield 0\n\n"
-       "blueprint Quadrado(lado) extends Forma:\n    action area():\n        yield self.lado ** 2",
+       "blueprint Quadrado(lado) extends Forma:\n    action area():\n        yield self.lado ** 2\n\n"
+       "blueprint Caixa<T>:\n    guardado: T\n\n"
+       "blueprint Rotulada<T> extends Caixa<T>:\n    rotulo := \"\"",
        ["BlueprintDeclaration"],
        "`self` sempre: `x` sem `self.` lê a variável de fora."),
     _p("trait", "declaracoes",

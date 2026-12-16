@@ -1,0 +1,45 @@
+// Exercicio 461 — Herdar de um blueprint generico
+// Enunciado: especialize um blueprint generico por heranca, mantendo o
+// parametro de tipo, e confira que o campo herdado continua tipado.
+
+// A mae: uma caixa que guarda um valor de um tipo so.
+blueprint Caixa<T>:
+    guardado: T
+    action pegar() -> T:
+        yield self.guardado
+
+// A filha herda a caixa COM o parametro: 'extends Caixa<T>'. Antes isso
+// era erro de sintaxe — o 'extends' aceitava o nome e nao a instanciacao.
+blueprint Rotulada<T> extends Caixa<T>:
+    rotulo: String := ""
+    action descrever():
+        yield $"{self.rotulo}: {self.pegar()}"
+
+r := spawn Rotulada()
+r.guardado := 42
+r.rotulo := "resposta"
+out r.descrever()
+assert r.descrever() is "resposta: 42", "o metodo herdado le o campo"
+
+// A anotacao amarra o T, e o campo herdado passa a ser cobrado.
+n: Rotulada<Integer> := spawn Rotulada()
+n.guardado := 7
+assert n.pegar() is 7, "um inteiro cabe numa Rotulada<Integer>"
+
+monitor:
+    n.guardado := "sete"
+    assert no, "nao devia aceitar texto"
+handle Error as e:
+    out "recusado:", e.type
+    assert e.type is "TypeError", "o campo herdado e conferido"
+
+// Duas camadas: a neta tambem pode repassar o parametro.
+blueprint Etiquetada<T> extends Rotulada<T>:
+    cor := "azul"
+
+e := spawn Etiquetada()
+e.guardado := 3.5
+e.rotulo := "medida"
+out e.descrever(), e.cor
+assert e.descrever() is "medida: 3.5", "tres niveis"
+out "ok"

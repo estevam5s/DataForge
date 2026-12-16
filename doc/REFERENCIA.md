@@ -888,7 +888,7 @@ A pilha vira um `Cluster` no monte, e o teto passa a ser a memória.
 ```
 [ abstract | final | sealed | meta ]… blueprint Nome [ "<" T [extends X] ">" ]
     [ "(" param [":" Tipo] [":=" padrão] {"," …} ")" ]
-    [ extends Pai {"," Pai} ] [ with Trait|Contrato {"," …} ] [ using Metaclasse ] ":"
+    [ extends Pai [ "<" Tipo {"," Tipo} ">" ] {"," Pai} ] [ with Trait|Contrato {"," …} ] [ using Metaclasse ] ":"
     corpo
 ```
 

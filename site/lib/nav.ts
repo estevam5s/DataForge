@@ -1013,6 +1013,7 @@ const secoes: NavSection[] = [
       { title: 'Projeto modular', href: '/docs/exercicios/61-projeto-modular' },
       { title: 'Programas completos', href: '/docs/exercicios/62-programas-completos' },
       { title: 'Processos e a ponte para Java', href: '/docs/exercicios/63-processos-e-pontes' },
+      { title: 'Herança genérica', href: '/docs/exercicios/64-heranca-generica' },
     ],
   },
   {

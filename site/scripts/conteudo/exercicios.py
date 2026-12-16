@@ -88,6 +88,7 @@ ASSUNTOS = {
     "61-projeto-modular": "fachada com relay {…} from, plugins com adopt(expr), a raiz @/ e adopt * from",
     "62-programas-completos": "cinquenta programas maiores — loja, banco, jogos, análise de log, DDD, painéis — que conferem o próprio resultado",
     "63-processos-e-pontes": "parallel processos, que usa os núcleos com a forma do parallel, e a ponte para Java",
+    "64-heranca-generica": "herdar de um blueprint genérico com 'extends Caixa<T>', e o campo herdado continua tipado",
 }
 
 
@@ -345,6 +346,7 @@ TITULOS = {
     "61-projeto-modular": "Projeto modular",
     "62-programas-completos": "Programas completos",
     "63-processos-e-pontes": "Processos e a ponte para Java",
+    "64-heranca-generica": "Herança genérica",
 }
 
 

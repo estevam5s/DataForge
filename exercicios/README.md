@@ -1,6 +1,6 @@
 # Exercícios DataForge
 
-**460 exercícios em 63 módulos**, do `out "Ola"` a um interpretador de expressões
+**461 exercícios em 64 módulos**, do `out "Ola"` a um interpretador de expressões
 com lexer, parser e avaliador próprios — passando por OOP, banco, web, testes,
 concorrência, FFI, domínio, reativo e uma placa Arduino.
 
@@ -11,7 +11,7 @@ com enunciado, conceitos, saída esperada e sugestões para experimentar.
 ## Como rodar
 
 ```bash
-python3 exercicios/run_all.py          # todos os 460
+python3 exercicios/run_all.py          # todos os 461
 python3 exercicios/run_all.py 14       # só o módulo 14
 python3 exercicios/run_all.py 03 07    # módulos 03 e 07
 
@@ -952,9 +952,17 @@ Do módulo 11 em diante, abra o `.md` de mesmo nome para a explicação completa
 | 459 | [`459_parallel_em_processos.df`](63-processos-e-pontes/459_parallel_em_processos.df) · [doc](63-processos-e-pontes/459_parallel_em_processos.md) | 'parallel processos:', o parallel que usa os núcleos |
 | 460 | [`460_ponte_para_java.df`](63-processos-e-pontes/460_ponte_para_java.df) · [doc](63-processos-e-pontes/460_ponte_para_java.md) | A ponte para Java |
 
+## 64 — Heranca generica
+
+*1 exercícios · com documentação `.md`*
+
+| # | Exercício | Assunto |
+|---|-----------|---------|
+| 461 | [`461_heranca_generica.df`](64-heranca-generica/461_heranca_generica.df) · [doc](64-heranca-generica/461_heranca_generica.md) | Herdar de um blueprint generico |
+
 ---
 
-**Total: 460 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
+**Total: 461 exercícios.** Todos passam — o estado esperado do repositório é verde. Se algum falhar, é regressão no interpretador: veja
 [`../CLAUDE.md`](../CLAUDE.md).
 
 <!-- indice:fim -->

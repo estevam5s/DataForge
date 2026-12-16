@@ -503,6 +503,9 @@ class BlueprintDeclaration(ASTNode):
     # 'blueprint Circulo(Forma):' — a forma antiga de herdar, entre
     # parênteses. Vale, e o lint sugere 'extends'/'with'.
     heranca_entre_parenteses: bool = False
+    # 'extends Caixa<T>' — a mãe com os argumentos de tipo, como foram
+    # escritos ('Caixa<T>'); 'parents' guarda só o nome ('Caixa')
+    pais_genericos: list = field(default_factory=list)
 
 
 @dataclass

@@ -43,14 +43,20 @@ membro        = nome [ ":=" expressao ] NEWLINE ;`, lang: 'text' },
     Azul := "a"`, lang: 'df' },
   {"h2": "blueprint"},
   { code: `blueprint     = { modificador } "blueprint" nome [ genericos ] [ "(" campos ")" ]
-                [ "extends" nome ] [ "with" nome { "," nome } ] ":" bloco ;`, lang: 'text' },
+                [ "extends" nome [ "<" tipo { "," tipo } ">" ] ] [ "with" nome { "," nome } ] ":" bloco ;`, lang: 'text' },
   { code: `blueprint Forma:
     action area():
         yield 0
 
 blueprint Quadrado(lado) extends Forma:
     action area():
-        yield self.lado ** 2`, lang: 'df' },
+        yield self.lado ** 2
+
+blueprint Caixa<T>:
+    guardado: T
+
+blueprint Rotulada<T> extends Caixa<T>:
+    rotulo := ""`, lang: 'df' },
   {"callout": {"tipo": "nota", "titulo": "O que engana", "texto": "`self` sempre: `x` sem `self.` lê a variável de fora."}},
   {"h2": "trait"},
   { code: `trait         = "trait" nome ":" NEWLINE INDENT { assinatura | acao } DEDENT ;`, lang: 'text' },

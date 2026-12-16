@@ -1875,6 +1875,7 @@ class Parser:
         if tipos:
             self._tipos_genericos[name] = len(tipos)
         parents = []
+        pais_genericos = []
         heranca_antiga = False
         traits = []
         constructor_params = []
@@ -1906,16 +1907,16 @@ class Parser:
             constructor_params = paren_names
             if self.current().type == TokenType.EXTENDS:
                 self.advance()
-                parents.append(self._nome_pontuado())
+                parents.append(self._pai_generico(pais_genericos))
                 while self.match(TokenType.COMMA):
-                    parents.append(self._nome_pontuado())
+                    parents.append(self._pai_generico(pais_genericos))
         elif self.current().type == TokenType.EXTENDS:
             # New style: params in parens, extends for parent
             constructor_params = paren_names
             self.advance()  # consume 'extends'
-            parents.append(self._nome_pontuado())
+            parents.append(self._pai_generico(pais_genericos))
             while self.match(TokenType.COMMA):
-                parents.append(self._nome_pontuado())
+                parents.append(self._pai_generico(pais_genericos))
         elif self.current().type in (TokenType.WITH, TokenType.USING):
             # New style: params in parens, with for traits
             constructor_params = paren_names
@@ -1966,6 +1967,7 @@ class Parser:
         decoradores_de_campo = self._ultimos_decos_de_campo
 
         return ast.BlueprintDeclaration(
+            pais_genericos=pais_genericos,
             heranca_entre_parenteses=heranca_antiga,
             name=name, parents=parents, body=body, traits=traits,
             constructor_params=constructor_params,
@@ -1981,6 +1983,26 @@ class Parser:
             field_decorators=decoradores_de_campo,
             line=tok.line, column=tok.column
         )
+
+    def _pai_generico(self, pais_genericos):
+        """O nome da mãe depois de 'extends', com '<…>' se houver.
+
+        'blueprint Filha<T> extends Caixa<T>' era ERRO DE SINTAXE: o
+        'extends' aceitava o nome, e a instanciação não. A herança de um
+        blueprint genérico é a forma mais natural de especializá-lo, e a
+        alternativa era omitir os argumentos e esconder a relação.
+
+        Devolve o NOME (é ele que a linhagem procura); a forma escrita
+        vai para 'pais_genericos'. A quantidade de argumentos é
+        conferida contra a mãe quando ela já foi declarada.
+        """
+        nome = self._nome_pontuado()
+        if self.current().type is not TokenType.LT:
+            return nome
+        # a mesma leitura de 'Caixa<Integer>' numa anotação — e a mesma
+        # conferência de quantos argumentos a mãe declara
+        pais_genericos.append(self._parse_argumentos_de_colecao(nome))
+        return nome
 
     def _nome_pontuado(self, mensagem="Expected a name"):
         """'Forma' ou 'Geo.Forma' — um nome que pode vir de um modulo."""
@@ -4758,3 +4780,4 @@ def parse(tokens: list[Token], filename: str = "<stdin>") -> ast.Program:
             if not um.filename:
                 um.filename = filename
         raise
+
