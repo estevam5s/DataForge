@@ -201,6 +201,13 @@ def construir() -> str:
             # import escrito no código: sem esta linha o executável
             # sairia sem os 92 módulos, e todo 'adopt' falharia.
             "--collect-submodules", "dataforge",
+            # E os arquivos do pacote que NAO sao Python — os mesmos do
+            # 'package-data' do pyproject ('ponte_java.java',
+            # 'ponte_js.mjs'). O '--collect-submodules' so leva modulos;
+            # sem esta linha a ponte para Java e para JavaScript
+            # morriam no binario com "No such file", e um arquivo novo
+            # de dados entraria no wheel e ficaria fora do executavel.
+            "--collect-data", "dataforge",
             # 'pkg_resources' e 'setuptools' não: entram por engano pelo
             # metadado do pacote instalado e engordam o binário à toa.
             "--exclude-module", "pkg_resources",

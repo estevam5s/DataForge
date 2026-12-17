@@ -142,6 +142,14 @@ def _exigir_main_importavel():
     todos passam por aqui sem reclamar: os tres tem um '__main__' que o
     filho consegue importar.
     """
+    # No executavel congelado (PyInstaller) o filho nao importa
+    # '__main__': ele re-executa o PROPRIO binario, e o
+    # 'freeze_support()' do ponto de entrada o desvia para a tarefa. O
+    # '__file__' ali aponta um script que mora dentro do pacote e nao
+    # existe em disco — recusar por isso fazia 'map_processos' e
+    # 'parallel processos' falharem em todo binario publicado.
+    if getattr(sys, "frozen", False):
+        return
     principal = sys.modules.get("__main__")
     arquivo = getattr(principal, "__file__", None)
     if arquivo is None or os.path.isfile(arquivo):

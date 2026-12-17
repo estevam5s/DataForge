@@ -43,8 +43,38 @@ import os
 #: quarto estado seria um lugar para esconder "mais ou menos".
 ESTADOS = ("existe", "equivale", "nao-existe")
 
-_RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(
+_RAIZ_DO_PACOTE = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
+
+
+def _e_fonte(pasta):
+    return os.path.isfile(os.path.join(pasta, "dataforge", "lexer.py"))
+
+
+def _achar_raiz():
+    """Onde mora o codigo-fonte que o mapa confere.
+
+    Pelo Python (o repositorio, ou um 'pip install'), e a pasta acima do
+    pacote. No executavel congelado (PyInstaller) os modulos moram
+    DENTRO do binario, sem um '.py' em disco: a conferencia procura
+    entao o repositorio subindo da pasta atual — e assim que os
+    exercicios rodam pelo binario no CI. Sem fonte nenhuma, a resposta
+    e 'nao sei' (`None`), e `conferir` diz isso em vez de estourar.
+    """
+    if _e_fonte(_RAIZ_DO_PACOTE):
+        return _RAIZ_DO_PACOTE
+    pasta = os.path.abspath(os.getcwd())
+    while True:
+        if _e_fonte(pasta) and os.path.isfile(
+                os.path.join(pasta, "pyproject.toml")):
+            return pasta
+        acima = os.path.dirname(pasta)
+        if acima == pasta:
+            return None
+        pasta = acima
+
+
+_RAIZ = _achar_raiz() or _RAIZ_DO_PACOTE
 
 #: Arquivos de `dataforge/` que nao sao componente do ecossistema: a
 #: arte da marca e os dois pontos de entrada. Sem esta lista, `conferir`
@@ -539,8 +569,7 @@ def numeros():
     from ..cli import GRUPOS
     from .arcane_alvo import ALVOS
 
-    nucleo = [f for f in sorted(os.listdir(os.path.join(_RAIZ, "dataforge")))
-              if f.endswith(".py")]
+    nucleo = _modulos_do_nucleo()
     return {
         "modulos": len(contados),
         "simbolos": simbolos,
@@ -555,6 +584,24 @@ def numeros():
     }
 
 
+def _modulos_do_nucleo():
+    """Os '.py' de `dataforge/` — do disco, ou do proprio pacote.
+
+    No executavel congelado nao ha '.py' em disco; o pacote ainda sabe
+    quais modulos tem, e a contagem e a mesma.
+    """
+    if _e_fonte(_RAIZ):
+        return [f for f in sorted(os.listdir(os.path.join(_RAIZ, "dataforge")))
+                if f.endswith(".py") and not f.startswith(".")]
+    import pkgutil
+    import dataforge
+    # 'iter_modules' nao lista o '__init__' do proprio pacote, que no
+    # disco e um '.py' como os outros.
+    return sorted(["__init__.py"] + [
+        m.name + ".py" for m in pkgutil.iter_modules(dataforge.__path__)
+        if not m.ispkg])
+
+
 def conferir():
     """O mapa bate com o disco? Nas duas direcoes.
 
@@ -565,6 +612,11 @@ def conferir():
     A segunda e a que impede o inventario de ficar incompleto em
     silencio quando um modulo novo nasce.
     """
+    if not _e_fonte(_RAIZ):
+        return {"ok": False, "faltando": [], "orfaos": [], "citados": 0,
+                "motivo": "o codigo-fonte do DataForge nao esta nesta "
+                          "instalacao (executavel congelado): rode dentro "
+                          "do repositorio para conferir o mapa"}
     faltando = []
     citados = set()
     for grupo, no in _nos():
@@ -575,7 +627,7 @@ def conferir():
                                  "onde": caminho})
 
     nucleo = {f for f in os.listdir(os.path.join(_RAIZ, "dataforge"))
-              if f.endswith(".py")} - set(NAO_E_COMPONENTE)
+              if f.endswith(".py") and not f.startswith(".")} - set(NAO_E_COMPONENTE)
     nomeados = {os.path.basename(c) for c in citados
                 if c.startswith("dataforge/") and "/stdlib/" not in c}
     orfaos = sorted(nucleo - nomeados)

@@ -47,6 +47,7 @@ otimização, e uma otimização nunca pode ser um motivo de erro.
 import hashlib
 import hmac
 import os
+import sys
 import pickle
 
 from . import __version__
@@ -84,6 +85,17 @@ def _implementacao():
                           .encode("utf-8"))
         except OSError:                                # pragma: no cover
             resumo.update(f"{nome}:?|".encode("utf-8"))
+    if getattr(sys, "frozen", False):
+        # No executavel congelado nao ha '.py' em disco, e os cinco
+        # acima dariam '?': dois binarios da mesma versao, feitos de
+        # commits diferentes, dividiriam a chave. O proprio executavel
+        # assume o papel do resumo.
+        try:
+            st = os.stat(sys.executable)
+            resumo.update(f"exe:{st.st_mtime_ns}:{st.st_size}|"
+                          .encode("utf-8"))
+        except OSError:                                # pragma: no cover
+            pass
     _resumo_da_implementacao = resumo.hexdigest()[:16]
     return _resumo_da_implementacao
 

@@ -60,8 +60,40 @@ def _carregar_de(caminho, nome):
             "arquivo": caminho}
 
 
+def _do_pacote(nome):
+    """Um catalogo de dentro, importado como modulo do pacote.
+
+    Pelo IMPORT, e nao lendo o arquivo: no executavel congelado
+    (PyInstaller) os modulos moram dentro do binario e nao ha 'pt.py'
+    em disco. Procurar por '*.py' na pasta achava zero catalogos ali, e
+    todo binario publicado falava ingles — calado, porque o ingles e o
+    piso legitimo da camada.
+    """
+    import importlib
+
+    try:
+        modulo = importlib.import_module(f"{__name__}.{nome}")
+    except Exception as erro:                              # noqa: BLE001
+        _PROBLEMAS[nome] = f"{type(erro).__name__}: {erro}"
+        return None
+    inteiras = getattr(modulo, "INTEIRAS", None)
+    if inteiras is None:
+        _PROBLEMAS[nome] = "o arquivo nao define INTEIRAS"
+        return None
+    return {"inteiras": tuple(inteiras),
+            "pedacos": tuple(getattr(modulo, "PEDACOS", ())),
+            "arquivo": getattr(modulo, "__file__", None) or nome}
+
+
+def _de_dentro():
+    """Os nomes dos catalogos que vem com a linguagem."""
+    import pkgutil
+
+    return sorted(m.name for m in pkgutil.iter_modules(__path__)
+                  if not m.ispkg)
+
+
 def _pastas():
-    yield os.path.dirname(os.path.abspath(__file__))
     de_fora = os.environ.get(VARIAVEL_DE_CAMINHO)
     if de_fora and os.path.isdir(de_fora):
         yield de_fora
@@ -78,6 +110,12 @@ def registro(recarregar=False):
         return _CACHE
     _CACHE.clear()
     _PROBLEMAS.clear()
+    for nome in _de_dentro():
+        if nome.startswith("_") or nome == ORIGINAL:
+            continue
+        catalogo = _do_pacote(nome)
+        if catalogo is not None:
+            _CACHE[nome] = catalogo
     for pasta in _pastas():
         for caminho in sorted(glob.glob(os.path.join(pasta, "*.py"))):
             nome = os.path.basename(caminho)[:-3]

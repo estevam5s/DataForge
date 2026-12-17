@@ -28,6 +28,7 @@ import hashlib
 import io
 import os
 import stat
+import sys
 import zipfile
 
 from .errors import RuntimeError_
@@ -137,6 +138,17 @@ def _arquivos_da_linguagem():
 
 def empacotar(programa, saida=None, pasta=None):
     """Monta o .pyz e devolve {caminho, bytes, arquivos, de_fora}."""
+    if getattr(sys, "frozen", False):
+        # O .pyz leva o pacote 'dataforge' em fonte; no executavel
+        # congelado ele mora dentro do binario, e o zip sairia so com
+        # as duas pontes — um .pyz que nao abre. Recusar e dizer o que
+        # fazer e melhor que entregar isso.
+        raise RuntimeError_(
+            "'dataforge empacotar' precisa da linguagem instalada pelo "
+            "Python, e este é o executável congelado",
+            dica="instale com 'pip install dataforge-lang' (ou o "
+                 "instalador do site) e rode o comando por ele",
+            doc="cli")
     programa = os.path.abspath(str(programa))
     if not os.path.isfile(programa) or not programa.endswith(".df"):
         raise RuntimeError_(f"'{programa}' não é um arquivo .df",

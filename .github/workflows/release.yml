@@ -172,9 +172,23 @@ jobs:
           # binutils nao vem na imagem slim, e o PyInstaller precisa do
           # objdump para achar as dependencias de cada .so. Sem ele o
           # empacotamento para com "Cannot find objdump".
+          #
+          # O SQLite do bullseye e o 3.34, e 'ALTER TABLE … DROP COLUMN'
+          # so existe a partir do 3.35: o 'down' de uma migracao
+          # ('Database.rollback_migration', exercicio 224) falhava SO no
+          # binario do Linux. Um SQLite novo e compilado na imagem e e
+          # ele que o PyInstaller embute — a glibc exigida continua a da
+          # base. Versao e sha256 fixos: o tarball vem de fora.
           docker run --rm -v "$PWD":/src -w /src ${{ matrix.base }} bash -c "
             set -e
-            apt-get -qq update && apt-get -qq install -y binutils
+            apt-get -qq update && apt-get -qq install -y binutils curl gcc make
+            curl -sSfL -o /tmp/sqlite.tar.gz https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz
+            echo '1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8  /tmp/sqlite.tar.gz' | sha256sum -c -
+            mkdir /tmp/sqlite && tar -xzf /tmp/sqlite.tar.gz -C /tmp/sqlite --strip-components=1
+            (cd /tmp/sqlite && CFLAGS='-O2 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_COLUMN_METADATA' ./configure --prefix=/usr/local >/dev/null && make -s -j\$(nproc) >/dev/null && make -s install >/dev/null)
+            ldconfig
+            export LD_LIBRARY_PATH=/usr/local/lib
+            python -c 'import sqlite3; v = sqlite3.sqlite_version_info; print(\"sqlite\", sqlite3.sqlite_version); assert v >= (3, 35), v'
             pip install --quiet -e . pyinstaller
             python scripts/gerar_binario.py --verificar"
           # O container escreve como root; os passos seguintes leem.
@@ -202,19 +216,7 @@ jobs:
       # com o comando existindo e nao funcionando.
       - name: os exemplos e os exercicios rodam pelo binario
         shell: bash
-        run: |
-          BIN="dist/bin/dataforge/dataforge"
-          [ -f "$BIN.exe" ] && BIN="$BIN.exe"
-          BIN="$PWD/$BIN"
-          falhas=0
-          for d in exercicios/*/; do
-            for f in "$d"[0-9]*.df; do
-              [ -f "$f" ] || continue
-              ( cd "$d" && "$BIN" run "$(basename "$f")" > /dev/null ) \
-                || { echo "FALHOU $f"; falhas=1; }
-            done
-          done
-          exit $falhas
+        run: bash scripts/exercicios_pelo_binario.sh
 
       # A "caixinha": o instalador grafico do Windows.
       #
