@@ -350,8 +350,12 @@ jobs:
             # O .deb NAO pode instalar /usr/bin/df: e o coreutils.
             df -h / >/dev/null
             test "$(readlink -f "$(command -v df)")" = /usr/bin/df
-            grep -q coreutils /var/lib/dpkg/info/coreutils.list 2>/dev/null || true
-            dpkg -S /usr/bin/df | grep -q coreutils
+            # Com o /usr unificado (Debian 12+), o coreutils registra o
+            # df como /bin/df e /usr/bin/df e o mesmo arquivo por link:
+            # perguntar so por /usr/bin/df dava "no path found" e
+            # reprovava um pacote correto. Quem responder tem de ser o
+            # coreutils — nunca o dataforge.
+            { dpkg -S /usr/bin/df 2>/dev/null || dpkg -S /bin/df; } | grep -q '^coreutils:'
             dpkg --verify dataforge
             dpkg -r dataforge >/dev/null
             test ! -e /usr/bin/dataforge
