@@ -696,7 +696,7 @@ provar: o outro arquivo não compila, há ciclo, ou o `relay` nomeia algo que s�
 <!-- estado:inicio -->
 | Verificação | Resultado |
 |-------------|-----------|
-| `pytest tests/` | 4253 funções de teste |
+| `pytest tests/` | 4259 funções de teste |
 | `exercicios/run_all.py` | 461/461 |
 | `trilha/run_all.py` | 18 capítulos |
 | `exercicios/62-programas-completos/` | 50 programas completos |
