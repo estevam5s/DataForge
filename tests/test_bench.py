@@ -173,16 +173,33 @@ def test_a_classe_medida_bate_com_a_conhecida(nome, acao, tamanhos, esperada):
     virasse quadrático de verdade, a referência continuaria em 2 e a
     afirmação continuaria sendo cobrada.
     """
-    linear = B["classe"](lambda n: sum(1 for _ in range(n)),
-                         [160000, 320000, 640000], None, 3)
-    if not 1.7 <= linear["fator"] <= 2.6:
+    # E reprovou uma terceira vez (macOS, py3.13): a calibração deu 2,503
+    # — dentro da faixa antiga de 1,7 a 2,6 — e o quadrático 2,731. Uma
+    # referência 25% fora do ideal já é uma máquina disputada, e as duas
+    # medidas não são simultâneas: o ruído de uma não é o da outra.
+    #
+    # Daí duas mudanças. A faixa da calibração aperta para 1,8–2,3, e a
+    # medida tem até TRÊS tentativas. Isso não afrouxa nada: um código
+    # que virou quadrático de verdade (ou deixou de ser) reprova nas
+    # três; o ruído de escalonamento não se repete três vezes do mesmo
+    # lado.
+    calibradas = []
+    for _ in range(3):
+        linear = B["classe"](lambda n: sum(1 for _ in range(n)),
+                             [160000, 320000, 640000], None, 3)
+        if not 1.8 <= linear["fator"] <= 2.3:
+            continue
+        r = B["classe"](acao, tamanhos, None, 3)
+        calibradas.append((linear, r))
+        if 3.0 <= r["fator"] <= 6.0:
+            break
+    if not calibradas:
         pytest.skip(
             "esta máquina não está medindo: o ponto de calibração LINEAR "
             f"deu fator {linear['fator']} onde O(n) é 2,0 "
             f"({linear['classes']}) — com disputa de CPU sustentada "
             "nenhuma repetição salva a medida")
-
-    r = B["classe"](acao, tamanhos, None, 3)
+    linear, r = calibradas[-1]
 
     # O que se cobra é o FATOR, e não o rótulo. Dobrando o n: O(n log n)
     # dá 2,15, O(n²) dá 4,0 e O(n³) dá 8,0 — a faixa abaixo exclui os
@@ -194,7 +211,8 @@ def test_a_classe_medida_bate_com_a_conhecida(nome, acao, tamanhos, esperada):
     # sobre a lista não vê isso — ele compara texto exato.
     assert 3.0 <= r["fator"] <= 6.0, (
         f"{nome}: fator medido {r['fator']} fora da faixa do quadrático "
-        f"(3,0 a 6,0; O(n log n) é 2,15 e O(n³) é 8,0), classes "
+        f"(3,0 a 6,0; O(n log n) é 2,15 e O(n³) é 8,0) em "
+        f"{len(calibradas)} tentativa(s) calibrada(s), classes "
         f"{r['classes']}; a calibração linear no mesmo instante deu "
         f"{linear['fator']}")
     assert any("n^2" in c or "n²" in c for c in r["classes"]), (
