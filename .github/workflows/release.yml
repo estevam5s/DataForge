@@ -181,8 +181,19 @@ jobs:
           # base. Versao e sha256 fixos: o tarball vem de fora.
           docker run --rm -v "$PWD":/src -w /src ${{ matrix.base }} bash -c "
             set -e
-            apt-get -qq update && apt-get -qq install -y binutils curl gcc make
-            curl -sSfL -o /tmp/sqlite.tar.gz https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz
+            # O bullseye saiu do suporte (LTS ate 2026-08) e o Debian o
+            # move para o archive.debian.org: o espelho de seguranca de
+            # sempre passou a dar 404 nos pacotes. O archive e o lugar
+            # permanente — apontar para ele nao envelhece de novo.
+            rm -f /etc/apt/sources.list.d/*
+            printf '%s\n' \
+              'deb http://archive.debian.org/debian bullseye main' \
+              'deb http://archive.debian.org/debian bullseye-updates main' \
+              'deb http://archive.debian.org/debian-security bullseye-security main' \
+              > /etc/apt/sources.list
+            apt-get -qq -o Acquire::Check-Valid-Until=false update
+            apt-get -qq install -y binutils gcc make
+            python -c 'import urllib.request as u; u.urlretrieve(\"https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz\", \"/tmp/sqlite.tar.gz\")'
             echo '1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8  /tmp/sqlite.tar.gz' | sha256sum -c -
             mkdir /tmp/sqlite && tar -xzf /tmp/sqlite.tar.gz -C /tmp/sqlite --strip-components=1
             (cd /tmp/sqlite && CFLAGS='-O2 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_COLUMN_METADATA' ./configure --prefix=/usr/local >/dev/null && make -s -j\$(nproc) >/dev/null && make -s install >/dev/null)
